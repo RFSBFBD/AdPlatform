@@ -38,6 +38,11 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
+        if (! $user) {
+            // Spend the same time as a real check so response timing does not reveal which emails exist.
+            Hash::check($request->password, '$2y$12$zHUc/11BeIXO21xqr/DPlOIkIflAFQfrW53UmZd7qIN4pJSRblSni');
+        }
+
         if (!$user || !Hash::check($request->password, $user->password)) {
             RateLimiter::hit($throttleKey, 60);
 

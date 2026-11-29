@@ -44,11 +44,13 @@ class IntegrationController extends Controller
                 ],
             ]);
         } catch (Throwable $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'OAUTH_REDIRECT_FAILED',
-                    'message' => $e->getMessage(),
+                    'message' => 'The provider connection failed. Check the provider settings and try again.',
                 ],
             ], 400);
         }
@@ -113,11 +115,13 @@ class IntegrationController extends Controller
                 ],
             ]);
         } catch (Throwable $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'OAUTH_CALLBACK_FAILED',
-                    'message' => $e->getMessage(),
+                    'message' => 'The provider connection failed. Check the provider settings and try again.',
                 ],
             ], 400);
         }

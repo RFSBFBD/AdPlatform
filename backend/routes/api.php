@@ -43,17 +43,16 @@ Route::prefix('v1')->group(function () {
                 'database' => $dbStatus,
                 'redis' => $redisStatus,
             ],
-            'environment' => app()->environment(),
         ], $isHealthy ? 200 : 503);
     });
 
     // 2. Authentication Endpoints (Public)
     Route::prefix('auth')->group(function () {
-        Route::post('/login', [AuthController::class, 'login']);
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     });
 
     // 3. Protected Authenticated Endpoints
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         // Current user
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
