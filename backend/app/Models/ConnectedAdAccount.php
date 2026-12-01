@@ -9,6 +9,7 @@ class ConnectedAdAccount extends Model
 {
     protected $fillable = [
         'user_id',
+        'client_id',
         'uuid',
         'provider',
         'external_account_id',
@@ -33,11 +34,17 @@ class ConnectedAdAccount extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new \App\Models\Scopes\ClientWorkspaceScope());
         static::creating(function ($account) {
             if (empty($account->uuid)) {
                 $account->uuid = (string) Str::uuid();
             }
         });
+    }
+
+    public function client()
+    {
+        return $this->belongsTo(Client::class);
     }
 
     public function user()
@@ -76,6 +83,7 @@ class ConnectedAdAccount extends Model
             'currency' => $this->currency,
             'timezone' => $this->timezone,
             'status' => $this->status,
+            'client_id' => $this->client_id,
             'last_synced_at' => $this->last_synced_at?->toIso8601String(),
             'created_at' => $this->created_at->toIso8601String(),
         ];

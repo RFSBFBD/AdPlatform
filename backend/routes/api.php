@@ -52,7 +52,14 @@ Route::prefix('v1')->group(function () {
     });
 
     // 3. Protected Authenticated Endpoints
-    Route::middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::middleware(['auth:sanctum', 'active', 'client.workspace'])->group(function () {
+        // Client workspaces (agency customers)
+        Route::get('/clients', [\App\Http\Controllers\Api\V1\ClientController::class, 'index']);
+        Route::post('/clients', [\App\Http\Controllers\Api\V1\ClientController::class, 'store'])->middleware('permission:manage-accounts');
+        Route::put('/clients/{id}', [\App\Http\Controllers\Api\V1\ClientController::class, 'update'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/clients/{id}', [\App\Http\Controllers\Api\V1\ClientController::class, 'destroy'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
+
         // Current user
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);

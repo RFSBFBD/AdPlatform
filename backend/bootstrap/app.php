@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
         $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
         $middleware->alias([
+            'client.workspace' => \App\Http\Middleware\ClientWorkspace::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,

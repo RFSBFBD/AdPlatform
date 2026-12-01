@@ -193,7 +193,7 @@ class IntegrationController extends Controller
             }
 
             // Prevent account hijacking across tenants (SEC-POST-02)
-            $existing = ConnectedAdAccount::where('provider', $provider)
+            $existing = ConnectedAdAccount::withoutGlobalScopes()->where('provider', $provider)
                 ->where('external_account_id', $accId)
                 ->first();
 
@@ -207,7 +207,7 @@ class IntegrationController extends Controller
                 ], 403);
             }
 
-            $account = ConnectedAdAccount::updateOrCreate(
+            $account = ConnectedAdAccount::withoutGlobalScopes()->updateOrCreate(
                 [
                     'provider' => $provider,
                     'external_account_id' => $accId,
@@ -222,7 +222,7 @@ class IntegrationController extends Controller
                     'token_expires_at' => $tokenData['expires_at'] ?? null,
                     'status' => 'connected',
                     'metadata' => $accountMeta,
-                ]
+                ] + (\App\Models\Scopes\ClientWorkspaceScope::current() !== null ? ['client_id' => \App\Models\Scopes\ClientWorkspaceScope::current()] : [])
             );
 
             AuditLog::log('ad_account.connected', $request->user()->id, 'ConnectedAdAccount', (string)$account->id, [
