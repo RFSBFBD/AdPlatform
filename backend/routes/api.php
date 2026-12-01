@@ -52,6 +52,9 @@ Route::prefix('v1')->group(function () {
     });
 
     // 3. Protected Authenticated Endpoints
+    // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
+    Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:60,1');
+
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         // Current user
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -67,6 +70,7 @@ Route::prefix('v1')->group(function () {
 
         // Platform owner admin panel (SaaS operator only)
         Route::middleware(['platform.admin'])->prefix('platform')->group(function () {
+            Route::get('/site-analytics', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'summary']);
             Route::get('/overview', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'overview']);
             Route::get('/agencies', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'agencies']);
             Route::get('/agencies/{id}', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'show']);
