@@ -38,6 +38,11 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
               <option [ngValue]="7">7 days</option><option [ngValue]="30">30 days</option><option [ngValue]="90">90 days</option>
             </select>
           </div>
+          @if (!st.tracking_enabled) {
+            <p class="err">Tracking is switched OFF (PLATFORM_TRACKING_ENABLED). The site shows no banner and collects nothing. Numbers below are from earlier data only.</p>
+          } @else {
+            <p class="sub">Tracking is ON. Events are deleted after {{ st.retention_days }} days.</p>
+          }
           <p class="sub">{{ st.visitors }} visitors, {{ st.page_views }} page views. {{ st.note }}</p>
           <div class="funnel">
             @for (f of st.funnel; track f.step) {

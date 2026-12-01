@@ -28,12 +28,13 @@ describe('AdminComponent', () => {
     http.expectOne((r) => r.url === '/api/v1/platform/agencies').flush({ data: [agency] });
     http.expectOne((r) => r.url === '/api/v1/platform/site-analytics').flush({ data: {
       days: 30, visitors: 4, page_views: 5, scroll_reach: {}, clicks: { signin_hero: { clicks: 2, visitors: 2 } },
-      funnel: [{ step: 'Visited the page', visitors: 4 }, { step: 'Clicked Sign in', visitors: 2 }], note: 'n'
+      funnel: [{ step: 'Visited the page', visitors: 4 }, { step: 'Clicked Sign in', visitors: 2 }], note: 'n', tracking_enabled: false, retention_days: 365
     } });
     f.detectChanges();
     expect(f.nativeElement.textContent).toContain('Nile Ads');
     expect(f.nativeElement.textContent).toContain('Clicked Sign in');
     expect(f.nativeElement.textContent).toContain('(50%)');
+    expect(f.nativeElement.textContent).toContain('switched OFF');
 
     f.componentInstance.save(agency as any, 'starter', 'active');
     const req = http.expectOne('/api/v1/platform/agencies/7/subscription');

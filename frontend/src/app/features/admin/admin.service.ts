@@ -42,6 +42,8 @@ export interface SiteAnalytics {
   scroll_reach: Record<string, number>;
   clicks: Record<string, { clicks: number; visitors: number }>;
   note: string;
+  tracking_enabled: boolean;
+  retention_days: number;
 }
 
 export interface SubscriptionUpdate {

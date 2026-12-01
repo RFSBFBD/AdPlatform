@@ -13,12 +13,18 @@ class SiteTrackingTest extends TestCase
 {
     use DatabaseTransactions;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['platform.tracking_enabled' => true]);
+    }
+
     private function ev(string $v, string $e, array $x = []): array
     {
         return array_merge(['visitor_id' => $v, 'event' => $e, 'page' => 'welcome', 'lang' => 'en'], $x);
     }
 
-    public function test_ingest_is_anonymous_and_validated(): void
+    public function test_ingest_is_validated_and_stores_no_ip(): void
     {
         $this->postJson('/api/v1/track', ['events' => [$this->ev('visitor-aaaa1', 'page_view')]])->assertStatus(202);
         $this->postJson('/api/v1/track', ['events' => [$this->ev('visitor-aaaa1', 'click', ['target' => 'evil'])]])->assertStatus(422);
@@ -55,5 +61,35 @@ class SiteTrackingTest extends TestCase
             ->assertJsonPath('data.scroll_reach.50', 1)
             ->assertJsonPath('data.funnel.3.visitors', 1)
             ->assertJsonPath('data.clicks.signin_hero.clicks', 1);
+    }
+
+    public function test_tracking_is_off_by_default_and_refuses_events(): void
+    {
+        config(['platform.tracking_enabled' => false]);
+        $this->getJson('/api/v1/site-config')->assertOk()->assertJsonPath('data.tracking_enabled', false);
+        $this->postJson('/api/v1/track', ['events' => [$this->ev('visitor-aaaa1', 'page_view')]])->assertStatus(404);
+        $this->assertSame(0, DB::table('site_events')->count());
+    }
+
+    public function test_env_default_is_off(): void
+    {
+        $cfg = require base_path('config/platform.php');
+        $this->assertFalse($cfg['tracking_enabled']);
+        $this->assertSame(365, $cfg['tracking_retention_days']);
+    }
+
+    public function test_retention_prune_and_visitor_withdrawal(): void
+    {
+        config(['platform.tracking_retention_days' => 365]);
+        DB::table('site_events')->insert([
+            ['visitor_id' => 'visitor-old01', 'event' => 'page_view', 'page' => 'welcome', 'created_at' => now()->subDays(400)],
+            ['visitor_id' => 'visitor-new01', 'event' => 'page_view', 'page' => 'welcome', 'created_at' => now()->subDays(10)],
+            ['visitor_id' => 'visitor-new01', 'event' => 'scroll', 'page' => 'welcome', 'depth' => 25, 'created_at' => now()],
+        ]);
+        $this->assertSame(1, \App\Http\Controllers\Api\V1\SiteTrackingController::prune());
+        $this->assertSame(2, DB::table('site_events')->count());
+        $this->deleteJson('/api/v1/track/visitor-new01')->assertOk()->assertJsonPath('deleted', 2);
+        $this->assertSame(0, DB::table('site_events')->count());
+        $this->deleteJson('/api/v1/track/bad!id')->assertStatus(422);
     }
 }

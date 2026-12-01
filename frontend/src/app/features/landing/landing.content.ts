@@ -26,6 +26,7 @@ export interface LandingCopy {
   footer: string;
   consentText: string;
   consentYes: string;
+  privacyLink: string;
   consentNo: string;
 }
 
@@ -72,7 +73,8 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalTitle: 'See it on your own accounts',
     finalSub: 'Tell us how many clients and platforms you manage and we will walk you through it.',
     footer: 'AdPlatform. Platform-reported figures, not profit.',
-    consentText: 'We count anonymous visits, clicks and scroll depth on this page to improve it. No cookies for ads, no IP address, no personal data. Allow it?',
+    consentText: 'We would like to count visits, clicks and scroll depth on this page to improve it. This stores a random ID in your browser. We do not store your name, email or IP address in these statistics. You can withdraw any time.',
+    privacyLink: 'Privacy and tracking settings',
     consentYes: 'Allow',
     consentNo: 'No thanks',
   },
@@ -116,7 +118,8 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalTitle: 'شوفه على حساباتك إنت',
     finalSub: 'قولنا بتدير كام عميل وكام منصة وهنوريك الشغل خطوة بخطوة.',
     footer: 'AdPlatform. أرقام منقولة من المنصات، مش أرباح.',
-    consentText: 'بنعدّ الزيارات والضغطات وعمق التمرير في الصفحة دي من غير ما نعرف مين انت، عشان نحسّنها. من غير كوكيز إعلانات ولا عنوان IP ولا بيانات شخصية. تسمح؟',
+    consentText: 'عايزين نعدّ الزيارات والضغطات وعمق التمرير في الصفحة دي عشان نحسّنها. ده بيخزّن رقم عشوائي في متصفحك. مش بنخزّن اسمك ولا إيميلك ولا عنوان IP في الإحصائيات دي. تقدر تسحب موافقتك في أي وقت.',
+    privacyLink: 'الخصوصية وإعدادات التتبع',
     consentYes: 'موافق',
     consentNo: 'لا شكرًا',
   },

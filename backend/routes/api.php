@@ -54,6 +54,8 @@ Route::prefix('v1')->group(function () {
     // 3. Protected Authenticated Endpoints
     // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
     Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:60,1');
+    Route::get('/site-config', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'config']);
+    Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:30,1');
 
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         // Current user

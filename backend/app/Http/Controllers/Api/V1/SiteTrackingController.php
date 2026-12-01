@@ -9,17 +9,50 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * First-party, anonymous landing-page analytics. The browser only sends after the visitor accepts.
- * Nothing identifying is stored: a random visitor id, an event name, a whitelisted page and element.
+ * First-party, pseudonymous landing-page analytics, OFF unless PLATFORM_TRACKING_ENABLED is true.
+ * The browser only sends after the visitor accepts. We store a random visitor id (pseudonymous: it
+ * can single out one browser), an event name, a whitelisted page and element. No IP or user agent
+ * is stored in this table. Events are deleted after the retention period, and a visitor can have
+ * all their events deleted on withdrawal.
  */
 class SiteTrackingController extends Controller
 {
     public const PAGES = ['welcome'];
     public const TARGETS = ['signin_nav', 'signin_hero', 'signin_final', 'demo_hero', 'demo_final', 'lang_toggle'];
 
+    /** Public: lets the site know whether to show the consent banner at all. */
+    public function config(): JsonResponse
+    {
+        return response()->json(['success' => true, 'data' => [
+            'tracking_enabled' => (bool) config('platform.tracking_enabled'),
+            'retention_days' => (int) config('platform.tracking_retention_days'),
+        ]]);
+    }
+
+    /** Public: withdrawal deletes every stored event for that visitor id. */
+    public function forget(string $visitorId): JsonResponse
+    {
+        if (! preg_match('/^[A-Za-z0-9-]{8,40}$/', $visitorId)) {
+            return response()->json(['success' => false], 422);
+        }
+        $n = DB::table('site_events')->where('visitor_id', $visitorId)->delete();
+
+        return response()->json(['success' => true, 'deleted' => $n]);
+    }
+
+    public static function prune(): int
+    {
+        return DB::table('site_events')
+            ->where('created_at', '<', now()->subDays((int) config('platform.tracking_retention_days')))
+            ->delete();
+    }
+
     /** Public ingest endpoint. */
     public function track(Request $request): JsonResponse
     {
+        if (! config('platform.tracking_enabled')) {
+            return response()->json(['success' => false, 'error' => ['code' => 'TRACKING_DISABLED']], 404);
+        }
         $data = $request->validate([
             'events' => 'required|array|min:1|max:20',
             'events.*.visitor_id' => ['required', 'string', 'regex:/^[A-Za-z0-9-]{8,40}$/'],
@@ -48,6 +81,7 @@ class SiteTrackingController extends Controller
     /** Owner-only summary behind the admin dashboard. */
     public function summary(Request $request): JsonResponse
     {
+        self::prune();
         $days = min(365, max(1, $request->integer('days', 30)));
         $since = now()->subDays($days);
         $base = fn () => DB::table('site_events')->where('created_at', '>=', $since)->where('page', 'welcome');
@@ -70,6 +104,8 @@ class SiteTrackingController extends Controller
 
         return response()->json(['success' => true, 'data' => [
             'days' => $days,
+            'tracking_enabled' => (bool) config('platform.tracking_enabled'),
+            'retention_days' => (int) config('platform.tracking_retention_days'),
             'visitors' => $visitors,
             'page_views' => $views,
             'funnel' => [
@@ -81,7 +117,7 @@ class SiteTrackingController extends Controller
             ],
             'scroll_reach' => $reach,
             'clicks' => $clicks,
-            'note' => 'Counts only visitors who accepted tracking. Visitors who declined are not counted.',
+            'note' => 'Counts only visitors who accepted tracking (pseudonymous browser ids). Visitors who declined or withdrew are not counted.',
         ]]);
     }
 }

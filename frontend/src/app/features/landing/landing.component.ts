@@ -75,11 +75,11 @@ import { COPY, DEMO_CONTACT_URL, Lang, PLATFORM_NAMES } from './landing.content'
         </div>
       </section>
 
-      <footer>{{ t().footer }}</footer>
+      <footer>{{ t().footer }} <a routerLink="/privacy" class="flink">{{ t().privacyLink }}</a></footer>
 
       @if (askConsent()) {
         <div class="consent" role="dialog" aria-live="polite">
-          <p>{{ t().consentText }}</p>
+          <p>{{ t().consentText }} <a routerLink="/privacy" class="clink">{{ t().privacyLink }}</a></p>
           <div class="cta">
             <button type="button" class="btn primary" (click)="answer(true)">{{ t().consentYes }}</button>
             <button type="button" class="btn" (click)="answer(false)">{{ t().consentNo }}</button>
@@ -122,9 +122,11 @@ import { COPY, DEMO_CONTACT_URL, Lang, PLATFORM_NAMES } from './landing.content'
     .final .cta { justify-content: center; }
     .final p { color: #475467; }
     .consent { position: fixed; inset-inline: 16px; bottom: 16px; max-width: 560px; margin-inline: auto; background: #101828; color: #fff; padding: 14px 16px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+    .clink { color: #fff; text-decoration: underline; }
     .consent p { margin: 0 0 10px; font-size: 14px; }
     .consent .btn.primary { background: #fff; color: #101828; border-color: #fff; }
     .consent .btn:not(.primary) { background: transparent; color: #fff; border-color: #98a2b3; }
+    .flink { color: #1d4ed8; margin-inline-start: 8px; }
     footer { text-align: center; color: #667085; font-size: 13px; padding-top: 24px; }
   `]
 })
@@ -138,9 +140,12 @@ export class LandingComponent implements OnInit {
   readonly demoUrl = DEMO_CONTACT_URL;
 
   ngOnInit(): void {
-    this.askConsent.set(this.tracker.consent() === null);
     this.tracker.setLang(this.lang());
-    this.tracker.start();
+    // Tracking is off unless the server enables it: then there is no banner and nothing is sent.
+    this.tracker.isEnabled().then((on) => {
+      this.askConsent.set(on && this.tracker.consent() === null);
+      if (on) this.tracker.start();
+    });
   }
 
   toggle(): void {
