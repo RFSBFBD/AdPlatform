@@ -54,11 +54,13 @@ class ClientWorkspaceTest extends TestCase
         $all = $this->actingAs($u, 'sanctum')->getJson('/api/v1/ad-accounts')->assertOk();
         $this->assertCount(2, $all->json('data'));
         $onlyA = $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', (string) $aid)->getJson('/api/v1/ad-accounts')->assertOk();
+        $this->flushHeaders();
         $this->assertSame([$meta->id], array_column($onlyA->json('data'), 'id'));
         $this->assertSame($aid, $onlyA->json('data.0.client_id'));
 
         // Data coverage (feeds the dashboard) follows the same scope
         $cov = $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', (string) $bid)->getJson('/api/v1/analytics/data-coverage')->assertOk();
+        $this->flushHeaders();
         $p = collect($cov->json('data.platforms'))->keyBy('provider');
         $this->assertSame('not_connected', $p['meta']['status']);
         $this->assertSame('connected_no_data', $p['google']['status']);
@@ -78,11 +80,13 @@ class ClientWorkspaceTest extends TestCase
         $theirAcct = $this->acct($other, 'meta', 'cw_m3');
 
         $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', (string) $theirs->id)->getJson('/api/v1/ad-accounts')->assertStatus(404);
+        $this->flushHeaders();
         $this->actingAs($u, 'sanctum')->postJson("/api/v1/clients/{$theirs->id}/accounts", ['account_ids' => [$mine->id]])->assertStatus(404);
         $own = Client::create(['user_id' => $u->id, 'name' => 'Own']);
         $this->actingAs($u, 'sanctum')->postJson("/api/v1/clients/{$own->id}/accounts", ['account_ids' => [$theirAcct->id]])->assertStatus(404);
         $this->assertNull(ConnectedAdAccount::withoutGlobalScopes()->find($theirAcct->id)->client_id);
         $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', 'abc')->getJson('/api/v1/ad-accounts')->assertStatus(404);
+        $this->flushHeaders();
     }
 
     public function test_viewer_cannot_change_clients_and_delete_unassigns_without_deleting_accounts(): void
