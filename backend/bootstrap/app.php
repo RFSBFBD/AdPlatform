@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
         $middleware->alias([
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'platform.admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,

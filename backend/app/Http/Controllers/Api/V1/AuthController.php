@@ -126,6 +126,7 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'status' => $user->status,
+                'is_platform_admin' => $user->isPlatformAdmin(),
                 'roles' => $user->getRoleNames(),
                 'permissions' => $user->getAllPermissions()->pluck('name'),
                 'created_at' => $user->created_at->toIso8601String(),
