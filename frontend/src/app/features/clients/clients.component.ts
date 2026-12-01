@@ -27,8 +27,13 @@ interface AccountRow { id: number; provider: string; account_name: string | null
         <div class="row">
           <strong>{{ c.name }}</strong>
           <span>{{ c.currency || 'no currency set' }} · {{ c.account_count }} ad account(s)</span>
+          <button type="button" (click)="makeLink(c.id)" [disabled]="busy()">Create report link</button>
+          <button type="button" (click)="revokeLink(c.id)" [disabled]="busy()">Revoke link</button>
           <button type="button" (click)="remove(c.id)" [disabled]="busy()">Delete</button>
         </div>
+        @if (links()[c.id]; as url) {
+          <p class="hint">Read-only report link (shown once, valid 90 days, a new link replaces the old one): <code>{{ url }}</code></p>
+        }
       } @empty {
         <p class="hint">No clients yet. Ad accounts you already connected stay visible under "All clients".</p>
       }
@@ -62,6 +67,7 @@ export class ClientsComponent implements OnInit {
   readonly workspace = inject(ClientWorkspaceService);
   readonly accounts = signal<AccountRow[]>([]);
   readonly busy = signal(false);
+  readonly links = signal<Record<number, string>>({});
   readonly error = signal('');
   newName = '';
   newCurrency = '';
@@ -90,6 +96,22 @@ export class ClientsComponent implements OnInit {
     if (this.newCurrency.trim()) { body['currency'] = this.newCurrency.trim(); }
     this.http.post('/api/v1/clients', body).subscribe({
       next: () => { this.newName = ''; this.newCurrency = ''; this.busy.set(false); this.workspace.load(); },
+      error: (e) => this.fail(e),
+    });
+  }
+
+  makeLink(id: number): void {
+    this.busy.set(true);
+    this.http.post<{ data: { path: string } }>(`/api/v1/clients/${id}/portal-link`, {}).subscribe({
+      next: (res) => { this.links.update((m) => ({ ...m, [id]: window.location.origin + res.data.path })); this.busy.set(false); },
+      error: (e) => this.fail(e),
+    });
+  }
+
+  revokeLink(id: number): void {
+    this.busy.set(true);
+    this.http.delete(`/api/v1/clients/${id}/portal-link`).subscribe({
+      next: () => { this.links.update((m) => { const n = { ...m }; delete n[id]; return n; }); this.busy.set(false); },
       error: (e) => this.fail(e),
     });
   }

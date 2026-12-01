@@ -48,7 +48,7 @@ export class ClientWorkspaceService {
   /** Header value for a request URL, or null when no client applies. */
   headerFor(url: string): string | null {
     const id = this.selectedId();
-    if (id === null || !url.includes('/api/v1/') || url.includes('/api/v1/clients') || url.includes('/api/v1/auth/') || url.includes('client_id=all')) { return null; }
+    if (id === null || !url.includes('/api/v1/') || url.includes('/api/v1/clients') || url.includes('/api/v1/portal/') || url.includes('/api/v1/auth/') || url.includes('client_id=all')) { return null; }
     return String(id);
   }
 }

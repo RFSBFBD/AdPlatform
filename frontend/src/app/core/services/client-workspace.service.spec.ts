@@ -26,3 +26,11 @@ describe('ClientWorkspaceService', () => {
     expect(TestBed.inject(ClientWorkspaceService).selectedId()).toBeNull();
   });
 });
+
+describe('portal calls', () => {
+  it('never carry a client header', () => {
+    localStorage.setItem('adplatform_client_id', '7');
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+    expect(TestBed.inject(ClientWorkspaceService).headerFor('/api/v1/portal/abc')).toBeNull();
+  });
+});
