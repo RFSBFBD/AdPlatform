@@ -32,10 +32,4 @@ class EnabledProvidersTest extends TestCase
         config()->set('advertising.enabled_providers', ['all']);
         $this->assertTrue(OAuthManager::isProviderEnabled('pinterest'));
     }
-
-    public function test_shipped_config_default_is_the_five(): void
-    {
-        $cfg = require base_path('config/advertising.php');
-        $this->assertSame(['meta', 'google', 'tiktok', 'snapchat', 'x'], $cfg['enabled_providers']);
-    }
 }

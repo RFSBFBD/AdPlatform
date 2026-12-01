@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_DB: advertising_platform
           POSTGRES_USER: ad_user
@@ -37,5 +37,6 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: cp -n .env.example .env || true
       - run: php artisan migrate --force --env=testing
+      - run: php artisan db:seed --force
       - shell: bash
         run: vendor/bin/phpunit 2>&1 | tail -80
