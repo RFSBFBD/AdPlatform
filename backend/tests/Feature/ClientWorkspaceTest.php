@@ -51,9 +51,9 @@ class ClientWorkspaceTest extends TestCase
         $this->assertSame(0, $index->json('data.unassigned_accounts'));
 
         // Account list: all, then each client
-        $all = $this->actingAs($u, 'sanctum')->getJson('/api/v1/integrations')->assertOk();
+        $all = $this->actingAs($u, 'sanctum')->getJson('/api/v1/ad-accounts')->assertOk();
         $this->assertCount(2, $all->json('data'));
-        $onlyA = $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', (string) $aid)->getJson('/api/v1/integrations')->assertOk();
+        $onlyA = $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', (string) $aid)->getJson('/api/v1/ad-accounts')->assertOk();
         $this->assertSame([$meta->id], array_column($onlyA->json('data'), 'id'));
         $this->assertSame($aid, $onlyA->json('data.0.client_id'));
 
@@ -64,7 +64,7 @@ class ClientWorkspaceTest extends TestCase
         $this->assertSame('connected_no_data', $p['google']['status']);
 
         // The scope never leaks into the next request
-        $again = $this->actingAs($u, 'sanctum')->getJson('/api/v1/integrations')->assertOk();
+        $again = $this->actingAs($u, 'sanctum')->getJson('/api/v1/ad-accounts')->assertOk();
         $this->assertCount(2, $again->json('data'));
         $this->assertNull(\App\Models\Scopes\ClientWorkspaceScope::current());
     }
@@ -77,12 +77,12 @@ class ClientWorkspaceTest extends TestCase
         $mine = $this->acct($u, 'meta', 'cw_m2');
         $theirAcct = $this->acct($other, 'meta', 'cw_m3');
 
-        $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', (string) $theirs->id)->getJson('/api/v1/integrations')->assertStatus(404);
+        $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', (string) $theirs->id)->getJson('/api/v1/ad-accounts')->assertStatus(404);
         $this->actingAs($u, 'sanctum')->postJson("/api/v1/clients/{$theirs->id}/accounts", ['account_ids' => [$mine->id]])->assertStatus(404);
         $own = Client::create(['user_id' => $u->id, 'name' => 'Own']);
         $this->actingAs($u, 'sanctum')->postJson("/api/v1/clients/{$own->id}/accounts", ['account_ids' => [$theirAcct->id]])->assertStatus(404);
         $this->assertNull(ConnectedAdAccount::withoutGlobalScopes()->find($theirAcct->id)->client_id);
-        $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', 'abc')->getJson('/api/v1/integrations')->assertStatus(404);
+        $this->actingAs($u, 'sanctum')->withHeader('X-Client-Id', 'abc')->getJson('/api/v1/ad-accounts')->assertStatus(404);
     }
 
     public function test_viewer_cannot_change_clients_and_delete_unassigns_without_deleting_accounts(): void
