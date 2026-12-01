@@ -13,8 +13,18 @@ use InvalidArgumentException;
 
 class OAuthManager
 {
+    public static function isProviderEnabled(string $provider): bool
+    {
+        $enabled = (array) config('advertising.enabled_providers', []);
+        return in_array('all', $enabled, true) || in_array(strtolower($provider), $enabled, true);
+    }
+
     public function getAdapter(string $provider): AdvertisingProviderInterface
     {
+        if (!self::isProviderEnabled($provider)) {
+            throw new InvalidArgumentException("Unsupported advertising provider: '{$provider}'");
+        }
+
         return match (strtolower($provider)) {
             'meta' => new MetaAdsAdapter(),
             'google' => new GoogleAdsAdapter(),

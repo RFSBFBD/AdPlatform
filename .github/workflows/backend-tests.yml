@@ -1,0 +1,34 @@
+name: backend-tests
+on:
+  push:
+    branches: ['feature/**']
+  workflow_dispatch:
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: advertising_platform
+          POSTGRES_USER: ad_user
+          POSTGRES_PASSWORD: ad_password_secret_local
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ad_user" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, bcmath, gmp, intl
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp -n .env.example .env || true
+      - run: php artisan migrate --force --env=testing
+      - shell: bash
+        run: vendor/bin/phpunit 2>&1 | tail -80

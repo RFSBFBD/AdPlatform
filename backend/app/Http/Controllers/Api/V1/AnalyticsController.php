@@ -54,6 +54,7 @@ class AnalyticsController extends Controller
 
         $out = [];
         foreach (['meta', 'google', 'tiktok', 'snapchat', 'taboola', 'pinterest', 'reddit', 'spotify', 'linkedin', 'microsoft', 'amazon', 'x', 'apple', 'outbrain', 'walmart'] as $provider) {
+            if (!\App\Services\Advertising\OAuthManager::isProviderEnabled($provider)) { continue; }
             $accs = $accounts->where('provider', $provider);
             $pr = $rows->where('provider', $provider);
             $byCurrency = [];

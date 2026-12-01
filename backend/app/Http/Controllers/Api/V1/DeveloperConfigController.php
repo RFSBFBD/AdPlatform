@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class DeveloperConfigController extends Controller
 {
-    protected array $supportedProviders = ['meta', 'google', 'tiktok', 'snapchat', 'taboola', 'pinterest', 'reddit', 'spotify', 'linkedin', 'microsoft', 'amazon', 'apple', 'x'];
+    protected array $supportedProviders = ['meta', 'google', 'tiktok', 'snapchat', 'x'];
 
     /**
      * List all developer configurations with masked secrets.
@@ -19,7 +19,7 @@ class DeveloperConfigController extends Controller
     {
         $configs = [];
 
-        foreach ($this->supportedProviders as $provider) {
+        foreach (array_filter($this->supportedProviders, fn ($p) => \App\Services\Advertising\OAuthManager::isProviderEnabled($p)) as $provider) {
             $config = ProviderDeveloperConfig::firstOrCreate(
                 ['provider' => $provider],
                 [
@@ -43,7 +43,7 @@ class DeveloperConfigController extends Controller
     public function update(Request $request, string $provider): JsonResponse
     {
         $provider = strtolower($provider);
-        if (!in_array($provider, $this->supportedProviders, true)) {
+        if (!in_array($provider, $this->supportedProviders, true) || !\App\Services\Advertising\OAuthManager::isProviderEnabled($provider)) {
             return response()->json([
                 'success' => false,
                 'error' => [
