@@ -39,4 +39,10 @@ jobs:
       - run: php artisan migrate --force --env=testing
       - run: php artisan db:seed --force
       - shell: bash
-        run: vendor/bin/phpunit 2>&1 | tail -80
+        run: |
+          set +e
+          vendor/bin/phpunit --no-progress > /tmp/out.txt 2>&1
+          code=$?
+          grep -A3 -E '^[0-9]+\) ' /tmp/out.txt | cut -c1-300 | head -120
+          tail -3 /tmp/out.txt
+          exit $code
