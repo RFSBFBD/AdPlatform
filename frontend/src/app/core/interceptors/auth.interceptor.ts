@@ -1,6 +1,7 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
+import { ClientWorkspaceService } from '../services/client-workspace.service';
 import { catchError, throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -21,6 +22,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         Accept: 'application/json',
       }
     });
+  }
+
+  const clientId = inject(ClientWorkspaceService).headerFor(req.url);
+  if (clientId) {
+    cloned = cloned.clone({ setHeaders: { 'X-Client-Id': clientId } });
   }
 
   return next(cloned).pipe(

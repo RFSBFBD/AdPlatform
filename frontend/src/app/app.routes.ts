@@ -28,6 +28,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/accounts/accounts.component').then(m => m.AccountsFeatureComponent)
       },
       {
+        path: 'clients',
+        loadComponent: () => import('./features/clients/clients.component').then(m => m.ClientsComponent)
+      },
+      {
         path: 'business-profile',
         loadComponent: () => import('./features/business-profile/business-profile.component').then(m => m.BusinessProfileComponent)
       },

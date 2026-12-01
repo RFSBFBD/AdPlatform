@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ThemeService } from '../../services/theme.service';
 import { AuthService } from '../../services/auth.service';
+import { ClientWorkspaceService } from '../../services/client-workspace.service';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { ThemeSwitchComponent } from '../../../shared/components/theme-switch/theme-switch.component';
@@ -101,6 +102,14 @@ interface NavItem {
           </div>
 
           <div class="topbar-right">
+            <label class="client-switch" aria-label="Client workspace">
+              <select class="client-select" [value]="workspace.selectedId() ?? ''" (change)="onClientChange($any($event.target).value)">
+                <option value="">All clients</option>
+                @for (c of workspace.clients(); track c.id) {
+                  <option [value]="c.id">{{ c.name }}</option>
+                }
+              </select>
+            </label>
             <!-- Modern Animated Sun/Moon/Clouds Theme Switch -->
             <app-theme-switch size="12.5px"></app-theme-switch>
           </div>
@@ -307,6 +316,7 @@ interface NavItem {
       z-index: 20;
     }
 
+    .client-select { background: var(--surface, #fff); color: inherit; border: 1px solid var(--border, #d0d5dd); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 200px; margin-inline-end: 12px; }
     .topbar-left {
       display: flex;
       align-items: center;
@@ -366,6 +376,7 @@ interface NavItem {
 export class AppShellComponent {
   readonly themeService = inject(ThemeService);
   readonly authService = inject(AuthService);
+  readonly workspace = inject(ClientWorkspaceService);
   private readonly router = inject(Router);
 
   readonly isMobileMenuOpen = signal<boolean>(false);
@@ -377,10 +388,19 @@ export class AppShellComponent {
     { label: 'Operations Research', route: '/operations-research', icon: 'chart', badge: 'OR' },
     { label: 'Campaigns', route: '/campaigns', icon: 'campaigns' },
     { label: 'Integrations', route: '/accounts', icon: 'developer' },
+    { label: 'Clients', route: '/clients', icon: 'team' },
     { label: 'Business Profile', route: '/business-profile', icon: 'team' },
     { label: 'AI Model APIs', route: '/ai-center', icon: 'ai' },
     { label: 'Team & Access', route: '/team', icon: 'team' },
   ];
+
+  constructor() {
+    this.workspace.load();
+  }
+
+  onClientChange(value: string): void {
+    this.workspace.select(value === '' ? null : Number(value));
+  }
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen.update(v => !v);
