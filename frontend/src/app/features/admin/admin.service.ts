@@ -34,6 +34,16 @@ export interface Overview {
   billing_connected: boolean;
 }
 
+export interface SiteAnalytics {
+  days: number;
+  visitors: number;
+  page_views: number;
+  funnel: { step: string; visitors: number }[];
+  scroll_reach: Record<string, number>;
+  clicks: Record<string, { clicks: number; visitors: number }>;
+  note: string;
+}
+
 export interface SubscriptionUpdate {
   plan: string;
   status: string;
@@ -49,6 +59,12 @@ export class AdminService {
 
   overview(): Observable<Overview> {
     return this.http.get<{ data: Overview }>(`${this.base}/overview`).pipe(map((r) => r.data));
+  }
+
+  siteAnalytics(days = 30): Observable<SiteAnalytics> {
+    return this.http
+      .get<{ data: SiteAnalytics }>(`${this.base}/site-analytics`, { params: { days: String(days) } })
+      .pipe(map((r) => r.data));
   }
 
   agencies(q = '', status = ''): Observable<Agency[]> {

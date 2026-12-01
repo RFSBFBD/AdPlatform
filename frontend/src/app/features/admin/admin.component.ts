@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnInit, inject, signal } from '@a
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { gsap } from 'gsap';
-import { Agency, AdminService, Overview } from './admin.service';
+import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
 
 /** Owner admin panel: all agencies, their plan and subscription status. Labels only, no billing. */
 @Component({
@@ -27,6 +27,30 @@ import { Agency, AdminService, Overview } from './admin.service';
           <div class="kpi"><span class="k">On trial</span><strong class="n" [attr.data-n]="o.by_subscription_status['trial'] || 0">0</strong></div>
           <div class="kpi"><span class="k">No plan set</span><strong class="n" [attr.data-n]="o.by_subscription_status['none'] || 0">0</strong></div>
           <div class="kpi"><span class="k">Ad accounts</span><strong class="n" [attr.data-n]="o.connected_ad_accounts">0</strong></div>
+        </div>
+      }
+
+      @if (site(); as st) {
+        <div class="panel">
+          <div class="panel-h">
+            <h3>Landing page, last {{ st.days }} days</h3>
+            <select [ngModel]="days" (ngModelChange)="setDays($event)">
+              <option [ngValue]="7">7 days</option><option [ngValue]="30">30 days</option><option [ngValue]="90">90 days</option>
+            </select>
+          </div>
+          <p class="sub">{{ st.visitors }} visitors, {{ st.page_views }} page views. {{ st.note }}</p>
+          <div class="funnel">
+            @for (f of st.funnel; track f.step) {
+              <div class="frow">
+                <span class="fl">{{ f.step }}</span>
+                <span class="fbar"><i class="fill" [attr.data-w]="pct(f.visitors, st.visitors)"></i></span>
+                <span class="fn">{{ f.visitors }} ({{ pct(f.visitors, st.visitors) }}%)</span>
+              </div>
+            }
+          </div>
+          <div class="clicks">
+            @for (c of clickList(st); track c.key) { <span class="chip">{{ c.key }}: {{ c.clicks }}</span> }
+          </div>
         </div>
       }
 
@@ -79,6 +103,15 @@ import { Agency, AdminService, Overview } from './admin.service';
     .kpi { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 16px; display: grid; gap: 4px; }
     .k { color: #667085; font-size: 13px; }
     .n { font-size: 30px; }
+    .panel { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+    .panel-h { display: flex; justify-content: space-between; align-items: center; }
+    .panel-h h3 { margin: 0; }
+    .funnel { display: grid; gap: 8px; }
+    .frow { display: grid; grid-template-columns: 180px 1fr 110px; gap: 12px; align-items: center; font-size: 14px; }
+    .fbar { background: #f2f4f7; border-radius: 999px; height: 12px; overflow: hidden; }
+    .fill { display: block; height: 100%; width: 0; background: #1d4ed8; border-radius: 999px; }
+    .clicks { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { padding: 3px 10px; border: 1px solid #d0d5dd; border-radius: 999px; font-size: 13px; }
     .bar { display: flex; gap: 10px; flex-wrap: wrap; }
     input, select { padding: 8px 10px; border: 1px solid #d0d5dd; border-radius: 8px; font: inherit; background: #fff; }
     .table { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; overflow-x: auto; }
@@ -101,13 +134,16 @@ export class AdminComponent implements OnInit, AfterViewInit {
 
   readonly overview = signal<Overview | null>(null);
   readonly agencies = signal<Agency[]>([]);
+  readonly site = signal<SiteAnalytics | null>(null);
   readonly error = signal('');
+  days = 30;
   query = '';
   statusFilter = '';
 
   ngOnInit(): void {
     this.refreshOverview();
     this.load();
+    this.loadSite();
   }
 
   ngAfterViewInit(): void {
@@ -148,6 +184,38 @@ export class AdminComponent implements OnInit, AfterViewInit {
     if (this.reduced()) return;
     const rows = (this.host.nativeElement as HTMLElement).querySelectorAll('.row.item');
     gsap.from(rows, { y: 10, opacity: 0, duration: 0.35, stagger: 0.03, ease: 'power2.out' });
+  }
+
+  pct(n: number, total: number): number {
+    return total > 0 ? Math.round((n / total) * 100) : 0;
+  }
+
+  clickList(st: SiteAnalytics): { key: string; clicks: number }[] {
+    return Object.entries(st.clicks).map(([key, v]) => ({ key, clicks: v.clicks }));
+  }
+
+  setDays(d: number): void {
+    this.days = d;
+    this.loadSite();
+  }
+
+  loadSite(): void {
+    this.api.siteAnalytics(this.days).subscribe({
+      next: (s) => {
+        this.site.set(s);
+        setTimeout(() => this.animateFunnel());
+      },
+      error: () => this.error.set('Could not load landing page numbers.')
+    });
+  }
+
+  private animateFunnel(): void {
+    const fills = (this.host.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.fill');
+    fills.forEach((f) => {
+      const w = `${f.dataset['w'] ?? 0}%`;
+      if (this.reduced()) f.style.width = w;
+      else gsap.to(f, { width: w, duration: 0.8, ease: 'power2.out' });
+    });
   }
 
   refreshOverview(): void {

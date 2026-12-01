@@ -24,6 +24,9 @@ export interface LandingCopy {
   finalTitle: string;
   finalSub: string;
   footer: string;
+  consentText: string;
+  consentYes: string;
+  consentNo: string;
 }
 
 export const PLATFORM_NAMES = ['Meta (Facebook + Instagram)', 'Google Ads', 'TikTok Ads', 'Snapchat Ads', 'X Ads'];
@@ -69,6 +72,9 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalTitle: 'See it on your own accounts',
     finalSub: 'Tell us how many clients and platforms you manage and we will walk you through it.',
     footer: 'AdPlatform. Platform-reported figures, not profit.',
+    consentText: 'We count anonymous visits, clicks and scroll depth on this page to improve it. No cookies for ads, no IP address, no personal data. Allow it?',
+    consentYes: 'Allow',
+    consentNo: 'No thanks',
   },
   ar: {
     dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', demo: 'اطلب عرضًا تجريبيًا',
@@ -110,5 +116,8 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalTitle: 'شوفه على حساباتك إنت',
     finalSub: 'قولنا بتدير كام عميل وكام منصة وهنوريك الشغل خطوة بخطوة.',
     footer: 'AdPlatform. أرقام منقولة من المنصات، مش أرباح.',
+    consentText: 'بنعدّ الزيارات والضغطات وعمق التمرير في الصفحة دي من غير ما نعرف مين انت، عشان نحسّنها. من غير كوكيز إعلانات ولا عنوان IP ولا بيانات شخصية. تسمح؟',
+    consentYes: 'موافق',
+    consentNo: 'لا شكرًا',
   },
 };

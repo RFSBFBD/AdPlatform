@@ -1,6 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { SiteTrackerService, TrackTarget } from './site-tracker.service';
 import { COPY, DEMO_CONTACT_URL, Lang, PLATFORM_NAMES } from './landing.content';
 
 /** Public marketing page for agencies. No prices until the business model is chosen. */
@@ -14,15 +15,15 @@ import { COPY, DEMO_CONTACT_URL, Lang, PLATFORM_NAMES } from './landing.content'
         <strong class="brand">AdPlatform</strong>
         <span class="spacer"></span>
         <button type="button" class="link" (click)="toggle()">{{ t().switchTo }}</button>
-        <a routerLink="/login" class="btn ghost">{{ t().signIn }}</a>
+        <a routerLink="/login" class="btn ghost" (click)="track('signin_nav')">{{ t().signIn }}</a>
       </header>
 
       <section class="hero">
         <h1>{{ t().heroTitle }}</h1>
         <p>{{ t().heroSub }}</p>
         <div class="cta">
-          @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener">{{ t().demo }}</a> }
-          <a routerLink="/login" class="btn" [class.primary]="!demoUrl">{{ t().signIn }}</a>
+          @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" (click)="track('demo_hero')">{{ t().demo }}</a> }
+          <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_hero')">{{ t().signIn }}</a>
         </div>
         <div class="platforms" aria-label="{{ t().platformsLabel }}">
           <span class="plabel">{{ t().platformsLabel }}</span>
@@ -69,12 +70,22 @@ import { COPY, DEMO_CONTACT_URL, Lang, PLATFORM_NAMES } from './landing.content'
         <h2>{{ t().finalTitle }}</h2>
         <p>{{ t().finalSub }}</p>
         <div class="cta">
-          @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener">{{ t().demo }}</a> }
-          <a routerLink="/login" class="btn" [class.primary]="!demoUrl">{{ t().signIn }}</a>
+          @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" (click)="track('demo_final')">{{ t().demo }}</a> }
+          <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_final')">{{ t().signIn }}</a>
         </div>
       </section>
 
       <footer>{{ t().footer }}</footer>
+
+      @if (askConsent()) {
+        <div class="consent" role="dialog" aria-live="polite">
+          <p>{{ t().consentText }}</p>
+          <div class="cta">
+            <button type="button" class="btn primary" (click)="answer(true)">{{ t().consentYes }}</button>
+            <button type="button" class="btn" (click)="answer(false)">{{ t().consentNo }}</button>
+          </div>
+        </div>
+      }
     </div>
   `,
   styles: [`
@@ -110,14 +121,39 @@ import { COPY, DEMO_CONTACT_URL, Lang, PLATFORM_NAMES } from './landing.content'
     .final { text-align: center; }
     .final .cta { justify-content: center; }
     .final p { color: #475467; }
+    .consent { position: fixed; inset-inline: 16px; bottom: 16px; max-width: 560px; margin-inline: auto; background: #101828; color: #fff; padding: 14px 16px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+    .consent p { margin: 0 0 10px; font-size: 14px; }
+    .consent .btn.primary { background: #fff; color: #101828; border-color: #fff; }
+    .consent .btn:not(.primary) { background: transparent; color: #fff; border-color: #98a2b3; }
     footer { text-align: center; color: #667085; font-size: 13px; padding-top: 24px; }
   `]
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit {
+  private readonly tracker = inject(SiteTrackerService);
+  readonly askConsent = signal(false);
+
   readonly lang = signal<Lang>('en');
   readonly t = computed(() => COPY[this.lang()]);
   readonly platforms = PLATFORM_NAMES;
   readonly demoUrl = DEMO_CONTACT_URL;
 
-  toggle(): void { this.lang.update((l) => (l === 'en' ? 'ar' : 'en')); }
+  ngOnInit(): void {
+    this.askConsent.set(this.tracker.consent() === null);
+    this.tracker.setLang(this.lang());
+    this.tracker.start();
+  }
+
+  toggle(): void {
+    this.lang.update((l) => (l === 'en' ? 'ar' : 'en'));
+    this.tracker.setLang(this.lang());
+    this.tracker.click('lang_toggle');
+  }
+
+  track(target: TrackTarget): void { this.tracker.click(target); }
+
+  answer(yes: boolean): void {
+    this.tracker.setConsent(yes ? 'yes' : 'no');
+    this.askConsent.set(false);
+    if (yes) this.tracker.start();
+  }
 }
