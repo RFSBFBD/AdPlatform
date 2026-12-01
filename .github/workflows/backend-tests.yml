@@ -17,6 +17,7 @@ jobs:
         options: --health-cmd "pg_isready -U ad_user" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DB_HOST: 127.0.0.1
+      ADMIN_BOOTSTRAP_EMAIL: admin@adplatform.local
       CACHE_STORE: array
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
