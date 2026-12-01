@@ -12,6 +12,7 @@ export interface UserProfile {
   status: string;
   roles: string[];
   permissions: string[];
+  is_platform_admin?: boolean;
 }
 
 export interface LoginResponse {
@@ -106,6 +107,11 @@ export class AuthService {
   hasRole(role: string): boolean {
     const user = this.currentUser();
     return user ? user.roles.includes(role) : false;
+  }
+
+  /** True only for the SaaS operator; the server enforces it again on every admin call. */
+  isPlatformAdmin(): boolean {
+    return !!this.currentUser()?.is_platform_admin;
   }
 
   hasPermission(permission: string): boolean {

@@ -39,3 +39,15 @@ export const permissionGuard = (permission: string): CanActivateFn => {
     return false;
   };
 };
+
+export const platformAdminGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (authService.isPlatformAdmin()) {
+    return true;
+  }
+
+  router.navigate(['/dashboard']);
+  return false;
+};
