@@ -82,8 +82,8 @@ class SiteTrackingTest extends TestCase
     {
         config(['platform.tracking_retention_days' => 365]);
         DB::table('site_events')->insert([
-            ['visitor_id' => 'visitor-old01', 'event' => 'page_view', 'page' => 'welcome', 'created_at' => now()->subDays(400)],
-            ['visitor_id' => 'visitor-new01', 'event' => 'page_view', 'page' => 'welcome', 'created_at' => now()->subDays(10)],
+            ['visitor_id' => 'visitor-old01', 'event' => 'page_view', 'page' => 'welcome', 'depth' => null, 'created_at' => now()->subDays(400)],
+            ['visitor_id' => 'visitor-new01', 'event' => 'page_view', 'page' => 'welcome', 'depth' => null, 'created_at' => now()->subDays(10)],
             ['visitor_id' => 'visitor-new01', 'event' => 'scroll', 'page' => 'welcome', 'depth' => 25, 'created_at' => now()],
         ]);
         $this->assertSame(1, \App\Http\Controllers\Api\V1\SiteTrackingController::prune());
