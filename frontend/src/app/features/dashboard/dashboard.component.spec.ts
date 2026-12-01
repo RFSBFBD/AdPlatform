@@ -31,8 +31,8 @@ describe('dashboard outcome estimands',()=>{
   c.fetchOverview();http.expectOne(r=>r.url.includes('/overview')).flush({summary:{spend:1},platforms:[],timeline:[],excluded_providers:[{provider:'snapchat',reason:'Snapchat excluded note'}]});
   expect(c.loadError()).toBeNull();expect(c.excludedNote()).toBe('Snapchat excluded note');http.verify();
  });
- it('offers all 11 providers in the platform filter',()=>{
-  const f=setup();expect(f.componentInstance.platformOptions.length).toBeGreaterThanOrEqual(11);
+ it('offers only Meta, Google, TikTok and Snapchat in the platform filter',()=>{
+  const f=setup();expect(f.componentInstance.platformOptions.map((o:any)=>o.id)).toEqual(['meta','google','tiktok','snapchat']);
  });
 
  it('shows last successful sync per connected account and never a delay verdict',()=>{

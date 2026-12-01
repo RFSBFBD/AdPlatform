@@ -976,10 +976,8 @@ export class DashboardFeatureComponent implements OnInit {
   }
 
   readonly platformOptions: ReadonlyArray<{ id: string; label: string }> = [
-    { id: 'meta', label: 'Meta' }, { id: 'google', label: 'Google' }, { id: 'tiktok', label: 'TikTok' },
-    { id: 'snapchat', label: 'Snapchat' }, { id: 'taboola', label: 'Taboola' }, { id: 'pinterest', label: 'Pinterest' },
-    { id: 'reddit', label: 'Reddit' }, { id: 'spotify', label: 'Spotify' }, { id: 'linkedin', label: 'LinkedIn' },
-    { id: 'microsoft', label: 'Microsoft' }, { id: 'amazon', label: 'Amazon' },
+    { id: 'meta', label: 'Meta (Facebook + Instagram)' }, { id: 'google', label: 'Google' }, { id: 'tiktok', label: 'TikTok' },
+    { id: 'snapchat', label: 'Snapchat' },
   ];
 
   setPlatform(platform: string): void {

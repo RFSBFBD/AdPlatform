@@ -23,7 +23,7 @@ import { CoverageResponse, PROVIDER_LABEL, STATUS_LABEL, formatRecordedTotals, s
           <p class="cov-msg">No platform is connected yet. Connect an account above, then pull reports.</p>
         }
         <div class="cov-grid">
-          @for (p of d.platforms; track p.provider) {
+          @for (p of visible(d.platforms); track p.provider) {
             <div class="cov-card" [attr.data-status]="p.status">
               <div class="cov-card-head">
                 <strong>{{ label(p.provider) }}</strong>
@@ -69,11 +69,12 @@ export class DataCoverageComponent implements OnInit {
   readonly state = signal<'loading' | 'error' | 'loaded'>('loading');
   readonly data = signal<CoverageResponse | null>(null);
 
+  visible = (ps: any[]) => (ps ?? []).filter((p) => ['meta','google','tiktok','snapchat','x'].includes(p.provider));
   label = (p: any) => PROVIDER_LABEL[p as keyof typeof PROVIDER_LABEL] || String(p);
   status = (s: any) => STATUS_LABEL[s as keyof typeof STATUS_LABEL];
   totals = (p: any) => formatRecordedTotals(p);
   sync = syncLine;
-  allEmpty = () => (this.data()?.platforms ?? []).every((p) => p.status === 'not_connected');
+  allEmpty = () => this.visible(this.data()?.platforms ?? []).every((p) => p.status === 'not_connected');
 
   ngOnInit(): void { this.load(); }
 

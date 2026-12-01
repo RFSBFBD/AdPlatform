@@ -41,7 +41,7 @@ export interface CampaignListItem {
       <div class="page-header">
         <div>
           <h2 class="title">Campaigns</h2>
-          <p class="subtitle">Advertising campaigns across the 11 platforms the filter supports. X, Apple, Outbrain and Walmart are not available here.</p>
+          <p class="subtitle">Advertising campaigns across Meta (Facebook and Instagram), Google, TikTok and Snapchat. X is available under Integrations only.</p>
         </div>
       </div>
 
@@ -66,13 +66,6 @@ export interface CampaignListItem {
             <option value="google">Google Ads</option>
             <option value="tiktok">TikTok Ads</option>
             <option value="snapchat">Snapchat Ads</option>
-            <option value="taboola">Taboola</option>
-            <option value="pinterest">Pinterest Ads</option>
-            <option value="reddit">Reddit Ads</option>
-            <option value="spotify">Spotify Ads</option>
-            <option value="linkedin">LinkedIn Ads</option>
-            <option value="microsoft">Microsoft Ads</option>
-            <option value="amazon">Amazon Ads</option>
           </select>
 
           <!-- Status Filter -->

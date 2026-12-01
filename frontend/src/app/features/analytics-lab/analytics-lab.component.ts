@@ -151,7 +151,7 @@ import { forkJoin } from 'rxjs';
 })
 export class AnalyticsLabComponent {
   private readonly http=inject(HttpClient);
-  readonly providers=['meta','google','tiktok','snapchat','taboola','pinterest','reddit','spotify','linkedin','microsoft','amazon'];
+  readonly providers=['meta','google','tiktok','snapchat'];
   readonly metrics=['spend','impressions','clicks','conversions','conversion_value'];
   readonly anomalyMethods=['iqr','robust_z','ewma'];
   readonly provider=signal('meta');readonly metric=signal('conversion_value');readonly result=signal<any>(null);readonly loading=signal(false);readonly error=signal('');
