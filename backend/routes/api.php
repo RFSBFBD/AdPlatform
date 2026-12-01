@@ -46,6 +46,9 @@ Route::prefix('v1')->group(function () {
         ], $isHealthy ? 200 : 503);
     });
 
+    // Read-only client portal (public, token link, rate limited)
+    Route::get('/portal/{token}', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'show'])->middleware('throttle:60,1');
+
     // 2. Authentication Endpoints (Public)
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -58,6 +61,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/clients', [\App\Http\Controllers\Api\V1\ClientController::class, 'store'])->middleware('permission:manage-accounts');
         Route::put('/clients/{id}', [\App\Http\Controllers\Api\V1\ClientController::class, 'update'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::delete('/clients/{id}', [\App\Http\Controllers\Api\V1\ClientController::class, 'destroy'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::post('/clients/{id}/portal-link', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'create'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/clients/{id}/portal-link', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'revoke'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
 
         // Current user

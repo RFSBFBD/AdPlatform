@@ -38,7 +38,7 @@ class AnalyticsController extends Controller
         ]);
     }
 
-    private function coverageFor(int $userId, string $start, string $end): array
+    public function coverageFor(int $userId, string $start, string $end): array
     {
         $accounts = ConnectedAdAccount::where('user_id', $userId)->get();
         $provenance=(new \App\Services\Advertising\SyncProvenance)->forAccounts($accounts);
