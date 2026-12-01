@@ -17,6 +17,9 @@ jobs:
         options: --health-cmd "pg_isready -U ad_user" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DB_HOST: 127.0.0.1
+      DB_PASSWORD: ad_password_secret_local
+      DB_USERNAME: ad_user
+      DB_DATABASE: advertising_platform
       APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     defaults:
       run:
