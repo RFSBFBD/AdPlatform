@@ -10,7 +10,7 @@ export interface LandingCopy {
   switchTo: string; signIn: string; demo: string; seeHow: string;
   navStory: string; navPlans: string; navFeatures: string;
   eyebrow: string; heroTitle: string; heroTag: string; heroSub: string;
-  filmAlt: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; brandNote: string; sampleNote: string; chartTitle: string;
+  filmAlt: string; filmSrc: string; filmPoster: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; sampleNote: string; chartTitle: string;
   storyTitle: string; storyLead: string; chapters: Chapter[];
   stepsTitle: string; steps: Item[];
   featuresTitle: string; featuresSub: string; features: Feature[];
@@ -18,7 +18,7 @@ export interface LandingCopy {
   engineTitle: string; engineText: string; engineBullets: string[];
   badges: { actual: string; expected: string; scenario: string };
   trustTitle: string; trust: (Item & { icon: string })[];
-  plansTitle: string; plansLead: string; draftNote: string;
+  plansTitle: string; plansLead: string;
   monthly: string; yearly: string; perMonth: string; perYear: string; yearlyHint: string;
   perWorkspace: string; from: string; custom: string; soonLabel: string; extraWs: string;
   usageTitle: string; usage: string; plans: PlanText[];
@@ -65,7 +65,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     heroTitle: 'ابنِ قرارك على أرقام ثابتة.',
     heroTag: 'الأرقام تقترح. وأنت تقرّر.',
     heroSub: 'قرارات يجمع بيانات حملات عملائك من منصات الإعلانات في مكان واحد، ويُظهر مصدر كل رقم، والمُحسِّن يحسب التوزيع المقترح للميزانية. لا يتغير شيء في حملاتك دون موافقتك.',
-    filmAlt: 'فيديو توضيحي بأرقام تجريبية: من أرقام متفرقة في كل منصة إلى لوحة واحدة تقترح وأنت توافق', platformsLabel: 'يتصل بـ', readyLabel: 'جاهز للربط', soonRowLabel: 'قريبًا', brandNote: 'أسماء المنصات لأصحابها، وذكرها لا يعني شراكة أو اعتمادًا منها.', sampleNote: 'رسم توضيحي بأرقام تجريبية', chartTitle: 'الإنفاق حسب المنصة (تجريبي)',
+    filmAlt: 'فيديو توضيحي بأرقام تجريبية: من أرقام متفرقة في كل منصة إلى لوحة واحدة تقترح وأنت توافق', filmSrc: '/media/qarrarat-hero.mp4', filmPoster: '/media/qarrarat-hero-poster.jpg', platformsLabel: 'يتصل بـ', readyLabel: 'جاهز للربط', soonRowLabel: 'قريبًا', sampleNote: 'رسم توضيحي بأرقام تجريبية', chartTitle: 'الإنفاق حسب المنصة (تجريبي)',
     storyTitle: 'حكاية الاسم',
     storyLead: 'اخترنا لمنتجنا اسمًا واحدًا لأنه يلخّص عمل الوكالة كله: قرارات.',
     chapters: [
@@ -117,7 +117,6 @@ export const COPY: Record<Lang, LandingCopy> = {
     ],
     plansTitle: 'الخطط',
     plansLead: 'تتدرج الخطط بعدد العملاء الذين تديرهم. اختر الخطة التي تناسب حجم وكالتك اليوم، وانتقل لما بعدها عندما تكبر.',
-    draftNote: 'أسعار مبدئية قيد الاعتماد. قد تتغير قبل الإطلاق.',
     monthly: 'شهريًا', yearly: 'سنويًا', perMonth: 'في الشهر', perYear: 'في السنة', yearlyHint: 'ادفع 10 أشهر واحصل على 12',
     perWorkspace: 'تقريبًا لكل مساحة عميل في الشهر', from: 'ابتداءً من', custom: 'سعر مخصص، عقد سنوي', soonLabel: 'قريبًا',
     extraWs: 'مساحة عميل إضافية',
@@ -143,7 +142,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     heroTitle: 'Build your decision on solid numbers.',
     heroTag: 'Numbers suggest. You decide.',
     heroSub: 'Qarrarat brings your clients\' campaign data from the ad platforms into one place, shows where each number came from, and has an optimizer compute the suggested budget split. Nothing changes in your campaigns without your approval.',
-    filmAlt: 'Illustrative film with sample numbers: from scattered numbers on every platform to one dashboard that suggests while you approve', platformsLabel: 'Connects to', readyLabel: 'Ready to connect', soonRowLabel: 'Coming soon', brandNote: 'Platform names belong to their owners. Naming them does not imply partnership or endorsement.', sampleNote: 'Illustrative chart with sample numbers', chartTitle: 'Spend by platform (sample)',
+    filmAlt: 'Illustrative film with sample numbers: from scattered numbers on every platform to one dashboard that suggests while you approve', filmSrc: '/media/qarrarat-hero-en.mp4', filmPoster: '/media/qarrarat-hero-en-poster.jpg', platformsLabel: 'Connects to', readyLabel: 'Ready to connect', soonRowLabel: 'Coming soon', sampleNote: 'Illustrative chart with sample numbers', chartTitle: 'Spend by platform (sample)',
     storyTitle: 'The story of the name',
     storyLead: 'We gave the product one name because it sums up an agency\'s whole job: decisions. In Arabic, قرارات.',
     chapters: [
@@ -195,7 +194,6 @@ export const COPY: Record<Lang, LandingCopy> = {
     ],
     plansTitle: 'Plans',
     plansLead: 'Plans step up with the number of clients you manage. Pick the one that fits your agency today and move up when you grow.',
-    draftNote: 'Draft prices, pending approval. They may change before launch.',
     monthly: 'Monthly', yearly: 'Yearly', perMonth: 'per month', perYear: 'per year', yearlyHint: 'Pay 10 months, get 12',
     perWorkspace: 'about per client workspace per month', from: 'From', custom: 'Custom price, annual contract', soonLabel: 'Soon',
     extraWs: 'extra client workspace',

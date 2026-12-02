@@ -354,7 +354,7 @@ export class RouteProgressBarComponent implements OnInit, OnDestroy {
   readonly isActive = signal<boolean>(false);
   readonly isFadingOut = signal<boolean>(false);
   readonly progress = signal<number>(0);
-  readonly destinationTitle = signal<string>('AdPlatform Intelligence');
+  readonly destinationTitle = signal<string>('Qarrarat');
   readonly statusMessage = signal<string>('Transitioning workspace...');
 
   ngOnInit(): void {

@@ -7,7 +7,9 @@ type Lang = 'en' | 'ar';
 const TEXT = {
   en: {
     dir: 'ltr', switchTo: 'العربية', back: 'Back to the site', title: 'Privacy notice',
-    intro: 'This notice covers the AdPlatform public page (/welcome). Signing in to the product is covered by your agreement with AdPlatform.',
+    intro: 'This notice covers the Qarrarat public page (/welcome). Signing in to the product is covered by your agreement with Qarrarat.',
+    brandTitle: 'Platform names',
+    brand: 'Names and logos of Meta, Google, TikTok, Snapchat, X, Pinterest, LinkedIn, Microsoft and Amazon belong to their owners. Naming them on this site does not mean any partnership with Qarrarat or endorsement of it.',
     offTitle: 'Statistics are switched off',
     offText: 'Right now this site does not count visits, clicks or scrolling, and no tracking ID is stored in your browser.',
     onTitle: 'What we count, only if you allow it',
@@ -15,7 +17,7 @@ const TEXT = {
       'Page views, how far you scroll (25, 50, 75, 100 percent) and which buttons you click (sign in, request a demo, language).',
       'A random ID saved in your browser (local storage) so we can tell visits from the same browser apart. This ID is pseudonymous: it is not your name, but it can single out one browser.',
       'We do not store your name, email, IP address, browser details or anything you type in these statistics. Our hosting provider may keep its normal server logs, which we do not use for this.',
-      'Nothing is sent before you press Allow. No advertising cookies. No sharing with other companies: the data stays in AdPlatform\'s own database.'
+      'Nothing is sent before you press Allow. No advertising cookies. No sharing with other companies: the data stays in Qarrarat\'s own database.'
     ],
     keepTitle: 'How long we keep it',
     keep: (d: number) => `Events are deleted automatically after ${d} days.`,
@@ -27,7 +29,9 @@ const TEXT = {
   },
   ar: {
     dir: 'rtl', switchTo: 'English', back: 'رجوع للموقع', title: 'إشعار الخصوصية',
-    intro: 'الإشعار ده بيخص الصفحة العامة لـ AdPlatform (/welcome). استخدام المنتج بعد تسجيل الدخول له اتفاقه الخاص مع AdPlatform.',
+    intro: 'الإشعار ده بيخص الصفحة العامة لـ قرارات (/welcome). استخدام المنتج بعد تسجيل الدخول له اتفاقه الخاص مع قرارات.',
+    brandTitle: 'أسماء المنصات',
+    brand: 'أسماء وشعارات Meta وGoogle وTikTok وSnapchat وX وPinterest وLinkedIn وMicrosoft وAmazon ملك لأصحابها. ذكرها في الموقع لا يعني شراكة مع قرارات أو اعتمادًا منها.',
     offTitle: 'الإحصائيات مقفولة',
     offText: 'دلوقتي الموقع مش بيعدّ الزيارات ولا الضغطات ولا التمرير، ومفيش رقم تتبع متخزن في متصفحك.',
     onTitle: 'اللي بنعدّه، لو سمحت بس',
@@ -35,7 +39,7 @@ const TEXT = {
       'مشاهدات الصفحة، وقد إيه نزلت في الصفحة (25 و50 و75 و100 في المية)، وأنهي أزرار ضغطت عليها (تسجيل الدخول، طلب عرض، اللغة).',
       'رقم عشوائي محفوظ في متصفحك (local storage) عشان نفرق بين زيارات نفس المتصفح. الرقم ده pseudonymous: مش اسمك، بس ممكن يميّز متصفح واحد.',
       'مش بنخزّن اسمك ولا إيميلك ولا عنوان IP ولا بيانات المتصفح ولا أي حاجة بتكتبها في الإحصائيات دي. مزوّد الاستضافة ممكن يحتفظ بسجلات السيرفر العادية، ومش بنستخدمها في ده.',
-      'مفيش حاجة بتتبعت قبل ما تدوس موافق. مفيش كوكيز إعلانات. ومفيش مشاركة مع شركات تانية: البيانات بتفضل في قاعدة بيانات AdPlatform.'
+      'مفيش حاجة بتتبعت قبل ما تدوس موافق. مفيش كوكيز إعلانات. ومفيش مشاركة مع شركات تانية: البيانات بتفضل في قاعدة بيانات قرارات.'
     ],
     keepTitle: 'بنحتفظ بيها قد إيه',
     keep: (d: number) => `الأحداث بتتمسح تلقائيًا بعد ${d} يوم.`,
@@ -60,6 +64,8 @@ const TEXT = {
       </div>
       <h1>{{ t().title }}</h1>
       <p>{{ t().intro }}</p>
+      <h2>{{ t().brandTitle }}</h2>
+      <p>{{ t().brand }}</p>
 
       @if (!enabled()) {
         <h2>{{ t().offTitle }}</h2>

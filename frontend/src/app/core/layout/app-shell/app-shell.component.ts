@@ -42,8 +42,8 @@ interface NavItem {
         <div class="sidebar-brand">
           <app-brand-logo [size]="34"></app-brand-logo>
           <div class="brand-info">
-            <span class="brand-title">AdPlatform</span>
-            <span class="brand-badge">SaaS Intelligence</span>
+            <span class="brand-title">قرارات</span>
+            <span class="brand-badge">Qarrarat</span>
           </div>
         </div>
 
@@ -424,7 +424,7 @@ export class AppShellComponent implements OnInit {
   getPageTitle(): string {
     const url = this.router.url;
     const current = this.navItems.find(i => url.startsWith(i.route));
-    return current ? current.label : 'AdPlatform Intelligence';
+    return current ? current.label : 'Qarrarat';
   }
 
   getUserInitials(): string {

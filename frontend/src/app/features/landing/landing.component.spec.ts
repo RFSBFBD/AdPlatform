@@ -31,7 +31,7 @@ describe('LandingComponent', () => {
     expect((g.nativeElement.querySelector('h1') as HTMLElement).getAttribute('aria-label')).toBe(COPY.en.heroTitle);
   });
 
-  it('keeps prices out of the copy (they live only in PLANS) and shows the draft note', () => {
+  it('keeps prices out of the copy (they live only in PLANS)', () => {
     const all = JSON.stringify(COPY);
     expect(all).not.toMatch(/\$|USD|SAR|AED|دولار|ريال|\/mo/i);
   });
@@ -60,11 +60,10 @@ describe('LandingComponent', () => {
     expect(a.textContent).toContain(COPY.ar.demo);
   });
 
-  it('shows every plan with its draft prices, and switches to yearly (10 months)', () => {
+  it('shows every plan with its prices, and switches to yearly (10 months)', () => {
     const f = setup();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelectorAll('.plan').length).toBe(PLANS.length);
-    expect(el.querySelector('.draft')?.textContent).toContain(COPY.ar.draftNote);
     expect(el.querySelector('.plan .price b')?.textContent).toContain('900');
     f.componentInstance.yearly.set(true);
     f.detectChanges();

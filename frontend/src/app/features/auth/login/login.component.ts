@@ -16,7 +16,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
       <div class="login-card">
         <div class="login-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">Sign in to AdPlatform</h2>
+          <h2 class="title">Sign in to Qarrarat</h2>
           <p class="subtitle">Unified cross-channel advertising analytics and AI intelligence.</p>
         </div>
 

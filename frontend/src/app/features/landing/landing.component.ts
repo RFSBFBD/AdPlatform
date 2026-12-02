@@ -21,9 +21,9 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <header class="nav">
         <a class="brand" routerLink="/" aria-label="قرارات Qarrarat">
           <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
-          <svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>
+          @if (lang() === 'ar') {<svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="wm wm-latin" aria-hidden="true">Qarrarat</span>}
         </a>
-        <nav class="links"><a href="#story">{{ t().navStory }}</a><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>
+        <nav class="links"><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>
         <span class="spacer"></span>
         <button type="button" class="lang" (click)="toggle()">{{ t().switchTo }}</button>
         <a routerLink="/login" class="btn ghost" (click)="track('signin_nav')">{{ t().signIn }}</a>
@@ -32,7 +32,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <main>
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <video class="film" muted loop playsinline autoplay preload="auto" poster="/media/qarrarat-hero-poster.jpg" data-src="/media/qarrarat-hero.mp4" width="1280" height="720"></video>
+          <video class="film" muted loop playsinline autoplay preload="auto" [attr.poster]="t().filmPoster" [attr.data-src]="t().filmSrc" [attr.aria-label]="t().filmAlt" width="1280" height="720"></video>
           <div class="hero-shade"></div>
         </div>
         <div class="hero-text">
@@ -43,26 +43,27 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
           <div class="cta rv">
             @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" target="_blank" (click)="track('demo_hero')">{{ t().demo }}</a> }
             <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_hero')">{{ t().signIn }}</a>
-            <a href="#story" class="btn ghost">{{ t().seeHow }}</a>
           </div>
           <p class="note hero-note rv">{{ t().sampleNote }}</p>
         </div>
       </section>
 
       <section class="chips" aria-label="{{ t().platformsLabel }}">
-        @for (grp of strip(); track grp.label) {
-          <div class="prow"><span class="plabel">{{ grp.label }}</span>
-            @for (p of grp.items; track p.n) { <span class="chip" [class.soon]="p.s === 'soon'"><i aria-hidden="true">{{ p.n.charAt(0) }}</i>{{ p.n }}@if (note(p)) { <small>{{ note(p) }}</small> }</span> }
-          </div>
-        }
-        <p class="bnote">{{ t().brandNote }}</p>
+        <div class="plogos">
+          @for (p of stripItems; track p.n) {
+            <span class="plogo" [class.soon]="p.s === 'soon'">
+              <small class="pmark" [class.ok]="p.s === 'ready'" [class.part]="p.s === 'partial'">{{ p.s === 'soon' ? t().soonRowLabel : p.s === 'partial' ? note(p) : t().readyLabel }}</small>
+              <span class="lg" [innerHTML]="plogo(p.n)" [attr.aria-label]="p.n" role="img"></span>
+            </span>
+          }
+        </div>
       </section>
 
       <section class="story" id="story">
         <div class="story-head"><h2 class="rv">{{ t().storyTitle }}</h2><p class="lead rv">{{ t().storyLead }}</p></div>
         <div class="story-grid">
           <div class="vis" [attr.data-ch]="chapter()" aria-hidden="true">
-            <svg class="big" [attr.viewBox]="wmBox">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>
+            @if (lang() === 'ar') {<svg class="big" [attr.viewBox]="wmBox">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="big wm-latin" aria-hidden="true">Qarrarat</span>}
             <div class="vis-cap">{{ chapter() }} / {{ t().chapters.length }}</div>
           </div>
           <div class="chap-list">
@@ -134,7 +135,6 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <section class="block plans" id="plans">
         <h2 class="rv">{{ t().plansTitle }}</h2>
         <p class="lead rv">{{ t().plansLead }}</p>
-        <p class="draft rv">{{ t().draftNote }}</p>
         <div class="toggle rv" role="group">
           <button type="button" [class.on]="!yearly()" (click)="yearly.set(false)">{{ t().monthly }}</button>
           <button type="button" [class.on]="yearly()" (click)="yearly.set(true)">{{ t().yearly }}</button>
@@ -218,10 +218,26 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     io.observe(v);
   }
   readonly platforms = PLATFORM_NAMES;
-  readonly strip = computed(() => [
-    { label: this.t().readyLabel, items: PLATFORM_STRIP.filter((p) => p.s !== 'soon') },
-    { label: this.t().soonRowLabel, items: PLATFORM_STRIP.filter((p) => p.s === 'soon') },
-  ]);
+  readonly stripItems = PLATFORM_STRIP;
+  /** Static, trusted brand-mark SVG strings; bypassed like icon(). */
+  readonly plogo = (n: string): SafeHtml => {
+    let svg: string;
+    switch (n) {
+      case 'Meta': svg = '<svg viewBox="0 0 40 24"><circle cx="11" cy="12" r="7" fill="none" stroke="#0866FF" stroke-width="3.2"/><circle cx="29" cy="12" r="7" fill="none" stroke="#0866FF" stroke-width="3.2"/></svg>'; break;
+      case 'Google Ads': svg = '<svg viewBox="0 0 24 24"><path d="M5 19.5L11.5 8" stroke="#FBBC04" stroke-width="4" stroke-linecap="round"/><path d="M18 19.5L11.5 8" stroke="#4285F4" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="17.5" r="3.4" fill="#34A853"/></svg>'; break;
+      case 'TikTok Ads': svg = '<svg viewBox="0 0 24 24"><path d="M15.5 4.5v9a3.8 3.8 0 1 1-2.9-3.7" fill="none" stroke="#FE2C55" stroke-width="2.4" stroke-linecap="round"/><path d="M13.6 3v9a3.8 3.8 0 1 1-2.9-3.7" fill="none" stroke="#25F4EE" stroke-width="2.4" stroke-linecap="round"/></svg>'; break;
+      case 'Snapchat': svg = '<svg viewBox="0 0 24 24"><path d="M12 3c3.3 0 5.5 2.4 5.5 5.7v2c.9.2 1.6.7 1.6 1.3 0 .8-1.2 1.2-2.1 1.5.3 1 .9 1.9 2 2.3-1.6.7-2.8.7-3.5 1.3-.6.5-1.8 1.3-3.5 1.3s-2.9-.8-3.5-1.3c-.7-.6-1.9-.6-3.5-1.3 1.1-.4 1.7-1.3 2-2.3-.9-.3-2.1-.7-2.1-1.5 0-.6.7-1.1 1.6-1.3v-2C6.5 5.4 8.7 3 12 3z" fill="#FFFC00" stroke="#111" stroke-width="1"/></svg>'; break;
+      case 'X Ads': svg = '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#000"/><path d="M6.8 6.2l10.4 11.6M17.2 6.2L6.8 17.8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>'; break;
+      case 'Pinterest': svg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#E60023"/><path d="M9.5 20.5l2-8.5M12 6.5c-2.9 0-4.7 2-4.7 4.1 0 1.2.5 2.2 1.5 2.6.2.1.4 0 .4-.2l.3-1c.1-.3 0-.5-.1-.7-.3-.3-.5-.9-.5-1.4 0-1.8 1.3-3.1 3.2-3.1 1.7 0 2.9 1 2.9 2.6 0 1.9-.9 3.6-2.3 3.6-.8 0-1.4-.6-1.2-1.4.2-.9.7-1.8.7-2.4 0-.6-.3-1-.9-1-.7 0-1.3.7-1.3 1.8 0 .6.2 1 .2 1.1l-.8 3.4c-.2 1-.1 2.4-.1 2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; break;
+      case 'LinkedIn': svg = '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#0A66C2"/><circle cx="7.6" cy="7.7" r="1.5" fill="#fff"/><rect x="6.2" y="10.2" width="2.8" height="7.4" fill="#fff"/><path d="M11.4 17.6v-7.4h2.8v1.1c.4-.7 1.2-1.3 2.5-1.3 1.9 0 3.1 1.1 3.1 3.6v4h-2.8v-3.7c0-1-.3-1.8-1.3-1.8-1.1 0-1.5.8-1.5 1.8v3.7z" fill="#fff"/></svg>'; break;
+      case 'Microsoft Ads': svg = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8.5" height="8.5" fill="#F25022"/><rect x="12.5" y="3" width="8.5" height="8.5" fill="#7FBA00"/><rect x="3" y="12.5" width="8.5" height="8.5" fill="#00A4EF"/><rect x="12.5" y="12.5" width="8.5" height="8.5" fill="#FFB900"/></svg>'; break;
+      case 'Amazon Ads': svg = '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#232F3E"/><path d="M5.5 13.5c2.4 2.6 10.6 2.6 13-1" fill="none" stroke="#FF9900" stroke-width="2.2" stroke-linecap="round"/><path d="M16.6 11.4l2.1 1.1-1.1 2.1" fill="none" stroke="#FF9900" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; break;
+      default: svg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#c9a227" stroke-width="3"/></svg>';
+    }
+    let v = this.plogoCache.get(n);
+    if (!v) { v = this.san.bypassSecurityTrustHtml(svg); this.plogoCache.set(n, v); }
+    return v;
+  };
   note(p: (typeof PLATFORM_STRIP)[number]): string | undefined { return this.lang() === 'ar' ? p.ar : p.en; }
   readonly demoUrl = DEMO_CONTACT_URL;
   readonly showPlans = SHOW_PLANS;
@@ -237,6 +253,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   }));
 
   private readonly cache = new Map<string, SafeHtml>();
+  private readonly plogoCache = new Map<string, SafeHtml>();
   private ctx: { revert(): void } | null = null;
 
   /** Static, trusted SVG strings from lp-icons.ts. */
