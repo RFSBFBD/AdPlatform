@@ -55,6 +55,11 @@ Route::prefix('v1')->group(function () {
     });
 
     // 3. Protected Authenticated Endpoints
+    // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
+    Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:60,1');
+    Route::get('/site-config', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'config']);
+    Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:30,1');
+
     Route::middleware(['auth:sanctum', 'active', 'client.workspace'])->group(function () {
         // Client workspaces (agency customers)
         Route::get('/clients', [\App\Http\Controllers\Api\V1\ClientController::class, 'index']);
@@ -75,6 +80,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [UserController::class, 'store']);
             Route::put('/{id}/role', [UserController::class, 'updateRole']);
             Route::delete('/{id}', [UserController::class, 'destroy']);
+        });
+
+        // Platform owner admin panel (SaaS operator only)
+        Route::middleware(['platform.admin'])->prefix('platform')->group(function () {
+            Route::get('/site-analytics', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'summary']);
+            Route::get('/overview', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'overview']);
+            Route::get('/agencies', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'agencies']);
+            Route::get('/agencies/{id}', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'show']);
+            Route::put('/agencies/{id}/subscription', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'updateSubscription']);
+            Route::post('/agencies/{id}/suspend', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'suspend']);
+            Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
         });
 
         // Developer API Settings Center (Restricted to manage-developers permission)

@@ -1,0 +1,88 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+export interface Subscription {
+  plan: string;
+  status: string;
+  trial_ends_at: string | null;
+  current_period_end: string | null;
+  notes: string | null;
+  max_ad_accounts: number | null;
+  over_limit: boolean;
+}
+
+export interface Agency {
+  id: number;
+  name: string;
+  email: string;
+  role: string | null;
+  account_status: string | null;
+  created_at: string | null;
+  ad_accounts: number;
+  subscription: Subscription | null;
+}
+
+export interface Overview {
+  agencies: number;
+  suspended: number;
+  by_subscription_status: Record<string, number>;
+  by_plan: Record<string, number>;
+  connected_ad_accounts: number;
+  plans: Record<string, { label: string; max_ad_accounts: number | null }>;
+  statuses: string[];
+  billing_connected: boolean;
+}
+
+export interface SiteAnalytics {
+  days: number;
+  visitors: number;
+  page_views: number;
+  funnel: { step: string; visitors: number }[];
+  scroll_reach: Record<string, number>;
+  clicks: Record<string, { clicks: number; visitors: number }>;
+  note: string;
+  tracking_enabled: boolean;
+  retention_days: number;
+}
+
+export interface SubscriptionUpdate {
+  plan: string;
+  status: string;
+  trial_ends_at?: string | null;
+  current_period_end?: string | null;
+  notes?: string | null;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AdminService {
+  private readonly http = inject(HttpClient);
+  private readonly base = '/api/v1/platform';
+
+  overview(): Observable<Overview> {
+    return this.http.get<{ data: Overview }>(`${this.base}/overview`).pipe(map((r) => r.data));
+  }
+
+  siteAnalytics(days = 30): Observable<SiteAnalytics> {
+    return this.http
+      .get<{ data: SiteAnalytics }>(`${this.base}/site-analytics`, { params: { days: String(days) } })
+      .pipe(map((r) => r.data));
+  }
+
+  agencies(q = '', status = ''): Observable<Agency[]> {
+    const params: Record<string, string> = { per_page: '100' };
+    if (q) params['q'] = q;
+    if (status) params['subscription_status'] = status;
+    return this.http.get<{ data: Agency[] }>(`${this.base}/agencies`, { params }).pipe(map((r) => r.data));
+  }
+
+  updateSubscription(id: number, body: SubscriptionUpdate): Observable<Agency> {
+    return this.http.put<{ data: Agency }>(`${this.base}/agencies/${id}/subscription`, body).pipe(map((r) => r.data));
+  }
+
+  setSuspended(id: number, suspended: boolean): Observable<Agency> {
+    return this.http
+      .post<{ data: Agency }>(`${this.base}/agencies/${id}/${suspended ? 'suspend' : 'activate'}`, {})
+      .pipe(map((r) => r.data));
+  }
+}

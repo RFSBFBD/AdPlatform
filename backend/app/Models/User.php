@@ -59,6 +59,18 @@ class User extends Authenticatable
         });
     }
 
+    public function subscription()
+    {
+        return $this->hasOne(AgencySubscription::class);
+    }
+
+    /** The SaaS operator: an Owner whose email is listed in config('platform.admin_emails'). */
+    public function isPlatformAdmin(): bool
+    {
+        return $this->hasRole('Owner')
+            && in_array(strtolower($this->email), array_map('strtolower', config('platform.admin_emails', [])), true);
+    }
+
     public function connectedAdAccounts()
     {
         return $this->hasMany(ConnectedAdAccount::class);

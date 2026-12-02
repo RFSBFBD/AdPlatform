@@ -1,11 +1,19 @@
 import { Routes } from '@angular/router';
 import { AppShellComponent } from './core/layout/app-shell/app-shell.component';
-import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { authGuard, guestGuard, platformAdminGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'portal/:token',
     loadComponent: () => import('./features/portal/portal.component').then(m => m.PortalComponent)
+  },
+  {
+    path: 'welcome',
+    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./features/landing/privacy.component').then(m => m.PrivacyComponent)
   },
   {
     path: 'login',
@@ -56,6 +64,11 @@ export const routes: Routes = [
         // inside the unified Integrations & Connected Accounts page.
         path: 'developer-settings',
         redirectTo: 'accounts'
+      },
+      {
+        path: 'admin',
+        canActivate: [platformAdminGuard],
+        loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
       },
       {
         path: 'team',

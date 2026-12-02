@@ -63,6 +63,13 @@ interface NavItem {
               }
             </a>
           }
+          @if (authService.isPlatformAdmin()) {
+            <div class="nav-section-title">OWNER</div>
+            <a routerLink="/admin" routerLinkActive="active" class="nav-link" (click)="closeMobileMenu()">
+              <app-icon name="team" [size]="18" class="nav-icon"></app-icon>
+              <span class="nav-label">Owner Admin</span>
+            </a>
+          }
         </nav>
 
         <div class="sidebar-footer">

@@ -13,3 +13,6 @@ Schedule::command('adplatform:sync-all --type=incremental')
     ->everyThreeHours()
     ->withoutOverlapping(60)
     ->runInBackground();
+
+// Landing analytics retention (events older than platform.tracking_retention_days are deleted)
+Schedule::command('site-events:prune')->daily();

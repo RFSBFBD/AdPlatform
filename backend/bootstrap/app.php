@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'client.workspace' => \App\Http\Middleware\ClientWorkspace::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'platform.admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
