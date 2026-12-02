@@ -121,6 +121,18 @@ export class AuthService {
     return user.permissions.includes(permission);
   }
 
+  /** Re-reads the profile (roles, permissions, platform-admin flag) so an older stored session picks up new fields. */
+  refreshProfile(): void {
+    if (!this.isAuthenticated() || this.isPreviewSession()) return;
+    this.http.get<{ success: boolean; data: UserProfile }>('/api/v1/auth/me').subscribe({
+      next: (res) => {
+        const token = this.token();
+        if (res?.success && res.data && token) this.setSession({ ...this.currentUser()!, ...res.data }, token);
+      },
+      error: () => undefined
+    });
+  }
+
   private setSession(user: UserProfile, token: string): void {
     this.currentUser.set(user);
     this.token.set(token);

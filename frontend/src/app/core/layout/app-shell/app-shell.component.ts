@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ThemeService } from '../../services/theme.service';
@@ -380,7 +380,11 @@ interface NavItem {
     }
   `]
 })
-export class AppShellComponent {
+export class AppShellComponent implements OnInit {
+  ngOnInit(): void {
+    this.authService.refreshProfile();
+  }
+
   readonly themeService = inject(ThemeService);
   readonly authService = inject(AuthService);
   readonly workspace = inject(ClientWorkspaceService);
