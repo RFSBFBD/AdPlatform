@@ -8,6 +8,7 @@ export interface Subscription {
   trial_ends_at: string | null;
   current_period_end: string | null;
   notes: string | null;
+  whatsapp: string | null;
   max_ad_accounts: number | null;
   over_limit: boolean;
 }

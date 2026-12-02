@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AgencySubscription;
 use App\Models\AuditLog;
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -55,12 +58,32 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if ($user->status === 'pending') {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'ACCOUNT_PENDING',
+                    'message' => 'Your account is pending activation. The platform owner will contact you on WhatsApp.',
+                ],
+            ], 403);
+        }
+
         if ($user->status !== 'active') {
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'ACCOUNT_SUSPENDED',
                     'message' => 'Your account is suspended or inactive.',
+                ],
+            ], 403);
+        }
+
+        if ($user->markSubscriptionExpiredIfPastDue()) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'SUBSCRIPTION_EXPIRED',
+                    'message' => 'Your subscription period has ended. Contact the platform owner on WhatsApp to renew.',
                 ],
             ], 403);
         }
@@ -92,6 +115,46 @@ class AuthController extends Controller
                 'token_type' => 'Bearer',
             ],
         ]);
+    }
+
+    /**
+     * Public self-signup: creates a PENDING agency account. No token is issued:
+     * the owner activates the account by hand after payment on WhatsApp.
+     */
+    public function register(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:190|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'whatsapp' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s\-]{6,30}$/'],
+            'plan' => ['required', 'string', Rule::in(['starter', 'agency', 'pro', 'enterprise'])],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => strtolower(trim($data['email'])),
+            'password' => Hash::make($data['password']),
+            'status' => 'pending',
+        ]);
+        $user->assignRole(Role::findOrCreate('Agency', 'web'));
+
+        AgencySubscription::create([
+            'user_id' => $user->id,
+            'plan' => $data['plan'],
+            'status' => 'pending',
+            'whatsapp' => $data['whatsapp'],
+        ]);
+
+        AuditLog::log('auth.register', $user->id, 'User', (string) $user->id, [
+            'email' => $user->email,
+            'plan' => $data['plan'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Registration received. The account stays pending until the owner activates it after payment on WhatsApp.',
+        ], 201);
     }
 
     /**

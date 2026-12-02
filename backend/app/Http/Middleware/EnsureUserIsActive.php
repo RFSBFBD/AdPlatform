@@ -26,6 +26,17 @@ class EnsureUserIsActive
             ], 403);
         }
 
+        // An active account whose paid period ended loses access right away.
+        if ($user && $user->markSubscriptionExpiredIfPastDue()) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'SUBSCRIPTION_EXPIRED',
+                    'message' => 'Your subscription period has ended. Contact the platform owner on WhatsApp to renew.',
+                ],
+            ], 403);
+        }
+
         return $next($request);
     }
 }

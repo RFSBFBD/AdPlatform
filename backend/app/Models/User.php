@@ -75,4 +75,34 @@ class User extends Authenticatable
     {
         return $this->hasMany(ConnectedAdAccount::class);
     }
+
+    /**
+     * Flip an active subscription whose paid period ended to 'expired' and revoke
+     * the user's tokens. Platform admins and users without a subscription are
+     * never affected. Returns true when the subscription was just expired.
+     */
+    public function markSubscriptionExpiredIfPastDue(): bool
+    {
+        if ($this->isPlatformAdmin()) {
+            return false;
+        }
+
+        $sub = $this->subscription;
+        if (! $sub || $sub->status !== 'active' || ! $sub->current_period_end) {
+            return false;
+        }
+        if ($sub->current_period_end->isFuture()) {
+            return false;
+        }
+
+        $sub->status = 'expired';
+        $sub->save();
+        $this->tokens()->delete();
+        AuditLog::log('platform.subscription_expired', $this->id, 'User', (string) $this->id, [
+            'plan' => $sub->plan,
+            'current_period_end' => $sub->current_period_end->toIso8601String(),
+        ]);
+
+        return true;
+    }
 }

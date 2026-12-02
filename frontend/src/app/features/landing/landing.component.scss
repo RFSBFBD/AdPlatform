@@ -74,6 +74,7 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
   .pw { margin: 6px 0 0; font-size: 13px; color: $gold; font-weight: 700; min-height: 22px; }
   ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; li { display: flex; gap: 10px; font-size: 15px; .ic { color: $gold; margin-top: 4px; width: 18px; height: 18px; } &.soon { color: $mut; .ic { color: $coral; } em { flex: none; align-self: flex-start; white-space: nowrap; font-style: normal; font-size: 11px; background: $coral; color: $bg; padding: 1px 8px; border-radius: 99px; font-weight: 800; } } } }
   &.feat { background: $cream; color: $bg; border-color: $gold; border-width: 3px; .who, .price small { color: #5b2a3f; } .pw { color: #8a3a1c; } ul li .ic { color: #8a5a00; } } }
+.plan-cta { margin-top: auto; justify-content: center; text-align: center; }
 .usage { margin-top: 26px; color: $mut; max-width: 900px; b { color: $cream; } }
 
 .final { text-align: center; margin: 120px 5vw 0; padding: 80px 5vw; border-radius: 10px; background: $gold; color: $bg;

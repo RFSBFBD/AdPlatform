@@ -48,6 +48,7 @@ class PlatformAdminController extends Controller
                 'trial_ends_at' => $sub->trial_ends_at?->toIso8601String(),
                 'current_period_end' => $sub->current_period_end?->toIso8601String(),
                 'notes' => $sub->notes,
+                'whatsapp' => $sub->whatsapp,
                 'max_ad_accounts' => $max,
                 'over_limit' => $max !== null && $accounts > $max,
             ] : null,
@@ -127,6 +128,11 @@ class PlatformAdminController extends Controller
         }
         $old = $u->subscription?->only(['plan', 'status']);
         AgencySubscription::updateOrCreate(['user_id' => $u->id], $data);
+        // Activating a subscription re-opens a pending or suspended-for-expiry account.
+        if ($data['status'] === 'active' && $u->status !== 'active') {
+            $u->status = 'active';
+            $u->save();
+        }
         AuditLog::log('platform.subscription_updated', $request->user()->id, 'User', (string) $u->id, [
             'old' => $old, 'new' => ['plan' => $data['plan'], 'status' => $data['status']],
         ]);

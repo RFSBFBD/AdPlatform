@@ -144,6 +144,11 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
                 @for (g of t().plans[i].gives; track $index) { <li><span class="ic" [innerHTML]="icon('check')"></span>{{ g }}</li> }
                 @for (g of t().plans[i].soon ?? []; track $index) { <li class="soon"><span class="ic" [innerHTML]="icon('clock')"></span>{{ g }} <em>{{ t().soonLabel }}</em></li> }
               </ul>
+              @if (p.key === 'enterprise') {
+                <a class="btn plan-cta" [href]="demoUrl" target="_blank" rel="noopener">{{ t().contactPlan }}</a>
+              } @else {
+                <a class="btn plan-cta" [routerLink]="['/register']" [queryParams]="{ plan: p.key }">{{ t().choosePlan }}</a>
+              }
             </article>
           }
         </div>

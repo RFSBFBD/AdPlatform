@@ -52,6 +52,7 @@ Route::prefix('v1')->group(function () {
     // 2. Authentication Endpoints (Public)
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
     });
 
     // 3. Protected Authenticated Endpoints
@@ -75,7 +76,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
         // User & Team Management (Restricted to manage-users permission)
-        Route::middleware(['permission:manage-users'])->prefix('users')->group(function () {
+        // Platform-owner only: agency accounts are single tenants, so cross-user
+        // management would expose other agencies. Team seats were never multi-user.
+        Route::middleware(['permission:manage-users', 'platform.admin'])->prefix('users')->group(function () {
             Route::get('/', [UserController::class, 'index']);
             Route::post('/', [UserController::class, 'store']);
             Route::put('/{id}/role', [UserController::class, 'updateRole']);
