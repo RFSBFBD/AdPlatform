@@ -552,6 +552,14 @@ class AnalyticsController extends Controller
     /**
      * Model-based backtest: replay the optimizer on history. Read-only.
      */
+    public function operationsPacing(\Illuminate\Http\Request $r)
+    {
+        $v = $r->validate(['days' => 'required|integer|min:1|max:90', 'channels' => 'required|array|min:1|max:100', 'channels.*.channel' => 'required|string|max:200|distinct', 'channels.*.budget' => 'required|numeric|min:0|max:999999999', 'channels.*.daily_cap' => 'required|numeric|min:0|max:999999999']);
+        $res = app(\App\Services\OperationsResearch\PacingOptimizer::class)->plan($v['channels'], (int) $v['days']);
+
+        return response()->json(['success' => $res['status'] === 'ok', 'data' => $res], $res['status'] === 'invalid_constraints' ? 422 : 200);
+    }
+
     public function operationsBacktest(
         Request $request,
         \App\Services\OperationsResearch\BacktestService $backtest

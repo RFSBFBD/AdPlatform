@@ -294,6 +294,22 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           }
         }
       </section>
+      @if (pacing(); as pc) {
+        <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
+          <strong>Daily pacing plan (next 14 days, CP-SAT proven-optimal even pacing)</strong>
+          @if (pc.status === 'ok') {
+            @for (row of pc.plan | keyvalue; track row.key) {
+              <div style="margin-top:6px"><b>{{ row.key }}</b> (total {{ pc.totals[row.key] | number:'1.0-2' }}):
+                {{ row.value[0] | number:'1.0-2' }}, {{ row.value[1] | number:'1.0-2' }}, {{ row.value[2] | number:'1.0-2' }}, {{ row.value[3] | number:'1.0-2' }}, {{ row.value[4] | number:'1.0-2' }}, {{ row.value[5] | number:'1.0-2' }}, {{ row.value[6] | number:'1.0-2' }} … (days 1-7 of {{ pc.days }})
+              </div>
+            }
+            <small style="display:block;margin-top:4px">Solver: {{ pc.certificate.solver }} {{ pc.certificate.ortools_version }}, {{ pc.certificate.optimality }}, total deviation {{ pc.certificate.objective_deviation | number:'1.0-2' }}. {{ pc.note }}</small>
+          } @else {
+            <p style="margin-top:8px">Pacing unavailable: {{ pc.reason || pc.status }}</p>
+          }
+        </section>
+      }
+      <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ pacingLoading() ? 'Planning…' : 'Plan 14-day pacing' }}</button>
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
         <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
           <strong>Solver check passed</strong>
@@ -1325,6 +1341,20 @@ export class OperationsResearchComponent implements OnInit {
 
   readonly replayMessage=signal('');
   readonly backtest = signal<any>(null);
+  readonly pacing = signal<any>(null);
+  readonly pacingLoading = signal(false);
+  runPacing(): void {
+    const d = this.data();
+    const recs: any[] = d?.channel_allocations ?? [];
+    const channels = recs.filter(r => (r.optimal_spend ?? 0) > 0).map(r => ({ channel: r.channel, budget: r.optimal_spend, daily_cap: r.optimal_spend / 14 * 2 }));
+    if (!channels.length) { this.pacing.set({ status: 'no_recommendation', reason: 'Run the optimization first; pacing plans the recommended budgets.' }); return; }
+    this.pacingLoading.set(true);
+    this.pacing.set(null);
+    this.http.post<any>('/api/v1/analytics/optimization-pacing', { days: 14, channels }).subscribe({
+      next: r => { this.pacingLoading.set(false); this.pacing.set(r?.data ?? null); },
+      error: e => { this.pacingLoading.set(false); this.pacing.set({ status: 'error', reason: e.error?.message || 'Pacing planner unavailable.' }); },
+    });
+  }
   readonly backtestLoading = signal(false);
   runBacktest(): void {
     this.backtestLoading.set(true);

@@ -164,6 +164,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/campaigns/{id}', [\App\Http\Controllers\Api\V1\AnalyticsController::class, 'campaignDetails']);
             Route::get('/operations-research', [\App\Http\Controllers\Api\V1\AnalyticsController::class, 'operationsResearch']);
             Route::post('/optimization-backtest', [\App\Http\Controllers\Api\V1\AnalyticsController::class, 'operationsBacktest']);
+            Route::post('/optimization-pacing', [\App\Http\Controllers\Api\V1\AnalyticsController::class, 'operationsPacing']);
             Route::get('/audience-matrix', [\App\Http\Controllers\Api\V1\AudienceMatrixController::class, 'show']);
             Route::get('/platform-comparison', [\App\Http\Controllers\Api\V1\PlatformComparisonController::class, 'show']);
             Route::get('/audience-saturation', [\App\Http\Controllers\Api\V1\AudienceSaturationController::class, 'show']);
