@@ -1,0 +1,94 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AgencySubscription;
+use App\Models\User;
+use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class GoogleAuthTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (new RoleAndPermissionSeeder())->run();
+        config()->set('services.google.client_id', 'test-client-id');
+        config()->set('services.google.client_secret', 'test-client-secret');
+        config()->set('services.google.redirect', 'http://localhost/api/v1/auth/google/callback');
+        config()->set('services.google.frontend_url', 'http://localhost:4200');
+    }
+
+    public function test_redirect_returns_google_consent_url(): void
+    {
+        $this->getJson('/api/v1/auth/google/redirect')
+            ->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonStructure(['data' => ['url']]);
+    }
+
+    public function test_callback_creates_pending_owner_and_exchange_issues_token_once(): void
+    {
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'google-access']),
+            'openidconnect.googleapis.com/v1/userinfo' => Http::response([
+                'email' => 'newowner@example.com',
+                'name' => 'New Owner',
+            ]),
+        ]);
+
+        // Grab a valid state through the redirect endpoint.
+        $url = $this->getJson('/api/v1/auth/google/redirect')->json('data.url');
+        parse_str(parse_url($url, PHP_URL_QUERY), $query);
+        $state = $query['state'];
+
+        $response = $this->get('/api/v1/auth/google/callback?code=fake-code&state=' . $state);
+        $response->assertRedirect();
+        $target = $response->headers->get('Location');
+        $this->assertStringStartsWith('http://localhost:4200/auth/google?code=', $target);
+
+        parse_str(parse_url($target, PHP_URL_QUERY), $redirectQuery);
+        $exchangeCode = $redirectQuery['code'];
+
+        $this->assertDatabaseHas('users', ['email' => 'newowner@example.com', 'status' => 'pending']);
+        $this->assertDatabaseHas('agency_subscriptions', ['plan' => 'starter', 'status' => 'pending']);
+
+        $exchange = $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode]);
+        $exchange->assertOk()
+            ->assertJson(['success' => true, 'data' => ['profile_complete' => false]])
+            ->assertJsonStructure(['data' => ['token']]);
+
+        // One-time only.
+        $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode])->assertStatus(401);
+    }
+
+    public function test_callback_with_bad_state_is_rejected(): void
+    {
+        $response = $this->get('/api/v1/auth/google/callback?code=x&state=wrong');
+        $response->assertRedirect('http://localhost:4200/login?google_error=bad_state');
+    }
+
+    public function test_complete_profile_fills_data_while_pending(): void
+    {
+        $user = User::factory()->create(['status' => 'pending']);
+        AgencySubscription::create(['user_id' => $user->id, 'plan' => 'starter', 'status' => 'pending']);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/v1/auth/complete-profile', [
+                'name' => 'Owner Name',
+                'whatsapp' => '+201055370118',
+                'plan' => 'agency',
+            ])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertSame('Owner Name', $user->fresh()->name);
+        $this->assertSame('agency', AgencySubscription::where('user_id', $user->id)->first()->plan);
+        $this->assertSame('+201055370118', AgencySubscription::where('user_id', $user->id)->first()->whatsapp);
+    }
+}

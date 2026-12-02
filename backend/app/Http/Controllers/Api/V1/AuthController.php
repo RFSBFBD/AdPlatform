@@ -73,7 +73,7 @@ class AuthController extends Controller
                 'success' => false,
                 'error' => [
                     'code' => 'ACCOUNT_SUSPENDED',
-                    'message' => 'Your account is suspended or inactive.',
+                    'message' => 'Your account is suspended or inactive. Contact the platform owner on WhatsApp for details.',
                 ],
             ], 403);
         }

@@ -58,6 +58,40 @@ export class AuthService {
   /** True only when the current session is a demo preview, not a backend-issued session. */
   readonly isPreviewSession = computed(() => (this.token() ?? '').startsWith(PREVIEW_TOKEN_PREFIX));
 
+  /** Fetches the Google consent URL; the browser then navigates to it. */
+  googleConsentUrl(): Observable<string> {
+    return this.http
+      .get<{ success: boolean; data: { url: string } }>('/api/v1/auth/google/redirect')
+      .pipe(map((res) => res.data.url));
+  }
+
+  forgotPassword(email: string): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>('/api/v1/auth/forgot-password', { email });
+  }
+
+  resetPassword(payload: { email: string; token: string; password: string; password_confirmation: string }): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>('/api/v1/auth/reset-password', payload);
+  }
+
+  /** Exchanges the one-time code from the Google callback for a session. Returns profile_complete. */
+  completeGoogleSignIn(code: string): Observable<boolean> {
+    return this.http
+      .post<{ success: boolean; data: { user: UserProfile; token: string; profile_complete: boolean } }>(
+        '/api/v1/auth/google/exchange',
+        { code }
+      )
+      .pipe(
+        tap((res) => {
+          if (res?.success && res.data?.token) this.setSession(res.data.user, res.data.token);
+        }),
+        map((res) => !!res.data?.profile_complete)
+      );
+  }
+
+  completeProfile(payload: { name: string; whatsapp: string; plan: string }): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>('/api/v1/auth/complete-profile', payload);
+  }
+
   /** Starts an explicit, clearly labelled demo session. Disabled unless ALLOW_PREVIEW_SESSION is true. */
   startPreviewSession(): boolean {
     if (!ALLOW_PREVIEW_SESSION) {

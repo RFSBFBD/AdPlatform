@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
@@ -10,7 +10,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ButtonComponent, BrandLogoComponent, IconComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, IconComponent],
   template: `
     <div class="login-wrapper">
       <div class="login-card">
@@ -52,6 +52,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
           <div class="form-group">
             <div class="label-row">
               <label for="password" class="form-label">Password</label>
+              <a routerLink="/forgot-password" class="forgot-link">Forgot password?</a>
             </div>
             <div class="password-wrapper">
               <input
@@ -89,6 +90,18 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
             </app-button>
           </div>
         </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <button type="button" class="google-btn" (click)="signInWithGoogle()">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45c-.28 1.48-1.12 2.73-2.39 3.57v2.97h3.87c2.26-2.09 3.57-5.16 3.57-8.73z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.06C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.31c-.24-.72-.38-1.49-.38-2.31s.14-1.59.38-2.31V6.63H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.37l3.98-3.06z"/>
+            <path fill="#EA4335" d="M12 4.73c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.63l3.98 3.06C6.22 6.84 8.87 4.73 12 4.73z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
 
         <div class="login-footer">
           <span class="security-notice">
@@ -201,6 +214,58 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
       margin-top: 0.5rem;
     }
 
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .forgot-link {
+      font-size: 0.75rem;
+      color: var(--accent, #4f46e5);
+      text-decoration: none;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .google-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .google-btn:hover {
+      background: var(--bg-app);
+    }
+
     .login-footer {
       margin-top: 2rem;
       text-align: center;
@@ -221,6 +286,30 @@ export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  constructor() {
+    const googleError = this.route.snapshot.queryParamMap.get('google_error');
+    if (googleError) {
+      this.errorMessage.set(
+        googleError === 'not_configured' ? 'Google sign-in is not set up yet. Use email and password.' :
+        googleError === 'bad_state' ? 'The Google sign-in session expired. Please try again.' :
+        'Google sign-in did not complete. Please try again.'
+      );
+    }
+  }
+
+  signInWithGoogle(): void {
+    this.errorMessage.set(null);
+    this.authService.googleConsentUrl().subscribe({
+      next: (url) => { window.location.href = url; },
+      error: (err) => {
+        this.errorMessage.set(err?.status === 503
+          ? 'Google sign-in is not set up yet. Use email and password.'
+          : 'Could not start Google sign-in. Please try again.');
+      }
+    });
+  }
 
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
@@ -254,7 +343,7 @@ export class LoginComponent {
       error: (err) => {
         this.isLoading.set(false);
         const code = err.error?.error?.code;
-        this.contactWhatsApp.set(code === 'ACCOUNT_PENDING' || code === 'SUBSCRIPTION_EXPIRED');
+        this.contactWhatsApp.set(['ACCOUNT_PENDING', 'ACCOUNT_SUSPENDED', 'SUBSCRIPTION_EXPIRED'].includes(code));
         const msg = err.error?.error?.message || 'Login failed. Please check your credentials.';
         this.errorMessage.set(msg);
       }
