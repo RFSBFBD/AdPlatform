@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { gsap } from 'gsap';
-import { Agency, AdminService, AiChatMsg, AiStatus, Overview, SiteAnalytics } from './admin.service';
+import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAnalytics } from './admin.service';
 
 /** Owner admin panel: all agencies, their plan and subscription status. Labels only, no billing. */
 @Component({
@@ -126,6 +126,29 @@ import { Agency, AdminService, AiChatMsg, AiStatus, Overview, SiteAnalytics } fr
         </div>
       }
 
+      <div class="panel">
+        <div class="panel-h">
+          <h3>Inbox @if (inboxNew() > 0) { <em class="pill due">{{ inboxNew() }} new</em> }</h3>
+          <select [ngModel]="inboxFilter()" (ngModelChange)="inboxFilter.set($event); loadInbox()">
+            <option value="">All</option><option value="new">New</option><option value="read">Read</option><option value="archived">Archived</option>
+          </select>
+        </div>
+        @for (it of inboxItems(); track it.id) {
+          <div class="prow2 ibox">
+            <span class="pw2"><b>{{ it.type === 'feature_suggestion' ? 'Feature suggestion' : 'Password reset' }}</b><small class="dim">{{ it.created_at | date:'medium' }}</small></span>
+            <span class="pw2">{{ it.name || 'Anonymous' }}<small class="dim">{{ it.email }}</small></span>
+            <span class="pw2 imsg">{{ it.message }}</span>
+            <span class="act">
+              <em [class]="'pill ' + (it.status === 'new' ? 'due' : it.status === 'read' ? 'ok' : 'none')">{{ it.status }}</em>
+              @if (it.status === 'new') { <button type="button" class="btn sm" (click)="markInbox(it, 'read')">Mark read</button> }
+              @if (it.status !== 'archived') { <button type="button" class="btn sm" (click)="markInbox(it, 'archived')">Archive</button> }
+            </span>
+          </div>
+        } @empty {
+          <div class="empty">Inbox is empty.</div>
+        }
+      </div>
+
       <div class="bar">
         <input type="search" placeholder="Search name or email" [(ngModel)]="query" (ngModelChange)="load()" />
         <select [(ngModel)]="statusFilter" (ngModelChange)="load()">
@@ -231,6 +254,9 @@ import { Agency, AdminService, AiChatMsg, AiStatus, Overview, SiteAnalytics } fr
     .msg.me { background: #dbeafe; justify-self: end; }
     .chatbar { display: flex; gap: 8px; }
     .chatbar input { flex: 1; }
+    .ibox .dim { display: block; color: #667085; font-size: 12px; }
+    .ibox .imsg { white-space: pre-wrap; }
+    .pill.due { background: #fffaeb; color: #b54708; }
   `]
 })
 export class AdminComponent implements OnInit, AfterViewInit {
@@ -245,6 +271,10 @@ export class AdminComponent implements OnInit, AfterViewInit {
   days = 30;
   query = '';
   statusFilter = '';
+
+  readonly inboxItems = signal<InboxItem[]>([]);
+  readonly inboxNew = signal(0);
+  readonly inboxFilter = signal('');
 
   readonly aiStatus = signal<AiStatus | null>(null);
   readonly aiKeyOpen = signal(false);
@@ -264,6 +294,18 @@ export class AdminComponent implements OnInit, AfterViewInit {
     this.load();
     this.loadSite();
     this.loadAiStatus();
+    this.loadInbox();
+  }
+
+  loadInbox(): void {
+    this.api.inbox(this.inboxFilter()).subscribe({
+      next: (r) => { this.inboxItems.set(r.data); this.inboxNew.set(r.new_count); },
+      error: () => undefined,
+    });
+  }
+
+  markInbox(it: InboxItem, status: string): void {
+    this.api.markInbox(it.id, status).subscribe({ next: () => this.loadInbox(), error: () => undefined });
   }
 
   loadAiStatus(): void {

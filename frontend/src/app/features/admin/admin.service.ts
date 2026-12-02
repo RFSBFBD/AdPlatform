@@ -115,4 +115,24 @@ export class AdminService {
   testAiKey(provider: string): Observable<{ message: string; result: { latency_ms?: number } }> {
     return this.http.post<{ message: string; result: { latency_ms?: number } }>(`/api/v1/ai/config/${provider}/test`, {});
   }
+
+  inbox(status = ''): Observable<{ data: InboxItem[]; new_count: number }> {
+    const params: Record<string, string> = {};
+    if (status) params['status'] = status;
+    return this.http.get<{ data: InboxItem[]; new_count: number }>(`${this.base}/inbox`, { params });
+  }
+
+  markInbox(id: number, status: string): Observable<unknown> {
+    return this.http.patch(`${this.base}/inbox/${id}`, { status });
+  }
+}
+
+export interface InboxItem {
+  id: number;
+  type: 'feature_suggestion' | 'password_reset_request';
+  name: string | null;
+  email: string | null;
+  message: string;
+  status: 'new' | 'read' | 'archived';
+  created_at: string;
 }
