@@ -31,6 +31,10 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
 
       <main>
       <section class="hero">
+        <div class="hero-bg" aria-hidden="true">
+          <video class="film" muted loop playsinline autoplay preload="auto" poster="/media/qarrarat-hero-poster.jpg" data-src="/media/qarrarat-hero.mp4" width="1280" height="720"></video>
+          <div class="hero-shade"></div>
+        </div>
         <div class="hero-text">
           <span class="eyebrow rv">{{ t().eyebrow }}</span>
           <h1 class="split" [attr.aria-label]="t().heroTitle">@for (w of words(); track $index) {<span class="w" aria-hidden="true"><i>{{ w }}</i></span>}</h1>
@@ -41,11 +45,8 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
             <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_hero')">{{ t().signIn }}</a>
             <a href="#story" class="btn ghost">{{ t().seeHow }}</a>
           </div>
+          <p class="note hero-note rv">{{ t().sampleNote }}</p>
         </div>
-        <figure class="hero-art rv" role="img" [attr.aria-label]="t().filmAlt">
-          <video class="film" muted loop playsinline preload="none" poster="/media/qarrarat-hero-poster.jpg" data-src="/media/qarrarat-hero.mp4" width="1280" height="720" aria-hidden="true"></video>
-          <figcaption class="note">{{ t().sampleNote }}</figcaption>
-        </figure>
       </section>
 
       <section class="chips" aria-label="{{ t().platformsLabel }}">
@@ -208,13 +209,13 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     const c = (w.navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (!v || w.matchMedia('(prefers-reduced-motion: reduce)').matches || c?.saveData || /^(slow-2g|2g|3g)$/.test(c?.effectiveType ?? '') || typeof IntersectionObserver === 'undefined') return;
     v.muted = true; v.defaultMuted = true;
-    const start = () => {
-      const io = new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) { if (!v.src) { v.src = v.dataset['src'] ?? ''; } v.play().catch(() => undefined); } else { v.pause(); }
-      }, { threshold: 0.25 });
-      io.observe(v);
-    };
-    if (document.readyState === 'complete') start(); else w.addEventListener('load', start, { once: true });
+    // The hero film is the section background: start it right away and autoplay while visible.
+    if (!v.src) { v.src = v.dataset['src'] ?? ''; }
+    v.play().catch(() => undefined);
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { v.play().catch(() => undefined); } else { v.pause(); }
+    }, { threshold: 0.25 });
+    io.observe(v);
   }
   readonly platforms = PLATFORM_NAMES;
   readonly strip = computed(() => [
@@ -270,10 +271,18 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     const q = (s: string) => Array.from(root.querySelectorAll<HTMLElement>(s));
 
     this.ctx = gsap.context(() => {
-      // Film leads; the copy then lands one piece at a time.
-      gsap.from('.hero .hero-art', { y: 24, opacity: 0, duration: .8, ease: 'power3.out' });
-      gsap.from('h1.split i', { yPercent: 110, opacity: 0, duration: .8, ease: 'power4.out', stagger: .09, delay: .55 });
-      gsap.from('.hero .hero-text .rv', { y: 26, opacity: 0, duration: .8, ease: 'power3.out', stagger: .16, delay: .5 });
+      // Hero: film plays as the full background; the copy reveals piece by piece as you scroll.
+      const heroTl = gsap.timeline({
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=140%', pin: true, scrub: 0.4, anticipatePin: 1 },
+      });
+      heroTl
+        .from('.hero .eyebrow', { y: 24, opacity: 0, duration: .5, ease: 'power3.out' })
+        .from('h1.split i', { yPercent: 110, opacity: 0, duration: .8, ease: 'power4.out', stagger: .09 }, '-=.15')
+        .from('.hero .tagline', { y: 26, opacity: 0, duration: .5, ease: 'power3.out' }, '-=.3')
+        .from('.hero .sub', { y: 26, opacity: 0, duration: .5, ease: 'power3.out' }, '-=.25')
+        .from('.hero .cta', { y: 26, opacity: 0, duration: .5, ease: 'power3.out' }, '-=.2')
+        .from('.hero .hero-note', { opacity: 0, duration: .4 }, '-=.15')
+        .to('.hero-bg .film', { scale: 1.1, ease: 'none', duration: 3.2 }, 0);
       gsap.to('.progress i', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: .2, start: 0, end: 'max' } });
 
       q('.block .rv, .final .rv, .story-head .rv').forEach((el) => {
