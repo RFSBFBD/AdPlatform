@@ -57,7 +57,7 @@ export const CURRENCY: Record<Lang, string> = { en: 'EGP', ar: 'ج.م' };
 /** Every claim below is something the product does today, or is marked as coming soon. No stats, no testimonials. */
 export const COPY: Record<Lang, LandingCopy> = {
   ar: {
-    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', demo: 'اطلب عرضًا على واتساب', seeHow: 'اكتشف الحكاية',
+    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', demo: 'للمعلومات أكثر، تواصل معنا على واتساب', seeHow: 'اكتشف الحكاية',
     navStory: 'الحكاية', navPlans: 'الخطط', navFeatures: 'المزايا',
     eyebrow: 'لوكالات الإعلانات التي تدير حملات على أكثر من منصة',
     heroTitle: 'ابنِ قرارك على أرقام ثابتة.',
@@ -126,7 +126,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع',
   },
   en: {
-    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'Request a demo on WhatsApp', seeHow: 'Read the story',
+    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'For more information, chat with us on WhatsApp', seeHow: 'Read the story',
     navStory: 'Story', navPlans: 'Plans', navFeatures: 'Features',
     eyebrow: 'For agencies running ads on more than one platform',
     heroTitle: 'Build your decision on solid numbers.',
