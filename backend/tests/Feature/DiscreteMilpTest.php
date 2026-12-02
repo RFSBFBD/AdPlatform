@@ -19,6 +19,35 @@ class DiscreteMilpTest extends TestCase
         $this->assertSame('solver_unavailable', (new DiscreteBudgetOptimizer)->optimize([$this->ch('a', 100)], 200, 20, 1)['status']);
     }
 
+    public function test_weighted_value_objective_matches_exhaustive_search(): void
+    {
+        config(['solver.python' => \Tests\SolverRuntime::python($this)]);
+        $channels = [$this->ch('a', 100, 0), $this->ch('b', 130, 0)];
+        $lam = 0.05;
+        $r = (new DiscreteBudgetOptimizer)->optimize($channels, 200, 20, 2, 0, null, null, $lam);
+        if ($r['status'] === 'unavailable' || $r['status'] === 'solver_unavailable') {
+            $this->markTestSkipped('Optional SciPy runtime not installed');
+        }
+        $this->assertSame('ok', $r['status'], json_encode($r));
+        $best = -INF;
+        foreach ($r['menus'][0]['choices'] as $a) {
+            foreach ($r['menus'][1]['choices'] as $b) {
+                $s = $a['spend'] + $b['spend'];
+                $active = ($a['spend'] > 0) + ($b['spend'] > 0);
+                if ($s <= 200 && $active <= 2) {
+                    $best = max($best, $a['response'] + $b['response'] - $lam * $s);
+                }
+            }
+        }
+        $this->assertEqualsWithDelta($best, $r['objective_value'] ?? ($r['objective_response'] - $lam * $r['objective_spend']), 1e-6);
+    }
+
+    public function test_weighted_objective_rejects_combination_with_targets(): void
+    {
+        $r = (new DiscreteBudgetOptimizer)->optimize([$this->ch('a', 100)], 200, 20, 1, 0, 500.0, null, 0.1);
+        $this->assertSame('invalid_constraints', $r['status']);
+    }
+
     public function test_highs_menus_match_exhaustive_search_with_activation_and_minimums(): void
     {
         config(['solver.python' => \Tests\SolverRuntime::python($this)]);

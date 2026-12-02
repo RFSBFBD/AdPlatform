@@ -7,7 +7,7 @@ use Symfony\Component\Process\Process;
 /** External HiGHS MILP of explicit sampled budget menus. Not the continuous nonlinear optimum. */
 final class DiscreteBudgetOptimizer
 {
-    public function optimize(array $channels, float $budget, float $step, int $maximumActive, float $minimumSpend = 0, ?float $targetResponse = null, ?float $minimumResponsePerSpend = null): array
+    public function optimize(array $channels, float $budget, float $step, int $maximumActive, float $minimumSpend = 0, ?float $targetResponse = null, ?float $minimumResponsePerSpend = null, ?float $spendPenaltyLambda = null): array
     {
         $no = fn ($status, $reason) => ['status' => $status, 'reason' => $reason];
         $python = config('solver.python');
@@ -20,6 +20,7 @@ final class DiscreteBudgetOptimizer
         if(!is_finite($budget/$step)||$budget/$step>PHP_INT_MAX/4){return $no('menu_limit','Budget step is too small for bounded menu generation.');}
         if($targetResponse!==null&&(!is_finite($targetResponse)||$targetResponse<=0))return $no('invalid_constraints','Positive finite response target required.');
         if($minimumResponsePerSpend!==null&&(!is_finite($minimumResponsePerSpend)||$minimumResponsePerSpend<=0||$targetResponse!==null||$minimumSpend<=0))return $no('invalid_constraints','Positive finite ratio target and explicit positive minimum spend required; no combined value target.');
+        if($spendPenaltyLambda!==null&&(!is_finite($spendPenaltyLambda)||$spendPenaltyLambda<0||$targetResponse!==null||$minimumResponsePerSpend!==null))return $no('invalid_constraints','Non-negative finite spend penalty weight required; it cannot be combined with value or ratio targets.');
         $menus = [];
         foreach ($channels as $ch) {
             $menu=(new DiscreteSpendMenu)->build((float)$ch['min'],(float)$ch['max'],$budget,$step);
@@ -33,7 +34,7 @@ final class DiscreteBudgetOptimizer
         try {
             $p = new Process([$python, base_path('solver/discrete_milp.py')]);
             $p->setTimeout(15);
-            $p->setInput(json_encode(['menus' => $menus, 'budget' => $budget, 'minimum_spend' => $minimumSpend, 'maximum_active' => $maximumActive,'target_response'=>$targetResponse,'minimum_response_per_spend'=>$minimumResponsePerSpend], JSON_THROW_ON_ERROR));
+            $p->setInput(json_encode(['menus' => $menus, 'budget' => $budget, 'minimum_spend' => $minimumSpend, 'maximum_active' => $maximumActive,'target_response'=>$targetResponse,'minimum_response_per_spend'=>$minimumResponsePerSpend,'spend_penalty_lambda'=>$spendPenaltyLambda], JSON_THROW_ON_ERROR));
             $p->run();
             if (! $p->isSuccessful()) {
                 return $no('solver_failed', 'External solver process failed.');
