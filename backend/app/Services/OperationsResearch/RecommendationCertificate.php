@@ -102,7 +102,6 @@ final class RecommendationCertificate
             'caveats' => array_values($payload['warnings'] ?? []),
             'engine' => OptimizationOrchestrator::ENGINE,
             'engine_version' => OptimizationOrchestrator::ENGINE_VERSION,
-            'run_id' => $payload['run_id'] ?? null,
             'note' => 'Assembled from the same gates that produced this run. It restates the evidence honestly; it is not an external audit and adds no proof of its own.',
         ];
     }
