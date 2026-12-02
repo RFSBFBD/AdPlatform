@@ -18,7 +18,7 @@ export class App implements OnInit {
   private first = true;
 
   ngOnInit(): void {
-    this.titleService.setTitle('AdPlatform — Cross-Channel Intelligence Hub');
+    this.titleService.setTitle('Qarrarat — Cross-Channel Intelligence Hub');
     // A language switch reloads the page; keep the loader up until the fresh page is ready.
     const fresh = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('q-fresh') === '1';
     if (fresh) { sessionStorage.removeItem('q-fresh'); document.documentElement.classList.remove('q-fresh'); this.loader.show(); }
