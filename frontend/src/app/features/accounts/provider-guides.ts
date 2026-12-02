@@ -1,5 +1,5 @@
 /**
- * Per-platform connection guides. Every link below was read on the official site on 2026-11-22.
+ * Per-platform connection guides. Every link below was read on the official site on 2026-11-22 and re-verified live on 2026-12-02.
  * `built` says whether this codebase has a working adapter (code only, never run against a live provider).
  */
 export interface ProviderGuide {
@@ -19,7 +19,7 @@ export const PROVIDER_GUIDES: Record<ProviderGuide['id'], ProviderGuide> = {
     docs:[{label:'Ads analytics contract',url:'https://docs.x.com/x-ads-api/analytics.md'}],
     steps:['Use an Ads API approved application with OAuth1 consumer key and secret, not an OAuth2 client credential.','Register the exact allowed /accounts callback URL in X developer settings and this deployment.','Save consumer credentials in the admin panel, connect as the account owner, then select discovered accounts. The request token/secret is held encrypted for10minutes.'],
     needs:['Approved Ads API application access','User access to advertising accounts with known timezone and funding currency'],
-    limits:['Only campaign delivery for1-7 completed account-local days on ALL_ON_TWITTER. No purchase revenue import or OAuth2 refresh.','Form token examples conflict with the JSON response table; both parse paths have fixture tests, not live proof.','Null metrics and overlapping segments abstain. Funding currencies are rechecked before reporting.']
+    limits:['Only campaign delivery for1-7 completed account-local days on ALL_ON_TWITTER. No purchase revenue import or OAuth2 refresh.','The official OAuth reference states OAuth 1.0a is disabled for newly created apps and is scheduled to retire on 2027-01-31; the current adapter is OAuth1-only, so a newly created X app may not be connectable until OAuth2 support is built.','Form token examples conflict with the JSON response table; both parse paths have fixture tests, not live proof.','Null metrics and overlapping segments abstain. Funding currencies are rechecked before reporting.']
   },
   tiktok: {
     id: 'tiktok',
