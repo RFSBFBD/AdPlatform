@@ -117,7 +117,11 @@ class SelfSignupTest extends TestCase
         // An already-issued token stops working on the next request too.
         $user->subscription->update(['status' => 'active', 'current_period_end' => now()->subHour()]);
         $token = $user->createToken('t')->plainTextToken;
-        $this->withToken($token)->getJson('/api/v1/auth/me')
+        $probe = \App\Models\AgencySubscription::where('user_id', $user->id)->first();
+        fwrite(STDERR, "\nPROBE status={$probe->status} end={$probe->current_period_end} future=" . var_export($probe->current_period_end->isFuture(), true) . " isAdmin=" . var_export($user->isPlatformAdmin(), true) . "\n");
+        $resp = $this->withToken($token)->getJson('/api/v1/auth/me');
+        fwrite(STDERR, "RESP " . $resp->status() . " " . substr($resp->body(), 0, 300) . "\n");
+        $resp
             ->assertForbidden()
             ->assertJsonPath('error.code', 'SUBSCRIPTION_EXPIRED');
     }
