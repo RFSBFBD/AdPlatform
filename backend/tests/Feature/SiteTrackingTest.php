@@ -63,6 +63,25 @@ class SiteTrackingTest extends TestCase
             ->assertJsonPath('data.clicks.signin_hero.clicks', 1);
     }
 
+    public function test_summary_funnel_ends_with_signed_up_agencies(): void
+    {
+        (new RoleAndPermissionSeeder())->run();
+        config(['platform.admin_emails' => ['boss3@example.com']]);
+        $this->postJson('/api/v1/track', ['events' => [$this->ev('visitor-aaaa1', 'page_view')]])->assertStatus(202);
+
+        $owner = User::create(['name' => 'n', 'email' => 'newguy@example.com', 'password' => 'Password123!', 'status' => 'pending']);
+        $owner->assignRole('Agency');
+
+        $boss = User::create(['name' => 'b', 'email' => 'boss3@example.com', 'password' => 'Password123!', 'status' => 'active']);
+        $boss->assignRole('Owner');
+        Sanctum::actingAs($boss);
+
+        $this->getJson('/api/v1/platform/site-analytics')
+            ->assertOk()
+            ->assertJsonPath('data.funnel.5.step', 'Signed up')
+            ->assertJsonPath('data.funnel.5.visitors', 1);
+    }
+
     public function test_tracking_is_off_by_default_and_refuses_events(): void
     {
         config(['platform.tracking_enabled' => false]);

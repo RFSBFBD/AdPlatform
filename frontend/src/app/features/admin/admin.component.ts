@@ -26,6 +26,7 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
           <div class="kpi"><span class="k">Active</span><strong class="n" [attr.data-n]="o.by_subscription_status['active'] || 0">0</strong></div>
           <div class="kpi"><span class="k">On trial</span><strong class="n" [attr.data-n]="o.by_subscription_status['trial'] || 0">0</strong></div>
           <div class="kpi"><span class="k">No plan set</span><strong class="n" [attr.data-n]="o.by_subscription_status['none'] || 0">0</strong></div>
+          <div class="kpi warn"><span class="k">Pending approvals</span><strong class="n" [attr.data-n]="o.by_subscription_status['pending'] || 0">0</strong></div>
           <div class="kpi"><span class="k">Ad accounts</span><strong class="n" [attr.data-n]="o.connected_ad_accounts">0</strong></div>
         </div>
       }
@@ -95,7 +96,7 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
       </div>
 
       <div class="table">
-        <div class="row hd"><span>Agency</span><span>Plan</span><span>Status</span><span>Ad accounts</span><span>Access</span><span></span></div>
+        <div class="row hd"><span>Agency</span><span>Plan</span><span>Payment status</span><span>Ad accounts</span><span>Period ends</span><span>Access</span><span></span></div>
         @for (a of agencies(); track a.id) {
           <div class="row item">
             <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small></span>
@@ -113,6 +114,16 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
             </span>
             <span [class.over]="a.subscription?.over_limit">
               {{ a.ad_accounts }}@if (a.subscription && a.subscription.max_ad_accounts !== null) { / {{ a.subscription.max_ad_accounts }} }
+            </span>
+            <span class="period">
+              <em [class]="'pill ' + periodClass(a)">{{ periodLabel(a) }}</em>
+              <span class="pset">
+                <select #rowMonths>
+                  <option [ngValue]="1">+1 mo</option><option [ngValue]="2">+2 mo</option>
+                  <option [ngValue]="3">+3 mo</option><option [ngValue]="6">+6 mo</option><option [ngValue]="12">+12 mo</option>
+                </select>
+                <button type="button" class="btn sm" (click)="setPeriod(a, +rowMonths.value)">Set</button>
+              </span>
             </span>
             <span><em [class]="'pill ' + (a.account_status === 'active' ? 'ok' : 'off')">{{ a.account_status ?? 'active' }}</em></span>
             <span>
@@ -133,6 +144,14 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
     .kpis { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
     .kpi { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 16px; display: grid; gap: 4px; }
     .k { color: #667085; font-size: 13px; }
+    .kpi.warn { border-color: #fdb022; }
+    .period { display: grid; gap: 4px; }
+    .period .pill { justify-self: start; }
+    .pill.due { background: #fffaeb; color: #b54708; }
+    .pill.none { background: #f2f4f7; color: #667085; }
+    .pset { display: flex; gap: 6px; align-items: center; }
+    .pset select { padding: 4px 6px; font-size: 12px; }
+    .btn.sm { padding: 4px 10px; font-size: 12px; }
     .n { font-size: 30px; }
     .panel { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
     .panel-h { display: flex; justify-content: space-between; align-items: center; }
@@ -146,7 +165,7 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
     .bar { display: flex; gap: 10px; flex-wrap: wrap; }
     input, select { padding: 8px 10px; border: 1px solid #d0d5dd; border-radius: 8px; font: inherit; background: #fff; }
     .table { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; overflow-x: auto; }
-    .row { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr 1fr; gap: 12px; padding: 12px 16px; align-items: center; min-width: 760px; }
+    .row { display: grid; grid-template-columns: 2fr 0.9fr 1fr 0.9fr 1.6fr 0.9fr 1fr; gap: 12px; padding: 12px 16px; align-items: center; min-width: 980px; }
     .row.hd { color: #667085; font-size: 13px; border-bottom: 1px solid #e4e7ec; }
     .row.item { border-bottom: 1px solid #f2f4f7; }
     .who { display: grid; }
@@ -240,6 +259,36 @@ export class AdminComponent implements OnInit, AfterViewInit {
     if (this.reduced()) return;
     const rows = (this.host.nativeElement as HTMLElement).querySelectorAll('.row.item');
     gsap.from(rows, { y: 10, opacity: 0, duration: 0.35, stagger: 0.03, ease: 'power2.out' });
+  }
+
+  periodLabel(a: Agency): string {
+    const end = a.subscription?.current_period_end;
+    if (!end) return 'No period';
+    return new Date(end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  periodClass(a: Agency): string {
+    const end = a.subscription?.current_period_end;
+    if (!end) return 'none';
+    const ms = new Date(end).getTime() - Date.now();
+    if (ms < 0) return 'off';
+    if (ms < 7 * 24 * 3600 * 1000) return 'due';
+    return 'ok';
+  }
+
+  /** Extend the paid period from today by the chosen months, keeping plan and payment status. */
+  setPeriod(a: Agency, months: number): void {
+    this.error.set('');
+    const end = new Date();
+    end.setMonth(end.getMonth() + months);
+    this.api.updateSubscription(a.id, {
+      plan: a.subscription?.plan ?? 'starter',
+      status: a.subscription?.status ?? 'active',
+      current_period_end: end.toISOString(),
+    }).subscribe({
+      next: (u) => this.replace(u),
+      error: () => this.error.set('Could not set the period.'),
+    });
   }
 
   pct(n: number, total: number): number {
