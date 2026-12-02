@@ -267,7 +267,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
               @for (cv of rc.caveats; track cv) { <div>{{ cv }}</div> }
             </div>
           }
-          <small>{{ rc.note }} Engine {{ rc.engine }} v{{ rc.engine_version }}, run #{{ rc.run_id }}.</small>
+          <small>{{ rc.note }} Engine {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
         </div>
       }
       <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
