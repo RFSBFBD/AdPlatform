@@ -11,7 +11,9 @@ export interface LandingCopy {
   navStory: string; navPlans: string; navFeatures: string;
   eyebrow: string; heroTitle: string; heroTag: string; heroSub: string;
   filmAlt: string; filmSrc: string; filmPoster: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; sampleNote: string; chartTitle: string;
-  storyTitle: string; storyLead: string; chapters: Chapter[];
+  servicesTitle: string; servicesLead: string; services: Chapter[];
+  suggestTitle: string; suggestLead: string; suggestName: string; suggestEmail: string; suggestMessage: string;
+  suggestSend: string; suggestSending: string; suggestThanks: string; suggestError: string;
   stepsTitle: string; steps: Item[];
   featuresTitle: string; featuresSub: string; features: Feature[];
   scenesTitle: string; scenesLead: string; scenes: (Item & { img: string })[];
@@ -59,21 +61,27 @@ export const CURRENCY: Record<Lang, string> = { en: 'EGP', ar: 'ج.م' };
 /** Every claim below is something the product does today, or is marked as coming soon. No stats, no testimonials. */
 export const COPY: Record<Lang, LandingCopy> = {
   ar: {
-    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', demo: 'للمعلومات أكثر، تواصل معنا على واتساب', seeHow: 'اكتشف الحكاية',
-    navStory: 'الحكاية', navPlans: 'الخطط', navFeatures: 'المزايا',
+    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', demo: 'للمعلومات أكثر، تواصل معنا على واتساب', seeHow: 'اكتشف الخدمات',
+    navStory: 'الخدمات', navPlans: 'الخطط', navFeatures: 'المزايا',
     eyebrow: 'لوكالات الإعلانات التي تدير حملات على أكثر من منصة',
     heroTitle: 'ابنِ قرارك على أرقام ثابتة.',
     heroTag: 'الأرقام تقترح. وأنت تقرّر.',
     heroSub: 'قرارات يجمع بيانات حملات عملائك من منصات الإعلانات في مكان واحد، ويُظهر مصدر كل رقم، والمُحسِّن يحسب التوزيع المقترح للميزانية. لا يتغير شيء في حملاتك دون موافقتك.',
     filmAlt: 'فيديو توضيحي بأرقام تجريبية: من أرقام متفرقة في كل منصة إلى لوحة واحدة تقترح وأنت توافق', filmSrc: '/media/qarrarat-hero.mp4', filmPoster: '/media/qarrarat-hero-poster.jpg', platformsLabel: 'يتصل بـ', readyLabel: 'جاهز للربط', soonRowLabel: 'قريبًا', sampleNote: 'رسم توضيحي بأرقام تجريبية', chartTitle: 'الإنفاق حسب المنصة (تجريبي)',
-    storyTitle: 'حكاية الاسم',
-    storyLead: 'اخترنا لمنتجنا اسمًا واحدًا لأنه يلخّص عمل الوكالة كله: قرارات.',
-    chapters: [
-      { k: '١', t: 'قرارات، لا تقارير', d: 'كل أسبوع تتخذ الوكالة عشرات القرارات: أين نضع الميزانية، وما الذي نوقفه، ومن نخبر. التقارير وحدها لا تكفي. المطلوب رقم صحيح يُبنى عليه القرار.' },
-      { k: '٢', t: 'ألفان قائمان', d: 'في كلمة «قرارات» ألفان، وهما أطول حرفين وأكثرهما استقامة: عمودان قائمان. هذا ما نريده لأرقامك: ثابتة، لها مصدر، ولا تتغير بتغيّر المزاج. وهما أيضًا يشبهان أعمدة المخطط البياني.' },
-      { k: '٣', t: 'نقطة تغيّر المعنى', d: 'في العربية نقطة واحدة تحوّل حرفًا إلى حرف آخر. وفي الإعلانات قرار واحد يغيّر النتيجة كلها. في اسمنا أربع نقاط، لكل واحدة منها وزنها.' },
-      { k: '٤', t: 'القرار قرارك', d: 'نحسب ونقترح ونُظهر الدليل، وأنت من يوافق. لا نعدّل حملاتك ولا ننفق مالك. المنتج يخدم حكمك ولا يحل محله.' },
+    servicesTitle: 'ماذا تقدم قرارات لوكالتك؟',
+    servicesLead: 'خدمة واحدة تغطي دورة العمل كاملة: من جمع الأرقام إلى القرار الذي تدافع عنه أمام عميلك.',
+    services: [
+      { k: '١', t: 'لوحة واحدة لكل منصاتك', d: 'تقارير Meta وGoogle وTikTok وSnapchat وX في شاشة واحدة، بأرقامها وعملاتها الأصلية، مع فحص جودة البيانات قبل عرض أي رقم.' },
+      { k: '٢', t: 'مساحة مستقلة لكل عميل', d: 'كل عميل له مساحته: حساباته الإعلانية وتقاريره وفريقه. تبدّل بين العملاء بنقرة، وتتبعك الصفحات كلها.' },
+      { k: '٣', t: 'مُحسِّن ميزانية يشرح نفسه', d: 'يقترح توزيع الميزانية بالحساب على أرقام مسجّلة ويُظهر الدليل خلف كل اقتراح. لا يتغير شيء في حملاتك دون موافقتك.' },
+      { k: '٤', t: 'تقارير عملاء بهوية وكالتك', d: 'رابط قراءة فقط وملف PDF باسم وكالتك يرويان القصة خلف كل رقم، وتلغي الوصول متى شئت.' },
+      { k: '٥', t: 'دعم مباشر من فريق قرارات', d: 'تواصل معنا على واتساب عند الحاجة، واقترح الميزات التي تريدها من نموذج الاقتراحات بالأسفل.' },
     ],
+    suggestTitle: 'اقترح ميزة جديدة',
+    suggestLead: 'ما الذي تحتاجه وكالتك ولا تجده في المنصة؟ اقتراحك يصل إلى فريق قرارات مباشرة.',
+    suggestName: 'اسمك (اختياري)', suggestEmail: 'بريدك الإلكتروني (اختياري، لنرد عليك)', suggestMessage: 'اكتب اقتراحك هنا…',
+    suggestSend: 'أرسل الاقتراح', suggestSending: 'جارٍ الإرسال…', suggestThanks: 'وصلنا اقتراحك. شكرًا لك.',
+    suggestError: 'اكتب اقتراحًا من 10 أحرف على الأقل، وحاول مرة أخرى.',
     stepsTitle: 'من أرقام مبعثرة إلى قرار واضح',
     steps: [
       { t: 'اربط', d: 'سجّل الدخول إلى كل منصة إعلانية بحسابها الرسمي. أدلة داخل التطبيق ترشدك في كل خطوة.' },
@@ -126,7 +134,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     plans: [
       { name: 'Starter', who: 'وكالة صغيرة تبدأ مع أول عملائها.', gives: ['3 مساحات عملاء', 'مقعدان للفريق', '3 منصات إعلانية', 'لوحة موحّدة ودليل خلف كل رقم'] },
       { name: 'Agency', who: 'وكالة تدير عدة عملاء وتقدّم لهم تقارير.', gives: ['10 مساحات عملاء', '5 مقاعد للفريق', 'المنصات الخمس', 'المُحسِّن الكامل لتوزيع الميزانية', 'رابط تقرير للعميل وملف PDF بهويته'] },
-      { name: 'Pro', who: 'وكالة كبيرة بعملاء وفريق أكبر.', gives: ['30 مساحة عملاء', '15 مقعدًا للفريق', 'كل ما في Agency'], soon: ['اعتماد الاقتراحات داخل الفريق', 'تنبيهات', 'تقرير شهري بالذكاء الاصطناعي'] },
+      { name: 'Pro', who: 'وكالة كبيرة بعملاء وفريق أكبر.', gives: ['30 مساحة عملاء', '15 مقعدًا للفريق', 'كل ما في Agency'] },
       { name: 'Enterprise', who: 'مؤسسات واحتياجات خاصة.', gives: ['عدد مخصص من العملاء والمقاعد', 'اتفاق على نطاق الخدمة'] },
     ],
     finalTitle: 'جاهز لتبني قرارك على أرقام ثابتة؟',
@@ -136,21 +144,27 @@ export const COPY: Record<Lang, LandingCopy> = {
     consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع',
   },
   en: {
-    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'For more information, chat with us on WhatsApp', seeHow: 'Read the story',
-    navStory: 'Story', navPlans: 'Plans', navFeatures: 'Features',
+    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'For more information, chat with us on WhatsApp', seeHow: 'See the services',
+    navStory: 'Services', navPlans: 'Plans', navFeatures: 'Features',
     eyebrow: 'For agencies running ads on more than one platform',
     heroTitle: 'Build your decision on solid numbers.',
     heroTag: 'Numbers suggest. You decide.',
     heroSub: 'Qarrarat brings your clients\' campaign data from the ad platforms into one place, shows where each number came from, and has an optimizer compute the suggested budget split. Nothing changes in your campaigns without your approval.',
     filmAlt: 'Illustrative film with sample numbers: from scattered numbers on every platform to one dashboard that suggests while you approve', filmSrc: '/media/qarrarat-hero-en.mp4', filmPoster: '/media/qarrarat-hero-en-poster.jpg', platformsLabel: 'Connects to', readyLabel: 'Ready to connect', soonRowLabel: 'Coming soon', sampleNote: 'Illustrative chart with sample numbers', chartTitle: 'Spend by platform (sample)',
-    storyTitle: 'The story of the name',
-    storyLead: 'We gave the product one name because it sums up an agency\'s whole job: decisions. In Arabic, قرارات.',
-    chapters: [
-      { k: '1', t: 'Decisions, not reports', d: 'Every week an agency makes dozens of calls: where the budget goes, what to pause, who to tell. Reports alone are not enough. You need a correct number to build the decision on.' },
-      { k: '2', t: 'Two upright strokes', d: 'The Arabic word has two alefs, the tallest and straightest letters in it: two upright columns. That is what we want for your numbers: steady, sourced, unmoved by mood. They also look like the bars of a chart.' },
-      { k: '3', t: 'A dot changes the meaning', d: 'In Arabic a single dot turns one letter into another. In advertising a single decision changes the whole result. The name has four dots, and each one carries weight.' },
-      { k: '4', t: 'The decision is yours', d: 'We calculate, suggest and show the evidence. You approve. We never edit your campaigns or spend your money. The product serves your judgment and does not replace it.' },
+    servicesTitle: 'What Qarrarat does for your agency',
+    servicesLead: 'One service covers the whole work cycle: from gathering the numbers to a decision you can defend in front of your client.',
+    services: [
+      { k: '1', t: 'One dashboard for every platform', d: 'Reports from Meta, Google, TikTok, Snapchat and X on one screen, in their original numbers and currencies, with data-quality checks before any figure is shown.' },
+      { k: '2', t: 'A separate workspace per client', d: 'Every client gets their own space: ad accounts, reports and team. Switch between clients in one click and every page follows.' },
+      { k: '3', t: 'A budget optimizer that shows its work', d: 'It computes the suggested split from recorded numbers and shows the evidence behind every suggestion. Nothing in your campaigns changes without your approval.' },
+      { k: '4', t: 'Client reports in your agency\'s branding', d: 'A read-only link and a PDF carrying your agency\'s name tell the story behind every number. Revoke access any time.' },
+      { k: '5', t: 'Direct support from the Qarrarat team', d: 'Reach us on WhatsApp when you need us, and suggest the features you want through the form below.' },
     ],
+    suggestTitle: 'Suggest a feature',
+    suggestLead: 'What does your agency need that the platform does not have? Your suggestion reaches the Qarrarat team directly.',
+    suggestName: 'Your name (optional)', suggestEmail: 'Your email (optional, so we can reply)', suggestMessage: 'Write your suggestion here…',
+    suggestSend: 'Send suggestion', suggestSending: 'Sending…', suggestThanks: 'Your suggestion reached us. Thank you.',
+    suggestError: 'Please write a suggestion of at least 10 characters and try again.',
     stepsTitle: 'From scattered numbers to a clear decision',
     steps: [
       { t: 'Connect', d: 'Sign in to each ad platform with its official login. In-app guides walk you through every step.' },
@@ -203,7 +217,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     plans: [
       { name: 'Starter', who: 'A small agency starting with its first clients.', gives: ['3 client workspaces', '2 team seats', '3 ad platforms', 'Unified dashboard and evidence on every number'] },
       { name: 'Agency', who: 'An agency running several clients and reporting to them.', gives: ['10 client workspaces', '5 team seats', 'All five platforms', 'Full budget optimizer', 'Client report link and PDF with their branding'] },
-      { name: 'Pro', who: 'A larger agency with more clients and a bigger team.', gives: ['30 client workspaces', '15 team seats', 'Everything in Agency'], soon: ['Team approval of suggestions', 'Alerts', 'Monthly AI report'] },
+      { name: 'Pro', who: 'A larger agency with more clients and a bigger team.', gives: ['30 client workspaces', '15 team seats', 'Everything in Agency'] },
       { name: 'Enterprise', who: 'Organizations with special needs.', gives: ['Custom number of clients and seats', 'Agreed scope of service'] },
     ],
     finalTitle: 'Ready to build your decision on solid numbers?',

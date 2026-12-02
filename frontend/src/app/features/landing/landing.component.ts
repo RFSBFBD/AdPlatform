@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { SiteTrackerService, TrackTarget } from './site-tracker.service';
@@ -12,7 +14,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   styleUrl: './landing.component.scss',
   template: `
     <div class="page" [attr.dir]="t().dir" [attr.lang]="lang()">
@@ -59,15 +61,14 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         </div>
       </section>
 
-      <section class="story" id="story">
-        <div class="story-head"><h2 class="rv">{{ t().storyTitle }}</h2><p class="lead rv">{{ t().storyLead }}</p></div>
+      <section class="story" id="services">
+        <div class="story-head"><h2 class="rv">{{ t().servicesTitle }}</h2><p class="lead rv">{{ t().servicesLead }}</p></div>
         <div class="story-grid">
-          <div class="vis" [attr.data-ch]="chapter()" aria-hidden="true">
+          <div class="vis" aria-hidden="true">
             @if (lang() === 'ar') {<svg class="big" [attr.viewBox]="wmBox">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="big wm-latin" aria-hidden="true">Qarrarat</span>}
-            <div class="vis-cap">{{ chapter() }} / {{ t().chapters.length }}</div>
           </div>
           <div class="chap-list">
-            @for (c of t().chapters; track $index; let i = $index) {
+            @for (c of t().services; track $index; let i = $index) {
               <article class="chap" [attr.data-i]="i + 1"><span class="num">{{ c.k }}</span><h3>{{ c.t }}</h3><p>{{ c.d }}</p></article>
             }
           </div>
@@ -167,6 +168,23 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       </section>
       }
 
+      <section class="block suggest" id="suggest">
+        <h2 class="rv">{{ t().suggestTitle }}</h2>
+        <p class="lead rv">{{ t().suggestLead }}</p>
+        @if (suggestDone()) {
+          <p class="suggest-thanks rv">{{ t().suggestThanks }}</p>
+        } @else {
+          <form class="suggest-form rv" (ngSubmit)="sendSuggestion()">
+            <input class="hp" type="text" name="website" [(ngModel)]="suggestHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <input type="text" name="sname" [(ngModel)]="suggestName" [placeholder]="t().suggestName" maxlength="100" />
+            <input type="email" name="semail" [(ngModel)]="suggestEmail" [placeholder]="t().suggestEmail" maxlength="190" />
+            <textarea name="smessage" [(ngModel)]="suggestMessage" [placeholder]="t().suggestMessage" rows="4" maxlength="2000" required></textarea>
+            @if (suggestError()) { <p class="suggest-err">{{ suggestError() }}</p> }
+            <button type="submit" class="btn primary" [disabled]="suggestBusy()">{{ suggestBusy() ? t().suggestSending : t().suggestSend }}</button>
+          </form>
+        }
+      </section>
+
       <section class="final">
         <h2 class="rv">{{ t().finalTitle }}</h2>
         <p class="lead rv">{{ t().finalSub }}</p>
@@ -244,7 +262,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly extra = EXTRA_WORKSPACE;
   readonly wm = WORDMARK;
   readonly wmBox = WORDMARK_VIEWBOX;
-  readonly chapter = signal(1);
+
   readonly yearly = signal(false);
   readonly planList = computed(() => PLANS.map((p) => {
     const amount = p.monthly === null ? null : (this.yearly() ? p.monthly * ANNUAL_MONTHS : p.monthly);
@@ -307,9 +325,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       });
       gsap.from('.eng-card .bars u', { scaleX: 0, transformOrigin: 'inline-start center', duration: 1.2, ease: 'power3.out', stagger: .1, scrollTrigger: { trigger: '.eng-card', start: 'top 80%', once: true } });
 
-      // Story: the big wordmark highlights the part each chapter talks about.
       q('.chap').forEach((el) => {
-        ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => { if (s.isActive) this.chapter.set(Number(el.dataset['i'])); } });
         gsap.from(el, { opacity: .25, x: 0, scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 55%', scrub: true } });
       });
       gsap.from('.vis .big', { scale: .92, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.story-grid', start: 'top 80%', once: true } });
@@ -328,6 +344,35 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   track(target: TrackTarget): void { this.tracker.click(target); }
+
+  private readonly http = inject(HttpClient);
+  suggestName = '';
+  suggestEmail = '';
+  suggestMessage = '';
+  suggestHp = '';
+  readonly suggestBusy = signal(false);
+  readonly suggestDone = signal(false);
+  readonly suggestError = signal('');
+
+  sendSuggestion(): void {
+    if (this.suggestBusy()) return;
+    const message = this.suggestMessage.trim();
+    if (message.length < 10) { this.suggestError.set(this.t().suggestError); return; }
+    this.suggestBusy.set(true);
+    this.suggestError.set('');
+    this.http.post('/api/v1/suggestions', {
+      name: this.suggestName.trim() || null,
+      email: this.suggestEmail.trim() || null,
+      message,
+      website: this.suggestHp,
+    }).subscribe({
+      next: () => { this.suggestBusy.set(false); this.suggestDone.set(true); },
+      error: (err) => {
+        this.suggestBusy.set(false);
+        this.suggestError.set(err?.error?.message && err.status !== 422 ? err.error.message : this.t().suggestError);
+      },
+    });
+  }
 
   answer(yes: boolean): void {
     this.tracker.setConsent(yes ? 'yes' : 'no');

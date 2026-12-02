@@ -50,6 +50,7 @@ Route::prefix('v1')->group(function () {
 
     // Read-only client portal (public, token link, rate limited)
     Route::get('/portal/{token}', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'show'])->middleware('throttle:60,1');
+    Route::post('/suggestions', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'store'])->middleware('throttle:5,1');
 
     // 2. Authentication Endpoints (Public)
     Route::prefix('auth')->group(function () {
@@ -106,6 +107,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
             Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);
             Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:20,1');
+            Route::get('/inbox', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'index']);
+            Route::patch('/inbox/{id}', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'update']);
         });
 
         // Developer API Settings Center (Restricted to manage-developers permission)
