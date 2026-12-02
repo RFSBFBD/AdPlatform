@@ -164,7 +164,8 @@ interface NavItem {
     }
 
     .brand-title {
-      font-weight: 700;
+      font-family: Kufam, Almarai, sans-serif;
+      font-weight: 800;
       font-size: 1.05rem;
       color: var(--text-main);
       letter-spacing: -0.02em;
