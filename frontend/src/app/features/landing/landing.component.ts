@@ -81,6 +81,16 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         </ol>
       </section>
 
+      <section class="block scenes-sec">
+        <h2 class="rv">{{ t().scenesTitle }}</h2>
+        <p class="lead rv">{{ t().scenesLead }}</p>
+        <div class="scenes">
+          @for (sc of t().scenes; track $index) {
+            <figure class="scene rv"><img [src]="'/media/ill-' + sc.img + illSuffix() + '.svg'" [alt]="sc.t" loading="lazy" width="960" height="540"><figcaption><h3>{{ sc.t }}</h3><p>{{ sc.d }}</p></figcaption></figure>
+          }
+        </div>
+      </section>
+
       <section class="block" id="features">
         <h2 class="rv">{{ t().featuresTitle }}</h2>
         <p class="lead rv">{{ t().featuresSub }}</p>
@@ -186,6 +196,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly t = computed(() => COPY[this.lang()]);
   readonly cur = computed(() => CURRENCY[this.lang()]);
   readonly words = computed(() => this.t().heroTitle.split(' '));
+  readonly illSuffix = computed(() => (this.lang() === 'ar' ? '-rtl' : ''));
   /** Poster first; the 410 KB film loads only after window load, when visible, and never on reduced motion, Save-Data or 2G/3G. */
   private lazyFilm(w: Window): void {
     const v = this.host.nativeElement.querySelector('video.film') as HTMLVideoElement | null;

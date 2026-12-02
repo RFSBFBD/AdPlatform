@@ -14,6 +14,7 @@ export interface LandingCopy {
   storyTitle: string; storyLead: string; chapters: Chapter[];
   stepsTitle: string; steps: Item[];
   featuresTitle: string; featuresSub: string; features: Feature[];
+  scenesTitle: string; scenesLead: string; scenes: (Item & { img: string })[];
   engineTitle: string; engineText: string; engineBullets: string[];
   badges: { actual: string; expected: string; scenario: string };
   trustTitle: string; trust: (Item & { icon: string })[];
@@ -98,6 +99,14 @@ export const COPY: Record<Lang, LandingCopy> = {
       'اقتراحات فقط. لا يتغير شيء في حملاتك دون موافقتك',
     ],
     badges: { actual: 'ACTUAL: أبلغت عنه المنصة', expected: 'EXPECTED: مُقدَّر من الفعلي', scenario: 'SCENARIO: سيناريو تضعه أنت' },
+    scenesTitle: 'الفرق بعد الاشتراك',
+    scenesLead: 'نفس فكرة الفيلم بالأعلى، على كل جزء من يومك.',
+    scenes: [
+      { img: 'unify', t: 'من ملفات مبعثرة إلى لوحة واحدة', d: 'كل منصاتك في شاشة واحدة بأرقام مسجّلة.' },
+      { img: 'workspaces', t: 'كل عميل في مساحته', d: 'مساحة مستقلة لكل عميل: حساباته وتقاريره وفريقه.' },
+      { img: 'optimizer', t: 'من تخمين إلى اقتراح محسوب', d: 'المُحسِّن يقترح التوزيع، وأنت تعتمد.' },
+      { img: 'report', t: 'تقرير يشرح نفسه لعميلك', d: 'رابط وPDF بهويتك يرويان القصة خلف كل رقم.' },
+    ],
     trustTitle: 'مبني لتثق به',
     trust: [
       { icon: 'shield', t: 'اقتراحات فقط', d: 'لا تعدّل قرارات حملاتك ولا تنفق مالك.' },
@@ -167,6 +176,14 @@ export const COPY: Record<Lang, LandingCopy> = {
       'Suggestions only. Nothing changes in your campaigns without you',
     ],
     badges: { actual: 'ACTUAL: reported by the platform', expected: 'EXPECTED: modeled from actuals', scenario: 'SCENARIO: what-if you set' },
+    scenesTitle: 'What changes after you subscribe',
+    scenesLead: 'The same idea as the film above, for each part of your day.',
+    scenes: [
+      { img: 'unify', t: 'From scattered files to one board', d: 'Every platform on one screen, with recorded numbers.' },
+      { img: 'workspaces', t: 'Each client in their own space', d: 'A separate workspace per client: accounts, reports and team.' },
+      { img: 'optimizer', t: 'From guessing to a computed suggestion', d: 'The optimizer suggests the split. You approve.' },
+      { img: 'report', t: 'A report that explains itself', d: 'A link and a PDF with your branding tell the story behind every number.' },
+    ],
     trustTitle: 'Built to be trusted',
     trust: [
       { icon: 'shield', t: 'Suggestions only', d: 'It never edits your campaigns or spends your money.' },
