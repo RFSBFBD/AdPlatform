@@ -20,15 +20,8 @@ class SelfSignupTest extends TestCase
 
     private function platformAdmin(): User
     {
-        $admin = User::create([
-            'name' => 'Platform Owner',
-            'email' => env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local'),
-            'password' => bcrypt('owner-pass-123'),
-            'status' => 'active',
-        ]);
-        $admin->assignRole('Owner');
-
-        return $admin;
+        // The seeder already creates the bootstrap owner (its email is the default platform admin).
+        return User::where('email', env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local'))->firstOrFail();
     }
 
     private function registerPayload(array $overrides = []): array
@@ -45,10 +38,11 @@ class SelfSignupTest extends TestCase
 
     public function test_register_creates_pending_user_and_subscription_without_token(): void
     {
-        $res = $this->postJson('/api/v1/auth/register', $this->registerPayload());
+        $payload = $this->registerPayload();
+        $res = $this->postJson('/api/v1/auth/register', $payload);
 
         $res->assertCreated()->assertJsonMissing(['token']);
-        $user = User::where('email', $this->registerPayload()['email'])->firstOrFail();
+        $user = User::where('email', $payload['email'])->firstOrFail();
         $this->assertSame('pending', $user->status);
         $this->assertTrue($user->hasRole('Agency'));
         $sub = $user->subscription;
@@ -67,10 +61,11 @@ class SelfSignupTest extends TestCase
 
     public function test_pending_user_cannot_login(): void
     {
-        $this->postJson('/api/v1/auth/register', $this->registerPayload());
+        $payload = $this->registerPayload();
+        $this->postJson('/api/v1/auth/register', $payload);
 
         $res = $this->postJson('/api/v1/auth/login', [
-            'email' => $this->registerPayload()['email'],
+            'email' => $payload['email'],
             'password' => 'password123',
         ]);
 
@@ -79,8 +74,9 @@ class SelfSignupTest extends TestCase
 
     public function test_owner_activation_sets_period_end_and_user_can_login(): void
     {
-        $this->postJson('/api/v1/auth/register', $this->registerPayload());
-        $user = User::where('email', $this->registerPayload()['email'])->firstOrFail();
+        $payload = $this->registerPayload();
+        $this->postJson('/api/v1/auth/register', $payload);
+        $user = User::where('email', $payload['email'])->firstOrFail();
         $admin = $this->platformAdmin();
         $periodEnd = now()->addMonths(3)->toIso8601String();
 
@@ -94,7 +90,7 @@ class SelfSignupTest extends TestCase
         $this->assertSame('active', $user->fresh()->status);
 
         $login = $this->postJson('/api/v1/auth/login', [
-            'email' => $this->registerPayload()['email'],
+            'email' => $payload['email'],
             'password' => 'password123',
         ]);
         $login->assertOk()->assertJsonPath('success', true);
@@ -102,8 +98,9 @@ class SelfSignupTest extends TestCase
 
     public function test_expired_subscription_blocks_login_and_tokens(): void
     {
-        $this->postJson('/api/v1/auth/register', $this->registerPayload());
-        $user = User::where('email', $this->registerPayload()['email'])->firstOrFail();
+        $payload = $this->registerPayload();
+        $this->postJson('/api/v1/auth/register', $payload);
+        $user = User::where('email', $payload['email'])->firstOrFail();
         $user->update(['status' => 'active']);
         $user->subscription->update([
             'status' => 'active',
@@ -111,7 +108,7 @@ class SelfSignupTest extends TestCase
         ]);
 
         $login = $this->postJson('/api/v1/auth/login', [
-            'email' => $this->registerPayload()['email'],
+            'email' => $payload['email'],
             'password' => 'password123',
         ]);
         $login->assertForbidden()->assertJsonPath('error.code', 'SUBSCRIPTION_EXPIRED');
@@ -141,8 +138,9 @@ class SelfSignupTest extends TestCase
 
     public function test_self_signup_agency_cannot_manage_users(): void
     {
-        $this->postJson('/api/v1/auth/register', $this->registerPayload());
-        $user = User::where('email', $this->registerPayload()['email'])->firstOrFail();
+        $payload = $this->registerPayload();
+        $this->postJson('/api/v1/auth/register', $payload);
+        $user = User::where('email', $payload['email'])->firstOrFail();
         $user->update(['status' => 'active']);
 
         $this->actingAs($user, 'sanctum')->getJson('/api/v1/users')->assertForbidden();
@@ -150,13 +148,14 @@ class SelfSignupTest extends TestCase
 
     public function test_pending_agency_appears_with_whatsapp_in_admin_list(): void
     {
-        $this->postJson('/api/v1/auth/register', $this->registerPayload());
+        $payload = $this->registerPayload();
+        $this->postJson('/api/v1/auth/register', $payload);
         $admin = $this->platformAdmin();
 
         $res = $this->actingAs($admin, 'sanctum')->getJson('/api/v1/platform/agencies?subscription_status=pending');
 
         $res->assertOk();
-        $row = collect($res->json('data'))->firstWhere('email', $this->registerPayload()['email']);
+        $row = collect($res->json('data'))->firstWhere('email', $payload['email']);
         $this->assertNotNull($row);
         $this->assertSame('+201055370118', $row['subscription']['whatsapp']);
         $this->assertSame('pending', $row['subscription']['status']);

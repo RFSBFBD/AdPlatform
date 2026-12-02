@@ -8,7 +8,7 @@ return [
     // Emails allowed into the owner admin panel. Defaults to the bootstrap owner.
     'admin_emails' => array_values(array_filter(array_map(
         'trim',
-        explode(',', (string) env('PLATFORM_ADMIN_EMAILS', env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local')))
+        explode(',', (string) (env('PLATFORM_ADMIN_EMAILS') ?: env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local')))
     ))),
 
     // Landing-page analytics are OFF unless explicitly enabled. When off, the ingest endpoint refuses
