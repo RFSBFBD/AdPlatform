@@ -1,7 +1,7 @@
 name: backend-tests
 on:
   push:
-    branches: ['feature/**']
+    branches: ['feature/**', 'release/**']
   workflow_dispatch:
 jobs:
   phpunit:
@@ -38,6 +38,12 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: cp -n .env.example .env || true
       - run: php artisan migrate --force --env=testing
+      - name: schema-print (new tables)
+        shell: bash
+        run: |
+          export PGPASSWORD=ad_password_secret_local
+          for t in clients client_portal_links agency_subscriptions site_events connected_ad_accounts; do psql -h 127.0.0.1 -U ad_user advertising_platform -c "\d $t"; done
+          psql -h 127.0.0.1 -U ad_user advertising_platform -Atc "select migration, batch from migrations where migration >= '2026_12' order by id"
       - run: php artisan db:seed --force
       - shell: bash
         run: |
