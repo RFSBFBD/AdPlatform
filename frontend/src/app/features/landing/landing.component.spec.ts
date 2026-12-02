@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LandingComponent } from './landing.component';
 import { COPY } from './landing.content';
+import { LP_ICONS } from './lp-icons';
 
 describe('LandingComponent', () => {
   function setup() {
@@ -15,11 +16,14 @@ describe('LandingComponent', () => {
     const f = setup();
     const root = f.nativeElement.querySelector('.page') as HTMLElement;
     expect(root.getAttribute('dir')).toBe('ltr');
-    expect(f.nativeElement.textContent).toContain(COPY.en.heroTitle);
+    const h1 = f.nativeElement.querySelector('h1') as HTMLElement;
+    expect(h1.getAttribute('aria-label')).toBe(COPY.en.heroTitle);
+    expect(h1.textContent).toContain('Stop');
     f.componentInstance.toggle();
     f.detectChanges();
     expect(root.getAttribute('dir')).toBe('rtl');
-    expect(f.nativeElement.textContent).toContain(COPY.ar.heroTitle);
+    expect(h1.getAttribute('aria-label')).toBe(COPY.ar.heroTitle);
+    expect(h1.textContent).toContain('كفى');
   });
 
   it('contains no prices in either language', () => {
@@ -31,5 +35,18 @@ describe('LandingComponent', () => {
     expect(COPY.ar.features.length).toBe(COPY.en.features.length);
     expect(COPY.ar.steps.length).toBe(COPY.en.steps.length);
     expect(COPY.ar.trust.length).toBe(COPY.en.trust.length);
+    expect(COPY.ar.problems.length).toBe(COPY.en.problems.length);
+    expect(COPY.ar.engineBullets.length).toBe(COPY.en.engineBullets.length);
+  });
+
+  it('has an icon for every feature, problem and trust card', () => {
+    const keys = [...COPY.en.features, ...COPY.en.problems, ...COPY.en.trust].map((x) => x.icon);
+    keys.forEach((k) => expect(Object.keys(LP_ICONS)).toContain(k));
+    expect(COPY.ar.features.map((x) => x.icon)).toEqual(COPY.en.features.map((x) => x.icon));
+  });
+
+  it('hides the demo button while no contact link is set', () => {
+    const f = setup();
+    expect(f.nativeElement.textContent).not.toContain(COPY.en.demo);
   });
 });
