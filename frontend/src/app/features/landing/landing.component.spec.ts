@@ -45,8 +45,11 @@ describe('LandingComponent', () => {
     expect(COPY.ar.features.map((x) => x.icon)).toEqual(COPY.en.features.map((x) => x.icon));
   });
 
-  it('hides the demo button while no contact link is set', () => {
+  it('shows the demo button as a WhatsApp link to the owner number', () => {
     const f = setup();
-    expect(f.nativeElement.textContent).not.toContain(COPY.en.demo);
+    const a = f.nativeElement.querySelector('a[href^="https://wa.me/"]') as HTMLAnchorElement;
+    expect(a).toBeTruthy();
+    expect(a.getAttribute('href')).toBe('https://wa.me/201055370118');
+    expect(a.textContent).toContain(COPY.en.demo);
   });
 });

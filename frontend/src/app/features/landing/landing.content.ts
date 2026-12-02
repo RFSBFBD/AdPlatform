@@ -43,8 +43,8 @@ export interface LandingCopy {
   privacyLink: string;
 }
 
-/** Empty until the owner gives a real contact link (WhatsApp or email). The demo button stays hidden. */
-export const DEMO_CONTACT_URL = '';
+/** Owner's WhatsApp (given by the owner on 2026-12-02). Empty would hide the demo button. */
+export const DEMO_CONTACT_URL = 'https://wa.me/201055370118';
 
 export const PLATFORM_NAMES = ['Meta (Facebook + Instagram)', 'Google Ads', 'TikTok Ads', 'Snapchat Ads', 'X Ads'];
 
