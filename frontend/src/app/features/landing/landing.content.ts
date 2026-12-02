@@ -10,7 +10,7 @@ export interface LandingCopy {
   switchTo: string; signIn: string; demo: string; seeHow: string;
   navStory: string; navPlans: string; navFeatures: string;
   eyebrow: string; heroTitle: string; heroTag: string; heroSub: string;
-  platformsLabel: string; sampleNote: string; chartTitle: string;
+  filmAlt: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; brandNote: string; sampleNote: string; chartTitle: string;
   storyTitle: string; storyLead: string; chapters: Chapter[];
   stepsTitle: string; steps: Item[];
   featuresTitle: string; featuresSub: string; features: Feature[];
@@ -29,6 +29,14 @@ export interface LandingCopy {
 export const DEMO_CONTACT_URL = 'https://wa.me/201055370118';
 
 export const PLATFORM_NAMES = ['Meta (Facebook + Instagram)', 'Google Ads', 'TikTok Ads', 'Snapchat Ads', 'X Ads'];
+
+/** Strip status mirrors the code, not the sales pitch: connectors are built, none is live-verified, so nothing says "connected".
+ *  'ready' = OAuth connector built; 'partial' = built with a known limit (note); 'soon' = adapter exists in code but is switched off. */
+export const PLATFORM_STRIP: { n: string; s: 'ready' | 'partial' | 'soon'; ar?: string; en?: string }[] = [
+  { n: 'Meta', s: 'ready' }, { n: 'Google Ads', s: 'ready' }, { n: 'TikTok Ads', s: 'ready' },
+  { n: 'Snapchat', s: 'partial', ar: 'الإنفاق فقط', en: 'spend only' }, { n: 'X Ads', s: 'partial', ar: 'التوصيل فقط', en: 'delivery only' },
+  { n: 'Pinterest', s: 'soon' }, { n: 'LinkedIn', s: 'soon' }, { n: 'Microsoft Ads', s: 'soon' }, { n: 'Amazon Ads', s: 'soon' },
+];
 
 /**
  * DRAFT pricing, proposed Dec 1 2026 and NOT yet approved by the owner. Numbers live here only.
@@ -54,8 +62,8 @@ export const COPY: Record<Lang, LandingCopy> = {
     eyebrow: 'لوكالات الإعلانات التي تدير حملات على أكثر من منصة',
     heroTitle: 'ابنِ قرارك على أرقام ثابتة.',
     heroTag: 'الأرقام تقترح. وأنت تقرّر.',
-    heroSub: 'قرارات تجمع بيانات حملات كل عميل من Meta وGoogle وTikTok وSnapchat وX في مكان واحد، وتُظهر مصدر كل رقم، ويحسب المُحسِّن توزيع الميزانية المقترح. لا يتغير شيء في حملاتك دون موافقتك.',
-    platformsLabel: 'يتصل بـ', sampleNote: 'رسم توضيحي بأرقام تجريبية', chartTitle: 'الإنفاق حسب المنصة (تجريبي)',
+    heroSub: 'قرارات تجمع بيانات حملات كل عميل من Meta، Google، TikTok، Snapchat، X في مكان واحد، وتُظهر مصدر كل رقم، ويحسب المُحسِّن توزيع الميزانية المقترح. لا يتغير شيء في حملاتك دون موافقتك.',
+    filmAlt: 'فيديو توضيحي بأرقام تجريبية: من أرقام متفرقة في كل منصة إلى لوحة واحدة تقترح وأنت توافق', platformsLabel: 'يتصل بـ', readyLabel: 'جاهز للربط', soonRowLabel: 'قريبًا', brandNote: 'أسماء المنصات لأصحابها، وذكرها لا يعني شراكة أو اعتمادًا منها.', sampleNote: 'رسم توضيحي بأرقام تجريبية', chartTitle: 'الإنفاق حسب المنصة (تجريبي)',
     storyTitle: 'حكاية الاسم',
     storyLead: 'اخترنا لمنتجنا اسمًا واحدًا لأنه يلخّص عمل الوكالة كله: قرارات.',
     chapters: [
@@ -124,7 +132,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     heroTitle: 'Build your decision on solid numbers.',
     heroTag: 'Numbers suggest. You decide.',
     heroSub: 'Qarrarat pulls every client\'s campaign data from Meta, Google, TikTok, Snapchat and X into one place, shows where each number came from, and has an optimizer compute the suggested budget split. Nothing changes in your campaigns without your approval.',
-    platformsLabel: 'Connects to', sampleNote: 'Illustrative chart with sample numbers', chartTitle: 'Spend by platform (sample)',
+    filmAlt: 'Illustrative film with sample numbers: from scattered numbers on every platform to one dashboard that suggests while you approve', platformsLabel: 'Connects to', readyLabel: 'Ready to connect', soonRowLabel: 'Coming soon', brandNote: 'Platform names belong to their owners. Naming them does not imply partnership or endorsement.', sampleNote: 'Illustrative chart with sample numbers', chartTitle: 'Spend by platform (sample)',
     storyTitle: 'The story of the name',
     storyLead: 'We gave the product one name because it sums up an agency\'s whole job: decisions. In Arabic, قرارات.',
     chapters: [

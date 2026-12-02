@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { SiteTrackerService, TrackTarget } from './site-tracker.service';
-import { ANNUAL_MONTHS, COPY, CURRENCY, DEMO_CONTACT_URL, EXTRA_WORKSPACE, Lang, PLANS, PLATFORM_NAMES, SHOW_PLANS } from './landing.content';
+import { BrandLoaderService } from '../../shared/brand-loader/brand-loader.service';
+import { ANNUAL_MONTHS, COPY, CURRENCY, DEMO_CONTACT_URL, EXTRA_WORKSPACE, Lang, PLANS, PLATFORM_NAMES, PLATFORM_STRIP, SHOW_PLANS } from './landing.content';
 import { LP_ICONS } from './lp-icons';
 import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
 
@@ -41,20 +42,19 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
             <a href="#story" class="btn ghost">{{ t().seeHow }}</a>
           </div>
         </div>
-        <div class="hero-art rv" aria-hidden="true">
-          <div class="chart">
-            <div class="bar" style="--h:42%"><span>Snap</span></div>
-            <div class="bar" style="--h:60%"><span>TikTok</span></div>
-            <div class="bar" style="--h:78%"><span>Google</span></div>
-            <div class="bar top" style="--h:100%"><i class="pt"></i><span>Meta</span></div>
-          </div>
-          <p class="note">{{ t().chartTitle }} · {{ t().sampleNote }}</p>
-        </div>
+        <figure class="hero-art rv" role="img" [attr.aria-label]="t().filmAlt">
+          <video class="film" muted loop playsinline preload="none" poster="/media/qarrarat-hero-poster.jpg" data-src="/media/qarrarat-hero.mp4" width="1280" height="720" aria-hidden="true"></video>
+          <figcaption class="note">{{ t().sampleNote }}</figcaption>
+        </figure>
       </section>
 
       <section class="chips" aria-label="{{ t().platformsLabel }}">
-        <span class="plabel">{{ t().platformsLabel }}</span>
-        @for (p of platforms; track p) { <span class="chip">{{ p }}</span> }
+        @for (grp of strip(); track grp.label) {
+          <div class="prow"><span class="plabel">{{ grp.label }}</span>
+            @for (p of grp.items; track p.n) { <span class="chip" [class.soon]="p.s === 'soon'"><i aria-hidden="true">{{ p.n.charAt(0) }}</i>{{ p.n }}@if (note(p)) { <small>{{ note(p) }}</small> }</span> }
+          </div>
+        }
+        <p class="bnote">{{ t().brandNote }}</p>
       </section>
 
       <section class="story" id="story">
@@ -181,11 +181,31 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly san = inject(DomSanitizer);
   readonly askConsent = signal(false);
 
-  readonly lang = signal<Lang>('ar');
+  private readonly loader = inject(BrandLoaderService);
+  readonly lang = signal<Lang>(readLang());
   readonly t = computed(() => COPY[this.lang()]);
   readonly cur = computed(() => CURRENCY[this.lang()]);
   readonly words = computed(() => this.t().heroTitle.split(' '));
+  /** Poster first; the 410 KB film loads only after window load, when visible, and never on reduced motion, Save-Data or 2G/3G. */
+  private lazyFilm(w: Window): void {
+    const v = this.host.nativeElement.querySelector('video.film') as HTMLVideoElement | null;
+    const c = (w.navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (!v || w.matchMedia('(prefers-reduced-motion: reduce)').matches || c?.saveData || /^(slow-2g|2g|3g)$/.test(c?.effectiveType ?? '') || typeof IntersectionObserver === 'undefined') return;
+    v.muted = true; v.defaultMuted = true;
+    const start = () => {
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { if (!v.src) { v.src = v.dataset['src'] ?? ''; } v.play().catch(() => undefined); } else { v.pause(); }
+      }, { threshold: 0.25 });
+      io.observe(v);
+    };
+    if (document.readyState === 'complete') start(); else w.addEventListener('load', start, { once: true });
+  }
   readonly platforms = PLATFORM_NAMES;
+  readonly strip = computed(() => [
+    { label: this.t().readyLabel, items: PLATFORM_STRIP.filter((p) => p.s !== 'soon') },
+    { label: this.t().soonRowLabel, items: PLATFORM_STRIP.filter((p) => p.s === 'soon') },
+  ]);
+  note(p: (typeof PLATFORM_STRIP)[number]): string | undefined { return this.lang() === 'ar' ? p.ar : p.en; }
   readonly demoUrl = DEMO_CONTACT_URL;
   readonly showPlans = SHOW_PLANS;
   readonly extra = EXTRA_WORKSPACE;
@@ -225,6 +245,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   async ngAfterViewInit(): Promise<void> {
     const w = typeof window !== 'undefined' ? window : null;
     if (!w || typeof w.matchMedia !== 'function') return; // jsdom / SSR: static page
+    this.lazyFilm(w);
     if (w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const { gsap } = await import('gsap');
     const { ScrollTrigger } = await import('gsap/ScrollTrigger');
@@ -235,8 +256,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.ctx = gsap.context(() => {
       gsap.from('h1.split i', { yPercent: 110, opacity: 0, duration: .9, ease: 'power4.out', stagger: .09, delay: .1 });
       gsap.from('.hero .rv', { y: 26, opacity: 0, duration: .9, ease: 'power3.out', stagger: .12, delay: .3 });
-      gsap.from('.hero-art .bar', { scaleY: 0, transformOrigin: 'bottom', duration: 1.1, ease: 'power3.out', stagger: .14, delay: .6 });
-      gsap.from('.hero-art .pt', { scale: 0, duration: .5, ease: 'back.out(3)', delay: 1.7 });
       gsap.to('.progress i', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: .2, start: 0, end: 'max' } });
 
       q('.block .rv, .final .rv, .story-head .rv').forEach((el) => {
@@ -255,10 +274,13 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void { this.ctx?.revert(); }
 
+  /** Language switch = a fresh page: remember the choice, show the loader, reload from the top in the new language. */
   toggle(): void {
-    this.lang.update((l) => (l === 'en' ? 'ar' : 'en'));
-    this.tracker.setLang(this.lang());
+    const next: Lang = this.lang() === 'en' ? 'ar' : 'en';
     this.tracker.click('lang_toggle');
+    try { localStorage.setItem('q-lang', next); sessionStorage.setItem('q-fresh', '1'); } catch { this.lang.set(next); return; }
+    this.loader.show();
+    setTimeout(() => { window.scrollTo(0, 0); window.location.reload(); }, 350);
   }
 
   track(target: TrackTarget): void { this.tracker.click(target); }
@@ -268,4 +290,8 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.askConsent.set(false);
     if (yes) this.tracker.start();
   }
+}
+
+function readLang(): Lang {
+  try { return localStorage.getItem('q-lang') === 'en' ? 'en' : 'ar'; } catch { return 'ar'; }
 }

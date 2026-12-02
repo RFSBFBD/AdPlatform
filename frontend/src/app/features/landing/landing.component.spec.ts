@@ -12,16 +12,23 @@ describe('LandingComponent', () => {
     return f;
   }
 
-  it('renders in Arabic first (right-to-left) and switches to English', () => {
+  beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
+  afterEach(() => { localStorage.clear(); sessionStorage.clear(); vi.useRealTimers(); });
+
+  it('renders in Arabic first (right-to-left); switching language shows the loader and reloads fresh in English', () => {
+    vi.useFakeTimers();
     const f = setup();
     const root = f.nativeElement.querySelector('.page') as HTMLElement;
-    const h1 = f.nativeElement.querySelector('h1') as HTMLElement;
     expect(root.getAttribute('dir')).toBe('rtl');
-    expect(h1.getAttribute('aria-label')).toBe(COPY.ar.heroTitle);
+    // jsdom cannot reload; the contract is: remember the choice, flag the fresh page, then reload after the loader shows.
     f.componentInstance.toggle();
-    f.detectChanges();
-    expect(root.getAttribute('dir')).toBe('ltr');
-    expect(h1.getAttribute('aria-label')).toBe(COPY.en.heroTitle);
+    expect(localStorage.getItem('q-lang')).toBe('en');
+    expect(sessionStorage.getItem('q-fresh')).toBe('1');
+    TestBed.resetTestingModule();
+    const g = setup();
+    const root2 = g.nativeElement.querySelector('.page') as HTMLElement;
+    expect(root2.getAttribute('dir')).toBe('ltr');
+    expect((g.nativeElement.querySelector('h1') as HTMLElement).getAttribute('aria-label')).toBe(COPY.en.heroTitle);
   });
 
   it('keeps prices out of the copy (they live only in PLANS) and shows the draft note', () => {
