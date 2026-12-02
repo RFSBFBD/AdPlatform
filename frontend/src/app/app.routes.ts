@@ -1,11 +1,17 @@
 import { Routes } from '@angular/router';
 import { AppShellComponent } from './core/layout/app-shell/app-shell.component';
-import { authGuard, guestGuard, platformAdminGuard } from './core/guards/auth.guard';
+import { authGuard, guestGuard, platformAdminGuard, visitorMatch } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'portal/:token',
     loadComponent: () => import('./features/portal/portal.component').then(m => m.PortalComponent)
+  },
+  {
+    path: '',
+    pathMatch: 'full',
+    canMatch: [visitorMatch],
+    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
   },
   {
     path: 'welcome',

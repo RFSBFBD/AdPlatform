@@ -88,7 +88,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
         <div class="login-footer">
           <span class="security-notice">
             <app-icon name="key" [size]="13"></app-icon>
-            <span>Secured with encrypted first-party tokens</span>
+            <span>Passwords are stored hashed, and sessions can be revoked at any time</span>
           </span>
         </div>
       </div>
