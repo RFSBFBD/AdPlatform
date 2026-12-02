@@ -84,7 +84,7 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
 
 @media (max-width: 1000px) { .plan-grid { grid-template-columns: repeat(2, 1fr); } .grid4 { grid-template-columns: repeat(2, 1fr); } .links { display: none; } }
 @media (max-width: 899px) {
-  .hero { grid-template-columns: 1fr; padding-top: 40px; } .chart { height: 280px; }
+  .hero { grid-template-columns: 1fr; padding-top: 40px; } .hero-art { order: -1; } .chart { height: 280px; }
   .story-grid, .engine, .steps { grid-template-columns: 1fr; } .vis { position: relative; top: 0; height: auto; } .chap-list { gap: 40px; padding-block: 10px; } .bento { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) { .bento, .plan-grid, .grid4 { grid-template-columns: 1fr; } .bento .wide { grid-column: auto; } .nav { gap: 6px; padding-inline: 4vw; } .nav .btn { padding: 8px 12px; font-size: 13px; } .brand .mk { display: none; } .brand .wm { height: 24px; } .hero .cta .btn { white-space: normal; text-align: center; } }

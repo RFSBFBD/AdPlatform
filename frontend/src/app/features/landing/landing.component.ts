@@ -254,8 +254,10 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     const q = (s: string) => Array.from(root.querySelectorAll<HTMLElement>(s));
 
     this.ctx = gsap.context(() => {
-      gsap.from('h1.split i', { yPercent: 110, opacity: 0, duration: .9, ease: 'power4.out', stagger: .09, delay: .1 });
-      gsap.from('.hero .rv', { y: 26, opacity: 0, duration: .9, ease: 'power3.out', stagger: .12, delay: .3 });
+      // Film leads; the copy then lands one piece at a time.
+      gsap.from('.hero .hero-art', { y: 24, opacity: 0, duration: .8, ease: 'power3.out' });
+      gsap.from('h1.split i', { yPercent: 110, opacity: 0, duration: .8, ease: 'power4.out', stagger: .09, delay: .55 });
+      gsap.from('.hero .hero-text .rv', { y: 26, opacity: 0, duration: .8, ease: 'power3.out', stagger: .16, delay: .5 });
       gsap.to('.progress i', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: .2, start: 0, end: 'max' } });
 
       q('.block .rv, .final .rv, .story-head .rv').forEach((el) => {
