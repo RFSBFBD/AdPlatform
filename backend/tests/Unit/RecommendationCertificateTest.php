@@ -28,7 +28,7 @@ class RecommendationCertificateTest extends TestCase
     {
         $c = (new RecommendationCertificate)->build($this->basePayload());
         $this->assertSame('certified_with_caveats', $c['verdict']);
-        $this->assertSame(7, $c['run_id']);
+        $this->assertArrayNotHasKey('run_id', $c, 'Volatile run bookkeeping must not enter the certificate or the snapshot fingerprint.');
         $this->assertCount(5, $c['checks']);
     }
 
