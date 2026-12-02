@@ -101,6 +101,7 @@ export interface OperationsResearchData {
   warnings?: string[];
   comparison?: { observed_spend: number; observed_revenue_on_curve: number; reference_spend: number; baseline_revenue_same_spend: number; baseline_roas_same_spend: number; reallocation_gain: number; spend_change_vs_observed: number; revenue_change_vs_observed: number; definition: string };
   solver_certificate?: { budget_residual: number; budget_tolerance: number; stationarity_residual: number; stationarity_tolerance: number; within_bounds: boolean; scope: string };
+  recommendation_certificate?: { verdict: 'certified' | 'certified_with_caveats' | 'not_certified'; checks: { id: string; status: string; detail: string }[]; caveats: string[]; engine: string; engine_version: string; run_id: number | null; note: string };
   data_sources?: string[];
   gates?: string[];
   run_id?: number;
@@ -252,6 +253,23 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         </div>
       }
 
+      @if (data()?.recommendation_certificate; as rc) {
+        <div class="or-cert" role="note" aria-label="Recommendation certificate"
+             [ngStyle]="{ 'padding': '12px', 'margin': '12px 0', 'border-radius': '8px', 'font-size': '13px', 'border': '1px solid',
+              'border-color': rc.verdict === 'certified' ? '#10b981' : (rc.verdict === 'certified_with_caveats' ? '#f59e0b' : '#f87171'),
+              'background': rc.verdict === 'certified' ? 'rgba(16,185,129,.08)' : (rc.verdict === 'certified_with_caveats' ? 'rgba(245,158,11,.08)' : 'rgba(248,113,113,.08)') }">
+          <strong>Recommendation certificate: {{ rc.verdict === 'certified' ? 'Certified' : (rc.verdict === 'certified_with_caveats' ? 'Certified with caveats' : 'Not certified') }}</strong>
+          @for (chk of rc.checks; track chk.id) {
+            <div>{{ chk.status === 'pass' ? '✓' : (chk.status === 'warn' ? '!' : (chk.status === 'skipped' ? '–' : '✗')) }} {{ chk.id }}: {{ chk.detail }}</div>
+          }
+          @if (rc.caveats?.length) {
+            <div style="margin-top:6px"><strong>Caveats</strong>
+              @for (cv of rc.caveats; track cv) { <div>{{ cv }}</div> }
+            </div>
+          }
+          <small>{{ rc.note }} Engine {{ rc.engine }} v{{ rc.engine_version }}, run #{{ rc.run_id }}.</small>
+        </div>
+      }
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
         <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
           <strong>Solver check passed</strong>

@@ -223,6 +223,9 @@ class OptimizationOrchestrator
             'created_at' => $run->created_at?->toIso8601String(),
         ];
 
+        // One visible DIOS-style verdict assembled from the gates above (spec 60-67 inputs).
+        $payload['recommendation_certificate'] = (new RecommendationCertificate)->build($payload);
+
         return $payload;
     }
 
