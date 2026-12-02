@@ -21,9 +21,9 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <header class="nav">
         <a class="brand" routerLink="/" aria-label="قرارات Qarrarat">
           <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
-          <svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>
+          @if (lang() === 'ar') {<svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="wm wm-latin" aria-hidden="true">Qarrarat</span>}
         </a>
-        <nav class="links"><a href="#story">{{ t().navStory }}</a><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>
+        <nav class="links"><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>
         <span class="spacer"></span>
         <button type="button" class="lang" (click)="toggle()">{{ t().switchTo }}</button>
         <a routerLink="/login" class="btn ghost" (click)="track('signin_nav')">{{ t().signIn }}</a>
@@ -43,7 +43,6 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
           <div class="cta rv">
             @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" target="_blank" (click)="track('demo_hero')">{{ t().demo }}</a> }
             <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_hero')">{{ t().signIn }}</a>
-            <a href="#story" class="btn ghost">{{ t().seeHow }}</a>
           </div>
           <p class="note hero-note rv">{{ t().sampleNote }}</p>
         </div>
@@ -62,7 +61,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         <div class="story-head"><h2 class="rv">{{ t().storyTitle }}</h2><p class="lead rv">{{ t().storyLead }}</p></div>
         <div class="story-grid">
           <div class="vis" [attr.data-ch]="chapter()" aria-hidden="true">
-            <svg class="big" [attr.viewBox]="wmBox">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>
+            @if (lang() === 'ar') {<svg class="big" [attr.viewBox]="wmBox">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="big wm-latin" aria-hidden="true">Qarrarat</span>}
             <div class="vis-cap">{{ chapter() }} / {{ t().chapters.length }}</div>
           </div>
           <div class="chap-list">

@@ -11,6 +11,8 @@ h1, h2, h3, .num, .price b, .btn { font-family: Kufam, Almarai, system-ui, sans-
 
 .nav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; padding: 12px 5vw; background: $bg; border-bottom: 1px solid rgba(246,233,220,.14); }
 .brand { display: flex; align-items: center; gap: 12px; .wm { width: auto; height: 30px; } }
+.wm-latin { font-weight: 800; font-size: 26px; letter-spacing: .01em; color: $cream; line-height: 1; display: inline-block; }
+span.big.wm-latin { display: block; width: 100%; font-size: clamp(64px, 14vw, 180px); text-align: center; }
 .w-body { fill: $cream; } .w-alef { fill: $gold; } .w-dot { fill: $coral; }
 .links { display: flex; gap: 22px; margin-inline-start: 18px; font-weight: 700; font-size: 15px; a:hover { color: $gold; } }
 .spacer { flex: 1; }
