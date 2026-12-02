@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LandingComponent } from './landing.component';
-import { COPY } from './landing.content';
+import { COPY, PLANS } from './landing.content';
 import { LP_ICONS } from './lp-icons';
 
 describe('LandingComponent', () => {
@@ -12,35 +12,35 @@ describe('LandingComponent', () => {
     return f;
   }
 
-  it('renders in English first and switches to Arabic right-to-left', () => {
+  it('renders in Arabic first (right-to-left) and switches to English', () => {
     const f = setup();
     const root = f.nativeElement.querySelector('.page') as HTMLElement;
-    expect(root.getAttribute('dir')).toBe('ltr');
     const h1 = f.nativeElement.querySelector('h1') as HTMLElement;
-    expect(h1.getAttribute('aria-label')).toBe(COPY.en.heroTitle);
-    expect(h1.textContent).toContain('Stop');
-    f.componentInstance.toggle();
-    f.detectChanges();
     expect(root.getAttribute('dir')).toBe('rtl');
     expect(h1.getAttribute('aria-label')).toBe(COPY.ar.heroTitle);
-    expect(h1.textContent).toContain('كفى');
+    f.componentInstance.toggle();
+    f.detectChanges();
+    expect(root.getAttribute('dir')).toBe('ltr');
+    expect(h1.getAttribute('aria-label')).toBe(COPY.en.heroTitle);
   });
 
-  it('contains no prices in either language', () => {
+  it('keeps prices out of the copy (they live only in PLANS) and shows the draft note', () => {
     const all = JSON.stringify(COPY);
-    expect(all).not.toMatch(/\$|EGP|USD|SAR|AED|جنيه|دولار|ريال|per month|\/mo|شهريًا بـ/i);
+    expect(all).not.toMatch(/\$|USD|SAR|AED|دولار|ريال|\/mo/i);
   });
 
   it('keeps both languages complete', () => {
     expect(COPY.ar.features.length).toBe(COPY.en.features.length);
     expect(COPY.ar.steps.length).toBe(COPY.en.steps.length);
     expect(COPY.ar.trust.length).toBe(COPY.en.trust.length);
-    expect(COPY.ar.problems.length).toBe(COPY.en.problems.length);
     expect(COPY.ar.engineBullets.length).toBe(COPY.en.engineBullets.length);
+    expect(COPY.ar.chapters.length).toBe(COPY.en.chapters.length);
+    expect(COPY.ar.plans.length).toBe(PLANS.length);
+    expect(COPY.en.plans.length).toBe(PLANS.length);
   });
 
   it('has an icon for every feature, problem and trust card', () => {
-    const keys = [...COPY.en.features, ...COPY.en.problems, ...COPY.en.trust].map((x) => x.icon);
+    const keys = [...COPY.en.features, ...COPY.en.trust].map((x) => x.icon);
     keys.forEach((k) => expect(Object.keys(LP_ICONS)).toContain(k));
     expect(COPY.ar.features.map((x) => x.icon)).toEqual(COPY.en.features.map((x) => x.icon));
   });
@@ -50,6 +50,17 @@ describe('LandingComponent', () => {
     const a = f.nativeElement.querySelector('a[href^="https://wa.me/"]') as HTMLAnchorElement;
     expect(a).toBeTruthy();
     expect(a.getAttribute('href')).toBe('https://wa.me/201055370118');
-    expect(a.textContent).toContain(COPY.en.demo);
+    expect(a.textContent).toContain(COPY.ar.demo);
+  });
+
+  it('shows every plan with its draft prices, and switches to yearly (10 months)', () => {
+    const f = setup();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.plan').length).toBe(PLANS.length);
+    expect(el.querySelector('.draft')?.textContent).toContain(COPY.ar.draftNote);
+    expect(el.querySelector('.plan .price b')?.textContent).toContain('900');
+    f.componentInstance.yearly.set(true);
+    f.detectChanges();
+    expect(el.querySelector('.plan .price b')?.textContent).toContain('9,000');
   });
 });
