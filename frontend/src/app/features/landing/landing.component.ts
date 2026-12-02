@@ -32,7 +32,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <main>
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <video class="film" muted loop playsinline autoplay preload="auto" poster="/media/qarrarat-hero-poster.jpg" data-src="/media/qarrarat-hero.mp4" width="1280" height="720"></video>
+          <video class="film" muted loop playsinline autoplay preload="auto" [attr.poster]="t().filmPoster" [attr.data-src]="t().filmSrc" [attr.aria-label]="t().filmAlt" width="1280" height="720"></video>
           <div class="hero-shade"></div>
         </div>
         <div class="hero-text">
