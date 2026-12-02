@@ -55,6 +55,17 @@ export interface SubscriptionUpdate {
   notes?: string | null;
 }
 
+export interface AiStatus {
+  configured: boolean;
+  provider: string | null;
+  model: string | null;
+}
+
+export interface AiChatMsg {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly http = inject(HttpClient);
@@ -85,5 +96,23 @@ export class AdminService {
     return this.http
       .post<{ data: Agency }>(`${this.base}/agencies/${id}/${suspended ? 'suspend' : 'activate'}`, {})
       .pipe(map((r) => r.data));
+  }
+
+  aiStatus(): Observable<AiStatus> {
+    return this.http.get<{ data: AiStatus }>(`${this.base}/ai/status`).pipe(map((r) => r.data));
+  }
+
+  aiChat(message: string, history: AiChatMsg[]): Observable<{ answer: string; tools_used: string[] }> {
+    return this.http
+      .post<{ data: { answer: string; tools_used: string[] } }>(`${this.base}/ai/chat`, { message, history })
+      .pipe(map((r) => r.data));
+  }
+
+  saveAiKey(provider: string, apiKey: string, model: string): Observable<unknown> {
+    return this.http.put(`/api/v1/ai/config/${provider}`, { api_key: apiKey, model: model || undefined, is_active: true });
+  }
+
+  testAiKey(provider: string): Observable<{ message: string; result: { latency_ms?: number } }> {
+    return this.http.post<{ message: string; result: { latency_ms?: number } }>(`/api/v1/ai/config/${provider}/test`, {});
   }
 }
