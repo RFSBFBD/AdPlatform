@@ -50,6 +50,6 @@ jobs:
           set +e
           vendor/bin/phpunit --no-progress > /tmp/out.txt 2>&1
           code=$?
-          grep -A3 -E '^[0-9]+\) ' /tmp/out.txt | cut -c1-300 | head -120
-          tail -3 /tmp/out.txt
+          grep -A12 -E '^[0-9]+\) ' /tmp/out.txt | cut -c1-300 | head -160
+          tail -25 /tmp/out.txt
           exit $code

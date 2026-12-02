@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { gsap } from 'gsap';
@@ -56,6 +56,32 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
           <div class="clicks">
             @for (c of clickList(st); track c.key) { <span class="chip">{{ c.key }}: {{ c.clicks }}</span> }
           </div>
+        </div>
+      }
+
+      @if (pending().length) {
+        <div class="panel pending">
+          <div class="panel-h"><h3>Pending signup requests</h3></div>
+          <p class="sub">New agencies asked for these plans. Contact them on WhatsApp, take payment, then activate with a plan and period. The account opens right away and stops on its own when the period ends.</p>
+          @for (a of pending(); track a.id) {
+            <div class="prow2">
+              <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small></span>
+              <span class="pw2">Plan asked: <b>{{ planLabel(a.subscription?.plan) }}</b></span>
+              @if (a.subscription?.whatsapp) {
+                <a class="btn whats" [href]="whatsLink(a.subscription!.whatsapp!)" target="_blank" rel="noopener">WhatsApp {{ a.subscription!.whatsapp }}</a>
+              }
+              <span class="act">
+                <select [ngModel]="a.subscription?.plan ?? 'starter'" #pPlan>
+                  @for (p of planKeys(); track p) { <option [value]="p">{{ planLabel(p) }}</option> }
+                </select>
+                <select [ngModel]="1" #pMonths>
+                  <option [ngValue]="1">1 month</option><option [ngValue]="2">2 months</option>
+                  <option [ngValue]="3">3 months</option><option [ngValue]="6">6 months</option><option [ngValue]="12">12 months</option>
+                </select>
+                <button type="button" class="btn go" (click)="activate(a, pPlan.value, +pMonths.value)">Activate</button>
+              </span>
+            </div>
+          }
         </div>
       }
 
@@ -131,6 +157,12 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
     .pill.off { background: #fef3f2; color: #b42318; }
     .btn { padding: 6px 12px; border: 1px solid #d0d5dd; background: #fff; border-radius: 8px; cursor: pointer; }
     .empty { padding: 24px; text-align: center; color: #667085; }
+    .panel.pending { border-color: #fdb022; }
+    .prow2 { display: grid; grid-template-columns: 2fr 1.4fr 1.6fr 2.2fr; gap: 12px; align-items: center; border-top: 1px solid #f2f4f7; padding: 12px 0; }
+    .pw2 { color: #667085; font-size: 14px; } .pw2 b { color: #101828; }
+    .btn.whats { border-color: #12b76a; color: #027a48; text-decoration: none; display: inline-block; font-size: 13px; }
+    .act { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    .btn.go { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
   `]
 })
 export class AdminComponent implements OnInit, AfterViewInit {
@@ -139,6 +171,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
 
   readonly overview = signal<Overview | null>(null);
   readonly agencies = signal<Agency[]>([]);
+  readonly pending = computed(() => this.agencies().filter((a) => a.subscription?.status === 'pending' || a.account_status === 'pending'));
   readonly site = signal<SiteAnalytics | null>(null);
   readonly error = signal('');
   days = 30;
@@ -157,6 +190,24 @@ export class AdminComponent implements OnInit, AfterViewInit {
 
   planKeys(): string[] {
     return Object.keys(this.overview()?.plans ?? {});
+  }
+
+  planLabel(key: string | undefined): string {
+    return (key && this.overview()?.plans?.[key]?.label) || key || 'Not set';
+  }
+
+  whatsLink(whats: string): string {
+    return 'https://wa.me/' + whats.replace(/[^0-9]/g, '');
+  }
+
+  activate(a: Agency, plan: string, months: number): void {
+    this.error.set('');
+    const end = new Date();
+    end.setMonth(end.getMonth() + months);
+    this.api.updateSubscription(a.id, { plan, status: 'active', current_period_end: end.toISOString() }).subscribe({
+      next: (u) => this.replace(u),
+      error: () => this.error.set('Could not activate the account.'),
+    });
   }
 
   private reduced(): boolean {

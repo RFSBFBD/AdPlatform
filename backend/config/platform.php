@@ -8,7 +8,7 @@ return [
     // Emails allowed into the owner admin panel. Defaults to the bootstrap owner.
     'admin_emails' => array_values(array_filter(array_map(
         'trim',
-        explode(',', (string) env('PLATFORM_ADMIN_EMAILS', env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local')))
+        explode(',', (string) (env('PLATFORM_ADMIN_EMAILS') ?: env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local')))
     ))),
 
     // Landing-page analytics are OFF unless explicitly enabled. When off, the ingest endpoint refuses
@@ -25,7 +25,10 @@ return [
         'starter' => ['label' => 'Starter', 'max_ad_accounts' => 10],
         'growth'  => ['label' => 'Growth',  'max_ad_accounts' => 30],
         'agency'  => ['label' => 'Agency',  'max_ad_accounts' => null],
+        'pro'        => ['label' => 'Pro',        'max_ad_accounts' => 60],
+        'enterprise' => ['label' => 'Enterprise', 'max_ad_accounts' => null],
     ],
 
-    'statuses' => ['trial', 'active', 'past_due', 'canceled'],
+    // pending: self-signup waiting for owner activation. expired: period ended, owner renews by hand.
+    'statuses' => ['trial', 'active', 'past_due', 'canceled', 'pending', 'expired'],
 ];

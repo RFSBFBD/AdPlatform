@@ -48,6 +48,7 @@ class SecurityHardeningTest extends TestCase
         User::role('Owner')->get()->each(fn ($u) => $u->removeRole('Owner'));
         $a = $this->userWith('Owner');
         $b = $this->userWith('Owner');
+        config(['platform.admin_emails' => [$a->email, $b->email]]);
 
         // b demotes a: allowed while two Owners exist
         $this->actingAs($b, 'sanctum')->putJson("/api/v1/users/{$a->id}/role", ['role' => 'Admin'])->assertOk();

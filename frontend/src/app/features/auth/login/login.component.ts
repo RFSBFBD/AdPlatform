@@ -26,6 +26,11 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
             <span>{{ errorMessage() }}</span>
           </div>
         }
+        @if (contactWhatsApp()) {
+          <a class="alert-error whats" href="https://wa.me/201055370118" target="_blank" rel="noopener">
+            <span>For more information, chat with us on WhatsApp</span>
+          </a>
+        }
 
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
           <div class="form-group">
@@ -136,6 +141,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
       line-height: 1.4;
     }
 
+    a.alert-error.whats { text-decoration: none; margin-top: -0.5rem; margin-bottom: 1.25rem; }
     .alert-error {
       background-color: var(--danger-bg);
       border: 1px solid var(--danger);
@@ -218,6 +224,7 @@ export class LoginComponent {
 
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly contactWhatsApp = signal<boolean>(false);
   readonly showPassword = signal<boolean>(false);
 
   readonly loginForm = this.fb.nonNullable.group({
@@ -246,6 +253,8 @@ export class LoginComponent {
       },
       error: (err) => {
         this.isLoading.set(false);
+        const code = err.error?.error?.code;
+        this.contactWhatsApp.set(code === 'ACCOUNT_PENDING' || code === 'SUBSCRIPTION_EXPIRED');
         const msg = err.error?.error?.message || 'Login failed. Please check your credentials.';
         this.errorMessage.set(msg);
       }

@@ -22,6 +22,7 @@ export interface LandingCopy {
   monthly: string; yearly: string; perMonth: string; perYear: string; yearlyHint: string;
   perWorkspace: string; from: string; custom: string; soonLabel: string; extraWs: string;
   usageTitle: string; usage: string; plans: PlanText[];
+  choosePlan: string; contactPlan: string; signUp: string;
   finalTitle: string; finalSub: string; footer: string;
   consentText: string; consentYes: string; consentNo: string; privacyLink: string;
 }
@@ -122,6 +123,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     extraWs: 'مساحة عميل إضافية',
     usageTitle: 'كم تستفيد من كل خطة؟',
     usage: 'القيمة تُقاس بعدد العملاء الذين تديرهم من مكان واحد. كلما زاد العدد انخفضت تكلفة المساحة الواحدة.',
+    choosePlan: 'اختر الخطة', contactPlan: 'تواصل معنا', signUp: 'إنشاء حساب',
     plans: [
       { name: 'Starter', who: 'وكالة صغيرة تبدأ مع أول عملائها.', gives: ['3 مساحات عملاء', 'مقعدان للفريق', '3 منصات إعلانية', 'لوحة موحّدة ودليل خلف كل رقم'] },
       { name: 'Agency', who: 'وكالة تدير عدة عملاء وتقدّم لهم تقارير.', gives: ['10 مساحات عملاء', '5 مقاعد للفريق', 'المنصات الخمس', 'المُحسِّن الكامل لتوزيع الميزانية', 'رابط تقرير للعميل وملف PDF بهويته'] },
@@ -199,6 +201,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     extraWs: 'extra client workspace',
     usageTitle: 'How much do you get from each plan?',
     usage: 'Value is measured in how many clients you run from one place. The more you manage, the lower the cost of each workspace.',
+    choosePlan: 'Choose this plan', contactPlan: 'Contact us', signUp: 'Create account',
     plans: [
       { name: 'Starter', who: 'A small agency starting with its first clients.', gives: ['3 client workspaces', '2 team seats', '3 ad platforms', 'Unified dashboard and evidence on every number'] },
       { name: 'Agency', who: 'An agency running several clients and reporting to them.', gives: ['10 client workspaces', '5 team seats', 'All five platforms', 'Full budget optimizer', 'Client report link and PDF with their branding'] },

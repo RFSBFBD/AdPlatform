@@ -52,6 +52,17 @@ class RoleAndPermissionSeeder extends Seeder
             'sync-campaigns',
         ]);
 
+        // Self-serve agency (public signup). Same day-to-day powers as an Owner of its own
+        // tenant, but never manage-users or manage-developers: the users routes are platform-admin only.
+        $agencyRole = Role::findOrCreate('Agency', 'web');
+        $agencyRole->syncPermissions([
+            'view-analytics',
+            'export-reports',
+            'manage-accounts',
+            'sync-campaigns',
+            'manage-ai',
+        ]);
+
         $viewerRole = Role::findOrCreate('Viewer', 'web');
         $viewerRole->syncPermissions([
             'view-analytics',
