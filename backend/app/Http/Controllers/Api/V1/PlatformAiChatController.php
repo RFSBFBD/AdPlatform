@@ -71,8 +71,9 @@ class PlatformAiChatController extends Controller
         $toolsUsed = [];
         try {
             while ($rounds < self::MAX_ROUNDS) {
-                $reply = $this->aiManager->completeJson($request->user(), $system, $userPrompt, 'platform_owner_chat');
-                if ($reply === null) {
+                $completion = $this->aiManager->completeJson($request->user(), $system, $userPrompt, 'platform_owner_chat');
+                $reply = $completion['data'] ?? null;
+                if (! is_array($reply)) {
                     return response()->json(['success' => false, 'error' => [
                         'code' => 'AI_NOT_CONFIGURED',
                         'message' => 'No AI key is set for your account yet. Add one with the API key button.',
