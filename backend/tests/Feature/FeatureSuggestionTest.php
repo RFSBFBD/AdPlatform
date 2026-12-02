@@ -40,7 +40,7 @@ class FeatureSuggestionTest extends TestCase
             'website' => 'http://spam.example',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
         $this->assertDatabaseCount('admin_inbox_items', 0);
     }
 
