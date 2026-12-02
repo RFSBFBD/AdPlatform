@@ -1,0 +1,113 @@
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { ButtonComponent } from '../../../shared/components/button/button.component';
+import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
+
+@Component({
+  selector: 'app-reset-password',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
+  template: `
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <app-brand-logo [size]="52"></app-brand-logo>
+          <h2 class="title">Choose a new password</h2>
+          @if (email) { <p class="subtitle">for {{ email }}</p> }
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert-error" role="alert"><span>{{ errorMessage() }}</span></div>
+        }
+
+        @if (done()) {
+          <div class="alert-ok" role="status">Your password was changed. You can sign in with it now.</div>
+          <div class="auth-footer"><a routerLink="/login" class="link">Go to sign in</a></div>
+        } @else if (!token || !email) {
+          <div class="alert-error">This reset link is incomplete. Please request a new one.</div>
+          <div class="auth-footer"><a routerLink="/forgot-password" class="link">Request a new link</a></div>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+            <div class="form-group">
+              <label for="password" class="form-label">New password</label>
+              <input id="password" type="password" formControlName="password" class="form-input" autocomplete="new-password" />
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <span class="field-error">At least 8 characters.</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="password_confirmation" class="form-label">Confirm new password</label>
+              <input id="password_confirmation" type="password" formControlName="password_confirmation" class="form-input" autocomplete="new-password" />
+              @if (mismatch()) {
+                <span class="field-error">Passwords do not match.</span>
+              }
+            </div>
+            <div class="form-actions">
+              <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid || mismatch()">
+                <span>Change password</span>
+              </app-button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  `,
+  styles: [`
+    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background-color: var(--bg-app); }
+    .auth-card { background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 2.5rem 2.25rem; width: 100%; max-width: 440px; box-shadow: var(--shadow-lg); }
+    .auth-header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.85rem; margin-bottom: 2rem; }
+    .title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.875rem; color: var(--text-muted); }
+    .alert-error { background-color: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger-text); padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.875rem; margin-bottom: 1.25rem; }
+    .alert-ok { background-color: var(--success-bg, #ecfdf5); border: 1px solid var(--success, #10b981); color: var(--success-text, #047857); padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.875rem; margin-bottom: 1.25rem; }
+    .auth-form { display: flex; flex-direction: column; gap: 1.25rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.375rem; }
+    .form-label { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
+    .form-input { width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); font-size: 0.9rem; background: var(--bg-app); color: var(--text-main); }
+    .field-error { font-size: 0.75rem; color: var(--danger-text); }
+    .auth-footer { margin-top: 1.5rem; text-align: center; }
+    .link { color: var(--accent, #4f46e5); font-size: 0.85rem; text-decoration: none; }
+  `]
+})
+export class ResetPasswordComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+
+  readonly token = this.route.snapshot.queryParamMap.get('token');
+  readonly email = this.route.snapshot.queryParamMap.get('email');
+
+  readonly form = this.fb.group({
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    password_confirmation: ['', Validators.required]
+  });
+  readonly isLoading = signal(false);
+  readonly done = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  mismatch(): boolean {
+    const c = this.form.controls.password_confirmation;
+    return c.touched && c.value !== this.form.controls.password.value;
+  }
+
+  onSubmit(): void {
+    if (this.form.invalid || this.mismatch() || !this.token || !this.email) return;
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.authService.resetPassword({
+      email: this.email,
+      token: this.token,
+      password: this.form.value.password!,
+      password_confirmation: this.form.value.password_confirmation!
+    }).subscribe({
+      next: () => { this.isLoading.set(false); this.done.set(true); },
+      error: () => {
+        this.isLoading.set(false);
+        this.errorMessage.set('This reset link is invalid or expired. Please request a new one.');
+      }
+    });
+  }
+}

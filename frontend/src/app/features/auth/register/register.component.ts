@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
 
@@ -105,6 +106,16 @@ const R_COPY: Record<Lang, RegisterCopy> = {
               <button type="submit" class="btn primary wide" [disabled]="form.invalid || busy()">{{ t().submit }}</button>
             </form>
 
+            <button type="button" class="btn wide google" [disabled]="busy()" (click)="signUpWithGoogle()">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45c-.28 1.48-1.12 2.73-2.39 3.57v2.97h3.87c2.26-2.09 3.57-5.16 3.57-8.73z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.06C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.31c-.24-.72-.38-1.49-.38-2.31s.14-1.59.38-2.31V6.63H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.37l3.98-3.06z"/>
+                <path fill="#EA4335" d="M12 4.73c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.63l3.98 3.06C6.22 6.84 8.87 4.73 12 4.73z"/>
+              </svg>
+              <span>{{ lang() === 'ar' ? 'التسجيل بحساب جوجل' : 'Sign up with Google' }}</span>
+            </button>
+
             <p class="alt">{{ t().haveAccount }} <a routerLink="/login">{{ t().signIn }}</a></p>
           </section>
         }
@@ -138,6 +149,8 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 99px; border: 2px solid rgba(246,233,220,.4); background: transparent; color: $cream; font-weight: 800; cursor: pointer; font-size: 15px; text-decoration: none; font-family: Kufam, Almarai;
       &.primary { background: $gold; color: $bg; border-color: $gold; } &.wide { width: 100%; } &[disabled] { opacity: .5; cursor: default; } }
     .alt { margin: 18px 0 0; text-align: center; color: $mut; font-size: 14px; a { color: $gold; } }
+    .google { margin-top: 14px; background: #fff; color: #1f2937; border-color: #fff; border-radius: 99px; font-weight: 700; }
+    .google:hover { background: #f3f4f6; }
     .done { text-align: center; display: grid; gap: 14px; justify-items: center; }
   `]
 })
@@ -145,6 +158,7 @@ export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
@@ -169,6 +183,18 @@ export class RegisterComponent {
     if (plan && PLANS.some((p) => p.key === plan)) {
       this.form.controls.plan.setValue(plan);
     }
+  }
+
+  signUpWithGoogle(): void {
+    this.errorMessage.set(null);
+    this.authService.googleConsentUrl().subscribe({
+      next: (url) => { window.location.href = url; },
+      error: (err) => {
+        this.errorMessage.set(err?.status === 503
+          ? (this.lang() === 'ar' ? 'التسجيل بجوجل غير متاح حالياً. استخدم البريد وكلمة المرور.' : 'Google sign-up is not set up yet. Use email and password.')
+          : (this.lang() === 'ar' ? 'تعذر بدء التسجيل بجوجل. حاول مرة أخرى.' : 'Could not start Google sign-up. Please try again.'));
+      }
+    });
   }
 
   toggleLang(): void {

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\GoogleAuthController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +55,11 @@ Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
         Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
+        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:6,1');
+        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:6,1');
+        Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:30,1');
+        Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:30,1');
+        Route::post('/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:30,1');
     });
 
     // 3. Protected Authenticated Endpoints
@@ -60,6 +67,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:60,1');
     Route::get('/site-config', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'config']);
     Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:30,1');
+
+    // Google sign-up completion: reachable while the account is still pending.
+    Route::post('/auth/complete-profile', [GoogleAuthController::class, 'completeProfile'])->middleware('auth:sanctum');
 
     Route::middleware(['auth:sanctum', 'active', 'client.workspace'])->group(function () {
         // Client workspaces (agency customers)

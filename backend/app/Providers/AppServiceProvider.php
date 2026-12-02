@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -30,5 +31,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Login: per-IP cap on top of the per-email+IP lockout, so one IP cannot spray many emails.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(20)->by('login-ip:'.$request->ip()));
+
+        // Password reset links point at the SPA, which posts token + new password back to the API.
+        ResetPassword::createUrlUsing(function ($user, string $token) {
+            $base = rtrim(config('services.google.frontend_url', config('app.url')), '/');
+            return $base . '/reset-password?token=' . $token . '&email=' . urlencode($user->email);
+        });
     }
 }
