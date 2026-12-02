@@ -102,6 +102,11 @@ class SiteTrackingController extends Controller
         $clickedSignin = (int) $base()->where('event', 'click')->whereIn('target', ['signin_nav', 'signin_hero', 'signin_final'])->distinct()->count('visitor_id');
         $clickedDemo = (int) $base()->where('event', 'click')->whereIn('target', ['demo_hero', 'demo_final'])->distinct()->count('visitor_id');
 
+        // Accounts that finished signing up in the window (Agency role), whatever path they took.
+        $signedUp = (int) \App\Models\User::where('created_at', '>=', $since)
+            ->role('Agency')
+            ->count();
+
         return response()->json(['success' => true, 'data' => [
             'days' => $days,
             'tracking_enabled' => (bool) config('platform.tracking_enabled'),
@@ -114,6 +119,7 @@ class SiteTrackingController extends Controller
                 ['step' => 'Scrolled to the end', 'visitors' => $reach['100']],
                 ['step' => 'Clicked Sign in', 'visitors' => $clickedSignin],
                 ['step' => 'Clicked Request demo', 'visitors' => $clickedDemo],
+                ['step' => 'Signed up', 'visitors' => $signedUp],
             ],
             'scroll_reach' => $reach,
             'clicks' => $clicks,
