@@ -49,12 +49,14 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       </section>
 
       <section class="chips" aria-label="{{ t().platformsLabel }}">
-        @for (grp of strip(); track grp.label) {
-          <div class="prow"><span class="plabel">{{ grp.label }}</span>
-            @for (p of grp.items; track p.n) { <span class="chip" [class.soon]="p.s === 'soon'"><i aria-hidden="true">{{ p.n.charAt(0) }}</i>{{ p.n }}@if (note(p)) { <small>{{ note(p) }}</small> }</span> }
-          </div>
-        }
-        <p class="bnote">{{ t().brandNote }}</p>
+        <div class="plogos">
+          @for (p of stripItems; track p.n) {
+            <span class="plogo" [class.soon]="p.s === 'soon'">
+              <small class="pmark" [class.ok]="p.s === 'ready'" [class.part]="p.s === 'partial'">{{ p.s === 'soon' ? t().soonRowLabel : p.s === 'partial' ? note(p) : t().readyLabel }}</small>
+              <span class="lg" [innerHTML]="plogo(p.n)" [attr.aria-label]="p.n" role="img"></span>
+            </span>
+          }
+        </div>
       </section>
 
       <section class="story" id="story">
@@ -133,7 +135,6 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <section class="block plans" id="plans">
         <h2 class="rv">{{ t().plansTitle }}</h2>
         <p class="lead rv">{{ t().plansLead }}</p>
-        <p class="draft rv">{{ t().draftNote }}</p>
         <div class="toggle rv" role="group">
           <button type="button" [class.on]="!yearly()" (click)="yearly.set(false)">{{ t().monthly }}</button>
           <button type="button" [class.on]="yearly()" (click)="yearly.set(true)">{{ t().yearly }}</button>
@@ -217,10 +218,21 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     io.observe(v);
   }
   readonly platforms = PLATFORM_NAMES;
-  readonly strip = computed(() => [
-    { label: this.t().readyLabel, items: PLATFORM_STRIP.filter((p) => p.s !== 'soon') },
-    { label: this.t().soonRowLabel, items: PLATFORM_STRIP.filter((p) => p.s === 'soon') },
-  ]);
+  readonly stripItems = PLATFORM_STRIP;
+  readonly plogo = (n: string): string => {
+    switch (n) {
+      case 'Meta': return '<svg viewBox="0 0 40 24"><circle cx="11" cy="12" r="7" fill="none" stroke="#0866FF" stroke-width="3.2"/><circle cx="29" cy="12" r="7" fill="none" stroke="#0866FF" stroke-width="3.2"/></svg>';
+      case 'Google Ads': return '<svg viewBox="0 0 24 24"><path d="M5 19.5L11.5 8" stroke="#FBBC04" stroke-width="4" stroke-linecap="round"/><path d="M18 19.5L11.5 8" stroke="#4285F4" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="17.5" r="3.4" fill="#34A853"/></svg>';
+      case 'TikTok Ads': return '<svg viewBox="0 0 24 24"><path d="M15.5 4.5v9a3.8 3.8 0 1 1-2.9-3.7" fill="none" stroke="#FE2C55" stroke-width="2.4" stroke-linecap="round"/><path d="M13.6 3v9a3.8 3.8 0 1 1-2.9-3.7" fill="none" stroke="#25F4EE" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      case 'Snapchat': return '<svg viewBox="0 0 24 24"><path d="M12 3c3.3 0 5.5 2.4 5.5 5.7v2c.9.2 1.6.7 1.6 1.3 0 .8-1.2 1.2-2.1 1.5.3 1 .9 1.9 2 2.3-1.6.7-2.8.7-3.5 1.3-.6.5-1.8 1.3-3.5 1.3s-2.9-.8-3.5-1.3c-.7-.6-1.9-.6-3.5-1.3 1.1-.4 1.7-1.3 2-2.3-.9-.3-2.1-.7-2.1-1.5 0-.6.7-1.1 1.6-1.3v-2C6.5 5.4 8.7 3 12 3z" fill="#FFFC00" stroke="#111" stroke-width="1"/></svg>';
+      case 'X Ads': return '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#000"/><path d="M6.8 6.2l10.4 11.6M17.2 6.2L6.8 17.8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>';
+      case 'Pinterest': return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#E60023"/><path d="M9.5 20.5l2-8.5M12 6.5c-2.9 0-4.7 2-4.7 4.1 0 1.2.5 2.2 1.5 2.6.2.1.4 0 .4-.2l.3-1c.1-.3 0-.5-.1-.7-.3-.3-.5-.9-.5-1.4 0-1.8 1.3-3.1 3.2-3.1 1.7 0 2.9 1 2.9 2.6 0 1.9-.9 3.6-2.3 3.6-.8 0-1.4-.6-1.2-1.4.2-.9.7-1.8.7-2.4 0-.6-.3-1-.9-1-.7 0-1.3.7-1.3 1.8 0 .6.2 1 .2 1.1l-.8 3.4c-.2 1-.1 2.4-.1 2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case 'LinkedIn': return '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#0A66C2"/><circle cx="7.6" cy="7.7" r="1.5" fill="#fff"/><rect x="6.2" y="10.2" width="2.8" height="7.4" fill="#fff"/><path d="M11.4 17.6v-7.4h2.8v1.1c.4-.7 1.2-1.3 2.5-1.3 1.9 0 3.1 1.1 3.1 3.6v4h-2.8v-3.7c0-1-.3-1.8-1.3-1.8-1.1 0-1.5.8-1.5 1.8v3.7z" fill="#fff"/></svg>';
+      case 'Microsoft Ads': return '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8.5" height="8.5" fill="#F25022"/><rect x="12.5" y="3" width="8.5" height="8.5" fill="#7FBA00"/><rect x="3" y="12.5" width="8.5" height="8.5" fill="#00A4EF"/><rect x="12.5" y="12.5" width="8.5" height="8.5" fill="#FFB900"/></svg>';
+      case 'Amazon Ads': return '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#232F3E"/><path d="M5.5 13.5c2.4 2.6 10.6 2.6 13-1" fill="none" stroke="#FF9900" stroke-width="2.2" stroke-linecap="round"/><path d="M16.6 11.4l2.1 1.1-1.1 2.1" fill="none" stroke="#FF9900" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      default: return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#c9a227" stroke-width="3"/></svg>';
+    }
+  };
   note(p: (typeof PLATFORM_STRIP)[number]): string | undefined { return this.lang() === 'ar' ? p.ar : p.en; }
   readonly demoUrl = DEMO_CONTACT_URL;
   readonly showPlans = SHOW_PLANS;

@@ -8,6 +8,8 @@ const TEXT = {
   en: {
     dir: 'ltr', switchTo: 'العربية', back: 'Back to the site', title: 'Privacy notice',
     intro: 'This notice covers the Qarrarat public page (/welcome). Signing in to the product is covered by your agreement with Qarrarat.',
+    brandTitle: 'Platform names',
+    brand: 'Names and logos of Meta, Google, TikTok, Snapchat, X, Pinterest, LinkedIn, Microsoft and Amazon belong to their owners. Naming them on this site does not mean any partnership with Qarrarat or endorsement of it.',
     offTitle: 'Statistics are switched off',
     offText: 'Right now this site does not count visits, clicks or scrolling, and no tracking ID is stored in your browser.',
     onTitle: 'What we count, only if you allow it',
@@ -28,6 +30,8 @@ const TEXT = {
   ar: {
     dir: 'rtl', switchTo: 'English', back: 'رجوع للموقع', title: 'إشعار الخصوصية',
     intro: 'الإشعار ده بيخص الصفحة العامة لـ قرارات (/welcome). استخدام المنتج بعد تسجيل الدخول له اتفاقه الخاص مع قرارات.',
+    brandTitle: 'أسماء المنصات',
+    brand: 'أسماء وشعارات Meta وGoogle وTikTok وSnapchat وX وPinterest وLinkedIn وMicrosoft وAmazon ملك لأصحابها. ذكرها في الموقع لا يعني شراكة مع قرارات أو اعتمادًا منها.',
     offTitle: 'الإحصائيات مقفولة',
     offText: 'دلوقتي الموقع مش بيعدّ الزيارات ولا الضغطات ولا التمرير، ومفيش رقم تتبع متخزن في متصفحك.',
     onTitle: 'اللي بنعدّه، لو سمحت بس',
@@ -60,6 +64,8 @@ const TEXT = {
       </div>
       <h1>{{ t().title }}</h1>
       <p>{{ t().intro }}</p>
+      <h2>{{ t().brandTitle }}</h2>
+      <p>{{ t().brand }}</p>
 
       @if (!enabled()) {
         <h2>{{ t().offTitle }}</h2>
