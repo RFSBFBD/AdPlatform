@@ -343,7 +343,7 @@ export class LoginComponent {
       error: (err) => {
         this.isLoading.set(false);
         const code = err.error?.error?.code;
-        this.contactWhatsApp.set(code === 'ACCOUNT_PENDING' || code === 'SUBSCRIPTION_EXPIRED');
+        this.contactWhatsApp.set(['ACCOUNT_PENDING', 'ACCOUNT_SUSPENDED', 'SUBSCRIPTION_EXPIRED'].includes(code));
         const msg = err.error?.error?.message || 'Login failed. Please check your credentials.';
         this.errorMessage.set(msg);
       }

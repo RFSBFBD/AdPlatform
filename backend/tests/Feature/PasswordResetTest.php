@@ -33,6 +33,23 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    public function test_forgot_password_sends_link_to_pending_and_suspended_accounts(): void
+    {
+        Notification::fake();
+
+        foreach (['pending', 'suspended'] as $status) {
+            $user = User::factory()->create([
+                'email' => $status . '-reset@example.com',
+                'status' => $status,
+            ]);
+
+            $response = $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email]);
+            $response->assertOk()->assertJson(['success' => true]);
+
+            Notification::assertSentTo($user, \Illuminate\Auth\Notifications\ResetPassword::class);
+        }
+    }
+
     public function test_forgot_password_answer_does_not_reveal_unknown_email(): void
     {
         Notification::fake();
