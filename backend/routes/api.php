@@ -104,6 +104,8 @@ Route::prefix('v1')->group(function () {
             Route::put('/agencies/{id}/subscription', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'updateSubscription']);
             Route::post('/agencies/{id}/suspend', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'suspend']);
             Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
+            Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);
+            Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:20,1');
         });
 
         // Developer API Settings Center (Restricted to manage-developers permission)

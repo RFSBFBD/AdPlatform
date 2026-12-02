@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { gsap } from 'gsap';
-import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
+import { Agency, AdminService, AiChatMsg, AiStatus, Overview, SiteAnalytics } from './admin.service';
 
 /** Owner admin panel: all agencies, their plan and subscription status. Labels only, no billing. */
 @Component({
@@ -59,6 +59,46 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
           </div>
         </div>
       }
+
+      <div class="panel ai">
+        <div class="panel-h">
+          <h3>AI assistant</h3>
+          <button type="button" class="btn" (click)="aiKeyOpen.set(!aiKeyOpen())">
+            {{ aiStatus()?.configured ? 'API key ✓' : 'Set API key' }}
+          </button>
+        </div>
+        <p class="sub">Ask about agencies, signups and the landing funnel. It reads live admin data through read-only tools and answers in Arabic or English. Your own AI key pays for the calls.</p>
+
+        @if (aiKeyOpen()) {
+          <div class="keyform">
+            <select [(ngModel)]="aiKeyProvider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="gemini">Gemini</option>
+            </select>
+            <input type="password" placeholder="API key" [(ngModel)]="aiKeyValue" autocomplete="off" />
+            <input type="text" placeholder="Model (optional)" [(ngModel)]="aiKeyModel" />
+            <button type="button" class="btn go" [disabled]="aiKeyBusy() || !aiKeyValue" (click)="saveAiKey()">{{ aiKeyBusy() ? 'Saving…' : 'Save & test' }}</button>
+            @if (aiKeyMsg()) { <span class="kmsg" [class.bad]="aiKeyBad()">{{ aiKeyMsg() }}</span> }
+          </div>
+          <p class="sub">The key is stored encrypted on your own account and never shown again.</p>
+        }
+
+        @if (aiStatus() && !aiStatus()!.configured && !aiKeyOpen()) {
+          <p class="err">No AI key yet. Set one to use the assistant.</p>
+        }
+
+        <div class="chat">
+          @for (m of chat(); track $index) {
+            <div class="msg" [class.me]="m.role === 'user'">{{ m.content }}</div>
+          }
+          @if (chatBusy()) { <div class="msg">…</div> }
+        </div>
+        <div class="chatbar">
+          <input type="text" placeholder="e.g. كم وكالة قيد الانتظار؟ / which agencies expire this week?" [(ngModel)]="chatInput" (keydown.enter)="sendChat()" />
+          <button type="button" class="btn go" [disabled]="chatBusy() || !chatInput.trim()" (click)="sendChat()">Send</button>
+        </div>
+      </div>
 
       @if (pending().length) {
         <div class="panel pending">
@@ -182,6 +222,15 @@ import { Agency, AdminService, Overview, SiteAnalytics } from './admin.service';
     .btn.whats { border-color: #12b76a; color: #027a48; text-decoration: none; display: inline-block; font-size: 13px; }
     .act { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
     .btn.go { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .panel.ai .keyform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .panel.ai .keyform input[type='password'] { min-width: 260px; }
+    .kmsg { font-size: 13px; color: #067647; }
+    .kmsg.bad { color: #b42318; }
+    .chat { display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
+    .msg { background: #f2f4f7; border-radius: 10px; padding: 8px 12px; font-size: 14px; max-width: 85%; white-space: pre-wrap; }
+    .msg.me { background: #dbeafe; justify-self: end; }
+    .chatbar { display: flex; gap: 8px; }
+    .chatbar input { flex: 1; }
   `]
 })
 export class AdminComponent implements OnInit, AfterViewInit {
@@ -197,10 +246,84 @@ export class AdminComponent implements OnInit, AfterViewInit {
   query = '';
   statusFilter = '';
 
+  readonly aiStatus = signal<AiStatus | null>(null);
+  readonly aiKeyOpen = signal(false);
+  readonly aiKeyBusy = signal(false);
+  readonly aiKeyMsg = signal('');
+  readonly aiKeyBad = signal(false);
+  aiKeyProvider = 'openai';
+  aiKeyValue = '';
+  aiKeyModel = '';
+
+  readonly chat = signal<AiChatMsg[]>([]);
+  readonly chatBusy = signal(false);
+  chatInput = '';
+
   ngOnInit(): void {
     this.refreshOverview();
     this.load();
     this.loadSite();
+    this.loadAiStatus();
+  }
+
+  loadAiStatus(): void {
+    this.api.aiStatus().subscribe({
+      next: (st) => this.aiStatus.set(st),
+      error: () => undefined,
+    });
+  }
+
+  saveAiKey(): void {
+    if (!this.aiKeyValue) return;
+    this.aiKeyBusy.set(true);
+    this.aiKeyMsg.set('');
+    this.api.saveAiKey(this.aiKeyProvider, this.aiKeyValue, this.aiKeyModel).subscribe({
+      next: () => {
+        this.api.testAiKey(this.aiKeyProvider).subscribe({
+          next: (res) => {
+            this.aiKeyBusy.set(false);
+            this.aiKeyBad.set(false);
+            const ms = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
+            this.aiKeyMsg.set(`Saved and verified${ms}.`);
+            this.aiKeyValue = '';
+            this.loadAiStatus();
+          },
+          error: (err) => {
+            this.aiKeyBusy.set(false);
+            this.aiKeyBad.set(true);
+            this.aiKeyMsg.set(err.error?.message || 'Saved, but the provider rejected the key.');
+            this.loadAiStatus();
+          },
+        });
+      },
+      error: (err) => {
+        this.aiKeyBusy.set(false);
+        this.aiKeyBad.set(true);
+        this.aiKeyMsg.set(err.error?.message || 'Could not save the key.');
+      },
+    });
+  }
+
+  sendChat(): void {
+    const text = this.chatInput.trim();
+    if (!text || this.chatBusy()) return;
+    this.chatInput = '';
+    const history = this.chat().slice(-10);
+    this.chat.update((c) => [...c, { role: 'user', content: text }]);
+    this.chatBusy.set(true);
+    this.api.aiChat(text, history).subscribe({
+      next: (r) => {
+        this.chatBusy.set(false);
+        this.chat.update((c) => [...c, { role: 'assistant', content: r.answer }]);
+      },
+      error: (err) => {
+        this.chatBusy.set(false);
+        const msg = err.status === 422
+          ? 'No AI key is set yet. Use the API key button above.'
+          : (err.error?.error?.message || 'The assistant could not answer. Try again.');
+        this.chat.update((c) => [...c, { role: 'assistant', content: msg }]);
+      },
+    });
   }
 
   ngAfterViewInit(): void {
