@@ -270,6 +270,30 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <small>{{ rc.note }} Engine {{ rc.engine }} v{{ rc.engine_version }}, run #{{ rc.run_id }}.</small>
         </div>
       }
+      <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <strong>Backtest (model replay on the last 7 unseen days)</strong>
+          <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ backtestLoading() ? 'Running…' : 'Run backtest' }}</button>
+        </div>
+        @if (backtest(); as bt) {
+          @if (bt.status === 'ok') {
+            <div style="margin-top:8px">
+              Portfolio: modeled revenue at your actual spend {{ bt.portfolio.modeled_revenue_at_actual_spend | number:'1.0-2' }} vs actual reported {{ bt.portfolio.actual_revenue | number:'1.0-2' }}
+              (error {{ bt.portfolio.prediction_error_rel === null ? 'n/a' : (bt.portfolio.prediction_error_rel * 100 | number:'1.0-1') + '%' }}).
+              At the optimizer's allocation for the same budget: {{ bt.portfolio.modeled_revenue_at_optimal_spend | number:'1.0-2' }}
+              (estimated uplift {{ bt.portfolio.opportunity_gain_rel === null ? 'n/a' : (bt.portfolio.opportunity_gain_rel * 100 | number:'1.0-1') + '%' }}).
+            </div>
+            @for (ch of bt.channels; track ch.channel) {
+              <div style="margin-top:4px">{{ ch.channel }} ({{ ch.model }}): spend {{ ch.eval_spend | number:'1.0-2' }}, actual {{ ch.actual_revenue | number:'1.0-2' }}, predicted {{ ch.modeled_revenue_at_actual_spend | number:'1.0-2' }}, error {{ ch.prediction_error_rel === null ? 'n/a' : (ch.prediction_error_rel * 100 | number:'1.0-1') + '%' }}, optimal spend {{ ch.optimal_spend | number:'1.0-2' }}</div>
+            }
+            @for (ex of bt.excluded; track ex) { <div>Excluded: {{ ex }}</div> }
+            @for (cv of bt.caveats; track cv) { <small style="display:block;margin-top:4px">{{ cv }}</small> }
+          } @else {
+            <p style="margin-top:8px">Backtest abstained: {{ bt.reason || bt.status }}</p>
+            @for (ex of bt.excluded; track ex) { <div>{{ ex }}</div> }
+          }
+        }
+      </section>
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
         <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
           <strong>Solver check passed</strong>
@@ -1300,6 +1324,16 @@ export class OperationsResearchComponent implements OnInit {
   responseSupportX(chart:any,x:number):number {return 50+520*Math.min(x,chart.points[20].spend)/Math.max(1,chart.points[20].spend);}
 
   readonly replayMessage=signal('');
+  readonly backtest = signal<any>(null);
+  readonly backtestLoading = signal(false);
+  runBacktest(): void {
+    this.backtestLoading.set(true);
+    this.backtest.set(null);
+    this.http.post<any>('/api/v1/analytics/optimization-backtest', { evaluation_days: 7 }).subscribe({
+      next: r => { this.backtestLoading.set(false); this.backtest.set(r?.data ?? null); },
+      error: e => { this.backtestLoading.set(false); this.backtest.set({ status: 'error', reason: e.error?.message || 'Backtest unavailable.' }); },
+    });
+  }
   replayRun(id:number): void {
     this.replayMessage.set('Checking archived fitted curves...');
     this.http.post<any>(`/api/v1/analytics/optimization-runs/${id}/replay`,{}).subscribe({next:r=>this.replayMessage.set(`Matches archived base result: ${r.data.matches_archived_base_result}. Maximum allocation difference: ${r.data.max_allocation_delta}. ${r.data.note}`),error:e=>this.replayMessage.set(e.error?.message || 'Replay unavailable.')});

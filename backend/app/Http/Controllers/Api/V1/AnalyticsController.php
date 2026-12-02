@@ -549,6 +549,18 @@ class AnalyticsController extends Controller
         ]);
     }
 
+    /**
+     * Model-based backtest: replay the optimizer on history. Read-only.
+     */
+    public function operationsBacktest(
+        Request $request,
+        \App\Services\OperationsResearch\BacktestService $backtest
+    ): JsonResponse {
+        $v = $request->validate(['evaluation_days' => ['nullable', 'integer', 'min:3', 'max:14']]);
+
+        return response()->json(['success' => true, 'data' => $backtest->run($request->user()->id, $v)]);
+    }
+
     private function computeOr(Request $request, $orchestrator): array
     {
         $validated = $request->validate([
