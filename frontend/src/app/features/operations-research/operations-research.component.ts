@@ -101,6 +101,7 @@ export interface OperationsResearchData {
   warnings?: string[];
   comparison?: { observed_spend: number; observed_revenue_on_curve: number; reference_spend: number; baseline_revenue_same_spend: number; baseline_roas_same_spend: number; reallocation_gain: number; spend_change_vs_observed: number; revenue_change_vs_observed: number; definition: string };
   solver_certificate?: { budget_residual: number; budget_tolerance: number; stationarity_residual: number; stationarity_tolerance: number; within_bounds: boolean; scope: string };
+  recommendation_certificate?: { verdict: 'certified' | 'certified_with_caveats' | 'not_certified'; checks: { id: string; status: string; detail: string }[]; caveats: string[]; engine: string; engine_version: string; run_id: number | null; note: string };
   data_sources?: string[];
   gates?: string[];
   run_id?: number;
@@ -252,6 +253,63 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         </div>
       }
 
+      @if (data()?.recommendation_certificate; as rc) {
+        <div class="or-cert" role="note" aria-label="Recommendation certificate"
+             [ngStyle]="{ 'padding': '12px', 'margin': '12px 0', 'border-radius': '8px', 'font-size': '13px', 'border': '1px solid',
+              'border-color': rc.verdict === 'certified' ? '#10b981' : (rc.verdict === 'certified_with_caveats' ? '#f59e0b' : '#f87171'),
+              'background': rc.verdict === 'certified' ? 'rgba(16,185,129,.08)' : (rc.verdict === 'certified_with_caveats' ? 'rgba(245,158,11,.08)' : 'rgba(248,113,113,.08)') }">
+          <strong>Recommendation certificate: {{ rc.verdict === 'certified' ? 'Certified' : (rc.verdict === 'certified_with_caveats' ? 'Certified with caveats' : 'Not certified') }}</strong>
+          @for (chk of rc.checks; track chk.id) {
+            <div>{{ chk.status === 'pass' ? '✓' : (chk.status === 'warn' ? '!' : (chk.status === 'skipped' ? '–' : '✗')) }} {{ chk.id }}: {{ chk.detail }}</div>
+          }
+          @if (rc.caveats?.length) {
+            <div style="margin-top:6px"><strong>Caveats</strong>
+              @for (cv of rc.caveats; track cv) { <div>{{ cv }}</div> }
+            </div>
+          }
+          <small>{{ rc.note }} Engine {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
+        </div>
+      }
+      <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <strong>Backtest (model replay on the last 7 unseen days)</strong>
+          <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ backtestLoading() ? 'Running…' : 'Run backtest' }}</button>
+        </div>
+        @if (backtest(); as bt) {
+          @if (bt.status === 'ok') {
+            <div style="margin-top:8px">
+              Portfolio: modeled revenue at your actual spend {{ bt.portfolio.modeled_revenue_at_actual_spend | number:'1.0-2' }} vs actual reported {{ bt.portfolio.actual_revenue | number:'1.0-2' }}
+              (error {{ bt.portfolio.prediction_error_rel === null ? 'n/a' : (bt.portfolio.prediction_error_rel * 100 | number:'1.0-1') + '%' }}).
+              At the optimizer's allocation for the same budget: {{ bt.portfolio.modeled_revenue_at_optimal_spend | number:'1.0-2' }}
+              (estimated uplift {{ bt.portfolio.opportunity_gain_rel === null ? 'n/a' : (bt.portfolio.opportunity_gain_rel * 100 | number:'1.0-1') + '%' }}).
+            </div>
+            @for (ch of bt.channels; track ch.channel) {
+              <div style="margin-top:4px">{{ ch.channel }} ({{ ch.model }}): spend {{ ch.eval_spend | number:'1.0-2' }}, actual {{ ch.actual_revenue | number:'1.0-2' }}, predicted {{ ch.modeled_revenue_at_actual_spend | number:'1.0-2' }}, error {{ ch.prediction_error_rel === null ? 'n/a' : (ch.prediction_error_rel * 100 | number:'1.0-1') + '%' }}, optimal spend {{ ch.optimal_spend | number:'1.0-2' }}</div>
+            }
+            @for (ex of bt.excluded; track ex) { <div>Excluded: {{ ex }}</div> }
+            @for (cv of bt.caveats; track cv) { <small style="display:block;margin-top:4px">{{ cv }}</small> }
+          } @else {
+            <p style="margin-top:8px">Backtest abstained: {{ bt.reason || bt.status }}</p>
+            @for (ex of bt.excluded; track ex) { <div>{{ ex }}</div> }
+          }
+        }
+      </section>
+      @if (pacing(); as pc) {
+        <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
+          <strong>Daily pacing plan (next 14 days, CP-SAT proven-optimal even pacing)</strong>
+          @if (pc.status === 'ok') {
+            @for (row of pc.plan | keyvalue; track row.key) {
+              <div style="margin-top:6px"><b>{{ row.key }}</b> (total {{ pc.totals[row.key] | number:'1.0-2' }}):
+                {{ row.value[0] | number:'1.0-2' }}, {{ row.value[1] | number:'1.0-2' }}, {{ row.value[2] | number:'1.0-2' }}, {{ row.value[3] | number:'1.0-2' }}, {{ row.value[4] | number:'1.0-2' }}, {{ row.value[5] | number:'1.0-2' }}, {{ row.value[6] | number:'1.0-2' }} … (days 1-7 of {{ pc.days }})
+              </div>
+            }
+            <small style="display:block;margin-top:4px">Solver: {{ pc.certificate.solver }} {{ pc.certificate.ortools_version }}, {{ pc.certificate.optimality }}, total deviation {{ pc.certificate.objective_deviation | number:'1.0-2' }}. {{ pc.note }}</small>
+          } @else {
+            <p style="margin-top:8px">Pacing unavailable: {{ pc.reason || pc.status }}</p>
+          }
+        </section>
+      }
+      <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ pacingLoading() ? 'Planning…' : 'Plan 14-day pacing' }}</button>
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
         <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
           <strong>Solver check passed</strong>
@@ -1282,6 +1340,30 @@ export class OperationsResearchComponent implements OnInit {
   responseSupportX(chart:any,x:number):number {return 50+520*Math.min(x,chart.points[20].spend)/Math.max(1,chart.points[20].spend);}
 
   readonly replayMessage=signal('');
+  readonly backtest = signal<any>(null);
+  readonly pacing = signal<any>(null);
+  readonly pacingLoading = signal(false);
+  runPacing(): void {
+    const d = this.data();
+    const recs: any[] = d?.channel_allocations ?? [];
+    const channels = recs.filter(r => (r.optimal_spend ?? 0) > 0).map(r => ({ channel: r.channel, budget: r.optimal_spend, daily_cap: r.optimal_spend / 14 * 2 }));
+    if (!channels.length) { this.pacing.set({ status: 'no_recommendation', reason: 'Run the optimization first; pacing plans the recommended budgets.' }); return; }
+    this.pacingLoading.set(true);
+    this.pacing.set(null);
+    this.http.post<any>('/api/v1/analytics/optimization-pacing', { days: 14, channels }).subscribe({
+      next: r => { this.pacingLoading.set(false); this.pacing.set(r?.data ?? null); },
+      error: e => { this.pacingLoading.set(false); this.pacing.set({ status: 'error', reason: e.error?.message || 'Pacing planner unavailable.' }); },
+    });
+  }
+  readonly backtestLoading = signal(false);
+  runBacktest(): void {
+    this.backtestLoading.set(true);
+    this.backtest.set(null);
+    this.http.post<any>('/api/v1/analytics/optimization-backtest', { evaluation_days: 7 }).subscribe({
+      next: r => { this.backtestLoading.set(false); this.backtest.set(r?.data ?? null); },
+      error: e => { this.backtestLoading.set(false); this.backtest.set({ status: 'error', reason: e.error?.message || 'Backtest unavailable.' }); },
+    });
+  }
   replayRun(id:number): void {
     this.replayMessage.set('Checking archived fitted curves...');
     this.http.post<any>(`/api/v1/analytics/optimization-runs/${id}/replay`,{}).subscribe({next:r=>this.replayMessage.set(`Matches archived base result: ${r.data.matches_archived_base_result}. Maximum allocation difference: ${r.data.max_allocation_delta}. ${r.data.note}`),error:e=>this.replayMessage.set(e.error?.message || 'Replay unavailable.')});
