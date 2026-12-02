@@ -44,7 +44,11 @@ class DiscreteMilpTest extends TestCase
 
     public function test_weighted_objective_rejects_combination_with_targets(): void
     {
+        config(['solver.python' => \Tests\SolverRuntime::python($this)]);
         $r = (new DiscreteBudgetOptimizer)->optimize([$this->ch('a', 100)], 200, 20, 1, 0, 500.0, null, 0.1);
+        if ($r['status'] === 'solver_unavailable') {
+            $this->markTestSkipped('No Python runtime configured');
+        }
         $this->assertSame('invalid_constraints', $r['status']);
     }
 

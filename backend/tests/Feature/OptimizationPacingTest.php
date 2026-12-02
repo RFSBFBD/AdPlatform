@@ -17,7 +17,12 @@ class OptimizationPacingTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $this->postJson('/api/v1/analytics/optimization-pacing', ['days' => 0, 'channels' => []])->assertStatus(422);
-        $this->postJson('/api/v1/analytics/optimization-pacing', ['days' => 7, 'channels' => [['channel' => 'meta', 'budget' => 100, 'daily_cap' => 10]]])->assertStatus(422);
+        config(['solver.python' => \Tests\SolverRuntime::python($this)]);
+        $r = $this->postJson('/api/v1/analytics/optimization-pacing', ['days' => 7, 'channels' => [['channel' => 'meta', 'budget' => 100, 'daily_cap' => 10]]]);
+        if ($r->json('data.status') === 'solver_unavailable') {
+            $this->markTestSkipped('No Python runtime configured');
+        }
+        $r->assertStatus(422)->assertJsonPath('data.status', 'invalid_constraints');
     }
 
     public function test_cpsat_plan_matches_budgets_and_caps(): void
