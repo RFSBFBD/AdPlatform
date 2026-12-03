@@ -245,7 +245,7 @@ export interface CampaignListItem {
 
       &:focus {
         outline: none;
-        border-color: var(--color-primary, #6366f1);
+        border-color: var(--color-primary, var(--brand-gold));
       }
     }
 
@@ -271,7 +271,7 @@ export interface CampaignListItem {
 
       &:focus {
         outline: none;
-        border-color: var(--color-primary, #6366f1);
+        border-color: var(--color-primary, var(--brand-gold));
       }
     }
 

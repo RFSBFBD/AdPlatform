@@ -322,14 +322,14 @@ export interface TimelineItem {
               <svg viewBox="0 0 600 200" class="curve-chart-svg" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="curveAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45"/>
-                    <stop offset="70%" stop-color="#8b5cf6" stop-opacity="0.12"/>
-                    <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+                    <stop offset="0%" stop-color="var(--brand-gold)" stop-opacity="0.45"/>
+                    <stop offset="70%" stop-color="var(--brand-coral)" stop-opacity="0.12"/>
+                    <stop offset="100%" stop-color="var(--brand-gold)" stop-opacity="0"/>
                   </linearGradient>
                   <linearGradient id="curveLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#6366f1"/>
-                    <stop offset="50%" stop-color="#8b5cf6"/>
-                    <stop offset="100%" stop-color="#06b6d4"/>
+                    <stop offset="0%" stop-color="var(--brand-gold)"/>
+                    <stop offset="50%" stop-color="var(--brand-coral)"/>
+                    <stop offset="100%" stop-color="var(--brand-coral)"/>
                   </linearGradient>
                 </defs>
 
@@ -361,7 +361,7 @@ export interface TimelineItem {
                     y1="20"
                     [attr.x2]="hoverPoint()!.x"
                     y2="180"
-                    stroke="#06b6d4"
+                    stroke="var(--brand-coral)"
                     stroke-width="1.5"
                     stroke-dasharray="3,3"
                   />
@@ -369,7 +369,7 @@ export interface TimelineItem {
                     [attr.cx]="hoverPoint()!.x"
                     [attr.cy]="hoverPoint()!.y"
                     r="5"
-                    fill="#06b6d4"
+                    fill="var(--brand-coral)"
                     stroke="#ffffff"
                     stroke-width="2"
                   />

@@ -368,7 +368,7 @@ export interface UserDto {
       width: 36px;
       height: 36px;
       border-radius: var(--radius-full);
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
       color: #ffffff;
       font-size: 0.8125rem;
       font-weight: 700;

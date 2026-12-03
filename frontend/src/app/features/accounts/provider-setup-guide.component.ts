@@ -32,7 +32,7 @@ import { PROVIDER_GUIDES, ProviderGuide } from './provider-guides';
     .setup-guide summary { cursor: pointer; font-weight: 600; color: var(--text-main); }
     .setup-guide ol, .setup-guide ul { margin: 0.375rem 0 0.5rem 1.125rem; padding: 0; }
     .setup-guide li { margin-bottom: 0.25rem; }
-    .setup-guide a { color: #6366f1; text-decoration: underline; }
+    .setup-guide a { color: var(--primary); text-decoration: underline; }
     .guide-links { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.375rem; }
     .guide-state { font-style: italic; }
   `]

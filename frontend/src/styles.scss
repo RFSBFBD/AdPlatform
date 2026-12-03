@@ -7,13 +7,17 @@
   --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Plus Jakarta Sans", sans-serif;
   --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Primary Brand Tokens (Electric Indigo & Cyber Accents) */
-  --primary: #6366f1;
-  --primary-hover: #4f46e5;
-  --primary-active: #4338ca;
-  --primary-light: #eef2ff;
+  /* Primary Brand Tokens (Qarrarat: burgundy, gold, cream) */
+  --primary: #4a0e27;
+  --primary-hover: #3a0b1f;
+  --primary-active: #2a0817;
+  --primary-light: #f6e9dc;
   --primary-text: #ffffff;
-  --primary-ring: rgba(99, 102, 241, 0.35);
+  --primary-ring: rgba(74, 14, 39, 0.30);
+  --accent: var(--primary);
+  --brand-gold: #e9b44c;
+  --brand-coral: #ff7a6b;
+  --brand-cream: #f6e9dc;
 
   /* Status Tokens */
   --success: #10b981;

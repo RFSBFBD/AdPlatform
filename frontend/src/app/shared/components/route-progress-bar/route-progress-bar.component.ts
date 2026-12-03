@@ -35,8 +35,8 @@ import { Subscription } from 'rxjs';
               <svg width="48" height="48" viewBox="0 0 64 64" fill="none" class="emblem-svg">
                 <defs>
                   <linearGradient id="route-load-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#6366f1" />
-                    <stop offset="50%" stop-color="#38bdf8" />
+                    <stop offset="0%" stop-color="var(--brand-gold)" />
+                    <stop offset="50%" stop-color="var(--brand-coral)" />
                     <stop offset="100%" stop-color="#10b981" />
                   </linearGradient>
                   <filter id="badge-glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -45,8 +45,8 @@ import { Subscription } from 'rxjs';
                   </filter>
                 </defs>
                 <path d="M14 44 L26 30 L38 38 L50 18" stroke="url(#route-load-grad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#badge-glow)" />
-                <circle cx="14" cy="44" r="5" fill="#6366f1" stroke="#ffffff" stroke-width="1.8" />
-                <circle cx="26" cy="30" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />
+                <circle cx="14" cy="44" r="5" fill="var(--brand-gold)" stroke="#ffffff" stroke-width="1.8" />
+                <circle cx="26" cy="30" r="4.5" fill="var(--brand-coral)" stroke="#ffffff" stroke-width="1.5" />
                 <circle cx="38" cy="38" r="4.5" fill="#60a5fa" stroke="#ffffff" stroke-width="1.5" />
                 <circle cx="50" cy="18" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2" />
                 <circle cx="50" cy="18" r="2.5" fill="#ffffff" />
@@ -140,7 +140,7 @@ import { Subscription } from 'rxjs';
 
     .laser-beam {
       height: 100%;
-      background: linear-gradient(90deg, #6366f1 0%, #38bdf8 50%, #10b981 100%);
+      background: linear-gradient(90deg, var(--brand-gold) 0%, var(--brand-coral) 50%, #10b981 100%);
       box-shadow: 0 0 16px rgba(99, 102, 241, 0.9), 0 0 28px rgba(56, 189, 248, 0.6);
       transition: width 0.18s cubic-bezier(0.1, 0.9, 0.2, 1);
       position: relative;
@@ -152,7 +152,7 @@ import { Subscription } from 'rxjs';
       top: -4px;
       bottom: -4px;
       width: 50px;
-      background: radial-gradient(circle, #ffffff 10%, #38bdf8 50%, transparent 80%);
+      background: radial-gradient(circle, #ffffff 10%, var(--brand-coral) 50%, transparent 80%);
       border-radius: 50%;
       filter: blur(1px);
     }
@@ -197,8 +197,8 @@ import { Subscription } from 'rxjs';
     .outer-ring {
       inset: 0;
       border: 2px solid transparent;
-      border-top-color: #6366f1;
-      border-right-color: #38bdf8;
+      border-top-color: var(--brand-gold);
+      border-right-color: var(--brand-coral);
       animation: spinClockwise 1.1s linear infinite;
       box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
     }
@@ -207,7 +207,7 @@ import { Subscription } from 'rxjs';
       inset: 8px;
       border: 2px solid transparent;
       border-bottom-color: #10b981;
-      border-left-color: #6366f1;
+      border-left-color: var(--brand-gold);
       animation: spinCounterClockwise 1.4s linear infinite;
       opacity: 0.85;
     }
@@ -279,7 +279,7 @@ import { Subscription } from 'rxjs';
 
     .bar-fill-mini {
       height: 100%;
-      background: linear-gradient(90deg, #6366f1, #38bdf8);
+      background: linear-gradient(90deg, var(--brand-gold), var(--brand-coral));
       border-radius: 9999px;
       transition: width 0.15s ease;
     }
@@ -288,7 +288,7 @@ import { Subscription } from 'rxjs';
       font-family: var(--font-family-mono, monospace);
       font-size: 0.8125rem;
       font-weight: 700;
-      color: #38bdf8;
+      color: var(--brand-coral);
       width: 38px;
       text-align: right;
     }

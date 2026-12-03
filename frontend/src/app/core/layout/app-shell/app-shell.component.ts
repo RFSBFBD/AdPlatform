@@ -164,7 +164,8 @@ interface NavItem {
     }
 
     .brand-title {
-      font-weight: 700;
+      font-family: Kufam, Almarai, sans-serif;
+      font-weight: 800;
       font-size: 1.05rem;
       color: var(--text-main);
       letter-spacing: -0.02em;
@@ -227,7 +228,7 @@ interface NavItem {
       margin-left: auto;
       font-size: 0.65rem;
       font-weight: 700;
-      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
       color: #ffffff;
       padding: 0.15rem 0.45rem;
       border-radius: var(--radius-full);
@@ -254,7 +255,7 @@ interface NavItem {
       width: 34px;
       height: 34px;
       border-radius: var(--radius-full);
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
       color: #ffffff;
       font-size: 0.8125rem;
       font-weight: 700;
