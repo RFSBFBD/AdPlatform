@@ -74,7 +74,7 @@ export const MODE_LABEL: Record<SuggestionMode['result'], string> = {
     .sug { padding: 12px; margin: 12px 0; border-radius: 8px; background: rgba(99,102,241,.06); font-size: 13px; }
     .sug-note { color: #667085; margin: 4px 0; }
     .sug-mode { font-size: 12px; margin: 4px 0; }
-    .sug-ai { border: 1px solid #6366f1; background: transparent; border-radius: 8px; padding: .25rem .7rem; cursor: pointer; margin-right: 8px; }
+    .sug-ai { border: 1px solid var(--brand-gold); background: transparent; border-radius: 8px; padding: .25rem .7rem; cursor: pointer; margin-right: 8px; }
     .sug-ai-text { margin-top: 4px; }
     .sug-error { color: #b42318; }
     .sug-item { border-top: 1px solid rgba(0,0,0,.08); padding: 8px 0; overflow-wrap: anywhere; }

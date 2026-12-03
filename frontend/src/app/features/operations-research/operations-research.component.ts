@@ -375,7 +375,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       @if (data()?.status === 'ok') {
         <div class="typing-legend" role="note" style="font-size:12px;color:#94a3b8;margin:8px 0">
           <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-right:6px">OBSERVED</span> measured from your platform data (ACTUAL).
-          <span class="type-badge scenario" style="border:1px solid #6366f1;border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">SCENARIO</span> computed under the stated curve; an estimate, not a forecast. Forecast outputs elsewhere use EXPECTED.
+          <span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">SCENARIO</span> computed under the stated curve; an estimate, not a forecast. Forecast outputs elsewhere use EXPECTED.
         </div>
         <div class="kpi-grid">
           <!-- Total Optimal Revenue -->
@@ -448,8 +448,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
               <svg viewBox="0 0 600 240" class="frontier-svg">
                 <defs>
                   <linearGradient id="frontier-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.35"/>
-                    <stop offset="100%" stop-color="#6366f1" stop-opacity="0.0"/>
+                    <stop offset="0%" stop-color="var(--brand-gold)" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="var(--brand-gold)" stop-opacity="0.0"/>
                   </linearGradient>
                 </defs>
 
@@ -467,7 +467,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                 <text x="50" y="225" fill="#64748b" font-size="10">0 budget</text><text x="570" y="225" text-anchor="end" fill="#64748b" font-size="10">{{ getMaxFrontierBudget() | number:'1.0-0' }} budget</text>
                 <!-- Frontier Area & Line -->
                 <path [attr.d]="getFrontierAreaPath()" fill="url(#frontier-fill)"/>
-                <path [attr.d]="getFrontierLinePath()" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+                <path [attr.d]="getFrontierLinePath()" fill="none" stroke="var(--brand-gold)" stroke-width="3" stroke-linecap="round"/>
 
                 <!-- Curve Nodes -->
                 @for (pt of data()!.frontier_curve; track pt.budget) {
@@ -475,7 +475,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                     [attr.cx]="getPointX(pt.budget)" 
                     [attr.cy]="getPointY(pt.expected_revenue)" 
                     [attr.r]="pt.is_current ? 6 : 3.5" 
-                    [attr.fill]="pt.is_current ? '#10b981' : '#38bdf8'"
+                    [attr.fill]="pt.is_current ? '#10b981' : 'var(--brand-coral)'"
                     stroke="#ffffff"
                     [attr.stroke-width]="pt.is_current ? 2.5 : 1"
                   />
@@ -649,7 +649,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                   <svg viewBox="0 0 600 220" style="width:100%;height:220px" role="img" [attr.aria-label]="chart.channel + ' modeled reported value by spend'">
                     <text x="20" y="15" fill="#64748b" font-size="11">Modeled reported value, maximum {{ responseMax(chart,'modeled_value') | number:'1.0-0' }}</text>
                     <line x1="50" y1="185" x2="570" y2="185" stroke="#94a3b8" />
-                    <path [attr.d]="responsePath(chart,'modeled_value')" fill="none" stroke="#6366f1" stroke-width="3" />
+                    <path [attr.d]="responsePath(chart,'modeled_value')" fill="none" stroke="var(--brand-gold)" stroke-width="3" />
                     @if (chart.support_min <= chart.points[20].spend) {<line [attr.x1]="responseSupportX(chart,chart.support_min)" y1="25" [attr.x2]="responseSupportX(chart,chart.support_min)" y2="185" stroke="#f59e0b" stroke-dasharray="4 4" />}
                     @if (chart.support_max <= chart.points[20].spend) {<line [attr.x1]="responseSupportX(chart,chart.support_max)" y1="25" [attr.x2]="responseSupportX(chart,chart.support_max)" y2="185" stroke="#f59e0b" stroke-dasharray="4 4" />}
                     <text x="50" y="205" fill="#64748b" font-size="11">0 spend</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} spend</text>
@@ -899,7 +899,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       }
       &.info {
         background: rgba(56, 189, 248, 0.15);
-        color: #38bdf8;
+        color: var(--brand-coral);
       }
     }
 
@@ -978,10 +978,10 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       height: 8px;
       border-radius: 50%;
 
-      &.curve-dot { background: #6366f1; }
+      &.curve-dot { background: var(--brand-gold); }
       &.current-dot { background: #10b981; }
       &.current-bar-dot { background: #64748b; }
-      &.optimal-bar-dot { background: #6366f1; }
+      &.optimal-bar-dot { background: var(--brand-gold); }
     }
 
     .chart-container {
@@ -1074,7 +1074,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         background: #475569;
       }
       &.optimal {
-        background: linear-gradient(90deg, #6366f1, #38bdf8);
+        background: linear-gradient(90deg, var(--brand-gold), var(--brand-coral));
       }
     }
 
@@ -1228,7 +1228,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
     }
 
     .highlight {
-      color: #38bdf8;
+      color: var(--brand-coral);
     }
 
     .text-success { color: #10b981; }
@@ -1247,7 +1247,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       width: 32px;
       height: 32px;
       border: 3px solid rgba(99, 102, 241, 0.2);
-      border-top-color: #6366f1;
+      border-top-color: var(--brand-gold);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }

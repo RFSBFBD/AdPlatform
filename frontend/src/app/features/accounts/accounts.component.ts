@@ -779,7 +779,7 @@ export interface SyncRunDto {
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #6366f1, #06b6d4);
+      background: linear-gradient(90deg, var(--brand-gold), var(--brand-coral));
       border-radius: var(--radius-full);
       transition: width 0.3s ease;
     }
