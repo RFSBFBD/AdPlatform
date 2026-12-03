@@ -75,44 +75,6 @@
   --input-placeholder: #94a3b8;
 }
 
-/* Dark Theme Variables (Obsidian Deep Slate) */
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg-app: #080c14;
-  --bg-surface: #0f172a;
-  --bg-subtle: #1e293b;
-  --bg-hover: #334155;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-
-  --text-main: #f8fafc;
-  --text-muted: #cbd5e1;
-  --text-subtle: #94a3b8;
-
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 10px -1px rgba(0, 0, 0, 0.6), 0 2px 5px -2px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.7), 0 6px 12px -4px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.3);
-
-  --sidebar-bg: #0b1120;
-  --sidebar-border: rgba(255, 255, 255, 0.07);
-  --header-bg: rgba(11, 17, 32, 0.85);
-
-  --input-bg: #131b2e;
-  --input-border: rgba(255, 255, 255, 0.14);
-  --input-text: #f8fafc;
-  --input-placeholder: #64748b;
-
-  --primary-light: rgba(99, 102, 241, 0.18);
-  --success-bg: rgba(16, 185, 129, 0.18);
-  --success-text: #34d399;
-  --warning-bg: rgba(245, 158, 11, 0.18);
-  --warning-text: #fbbf24;
-  --danger-bg: rgba(239, 68, 68, 0.18);
-  --danger-text: #f87171;
-  --info-bg: rgba(6, 182, 212, 0.18);
-  --info-text: #38bdf8;
-}
 
 /* Global Reset */
 *, *::before, *::after {
@@ -209,15 +171,6 @@ select {
   }
 }
 
-[data-theme="dark"] select {
-  background-color: #131b2e;
-  color: #f8fafc;
-
-  option {
-    background-color: #0f172a;
-    color: #f8fafc;
-  }
-}
 
 .form-label {
   display: block;

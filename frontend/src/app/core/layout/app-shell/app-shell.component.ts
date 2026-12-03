@@ -1,12 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
-import { ThemeService } from '../../services/theme.service';
 import { AuthService } from '../../services/auth.service';
 import { ClientWorkspaceService } from '../../services/client-workspace.service';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
-import { ThemeSwitchComponent } from '../../../shared/components/theme-switch/theme-switch.component';
 import { RouteProgressBarComponent } from '../../../shared/components/route-progress-bar/route-progress-bar.component';
 
 interface NavItem {
@@ -24,7 +22,6 @@ interface NavItem {
     RouterModule, 
     BrandLogoComponent, 
     IconComponent, 
-    ThemeSwitchComponent, 
     RouteProgressBarComponent
   ],
   template: `
@@ -117,8 +114,6 @@ interface NavItem {
                 }
               </select>
             </label>
-            <!-- Modern Animated Sun/Moon/Clouds Theme Switch -->
-            <app-theme-switch size="12.5px"></app-theme-switch>
           </div>
         </header>
 
@@ -386,7 +381,6 @@ export class AppShellComponent implements OnInit {
     this.authService.refreshProfile();
   }
 
-  readonly themeService = inject(ThemeService);
   readonly authService = inject(AuthService);
   readonly workspace = inject(ClientWorkspaceService);
   private readonly router = inject(Router);

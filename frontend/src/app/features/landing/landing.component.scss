@@ -9,6 +9,7 @@ h1, h2, h3, .num, .price b, .btn { font-family: Kufam, Almarai, system-ui, sans-
 .progress { position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 50; i { display: block; height: 100%; background: $gold; transform: scaleX(0); transform-origin: left; } }
 [dir='rtl'] .progress i { transform-origin: right; }
 
+section[id] { scroll-margin-top: 84px; }
 .nav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; padding: 12px 5vw; background: $bg; border-bottom: 1px solid rgba(246,233,220,.14); }
 .brand { display: flex; align-items: center; gap: 12px; .wm { width: auto; height: 30px; } }
 .wm-latin { font-weight: 800; font-size: 26px; letter-spacing: .01em; color: $cream; line-height: 1; display: inline-block; }
