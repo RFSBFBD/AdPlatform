@@ -14,8 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
   },
   {
+    // The landing page lives at the root URL. /welcome stays only as a
+    // redirect so previously shared links keep working.
     path: 'welcome',
-    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
+    redirectTo: '/',
+    pathMatch: 'full'
   },
   {
     path: 'privacy',
