@@ -41,7 +41,7 @@ describe('LandingComponent', () => {
     expect(COPY.ar.steps.length).toBe(COPY.en.steps.length);
     expect(COPY.ar.trust.length).toBe(COPY.en.trust.length);
     expect(COPY.ar.engineBullets.length).toBe(COPY.en.engineBullets.length);
-    expect(COPY.ar.chapters.length).toBe(COPY.en.chapters.length);
+    expect(COPY.ar.services.length).toBe(COPY.en.services.length);
     expect(COPY.ar.plans.length).toBe(PLANS.length);
     expect(COPY.en.plans.length).toBe(PLANS.length);
   });
