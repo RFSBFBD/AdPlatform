@@ -306,18 +306,18 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     const q = (s: string) => Array.from(root.querySelectorAll<HTMLElement>(s));
 
     this.ctx = gsap.context(() => {
-      // Hero: film plays as the full background; the copy reveals piece by piece as you scroll.
-      const heroTl = gsap.timeline({
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=140%', pin: true, scrub: 0.4, anticipatePin: 1 },
-      });
+      // Hero: film plays as the full background; the copy reveals on load so the
+      // headline is visible over the film right away, and the film scales gently
+      // as you scroll past it.
+      const heroTl = gsap.timeline();
       heroTl
         .from('.hero .eyebrow', { y: 24, opacity: 0, duration: .5, ease: 'power3.out' })
         .from('h1.split i', { yPercent: 110, opacity: 0, duration: .8, ease: 'power4.out', stagger: .09 }, '-=.15')
         .from('.hero .tagline', { y: 26, opacity: 0, duration: .5, ease: 'power3.out' }, '-=.3')
         .from('.hero .sub', { y: 26, opacity: 0, duration: .5, ease: 'power3.out' }, '-=.25')
         .from('.hero .cta', { y: 26, opacity: 0, duration: .5, ease: 'power3.out' }, '-=.2')
-        .from('.hero .hero-note', { opacity: 0, duration: .4 }, '-=.15')
-        .to('.hero-bg .film', { scale: 1.1, ease: 'none', duration: 3.2 }, 0);
+        .from('.hero .hero-note', { opacity: 0, duration: .4 }, '-=.15');
+      gsap.to('.hero-bg .film', { scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } });
       gsap.to('.progress i', { scaleX: 1, ease: 'none', scrollTrigger: { scrub: .2, start: 0, end: 'max' } });
 
       q('.block .rv, .final .rv, .story-head .rv').forEach((el) => {
