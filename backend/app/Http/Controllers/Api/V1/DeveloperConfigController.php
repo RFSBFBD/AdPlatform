@@ -60,7 +60,6 @@ class DeveloperConfigController extends Controller
             'redirect_uri' => 'nullable|url|max:500',
             'api_version' => 'nullable|string|max:50',
             'is_enabled' => 'nullable|boolean',
-            'region' => 'nullable|in:NA,EU,FE',
         ]);
 
         $config = ProviderDeveloperConfig::firstOrNew(['provider' => $provider]);
@@ -90,7 +89,6 @@ class DeveloperConfigController extends Controller
             $config->is_enabled = $request->boolean('is_enabled');
         }
 
-        if ($provider==='amazon' && $request->has('region')) { $config->extra_settings=array_merge($config->extra_settings??[],['region'=>$request->input('region')]); }
         $config->save();
 
         // Audit log without exposing raw secrets
