@@ -7,7 +7,7 @@ type Lang = 'en' | 'ar';
 const TEXT = {
   en: {
     dir: 'ltr', switchTo: 'العربية', back: 'Back to the site', title: 'Privacy notice',
-    intro: 'This notice covers the Qarrarat public page (/welcome). Signing in to the product is covered by your agreement with Qarrarat.',
+    intro: 'This notice covers the Qarrarat public page (/). Signing in to the product is covered by your agreement with Qarrarat.',
     brandTitle: 'Platform names',
     brand: 'Names and logos of Meta, Google, TikTok, Snapchat, X, Pinterest, LinkedIn, Microsoft and Amazon belong to their owners. Naming them on this site does not mean any partnership with Qarrarat or endorsement of it.',
     offTitle: 'Statistics are switched off',
@@ -29,7 +29,7 @@ const TEXT = {
   },
   ar: {
     dir: 'rtl', switchTo: 'English', back: 'رجوع للموقع', title: 'إشعار الخصوصية',
-    intro: 'الإشعار ده بيخص الصفحة العامة لـ قرارات (/welcome). استخدام المنتج بعد تسجيل الدخول له اتفاقه الخاص مع قرارات.',
+    intro: 'الإشعار ده بيخص الصفحة العامة لـ قرارات (/). استخدام المنتج بعد تسجيل الدخول له اتفاقه الخاص مع قرارات.',
     brandTitle: 'أسماء المنصات',
     brand: 'أسماء وشعارات Meta وGoogle وTikTok وSnapchat وX وPinterest وLinkedIn وMicrosoft وAmazon ملك لأصحابها. ذكرها في الموقع لا يعني شراكة مع قرارات أو اعتمادًا منها.',
     offTitle: 'الإحصائيات مقفولة',
@@ -59,7 +59,7 @@ const TEXT = {
   template: `
     <div class="wrap" [attr.dir]="t().dir" [attr.lang]="lang()">
       <div class="top">
-        <a routerLink="/welcome">{{ t().back }}</a>
+        <a routerLink="/">{{ t().back }}</a>
         <button type="button" class="link" (click)="toggle()">{{ t().switchTo }}</button>
       </div>
       <h1>{{ t().title }}</h1>
