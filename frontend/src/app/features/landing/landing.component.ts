@@ -65,7 +65,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         <div class="story-head"><h2 class="rv">{{ t().servicesTitle }}</h2><p class="lead rv">{{ t().servicesLead }}</p></div>
         <div class="story-grid">
           <div class="vis" aria-hidden="true">
-            @if (lang() === 'ar') {<svg class="big" [attr.viewBox]="wmBox">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="big wm-latin" aria-hidden="true">Qarrarat</span>}
+            @if (lang() === 'ar') {<svg class="big" [attr.viewBox]="wmBox">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<svg class="big wm-latin-svg" viewBox="0 0 600 130" aria-hidden="true"><text x="300" y="100" text-anchor="middle" textLength="540" lengthAdjust="spacingAndGlyphs">Qarrarat</text></svg>}
           </div>
           <div class="chap-list">
             @for (c of t().services; track $index; let i = $index) {

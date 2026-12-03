@@ -12,7 +12,7 @@ h1, h2, h3, .num, .price b, .btn { font-family: Kufam, Almarai, system-ui, sans-
 .nav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; padding: 12px 5vw; background: $bg; border-bottom: 1px solid rgba(246,233,220,.14); }
 .brand { display: flex; align-items: center; gap: 12px; .wm { width: auto; height: 30px; } }
 .wm-latin { font-weight: 800; font-size: 26px; letter-spacing: .01em; color: $cream; line-height: 1; display: inline-block; }
-span.big.wm-latin { display: block; width: 100%; font-size: clamp(64px, 14vw, 180px); text-align: center; }
+.vis .big text { fill: $cream; font: 800 92px Syne, sans-serif; letter-spacing: .01em; }
 .w-body { fill: $cream; } .w-alef { fill: $gold; } .w-dot { fill: $coral; }
 .links { display: flex; gap: 22px; margin-inline-start: 18px; font-weight: 700; font-size: 15px; a:hover { color: $gold; } }
 .spacer { flex: 1; }
@@ -56,7 +56,7 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
 .story { background: $deep; margin-top: 90px; padding: 90px 5vw 60px; }
 .story-head { max-width: 1180px; margin: 0 auto 40px; h2 { font-size: clamp(30px, 4vw, 54px); margin: 0 0 10px; color: $gold; } }
 .lead { color: $mut; font-size: 19px; max-width: 700px; margin: 0 0 30px; }
-.story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; max-width: 1180px; margin: 0 auto; }
+.story-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 50px; max-width: 1180px; margin: 0 auto; }
 .vis { position: sticky; top: 110px; align-self: start; height: min(70vh, 480px); display: flex; flex-direction: column; justify-content: center; border: 2px solid rgba(246,233,220,.2); border-radius: 12px; padding: 30px; background: $bg;
   .big { width: 100%; height: auto; path { transition: opacity .5s, fill .5s; } } .vis-cap { margin-top: 20px; font: 700 14px Syne, sans-serif; color: $mut; text-align: center; }
   &[data-ch='2'] .w-body, &[data-ch='2'] .w-dot { opacity: .18; } &[data-ch='3'] .w-body, &[data-ch='3'] .w-alef { opacity: .18; }
