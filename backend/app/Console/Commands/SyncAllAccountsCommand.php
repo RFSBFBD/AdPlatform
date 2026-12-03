@@ -24,7 +24,7 @@ class SyncAllAccountsCommand extends Command
     public function handle(): int
     {
         $syncType = $this->option('type') ?? 'incremental';
-        $accounts = ConnectedAdAccount::whereNotIn('status', ['revoked', 'expired'])->get();
+        $accounts = ConnectedAdAccount::whereNotIn('status', ['revoked', 'expired', 'token_expired'])->get();
 
         $this->info("Found {$accounts->count()} active connected accounts for synchronization [{$syncType}].");
 
