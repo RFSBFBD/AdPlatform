@@ -74,7 +74,7 @@ class GoogleAuthController extends Controller
             return $fail('no_code');
         }
 
-        $tokenResponse = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+        $tokenResponse = Http::asForm()->timeout(10)->post('https://oauth2.googleapis.com/token', [
             'client_id' => config('services.google.client_id'),
             'client_secret' => config('services.google.client_secret'),
             'redirect_uri' => config('services.google.redirect'),
@@ -86,6 +86,7 @@ class GoogleAuthController extends Controller
         }
 
         $profile = Http::withToken($tokenResponse->json('access_token'))
+            ->timeout(10)
             ->get('https://openidconnect.googleapis.com/v1/userinfo');
         if (! $profile->ok() || ! $profile->json('email')) {
             return $fail('profile');
