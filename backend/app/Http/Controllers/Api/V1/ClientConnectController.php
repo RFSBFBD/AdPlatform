@@ -73,6 +73,7 @@ class ClientConnectController extends Controller
 
         return response()->json(['success' => true, 'data' => [
             'client' => $client->name,
+            'branding' => \App\Models\AgencyBranding::forClient($client),
             'agency' => User::find($client->user_id)?->name,
             'expires_at' => $link->expires_at->toIso8601String(),
             'connect_available' => false,

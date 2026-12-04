@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
-interface ConnectInfo { client: string; agency: string | null; expires_at: string; connect_available: boolean; }
+interface ConnectInfo { client: string; agency: string | null; branding?: { agency_name: string | null; logo_url: string | null; brand_color: string | null; show_powered_by: boolean }; expires_at: string; connect_available: boolean; }
 
 /** Public Arabic page behind a client connect link. It explains the steps; it never asks for a password or token. */
 @Component({
@@ -16,8 +16,9 @@ interface ConnectInfo { client: string; agency: string | null; expires_at: strin
       @if (state() === 'missing') { <h1>الرابط غير صالح</h1><p data-test="missing">هذا الرابط غير صالح أو تم استبداله. اطلب من الوكالة رابطاً جديداً.</p> }
       @if (state() === 'expired') { <h1>انتهت صلاحية الرابط</h1><p data-test="expired">هذا الرابط انتهت مدته. اطلب من الوكالة رابطاً جديداً وسيصلك في دقيقة.</p> }
       @if (state() === 'ready' && info(); as i) {
-        <h1>ربط حساباتك الإعلانية</h1>
-        <p>مرحباً <bdi>{{ i.client }}</bdi>. <bdi>{{ i.agency || 'وكالتك' }}</bdi> تطلب منك ربط حساباتك الإعلانية بمنصة قرارات حتى تتمكن من عرض أرقام حملاتك وإعداد تقاريرك.</p>
+        @if (i.branding?.logo_url) { <img class="logo" [src]="i.branding?.logo_url" alt="" data-test="logo" /> }
+        <h1 [style.color]="i.branding?.brand_color || null">ربط حساباتك الإعلانية</h1>
+        <p>مرحباً <bdi>{{ i.client }}</bdi>. <bdi>{{ i.branding?.agency_name || i.agency || 'وكالتك' }}</bdi> تطلب منك ربط حساباتك الإعلانية بمنصة قرارات حتى تتمكن من عرض أرقام حملاتك وإعداد تقاريرك.</p>
         <h2>الخطوات</h2>
         <ol>
           <li>سجّل الدخول إلى فيسبوك بالحساب الذي يدير صفحتك وحسابك الإعلاني.</li>
@@ -39,6 +40,7 @@ interface ConnectInfo { client: string; agency: string | null; expires_at: strin
     :host { display: block; background: #fff; color: #101828; min-height: 100vh; }
     .box { max-width: 560px; margin: 0 auto; padding: 32px 20px; line-height: 1.8; }
     h1 { font-size: 24px; }
+    .logo { max-height: 56px; max-width: 160px; display: block; margin-bottom: 8px; }
     h2 { font-size: 18px; margin-top: 24px; }
     .soon { background: #fffaeb; border: 1px solid #fedf89; padding: 12px; border-radius: 10px; }
     .small { opacity: .65; font-size: 13px; }

@@ -410,6 +410,7 @@ export class AppShellComponent implements OnInit {
     { label: 'AI Model APIs', route: '/ai-center', icon: 'ai' },
     { label: 'Notifications', route: '/notifications', icon: 'campaigns' },
     { label: 'Reports & Alerts', route: '/reports', icon: 'team' },
+    { label: 'Agency Branding', route: '/branding', icon: 'team' },
     { label: 'Approvals', route: '/approvals', icon: 'team' },
     { label: 'Team & Access', route: '/team', icon: 'team' },
   ];
