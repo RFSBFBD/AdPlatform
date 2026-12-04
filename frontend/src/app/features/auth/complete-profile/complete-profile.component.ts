@@ -16,8 +16,8 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
       <div class="auth-card">
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">Almost done</h2>
-          <p class="subtitle">Tell us a few details so we can set up your agency account.</p>
+          <h2 class="title">اقتربنا من الانتهاء</h2>
+          <p class="subtitle">أخبرنا ببعض التفاصيل لنجهّز حساب وكالتك.</p>
         </div>
 
         @if (errorMessage()) {
@@ -29,19 +29,19 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             Your details are in. Your account is pending approval and we will activate it shortly.
             We will reach you on WhatsApp if anything is missing.
           </div>
-          <div class="auth-footer"><a routerLink="/login" class="link">Back to sign in</a></div>
+          <div class="auth-footer"><a routerLink="/login" class="link">العودة إلى تسجيل الدخول</a></div>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
             <div class="form-group">
-              <label for="name" class="form-label">Your name</label>
+              <label for="name" class="form-label">اسمك</label>
               <input id="name" type="text" formControlName="name" class="form-input" autocomplete="name" />
             </div>
             <div class="form-group">
-              <label for="whatsapp" class="form-label">WhatsApp number</label>
+              <label for="whatsapp" class="form-label">رقم واتساب</label>
               <input id="whatsapp" type="tel" formControlName="whatsapp" class="form-input" placeholder="+20…" autocomplete="tel" />
             </div>
             <div class="form-group">
-              <label for="plan" class="form-label">Plan</label>
+              <label for="plan" class="form-label">الباقة</label>
               <select id="plan" formControlName="plan" class="form-input">
                 <option value="starter">Starter</option>
                 <option value="agency">Agency</option>
@@ -50,7 +50,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             </div>
             <div class="form-actions">
               <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid">
-                <span>Finish setup</span>
+                <span>إنهاء الإعداد</span>
               </app-button>
             </div>
           </form>
@@ -104,7 +104,7 @@ export class CompleteProfileComponent {
       next: () => { this.isLoading.set(false); this.done.set(true); },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Could not save your details. Please try again.');
+        this.errorMessage.set('تعذّر حفظ بياناتك. حاول مرة أخرى.');
       }
     });
   }

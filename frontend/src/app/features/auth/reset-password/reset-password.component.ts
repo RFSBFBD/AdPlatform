@@ -15,7 +15,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
       <div class="auth-card">
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">Choose a new password</h2>
+          <h2 class="title">اختر كلمة مرور جديدة</h2>
           @if (email) { <p class="subtitle">for {{ email }}</p> }
         </div>
 
@@ -24,30 +24,30 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
         }
 
         @if (done()) {
-          <div class="alert-ok" role="status">Your password was changed. You can sign in with it now.</div>
-          <div class="auth-footer"><a routerLink="/login" class="link">Go to sign in</a></div>
+          <div class="alert-ok" role="status">تم تغيير كلمة المرور. يمكنك تسجيل الدخول بها الآن.</div>
+          <div class="auth-footer"><a routerLink="/login" class="link">الذهاب إلى تسجيل الدخول</a></div>
         } @else if (!token || !email) {
-          <div class="alert-error">This reset link is incomplete. Please request a new one.</div>
-          <div class="auth-footer"><a routerLink="/forgot-password" class="link">Request a new link</a></div>
+          <div class="alert-error">رابط إعادة التعيين غير مكتمل. اطلب رابطاً جديداً.</div>
+          <div class="auth-footer"><a routerLink="/forgot-password" class="link">طلب رابط جديد</a></div>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
             <div class="form-group">
-              <label for="password" class="form-label">New password</label>
+              <label for="password" class="form-label">كلمة المرور الجديدة</label>
               <input id="password" type="password" formControlName="password" class="form-input" autocomplete="new-password" />
               @if (form.controls.password.touched && form.controls.password.invalid) {
-                <span class="field-error">At least 8 characters.</span>
+                <span class="field-error">8 أحرف على الأقل.</span>
               }
             </div>
             <div class="form-group">
-              <label for="password_confirmation" class="form-label">Confirm new password</label>
+              <label for="password_confirmation" class="form-label">تأكيد كلمة المرور الجديدة</label>
               <input id="password_confirmation" type="password" formControlName="password_confirmation" class="form-input" autocomplete="new-password" />
               @if (mismatch()) {
-                <span class="field-error">Passwords do not match.</span>
+                <span class="field-error">كلمتا المرور غير متطابقتين.</span>
               }
             </div>
             <div class="form-actions">
               <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid || mismatch()">
-                <span>Change password</span>
+                <span>تغيير كلمة المرور</span>
               </app-button>
             </div>
           </form>
@@ -106,7 +106,7 @@ export class ResetPasswordComponent {
       next: () => { this.isLoading.set(false); this.done.set(true); },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('This reset link is invalid or expired. Please request a new one.');
+        this.errorMessage.set('رابط إعادة التعيين غير صالح أو منتهي. اطلب رابطاً جديداً.');
       }
     });
   }

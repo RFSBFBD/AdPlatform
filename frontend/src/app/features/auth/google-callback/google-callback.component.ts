@@ -15,12 +15,12 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
           @if (working()) {
-            <h2 class="title">Signing you in with Google…</h2>
-            <p class="subtitle">One moment.</p>
+            <h2 class="title">جارٍ تسجيل دخولك عبر Google…</h2>
+            <p class="subtitle">لحظة من فضلك.</p>
           } @else {
-            <h2 class="title">Google sign-in did not complete</h2>
+            <h2 class="title">لم يكتمل تسجيل الدخول عبر Google</h2>
             <p class="subtitle">{{ errorText() }}</p>
-            <div class="auth-footer"><a routerLink="/login" class="link">Back to sign in</a></div>
+            <div class="auth-footer"><a routerLink="/login" class="link">العودة إلى تسجيل الدخول</a></div>
           }
         </div>
       </div>
@@ -50,10 +50,10 @@ export class GoogleCallbackComponent implements OnInit {
     if (!code) {
       this.working.set(false);
       this.errorText.set(
-        error === 'bad_state' ? 'The sign-in session expired. Please try again.' :
-        error === 'not_configured' ? 'Google sign-in is not set up yet. Use email and password.' :
-        error === 'google_failed' ? 'Google did not confirm your account. Please try again.' :
-        'No sign-in code was provided.'
+        error === 'bad_state' ? 'انتهت جلسة تسجيل الدخول. حاول مرة أخرى.' :
+        error === 'not_configured' ? 'تسجيل الدخول عبر Google غير مفعّل بعد. استخدم البريد وكلمة المرور.' :
+        error === 'google_failed' ? 'لم تؤكد Google حسابك. حاول مرة أخرى.' :
+        'لم يصل رمز تسجيل الدخول.'
       );
       return;
     }
@@ -63,7 +63,7 @@ export class GoogleCallbackComponent implements OnInit {
       },
       error: () => {
         this.working.set(false);
-        this.errorText.set('The sign-in code expired or was already used. Please sign in again.');
+        this.errorText.set('انتهى رمز تسجيل الدخول أو سبق استخدامه. سجّل الدخول من جديد.');
       }
     });
   }

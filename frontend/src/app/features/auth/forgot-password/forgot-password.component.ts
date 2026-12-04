@@ -15,8 +15,8 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
       <div class="auth-card">
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">Reset your password</h2>
-          <p class="subtitle">Enter your work email and we will send you a reset link.</p>
+          <h2 class="title">إعادة تعيين كلمة المرور</h2>
+          <p class="subtitle">أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.</p>
         </div>
 
         @if (errorMessage()) {
@@ -28,12 +28,12 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             If that email is registered, a reset link is on its way. The link is valid for 60 minutes.
           </div>
           <div class="auth-footer">
-            <a routerLink="/login" class="link">Back to sign in</a>
+            <a routerLink="/login" class="link">العودة إلى تسجيل الدخول</a>
           </div>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
             <div class="form-group">
-              <label for="email" class="form-label">Work Email</label>
+              <label for="email" class="form-label">البريد الإلكتروني</label>
               <input
                 id="email"
                 type="email"
@@ -45,12 +45,12 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             </div>
             <div class="form-actions">
               <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid">
-                <span>Send reset link</span>
+                <span>إرسال رابط إعادة التعيين</span>
               </app-button>
             </div>
           </form>
           <div class="auth-footer">
-            <a routerLink="/login" class="link">Back to sign in</a>
+            <a routerLink="/login" class="link">العودة إلى تسجيل الدخول</a>
           </div>
         }
       </div>
@@ -90,7 +90,7 @@ export class ForgotPasswordComponent {
       next: () => { this.isLoading.set(false); this.sent.set(true); },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err?.status === 429 ? 'Too many attempts. Please wait a minute and try again.' : 'Something went wrong. Please try again.');
+        this.errorMessage.set(err?.status === 429 ? 'محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.' : 'حدث خطأ. حاول مرة أخرى.');
       }
     });
   }

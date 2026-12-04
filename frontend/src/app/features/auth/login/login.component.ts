@@ -16,8 +16,8 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
       <div class="login-card">
         <div class="login-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">Sign in to Qarrarat</h2>
-          <p class="subtitle">Unified cross-channel advertising analytics and AI intelligence.</p>
+          <h2 class="title">تسجيل الدخول إلى قرارات</h2>
+          <p class="subtitle">تحليلات إعلانية موحّدة عبر القنوات مع ذكاء اصطناعي.</p>
         </div>
 
         @if (errorMessage()) {
@@ -28,13 +28,13 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
         }
         @if (contactWhatsApp()) {
           <a class="alert-error whats" href="https://wa.me/201055370118" target="_blank" rel="noopener">
-            <span>For more information, chat with us on WhatsApp</span>
+            <span>لمزيد من المعلومات، راسلنا على واتساب</span>
           </a>
         }
 
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
           <div class="form-group">
-            <label for="email" class="form-label">Work Email</label>
+            <label for="email" class="form-label">البريد الإلكتروني</label>
             <input
               id="email"
               type="email"
@@ -45,14 +45,14 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
               [class.invalid]="isFieldInvalid('email')"
             />
             @if (isFieldInvalid('email')) {
-              <span class="field-error">Please enter a valid email address.</span>
+              <span class="field-error">أدخل بريداً إلكترونياً صحيحاً.</span>
             }
           </div>
 
           <div class="form-group">
             <div class="label-row">
-              <label for="password" class="form-label">Password</label>
-              <a routerLink="/forgot-password" class="forgot-link">Forgot password?</a>
+              <label for="password" class="form-label">كلمة المرور</label>
+              <a routerLink="/forgot-password" class="forgot-link">نسيت كلمة المرور؟</a>
             </div>
             <div class="password-wrapper">
               <input
@@ -68,13 +68,13 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
                 type="button" 
                 class="pwd-toggle" 
                 (click)="showPassword.update(v => !v)"
-                title="Toggle password visibility"
+                title="إظهار أو إخفاء كلمة المرور"
               >
                 <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="16"></app-icon>
               </button>
             </div>
             @if (isFieldInvalid('password')) {
-              <span class="field-error">Password is required.</span>
+              <span class="field-error">كلمة المرور مطلوبة.</span>
             }
           </div>
 
@@ -86,12 +86,12 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
               [loading]="isLoading()"
               [disabled]="loginForm.invalid"
             >
-              <span>Sign In to Dashboard</span>
+              <span>تسجيل الدخول</span>
             </app-button>
           </div>
         </form>
 
-        <div class="divider"><span>or</span></div>
+        <div class="divider"><span>أو</span></div>
 
         <button type="button" class="google-btn" (click)="signInWithGoogle()">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -100,13 +100,13 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
             <path fill="#FBBC05" d="M5.27 14.31c-.24-.72-.38-1.49-.38-2.31s.14-1.59.38-2.31V6.63H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.37l3.98-3.06z"/>
             <path fill="#EA4335" d="M12 4.73c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.63l3.98 3.06C6.22 6.84 8.87 4.73 12 4.73z"/>
           </svg>
-          <span>Sign in with Google</span>
+          <span>تسجيل الدخول عبر Google</span>
         </button>
 
         <div class="login-footer">
           <span class="security-notice">
             <app-icon name="key" [size]="13"></app-icon>
-            <span>Passwords are stored hashed, and sessions can be revoked at any time</span>
+            <span>كلمات المرور تُخزَّن مشفّرة، ويمكن إلغاء الجلسات في أي وقت</span>
           </span>
         </div>
       </div>
@@ -292,9 +292,9 @@ export class LoginComponent {
     const googleError = this.route.snapshot.queryParamMap.get('google_error');
     if (googleError) {
       this.errorMessage.set(
-        googleError === 'not_configured' ? 'Google sign-in is not set up yet. Use email and password.' :
-        googleError === 'bad_state' ? 'The Google sign-in session expired. Please try again.' :
-        'Google sign-in did not complete. Please try again.'
+        googleError === 'not_configured' ? 'تسجيل الدخول عبر Google غير مفعّل بعد. استخدم البريد وكلمة المرور.' :
+        googleError === 'bad_state' ? 'انتهت جلسة تسجيل الدخول عبر Google. حاول مرة أخرى.' :
+        'لم يكتمل تسجيل الدخول عبر Google. حاول مرة أخرى.'
       );
     }
   }
@@ -305,8 +305,8 @@ export class LoginComponent {
       next: (url) => { window.location.href = url; },
       error: (err) => {
         this.errorMessage.set(err?.status === 503
-          ? 'Google sign-in is not set up yet. Use email and password.'
-          : 'Could not start Google sign-in. Please try again.');
+          ? 'تسجيل الدخول عبر Google غير مفعّل بعد. استخدم البريد وكلمة المرور.'
+          : 'تعذّر بدء تسجيل الدخول عبر Google. حاول مرة أخرى.');
       }
     });
   }
@@ -344,7 +344,7 @@ export class LoginComponent {
         this.isLoading.set(false);
         const code = err.error?.error?.code;
         this.contactWhatsApp.set(['ACCOUNT_PENDING', 'ACCOUNT_SUSPENDED', 'SUBSCRIPTION_EXPIRED'].includes(code));
-        const msg = err.error?.error?.message || 'Login failed. Please check your credentials.';
+        const msg = err.error?.error?.message || 'فشل تسجيل الدخول. تحقق من بياناتك.';
         this.errorMessage.set(msg);
       }
     });
