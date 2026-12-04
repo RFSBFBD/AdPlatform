@@ -14,14 +14,14 @@ import { PROVIDER_GUIDES, ProviderGuide } from './provider-guides';
   template: `
     @if (guide; as g) {
       <details class="setup-guide" [attr.data-guide]="g.id">
-        <summary>How to connect {{ g.id === 'tiktok' ? 'TikTok' : (g.id | titlecase) }} (official steps)</summary>
-        <p class="guide-state">{{ g.built ? 'Connection code exists in this platform (not yet run against a live provider).' : 'Not built in this platform yet. This only prepares your account.' }}</p>
-        <p><a [href]="g.portalUrl" target="_blank" rel="noopener noreferrer">Open: {{ g.portalLabel }}</a></p>
+        <summary>كيف تربط {{ g.id === 'tiktok' ? 'TikTok' : (g.id | titlecase) }} (الخطوات الرسمية)</summary>
+        <p class="guide-state">{{ g.built ? 'كود الربط موجود في هذه المنصة (لم يُشغَّل بعد على منصة حقيقية).' : 'غير مبني في هذه المنصة بعد. هذا يجهّز حسابك فقط.' }}</p>
+        <p><a [href]="g.portalUrl" target="_blank" rel="noopener noreferrer">افتح: {{ g.portalLabel }}</a></p>
         <ol>@for (st of g.steps; track st) { <li>{{ st }}</li> }</ol>
-        <p>Developer app creation and credential setup are for the administrator. Account owners then approve access using Connect in Step 2. Never share App Secrets or tokens in chat.</p>
-        <strong>You need</strong>
+        <p>إنشاء تطبيق المطوّر وإعداد بيانات الاعتماد من مهام المدير. ثم يوافق مالكو الحسابات على الوصول بزر ربط في الخطوة 2. لا تشارك أسرار التطبيق أو الرموز في المحادثات.</p>
+        <strong>ما تحتاجه</strong>
         <ul>@for (n of g.needs; track n) { <li>{{ n }}</li> }</ul>
-        <strong>Limits</strong>
+        <strong>القيود</strong>
         <ul>@for (l of g.limits; track l) { <li>{{ l }}</li> }</ul>
         <div class="guide-links">@for (d of g.docs; track d.url) { <a [href]="d.url" target="_blank" rel="noopener noreferrer">{{ d.label }}</a> }</div>
       </details>

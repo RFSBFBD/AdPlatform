@@ -18,7 +18,7 @@ describe('provider guides', () => {
   });
   it('states the Snapchat reporting limits', () => {
     const l = PROVIDER_GUIDES.snapchat.limits.join(' ');
-    expect(l).toContain('account-level');
+    expect(l).toContain('مستوى الحساب');
     expect(l).toContain('Snap Pixel');
     expect(l).toContain('swipe-ups');
   });
