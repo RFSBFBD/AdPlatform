@@ -26,6 +26,14 @@ class PlanLimits
         return $u->isPlatformAdmin() || $u->subscription === null;
     }
 
+    /** Only Agency, Pro and Enterprise (and the exempt platform owner) may hide the "Powered by Qarrarat" line. */
+    public function canHidePoweredBy(User $u): bool
+    {
+        $u = $u->tenant();
+
+        return $this->exempt($u) || (bool) ($this->config($u)['hide_powered_by'] ?? false);
+    }
+
     public function config(User $u): array
     {
         $u = $u->tenant();

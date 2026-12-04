@@ -24,4 +24,14 @@ describe('BrandingComponent', () => {
     req.flush({ success: true });
     expect(f.componentInstance.msg()).toBe('تم حفظ الهوية.');
   });
+
+  it('locks the Powered by toggle on plans that cannot hide it', async () => {
+    TestBed.configureTestingModule({ imports: [BrandingComponent], providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { hasPermission: () => true } }] });
+    const f = TestBed.createComponent(BrandingComponent);
+    f.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/agency-branding').flush({ data: { display_name: null, logo_url: null, brand_color: null, show_powered_by: true, can_hide_powered_by: false } });
+    f.detectChanges(); await f.whenStable(); f.detectChanges();
+    expect((f.nativeElement.querySelector('[data-test=powered-toggle]') as HTMLInputElement).disabled).toBe(true);
+    expect(f.nativeElement.querySelector('[data-test=powered-locked]')).not.toBeNull();
+  });
 });

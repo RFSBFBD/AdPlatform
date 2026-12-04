@@ -21,7 +21,18 @@ class AgencyBranding extends Model
             'agency_name' => $b?->display_name,
             'logo_url' => $client->logo_url ?: $b?->logo_url,
             'brand_color' => $client->brand_color ?: $b?->brand_color,
-            'show_powered_by' => $b ? $b->show_powered_by : true,
+            'show_powered_by' => static::effectiveShow($client->user_id, $b),
         ];
+    }
+
+    /** The plan decides: plans that may not hide the line always show it, whatever is stored. */
+    public static function effectiveShow(int $ownerId, ?self $b): bool
+    {
+        $owner = User::find($ownerId);
+        if (! $owner || ! app(\App\Services\Billing\PlanLimits::class)->canHidePoweredBy($owner)) {
+            return true;
+        }
+
+        return $b ? $b->show_powered_by : true;
     }
 }

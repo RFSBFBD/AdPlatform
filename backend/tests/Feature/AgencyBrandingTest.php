@@ -59,4 +59,24 @@ class AgencyBrandingTest extends TestCase
         $c->forceFill(['brand_color' => '#ff0000'])->save();
         $this->assertSame('#ff0000', AgencyBranding::forClient($c->fresh())['brand_color']);
     }
+
+    public function test_powered_by_is_forced_on_for_starter_and_hideable_for_agency_and_pro(): void
+    {
+        foreach (['starter' => false, 'growth' => false, 'trial' => false, 'agency' => true, 'pro' => true, 'enterprise' => true] as $plan => $canHide) {
+            $o = $this->user("b-$plan@example.test", 'Agency');
+            \App\Models\AgencySubscription::create(['user_id' => $o->id, 'plan' => $plan, 'status' => 'active', 'current_period_end' => now()->addYear(), 'billing_interval' => 'monthly']);
+            $c = Client::create(['user_id' => $o->id, 'name' => 'C']);
+            $this->as($o)->putJson('/api/v1/agency-branding', ['display_name' => 'N', 'show_powered_by' => false])->assertOk()
+                ->assertJsonPath('data.can_hide_powered_by', $canHide)->assertJsonPath('data.show_powered_by', ! $canHide);
+            $this->assertSame(! $canHide, AgencyBranding::forClient($c)['show_powered_by'], $plan);
+        }
+        // A stored "hide" on a plan that may not hide it (e.g. after a downgrade) is ignored on client pages.
+        $o = $this->user('b-down@example.test', 'Agency');
+        \App\Models\AgencySubscription::create(['user_id' => $o->id, 'plan' => 'agency', 'status' => 'active', 'current_period_end' => now()->addYear(), 'billing_interval' => 'monthly']);
+        $c = Client::create(['user_id' => $o->id, 'name' => 'C']);
+        AgencyBranding::create(['user_id' => $o->id, 'show_powered_by' => false]);
+        $this->assertFalse(AgencyBranding::forClient($c)['show_powered_by']);
+        $o->subscription()->update(['plan' => 'starter']);
+        $this->assertTrue(AgencyBranding::forClient($c->fresh())['show_powered_by']);
+    }
 }

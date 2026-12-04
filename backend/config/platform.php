@@ -22,15 +22,16 @@ return [
     // Plan limits are enforced on the server. null means unlimited.
     // price_egp is the monthly price; yearly billing charges annual_months x monthly (10 months, get 12).
     // seats: the product has one login per agency today, so seats are NOT enforced and are shown as "soon".
+    // hide_powered_by: only these plans may hide the "Powered by Qarrarat" line on client pages. Every other plan always shows it.
     'annual_months' => 10,
     'extra_workspace_price_egp' => 150,
     'plans' => [
         'trial'      => ['label' => 'Trial',      'price_egp' => 0,    'workspaces' => 1,    'seats' => 1,    'platforms' => 2,    'ai_credits' => 20,   'max_ad_accounts' => 5],
         'starter'    => ['label' => 'Starter',    'price_egp' => 900,  'workspaces' => 3,    'seats' => 2,    'platforms' => 3,    'ai_credits' => 100,  'max_ad_accounts' => 10],
         'growth'     => ['label' => 'Growth',     'price_egp' => 1500, 'workspaces' => 5,    'seats' => 3,    'platforms' => 5,    'ai_credits' => 250,  'max_ad_accounts' => 30],
-        'agency'     => ['label' => 'Agency',     'price_egp' => 2500, 'workspaces' => 10,   'seats' => 5,    'platforms' => 5,    'ai_credits' => 500,  'max_ad_accounts' => null],
-        'pro'        => ['label' => 'Pro',        'price_egp' => 5500, 'workspaces' => 30,   'seats' => 15,   'platforms' => 5,    'ai_credits' => 1500, 'max_ad_accounts' => 60],
-        'enterprise' => ['label' => 'Enterprise', 'price_egp' => null, 'workspaces' => null, 'seats' => null, 'platforms' => 5,    'ai_credits' => 5000, 'max_ad_accounts' => null],
+        'agency'     => ['label' => 'Agency',     'price_egp' => 2500, 'workspaces' => 10,   'seats' => 5,    'platforms' => 5,    'ai_credits' => 500,  'max_ad_accounts' => null, 'hide_powered_by' => true],
+        'pro'        => ['label' => 'Pro',        'price_egp' => 5500, 'workspaces' => 30,   'seats' => 15,   'platforms' => 5,    'ai_credits' => 1500, 'max_ad_accounts' => 60, 'hide_powered_by' => true],
+        'enterprise' => ['label' => 'Enterprise', 'price_egp' => null, 'workspaces' => null, 'seats' => null, 'platforms' => 5,    'ai_credits' => 5000, 'max_ad_accounts' => null, 'hide_powered_by' => true],
     ],
 
     // Credits charged per AI call, by action. Unlisted actions cost 'default'. The platform owner is exempt.
