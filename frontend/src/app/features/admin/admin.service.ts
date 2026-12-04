@@ -11,6 +11,9 @@ export interface Subscription {
   whatsapp: string | null;
   max_ad_accounts: number | null;
   over_limit: boolean;
+  billing_interval?: 'monthly' | 'yearly';
+  extra_workspaces?: number;
+  credits?: { allowance: number | null; used: number; balance: number | null; unlimited: boolean };
 }
 
 export interface Agency {
@@ -53,6 +56,9 @@ export interface SubscriptionUpdate {
   trial_ends_at?: string | null;
   current_period_end?: string | null;
   notes?: string | null;
+  billing_interval?: 'monthly' | 'yearly';
+  extra_workspaces?: number;
+  ai_credits_override?: number | null;
 }
 
 export interface AiStatus {
@@ -90,6 +96,10 @@ export class AdminService {
 
   updateSubscription(id: number, body: SubscriptionUpdate): Observable<Agency> {
     return this.http.put<{ data: Agency }>(`${this.base}/agencies/${id}/subscription`, body).pipe(map((r) => r.data));
+  }
+
+  adjustCredits(id: number, delta: number, note: string): Observable<{ balance: number | null }> {
+    return this.http.post<{ data: { summary: { balance: number | null } } }>(`${this.base}/agencies/${id}/credits`, { delta, note }).pipe(map((r) => r.data.summary));
   }
 
   setSuspended(id: number, suspended: boolean): Observable<Agency> {

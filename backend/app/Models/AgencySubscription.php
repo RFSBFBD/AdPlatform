@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class AgencySubscription extends Model
 {
-    protected $fillable = ['user_id', 'plan', 'status', 'trial_ends_at', 'current_period_end', 'notes', 'whatsapp'];
+    protected $fillable = ['user_id', 'plan', 'status', 'trial_ends_at', 'current_period_end', 'notes', 'whatsapp', 'billing_interval', 'extra_workspaces', 'ai_credits_override'];
 
     protected function casts(): array
     {

@@ -129,6 +129,7 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'whatsapp' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s\-]{6,30}$/'],
             'plan' => ['required', 'string', Rule::in(['starter', 'agency', 'pro', 'enterprise'])],
+            'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],
         ]);
 
         $user = User::create([
@@ -144,6 +145,7 @@ class AuthController extends Controller
             'plan' => $data['plan'],
             'status' => 'pending',
             'whatsapp' => $data['whatsapp'],
+            'billing_interval' => $data['billing_interval'] ?? 'monthly',
         ]);
 
         AuditLog::log('auth.register', $user->id, 'User', (string) $user->id, [

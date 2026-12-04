@@ -162,7 +162,16 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
         <div class="row hd"><span>Agency</span><span>Plan</span><span>Payment status</span><span>Ad accounts</span><span>Period ends</span><span>Access</span><span></span></div>
         @for (a of agencies(); track a.id) {
           <div class="row item">
-            <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small></span>
+            <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small>
+              @if (a.subscription?.credits; as c) {
+                <small class="cr" data-test="credits">AI credits: @if (c.unlimited) { unlimited } @else { {{ c.used }} used, {{ c.balance }} left }</small>
+                <span class="cradj">
+                  <input type="number" #crDelta placeholder="+/- credits" aria-label="Credits to add or remove" />
+                  <input type="text" #crNote placeholder="Reason" aria-label="Reason" maxlength="300" />
+                  <button type="button" class="btn sm" (click)="adjustCredits(a, +crDelta.value, crNote.value); crDelta.value=''; crNote.value=''">Adjust</button>
+                </span>
+              }
+            </span>
             <span>
               <select [ngModel]="a.subscription?.plan ?? ''" (ngModelChange)="save(a, $event, a.subscription?.status ?? 'trial')">
                 <option value="" disabled>Not set</option>
@@ -233,6 +242,9 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
     .row.item { border-bottom: 1px solid #f2f4f7; }
     .who { display: grid; }
     .who small { color: #667085; }
+    .cr { color: #0b6b5c; }
+    .cradj { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .cradj input { width: 110px; font-size: 12px; }
     .over { color: #b42318; font-weight: 600; }
     .pill { font-style: normal; padding: 2px 10px; border-radius: 999px; font-size: 12px; }
     .pill.ok { background: #ecfdf3; color: #067647; }
@@ -511,6 +523,15 @@ export class AdminComponent implements OnInit, AfterViewInit {
   private replace(a: Agency): void {
     this.agencies.update((list) => list.map((x) => (x.id === a.id ? a : x)));
     this.refreshOverview();
+  }
+
+  adjustCredits(a: Agency, delta: number, note: string): void {
+    this.error.set('');
+    if (!delta || !note.trim()) { this.error.set('Enter a credit amount and a reason.'); return; }
+    this.api.adjustCredits(a.id, delta, note.trim()).subscribe({
+      next: () => this.load(),
+      error: () => this.error.set('Could not adjust the credits.')
+    });
   }
 
   save(a: Agency, plan: string, status: string): void {

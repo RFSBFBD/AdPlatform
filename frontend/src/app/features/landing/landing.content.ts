@@ -48,10 +48,10 @@ export const PLATFORM_STRIP: { n: string; s: 'ready' | 'partial' | 'soon'; ar?: 
  */
 export const SHOW_PLANS = true;
 export const PLANS = [
-  { key: 'starter', monthly: 900, workspaces: 3, featured: false },
-  { key: 'agency', monthly: 2500, workspaces: 10, featured: true },
-  { key: 'pro', monthly: 5500, workspaces: 30, featured: false },
-  { key: 'enterprise', monthly: null as number | null, workspaces: null as number | null, featured: false },
+  { key: 'starter', monthly: 900, workspaces: 3, seats: 2, platforms: 3, credits: 100, featured: false },
+  { key: 'agency', monthly: 2500, workspaces: 10, seats: 5, platforms: 5, credits: 500, featured: true },
+  { key: 'pro', monthly: 5500, workspaces: 30, seats: 15, platforms: 5, credits: 1500, featured: false },
+  { key: 'enterprise', monthly: null as number | null, workspaces: null as number | null, seats: null as number | null, platforms: 5, credits: 5000, featured: false },
 ];
 export const EXTRA_WORKSPACE = 150;
 /** Annual = pay 10 months, get 12. */
@@ -132,10 +132,10 @@ export const COPY: Record<Lang, LandingCopy> = {
     usage: 'القيمة تُقاس بعدد العملاء الذين تديرهم من مكان واحد. كلما زاد العدد انخفضت تكلفة المساحة الواحدة.',
     choosePlan: 'اختر الخطة', contactPlan: 'تواصل معنا', signUp: 'إنشاء حساب',
     plans: [
-      { name: 'Starter', who: 'وكالة صغيرة تبدأ مع أول عملائها.', gives: ['3 مساحات عملاء', 'مقعدان للفريق', '3 منصات إعلانية', 'لوحة موحّدة ودليل خلف كل رقم'] },
-      { name: 'Agency', who: 'وكالة تدير عدة عملاء وتقدّم لهم تقارير.', gives: ['10 مساحات عملاء', '5 مقاعد للفريق', 'المنصات الخمس', 'المُحسِّن الكامل لتوزيع الميزانية', 'رابط تقرير للعميل وملف PDF بهويته'] },
-      { name: 'Pro', who: 'وكالة كبيرة بعملاء وفريق أكبر.', gives: ['30 مساحة عملاء', '15 مقعدًا للفريق', 'كل ما في Agency'] },
-      { name: 'Enterprise', who: 'مؤسسات واحتياجات خاصة.', gives: ['عدد مخصص من العملاء والمقاعد', 'اتفاق على نطاق الخدمة'] },
+      { name: 'Starter', who: 'وكالة صغيرة تبدأ مع أول عملائها.', gives: ['3 مساحات عملاء', '3 منصات إعلانية', '100 رصيد ذكاء اصطناعي شهريًا', 'لوحة موحّدة ودليل خلف كل رقم'], soon: ['مقعدان للفريق'] },
+      { name: 'Agency', who: 'وكالة تدير عدة عملاء وتقدّم لهم تقارير.', gives: ['10 مساحات عملاء', 'المنصات الخمس', '500 رصيد ذكاء اصطناعي شهريًا', 'المُحسِّن الكامل لتوزيع الميزانية', 'رابط تقرير للعميل وملف PDF بهويته'], soon: ['5 مقاعد للفريق'] },
+      { name: 'Pro', who: 'وكالة كبيرة بعملاء وفريق أكبر.', gives: ['30 مساحة عملاء', '1500 رصيد ذكاء اصطناعي شهريًا', 'كل ما في Agency'], soon: ['15 مقعدًا للفريق'] },
+      { name: 'Enterprise', who: 'مؤسسات واحتياجات خاصة.', gives: ['عدد مخصص من العملاء', 'رصيد ذكاء اصطناعي يُتفق عليه', 'اتفاق على نطاق الخدمة'] },
     ],
     finalTitle: 'جاهز لتبني قرارك على أرقام ثابتة؟',
     finalSub: 'تحدث معنا على واتساب لتشاهد المنصة على حساباتك، أو سجّل الدخول وابدأ.',
@@ -215,10 +215,10 @@ export const COPY: Record<Lang, LandingCopy> = {
     usage: 'Value is measured in how many clients you run from one place. The more you manage, the lower the cost of each workspace.',
     choosePlan: 'Choose this plan', contactPlan: 'Contact us', signUp: 'Create account',
     plans: [
-      { name: 'Starter', who: 'A small agency starting with its first clients.', gives: ['3 client workspaces', '2 team seats', '3 ad platforms', 'Unified dashboard and evidence on every number'] },
-      { name: 'Agency', who: 'An agency running several clients and reporting to them.', gives: ['10 client workspaces', '5 team seats', 'All five platforms', 'Full budget optimizer', 'Client report link and PDF with their branding'] },
-      { name: 'Pro', who: 'A larger agency with more clients and a bigger team.', gives: ['30 client workspaces', '15 team seats', 'Everything in Agency'] },
-      { name: 'Enterprise', who: 'Organizations with special needs.', gives: ['Custom number of clients and seats', 'Agreed scope of service'] },
+      { name: 'Starter', who: 'A small agency starting with its first clients.', gives: ['3 client workspaces', '3 ad platforms', '100 AI credits per month', 'Unified dashboard and evidence on every number'], soon: ['2 team seats'] },
+      { name: 'Agency', who: 'An agency running several clients and reporting to them.', gives: ['10 client workspaces', 'All five platforms', '500 AI credits per month', 'Full budget optimizer', 'Client report link and PDF with their branding'], soon: ['5 team seats'] },
+      { name: 'Pro', who: 'A larger agency with more clients and a bigger team.', gives: ['30 client workspaces', '1500 AI credits per month', 'Everything in Agency'], soon: ['15 team seats'] },
+      { name: 'Enterprise', who: 'Organizations with special needs.', gives: ['Custom number of clients', 'AI credits agreed with you', 'Agreed scope of service'] },
     ],
     finalTitle: 'Ready to build your decision on solid numbers?',
     finalSub: 'Talk to us on WhatsApp to see it on your own accounts, or sign in and start.',

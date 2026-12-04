@@ -50,6 +50,7 @@ Route::prefix('v1')->group(function () {
 
     // Read-only client portal (public, token link, rate limited)
     Route::get('/portal/{token}', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'show'])->middleware('throttle:60,1');
+    Route::get('/plans', [\App\Http\Controllers\Api\V1\BillingController::class, 'plans']);
     Route::post('/suggestions', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'store'])->middleware('throttle:5,1');
 
     // 2. Authentication Endpoints (Public)
@@ -82,6 +83,10 @@ Route::prefix('v1')->group(function () {
         Route::delete('/clients/{id}/portal-link', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'revoke'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
 
+        // Plan, limits and AI credits for the signed-in agency
+        Route::get('/billing/usage', [\App\Http\Controllers\Api\V1\BillingController::class, 'usage']);
+        Route::get('/billing/credit-history', [\App\Http\Controllers\Api\V1\BillingController::class, 'creditHistory']);
+
         // Current user
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -103,6 +108,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/agencies', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'agencies']);
             Route::get('/agencies/{id}', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'show']);
             Route::put('/agencies/{id}/subscription', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'updateSubscription']);
+            Route::get('/agencies/{id}/credits', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'credits']);
+            Route::post('/agencies/{id}/credits', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'adjustCredits']);
             Route::post('/agencies/{id}/suspend', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'suspend']);
             Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
             Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);

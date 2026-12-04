@@ -173,6 +173,12 @@ class IntegrationController extends Controller
             ], 400);
         }
 
+        try {
+            app(\App\Services\Billing\PlanLimits::class)->assertCanUsePlatform($request->user(), $provider);
+        } catch (\App\Exceptions\PlanLimitException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage(), 'error' => ['code' => $e->limitCode, 'message' => $e->getMessage()] + $e->details], 422);
+        }
+
         $tokenData = $cachedSession['token_data'];
         $discovered = collect($cachedSession['accounts'])->keyBy('external_account_id');
         $connected = [];

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { PlanUsageComponent } from '../../shared/components/plan-usage/plan-usage.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 
 export interface AiConfigDto {
@@ -22,7 +23,7 @@ export interface AiConfigDto {
 @Component({
   selector: 'app-ai-center-feature',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonComponent, BadgeComponent, IconComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, ButtonComponent, BadgeComponent, IconComponent, ModalComponent, PlanUsageComponent],
   template: `
     <div class="ai-page">
       <!-- Header -->
@@ -39,6 +40,8 @@ export interface AiConfigDto {
           <span>{{ feedbackMessage() }}</span>
         </div>
       }
+
+      <app-plan-usage section="credits"></app-plan-usage>
 
       <!-- Connected AI APIs (the only AI surface) -->
       @if (activeTab() === 'settings') {
