@@ -1,10 +1,11 @@
+import { I18nService, tr } from '../../core/i18n/i18n.service';
 export interface SyncProvenance { stored_rows:number; row_provenance:string; last_attempt_status:string|null; last_successful_sync_at:string|null; legacy_sync_timestamp:string|null; success_basis:string; }
 export function provenanceLine(p:SyncProvenance):string {
  const d=(v:string)=>new Date(v).toISOString().slice(0,16).replace('T',' ')+' UTC';
- const success=p.last_successful_sync_at?'آخر مزامنة ناجحة '+d(p.last_successful_sync_at):'لا يوجد سجل مزامنة مكتملة';
- const attempt=p.last_attempt_status && p.last_attempt_status!=='completed'?'؛ آخر محاولة: '+p.last_attempt_status:'';
- const rows=p.stored_rows>0?'; '+(p.row_provenance==='provider_lineage_recorded'?'الصفوف المخزنة لها مصدر موثّق من المنصة':p.row_provenance==='unverified_import_or_seed'?'الصفوف المخزنة بلا سجل سحب من المنصة (استيراد أو بيانات تجريبية غير موثّقة)':'الصفوف المخزنة ذات مصدر مختلط أو جزئي'):'';
- const legacy=!p.last_successful_sync_at&&p.legacy_sync_timestamp?'؛ الطابع الزمني القديم '+d(p.legacy_sync_timestamp)+' ليس سجل مزامنة مكتملة':'';
+ const success=p.last_successful_sync_at?tr('accounts.last_successful_sync')+d(p.last_successful_sync_at):tr('accounts.no_completed_sync_audit');
+ const attempt=p.last_attempt_status && p.last_attempt_status!=='completed'?tr('accounts.latest_attempt')+p.last_attempt_status:'';
+ const rows=p.stored_rows>0?'; '+(p.row_provenance==='provider_lineage_recorded'?tr('accounts.stored_rows_have_provider_lineage'):p.row_provenance==='unverified_import_or_seed'?tr('accounts.stored_rows_have_no_provider'):tr('accounts.stored_rows_have_mixed_or')):'';
+ const legacy=!p.last_successful_sync_at&&p.legacy_sync_timestamp?tr('accounts.legacy_timestamp')+d(p.legacy_sync_timestamp)+tr('accounts.is_not_a_completed_audit'):'';
  return success+attempt+rows+legacy;
 }
 export interface CoverageAccount {
@@ -29,17 +30,17 @@ export const PROVIDER_LABEL: Record<CoveragePlatform['provider'], string> = {
 };
 
 export const STATUS_LABEL: Record<CoveragePlatform['status'], string> = {
-  not_connected: 'غير مربوط',
-  connected_no_data: 'مربوط، لم تُسحب بيانات',
-  data_available: 'صفوف تقارير مخزنة',
+  not_connected: tr('accounts.not_connected'),
+  connected_no_data: tr('accounts.connected_no_data_pulled'),
+  data_available: tr('accounts.stored_report_rows'),
 };
 
 /** Money is shown per currency and never summed across currencies. */
 export function formatTotals(t: Record<string, CoverageTotals>): { currency: string; spend: string; value: string }[] {
   return Object.keys(t).sort().map((c) => ({
     currency: c,
-    spend: t[c].spend == null ? 'غير معروف' : t[c].spend.toFixed(2),
-    value: t[c].conversion_value == null ? 'غير معروف' : t[c].conversion_value.toFixed(2),
+    spend: t[c].spend == null ? tr('accounts.unknown') : t[c].spend.toFixed(2),
+    value: t[c].conversion_value == null ? tr('accounts.unknown') : t[c].conversion_value.toFixed(2),
   }));
 }
 
@@ -47,37 +48,41 @@ export function formatTotals(t: Record<string, CoverageTotals>): { currency: str
 export function syncLine(a: CoverageAccount): string {
   if(a.sync_provenance)return provenanceLine(a.sync_provenance);
   if (a.last_sync_status === 'failed') return `فشلت آخر مزامنة${a.last_sync_error ? ': ' + a.last_sync_error : ''}`;
-  if (!a.last_synced_at) return 'لا يوجد وقت مزامنة ناجحة مسجّل';
+  if (!a.last_synced_at) return tr('accounts.no_successful_sync_timestamp_recorded');
   return `آخر مزامنة ${a.last_synced_at.slice(0, 16).replace('T', ' ')} UTC`;
 }
 
 /** Source-preserving display never falls back to rounded legacy coverage totals. */
 export function formatRecordedTotals(p: Pick<CoveragePlatform,'recorded_arithmetic_by_currency'>): {currency:string;spend:string;value:string;note:string}[] {
   return Object.entries(p.recorded_arithmetic_by_currency??{}).sort(([a],[b])=>a.localeCompare(b)).map(([currency,r])=>({
-    currency,spend:r.metrics['spend']?.decimal??'غير معروف',value:r.metrics['conversion_value']?.decimal??'غير معروف',
-    note:r.arithmetic==='unavailable_original_source_integrity'?'المصدر الأصلي الحالي غير متاح أو فشلت إعادة التحقق منه. لا تُستبدل به قيم قديمة.':r.arithmetic==='exact_over_original_reported_delivery_operands'?'رموز التسليم الأصلية، وصفوف الحملة والتاريخ المُرجعة فقط. ليست جرداً كاملاً ولا فوترة نهائية. قيمة النتيجة المعيارية غير متاحة.':'معاملات مخزنة دقيقة، ودقة المصدر الأصلي غير موثّقة. قيمة النتيجة المُبلَّغ عنها من المنصة ليست مبيعات موثّقة.'
+    currency,spend:r.metrics['spend']?.decimal??tr('accounts.unknown'),value:r.metrics['conversion_value']?.decimal??tr('accounts.unknown'),
+    note:r.arithmetic==='unavailable_original_source_integrity'?tr('accounts.current_original_source_is_unavailable'):r.arithmetic==='exact_over_original_reported_delivery_operands'?tr('accounts.original_delivery_tokens_returned_campaign'):tr('accounts.exact_stored_operands_original_source')
   }));
 }
 
 /** Arabic count words: 1 and 2 have their own forms, 3 to 10 take the plural, larger numbers stay singular. */
 function arUnit(n:number,one:string,two:string,few:string):string {
+ if(I18nService.instance?.lang()==='en')return n+' '+(n===1?enOne[one]:enMany[one]);
  if(n===1)return one;
  if(n===2)return two;
  return n<=10?n+' '+few:n+' '+one;
 }
 
+const enOne:Record<string,string>={'دقيقة':'minute','ساعة':'hour'};
+const enMany:Record<string,string>={'دقيقة':'minutes','ساعة':'hours'};
+
 export function elapsedSince(iso:string,now:number):string {
  const t=Date.parse(iso);
- if(!Number.isFinite(t))return 'غير معروف';
+ if(!Number.isFinite(t))return tr('accounts.unknown');
  const sec=Math.floor((now-t)/1000);
- if(sec<0)return 'الطابع الزمني في المستقبل (عدم تطابق الساعة)';
- if(sec<60)return 'أقل من دقيقة';
+ if(sec<0)return tr('accounts.timestamp_is_in_the_future');
+ if(sec<60)return tr('accounts.less_than_1_minute');
  const min=Math.floor(sec/60);
  if(min<60)return arUnit(min,'دقيقة','دقيقتان','دقائق');
  const h=Math.floor(min/60);
  if(h<48)return arUnit(h,'ساعة','ساعتان','ساعات');
  const d=Math.floor(h/24);
- return d+' يوماً';
+ return d+tr('accounts.days');
 }
 export interface FreshnessRow { provider:string; label:string; account:string; state:'synced'|'no_completed_audit'; text:string; note:string; }
 /** Spec section 65: last successful sync per connected account. No delay threshold is invented: age is shown, not judged. */
@@ -88,9 +93,9 @@ export function freshnessRows(c:CoverageResponse|null|undefined,now:number):Fres
   for(const a of p.accounts??[]){
    const at=a.sync_provenance?.last_successful_sync_at??null;
    const label=PROVIDER_LABEL[p.provider]??p.provider;
-   const name=a.name||('حساب #'+a.id);
-   if(at){out.push({provider:p.provider,label,account:name,state:'synced',text:'آخر مزامنة ناجحة منذ '+elapsedSince(at,now),note:'قد تتأخر تقارير المنصة أو تتغير بعد هذا الوقت.'});}
-   else{out.push({provider:p.provider,label,account:name,state:'no_completed_audit',text:'لا توجد مزامنة مكتملة مسجّلة',note:'الصفوف المخزنة، إن وجدت، ليست دليلاً على سحب من المنصة.'});}
+   const name=a.name||(tr('accounts.account_2')+a.id);
+   if(at){out.push({provider:p.provider,label,account:name,state:'synced',text:tr('accounts.last_successful_sync_ago',{ago:elapsedSince(at,now)}),note:tr('accounts.provider_side_reporting_may_lag')});}
+   else{out.push({provider:p.provider,label,account:name,state:'no_completed_audit',text:tr('accounts.no_completed_sync_recorded'),note:tr('accounts.stored_rows_if_any_are')});}
   }
  }
  return out;

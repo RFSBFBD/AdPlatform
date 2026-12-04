@@ -1,3 +1,4 @@
+import { TPipe } from '../../core/i18n/t.pipe';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -6,21 +7,21 @@ import { CoverageResponse, PROVIDER_LABEL, STATUS_LABEL, formatRecordedTotals, s
 @Component({
   selector: 'app-data-coverage',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TPipe, CommonModule],
   template: `
     <div class="section-container cov">
       <div class="cov-head">
-        <h3 class="cov-title">التقارير المخزنة حسب المنصة</h3>
-        <button type="button" class="cov-refresh" (click)="load()">تحديث</button>
+        <h3 class="cov-title">{{ 'accounts.stored_reports_by_platform' | t }}</h3>
+        <button type="button" class="cov-refresh" (click)="load()">{{ 'accounts.refresh' | t }}</button>
       </div>
       @if (state() === 'loading') {
-        <p class="cov-msg">جارٍ تحميل حالة التقارير المسحوبة...</p>
+        <p class="cov-msg">{{ 'accounts.loading_pulled_report_status' | t }}</p>
       } @else if (state() === 'error') {
-        <p class="cov-msg cov-error">تعذّر تحميل حالة التقارير. لا نعرض شيئاً بدل التخمين. اضغط تحديث للمحاولة مجدداً.</p>
+        <p class="cov-msg cov-error">{{ 'accounts.could_not_load_report_status' | t }}</p>
       } @else if (data(); as d) {
-        <p class="cov-sub">{{ d.start_date }} إلى {{ d.end_date }}. {{ d.note }}</p>
+        <p class="cov-sub">{{ 'accounts.to' | t:{p0: (d.start_date), p1: (d.end_date), p2: (d.note)} }}</p>
         @if (allEmpty()) {
-          <p class="cov-msg">لا توجد منصة مربوطة بعد. اربط حساباً من الأعلى ثم اسحب التقارير.</p>
+          <p class="cov-msg">{{ 'accounts.no_platform_is_connected_yet' | t }}</p>
         }
         <div class="cov-grid">
           @for (p of visible(d.platforms); track p.provider) {
@@ -30,14 +31,14 @@ import { CoverageResponse, PROVIDER_LABEL, STATUS_LABEL, formatRecordedTotals, s
                 <span class="cov-pill" [class.ok]="p.status === 'data_available'">{{ status(p.status) }}</span>
               </div>
               @if (p.status === 'data_available') {
-                <p>{{ p.days_with_data }} يوماً ببيانات مخزنة ({{ p.first_date }} إلى {{ p.last_date }})</p>
+                <p>{{ 'accounts.days_with_stored_data_to' | t:{p0: (p.days_with_data), p1: (p.first_date), p2: (p.last_date)} }}</p>
                 @for (t of totals(p); track t.currency) {
-                  <p>{{ t.currency }}: الإنفاق {{ t.spend }}، قيمة النتيجة المُبلَّغ عنها {{ t.value }}</p>
+                  <p>{{ 'accounts.spend_reported_outcome_value' | t:{p0: (t.currency), p1: (t.spend), p2: (t.value)} }}</p>
                   <p class="cov-sub">{{ t.note }}</p>
                 }
               }
               @for (a of p.accounts; track a.id) {
-                <p class="cov-acc">{{ a.name || 'حساب ' + a.id }} ({{ a.currency || 'العملة غير معروفة' }}): {{ sync(a) }}</p>
+                <p class="cov-acc">{{ a.name || ('accounts.account' | t) + a.id }} ({{ a.currency || ('accounts.currency_unknown' | t) }}): {{ sync(a) }}</p>
               }
               @for (g of p.gaps; track g) {
                 <p class="cov-gap">{{ g }}</p>

@@ -1,7 +1,10 @@
+import { TestBed } from '@angular/core/testing';
+import { I18nService, tr } from '../../core/i18n/i18n.service';
 import { PROVIDER_GUIDES } from './provider-guides';
 
 describe('provider guides', () => {
   const all = Object.values(PROVIDER_GUIDES);
+  beforeEach(() => { localStorage.clear(); TestBed.inject(I18nService); });
   it('covers core providers and X OAuth1', () => {
     expect(all.map((g) => g.id).sort()).toEqual(['google', 'meta', 'snapchat', 'tiktok', 'x']);
   });
@@ -17,12 +20,12 @@ describe('provider guides', () => {
     }
   });
   it('states the Snapchat reporting limits', () => {
-    const l = PROVIDER_GUIDES.snapchat.limits.join(' ');
+    const l = PROVIDER_GUIDES.snapchat.limits.map((k) => tr(k)).join(' ');
     expect(l).toContain('مستوى الحساب');
     expect(l).toContain('Snap Pixel');
     expect(l).toContain('swipe-ups');
   });
   it('tells TikTok users that Shop keys do not work', () => {
-    expect(PROVIDER_GUIDES.tiktok.limits.join(' ')).toContain('TikTok Shop');
+    expect(PROVIDER_GUIDES.tiktok.limits.map((k) => tr(k)).join(' ')).toContain('TikTok Shop');
   });
 });

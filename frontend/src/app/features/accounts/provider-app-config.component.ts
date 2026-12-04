@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, input, model, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -54,31 +56,31 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
 @Component({
   selector: 'app-provider-app-config',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonComponent, BadgeComponent, IconComponent],
+  imports: [TPipe, CommonModule, FormsModule, ButtonComponent, BadgeComponent, IconComponent],
   template: `
     @if (config(); as cfg) {
       <details class="app-setup" [attr.open]="(configStatus() !== 'loaded' || !isComplete(cfg)) ? '' : null" [attr.data-provider]="cfg.provider">
         <summary>
-          <span class="step-label">الخطوة 1 · إعداد تطبيق المنصة (للمدير)</span>
+          <span class="step-label">{{ 'accounts.step_1_platform_app_setup_2' | t }}</span>
           <app-badge [variant]="badgeVariant(cfg)">{{ badgeText(cfg) }}</app-badge>
         </summary>
 
         <p class="setup-explainer">
-          إعداد واحد لكل منصة، لمالك التطبيق فقط. هذه البيانات تعرّف تطبيق هذه المنصة لدى
-          {{ providerName }}؛ والوصول إلى التقارير يأتي من الخطوة 2. Taboola وApple تستخدمان بدلاً من ذلك بيانات اعتماد عميل مشتركة وهما مقصورتان على المدير.
+          {{ 'accounts.one_setup_per_platform_for' | t }}
+          {{ 'accounts.report_access_comes_from_step' | t:{p0: (providerName)} }}
         </p>
 
         @if (cfg.provider !== 'taboola' && cfg.provider !== 'apple') {
         <div class="form-group">
-          <label class="form-label">عنوان إعادة التوجيه الذي يُسجَّل في تطبيق {{ providerName }}</label>
+          <label class="form-label">{{ 'accounts.redirect_uri_to_register_in' | t:{p0: (providerName)} }}</label>
           <div class="url-copy-box">
             <input type="text" readonly [value]="redirectUri" class="form-input mono" />
             <app-button variant="outline" size="sm" (clicked)="copyRedirectUri()">
               <app-icon name="copy" [size]="14"></app-icon>
-              <span>{{ copiedUri() ? 'تم النسخ!' : 'نسخ' }}</span>
+              <span>{{ copiedUri() ? ('accounts.copied' | t) : ('accounts.copy' | t) }}</span>
             </app-button>
           </div>
-          <span class="field-hint">عنوان الاستدعاء المستخدم في هذا النشر. سجّله في تطبيق المنصة وفي قائمة OAUTH_ALLOWED_REDIRECT_URIS في الباكند. هذا لا يؤكد أن أيّاً منهما مضبوط. استخدم نشر HTTPS النهائي وليس معاينة محلية.</span>
+          <span class="field-hint">{{ 'accounts.callback_used_by_this_deployment' | t }}</span>
         </div>
 
         }
@@ -101,7 +103,7 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
           <label class="form-label" [for]="cfg.provider + 'Secret'">
             {{ secretLabel }}
             @if (cfg.has_secret) {
-              <span class="secure-tag">(محفوظ ومشفّر: {{ cfg.masked_secret }})</span>
+              <span class="secure-tag">{{ 'accounts.saved_encrypted' | t:{p0: (cfg.masked_secret)} }}</span>
             }
           </label>
           <div class="password-wrapper">
@@ -110,9 +112,9 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
               [type]="showSecret() ? 'text' : 'password'"
               class="form-input"
               [(ngModel)]="secretInput"
-              [placeholder]="cfg.has_secret ? 'أدخل سراً جديداً للتبديل' : 'أدخل ' + secretLabel"
+              [placeholder]="cfg.has_secret ? ('accounts.enter_new_secret_to_rotate' | t) : ('accounts.enter' | t) + secretLabel"
             />
-            <button type="button" class="toggle-pwd" aria-label="إظهار أو إخفاء السر الجديد" (click)="showSecret.update(v => !v)">
+            <button type="button" class="toggle-pwd" [attr.aria-label]="'accounts.toggle_new_secret_visibility' | t" (click)="showSecret.update(v => !v)">
               <app-icon [name]="showSecret() ? 'eye-off' : 'eye'" [size]="15"></app-icon>
             </button>
           </div>
@@ -121,9 +123,9 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
         @if (['google', 'microsoft'].includes(cfg.provider)) {
           <div class="form-group">
             <label class="form-label" for="googleDevToken">
-              رمز المطوّر (Developer Token)
+              {{ 'accounts.developer_token' | t }}
               @if (cfg.has_developer_token) {
-                <span class="secure-tag">(محفوظ ومشفّر: {{ cfg.masked_developer_token }})</span>
+                <span class="secure-tag">{{ 'accounts.saved_encrypted' | t:{p0: (cfg.masked_developer_token)} }}</span>
               }
             </label>
             <div class="password-wrapper">
@@ -132,9 +134,9 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
                 [type]="showToken() ? 'text' : 'password'"
                 class="form-input"
                 [(ngModel)]="tokenInput"
-                [placeholder]="cfg.has_developer_token ? 'أدخل رمزاً جديداً للتبديل' : 'أدخل رمز المطوّر'"
+                [placeholder]="cfg.has_developer_token ? ('accounts.enter_new_token_to_rotate' | t) : ('accounts.enter_developer_token' | t)"
               />
-              <button type="button" class="toggle-pwd" aria-label="إظهار أو إخفاء الرمز الجديد" (click)="showToken.update(v => !v)">
+              <button type="button" class="toggle-pwd" [attr.aria-label]="'accounts.toggle_new_token_visibility' | t" (click)="showToken.update(v => !v)">
                 <app-icon [name]="showToken() ? 'eye-off' : 'eye'" [size]="15"></app-icon>
               </button>
             </div>
@@ -142,15 +144,15 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
         }
 
         @if (cfg.provider === 'amazon') {
-          <label class="form-label" for="amazonRegion">منطقة ملف Amazon</label>
-          <select id="amazonRegion" class="form-input" [(ngModel)]="regionInput"><option value="">اختر المنطقة</option><option value="NA">أمريكا الشمالية</option><option value="EU">أوروبا / الشرق الأوسط (تشمل مصر)</option><option value="FE">الشرق الأقصى</option></select>
-          <p class="field-hint">منطقة واحدة مضبوطة لكل تطبيق في هذا الإصدار. استيراد التقارير يتطلب قائمة سماح موثّقة لمضيف التنزيل وسياسة endDate في النشر.</p>
+          <label class="form-label" for="amazonRegion">{{ 'accounts.amazon_profile_region' | t }}</label>
+          <select id="amazonRegion" class="form-input" [(ngModel)]="regionInput"><option value="">{{ 'accounts.choose_region' | t }}</option><option value="NA">{{ 'accounts.north_america' | t }}</option><option value="EU">{{ 'accounts.europe_middle_east_including_egypt' | t }}</option><option value="FE">{{ 'accounts.far_east' | t }}</option></select>
+          <p class="field-hint">{{ 'accounts.one_configured_region_per_app' | t }}</p>
         }
         @if (cfg.provider === 'linkedin') {
           <div class="form-group">
-            <label class="form-label" for="linkedinVersion">إصدار LinkedIn API (YYYYMM)</label>
-            <input id="linkedinVersion" type="text" class="form-input" [(ngModel)]="versionInput" placeholder="إصدار مدعوم بصيغة YYYYMM مثل 202611" />
-            <span class="field-hint">تحقق أن الإصدار مدعوم حالياً. تقارير قيمة التحويل معطّلة حتى يُتحقق منها في إعدادات النشر.</span>
+            <label class="form-label" for="linkedinVersion">{{ 'accounts.linkedin_api_version_yyyymm' | t }}</label>
+            <input id="linkedinVersion" type="text" class="form-input" [(ngModel)]="versionInput" [placeholder]="'accounts.supported_yyyymm_version_e_g' | t" />
+            <span class="field-hint">{{ 'accounts.verify_the_version_is_currently' | t }}</span>
           </div>
         }
         <div class="card-actions">
@@ -159,12 +161,12 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
           </app-button>
           <app-button variant="outline" size="sm" [loading]="testing()" [disabled]="!cfg.app_id || !cfg.has_secret" (clicked)="test()">
             <app-icon name="sync" [size]="14"></app-icon>
-            <span>فحص الحقول المحفوظة</span>
+            <span>{{ 'accounts.check_saved_fields' | t }}</span>
           </app-button>
         </div>
         @if (cfg.last_tested_at) {
-          <span class="field-hint">هذا يفحص وجود الحقول المحفوظة فقط، وليس موافقة المنصة ولا اتصالاً حياً.</span>
-          <span class="field-hint">آخر فحص: {{ cfg.last_tested_at | date:'medium' }}</span>
+          <span class="field-hint">{{ 'accounts.this_checks_saved_field_presence' | t }}</span>
+          <span class="field-hint">{{ 'accounts.last_checked' | t:{p0: (cfg.last_tested_at | date:'medium')} }}</span>
         }
       </details>
     }
@@ -252,6 +254,7 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
   `]
 })
 export class ProviderAppConfigComponent {
+  private readonly i18n = inject(I18nService);
   private readonly http = inject(HttpClient);
 
   readonly provider = input.required<ProviderId>();
@@ -311,31 +314,31 @@ export class ProviderAppConfigComponent {
   }
 
   get idLabel(): string {
-    return this.provider()==='x'?'مفتاح Consumer API':(this.provider() === 'google' || this.provider() === 'snapchat' ? 'معرّف العميل (Client ID)' : 'معرّف التطبيق (App ID)');
+    return this.provider()==='x'?this.i18n.t('accounts.consumer_api_key'):(this.provider() === 'google' || this.provider() === 'snapchat' ? this.i18n.t('accounts.client_id') : this.i18n.t('accounts.app_id'));
   }
 
   get idPlaceholder(): string {
     switch (this.provider()) {
-      case 'meta': return 'مثال: 123456789012345';
-      case 'google': return 'مثال: 12345-abc.apps.googleusercontent.com';
-      case 'tiktok': return 'مثال: 6900000000000000000';
-      case 'snapchat': return 'معرّف عميل تطبيق OAuth';
-      case 'x': return 'مفتاح X consumer API (OAuth1 وليس معرّف عميل OAuth2)';
-      case 'amazon': return 'معرّف عميل Login with Amazon';
-      case 'apple': return 'معرّف عميل Apple';
-      case 'microsoft': return 'معرّف عميل Microsoft Entra';
-      case 'linkedin': return 'معرّف عميل LinkedIn';
-      case 'spotify': return 'معرّف عميل Spotify';
-      case 'reddit': return 'معرّف تطبيق Reddit';
-      case 'pinterest': return 'معرّف تطبيق Pinterest';
-      case 'taboola': return 'معرّف عميل Taboola API';
+      case 'meta': return this.i18n.t('accounts.e_g_123456789012345');
+      case 'google': return this.i18n.t('accounts.e_g_12345_abc_apps');
+      case 'tiktok': return this.i18n.t('accounts.e_g_6900000000000000000');
+      case 'snapchat': return this.i18n.t('accounts.oauth_app_client_id');
+      case 'x': return this.i18n.t('accounts.x_consumer_api_key_oauth1');
+      case 'amazon': return this.i18n.t('accounts.login_with_amazon_client_id');
+      case 'apple': return this.i18n.t('accounts.apple_client_id');
+      case 'microsoft': return this.i18n.t('accounts.microsoft_entra_client_id');
+      case 'linkedin': return this.i18n.t('accounts.linkedin_client_id');
+      case 'spotify': return this.i18n.t('accounts.spotify_client_id');
+      case 'reddit': return this.i18n.t('accounts.reddit_app_id');
+      case 'pinterest': return this.i18n.t('accounts.pinterest_app_id');
+      case 'taboola': return this.i18n.t('accounts.taboola_api_client_id');
     }
   }
 
   get secretLabel(): string {
-    if (this.provider() === 'x') return 'سر Consumer API (OAuth1)';
-    if (this.provider() === 'apple') return 'JWT موقّع مسبقاً لسر العميل (ES256)';
-    return this.provider() === 'google' || this.provider() === 'snapchat' ? 'سر العميل (Client Secret)' : 'سر التطبيق (App Secret)';
+    if (this.provider() === 'x') return this.i18n.t('accounts.consumer_api_secret_oauth1');
+    if (this.provider() === 'apple') return this.i18n.t('accounts.pre_signed_es256_client_secret');
+    return this.provider() === 'google' || this.provider() === 'snapchat' ? this.i18n.t('accounts.client_secret') : this.i18n.t('accounts.app_secret');
   }
 
   isComplete(cfg: ProviderConfigDto): boolean {
@@ -344,9 +347,9 @@ export class ProviderAppConfigComponent {
   }
 
   badgeText(cfg: ProviderConfigDto): string {
-    if (this.configStatus() === 'error') return 'الحالة غير معروفة';
-    if (this.configStatus() === 'loading') return 'جارٍ الفحص...';
-    return this.isComplete(cfg) ? 'بيانات الاعتماد محفوظة' : 'الإعداد مطلوب';
+    if (this.configStatus() === 'error') return this.i18n.t('accounts.status_unknown');
+    if (this.configStatus() === 'loading') return this.i18n.t('accounts.checking');
+    return this.isComplete(cfg) ? this.i18n.t('accounts.credentials_saved') : this.i18n.t('accounts.setup_needed');
   }
 
   badgeVariant(cfg: ProviderConfigDto): BadgeVariant {
@@ -382,11 +385,11 @@ export class ProviderAppConfigComponent {
         this.appIdInput = res.data.app_id ?? '';
         this.secretInput = '';
         this.tokenInput = '';
-        this.flash(res.message || 'تم حفظ الإعدادات.', 'success');
+        this.flash(res.message || this.i18n.t('accounts.configuration_saved'), 'success');
       },
       error: (err) => {
         this.saving.set(false);
-        this.flash(err.error?.error?.message || 'فشل حفظ الإعدادات.', 'error');
+        this.flash(err.error?.error?.message || this.i18n.t('accounts.failed_to_save_configuration'), 'error');
       }
     });
   }
@@ -404,12 +407,12 @@ export class ProviderAppConfigComponent {
           test_status: res.data?.test_status ?? c.test_status,
           last_tested_at: res.data?.last_tested_at ?? c.last_tested_at,
         }));
-        this.flash(res.data?.message || 'تم فحص الحقول المحفوظة.', res.success ? 'success' : 'error');
+        this.flash(res.data?.message || this.i18n.t('accounts.saved_fields_checked'), res.success ? 'success' : 'error');
       },
       error: (err) => {
         this.testing.set(false);
         this.config.update(c => ({ ...c, test_status: 'failed' }));
-        this.flash(err.error?.error?.message || 'فشل فحص الحقول المحفوظة.', 'error');
+        this.flash(err.error?.error?.message || this.i18n.t('accounts.saved_field_check_failed'), 'error');
       }
     });
   }

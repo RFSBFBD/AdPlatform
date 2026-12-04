@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { SyncProvenance, provenanceLine } from './data-coverage';
 import { parseOAuthCallback, OAUTH_PROVIDER_KEY } from './oauth-callback';
 import { ProviderSetupGuideComponent } from './provider-setup-guide.component';
@@ -41,13 +43,13 @@ export interface SyncRunDto {
 @Component({
   selector: 'app-accounts-feature',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, BadgeComponent, EmptyStateComponent, ModalComponent, IconComponent, DataCoverageComponent, ProviderSetupGuideComponent, ProviderAppConfigComponent],
+  imports: [TPipe, CommonModule, ButtonComponent, BadgeComponent, EmptyStateComponent, ModalComponent, IconComponent, DataCoverageComponent, ProviderSetupGuideComponent, ProviderAppConfigComponent],
   template: `
     <div class="accounts-page">
       <div class="page-header">
         <div>
-          <h2 class="title">التكاملات والحسابات المتصلة</h2>
-          <p class="subtitle">الخطوة 1 تحفظ بيانات اعتماد تطبيق المطوّر (للمدير فقط)، والخطوة 2 تمنح الصلاحية وتختار حساباً إعلانياً. Taboola وApple تستخدمان بيانات اعتماد عميل مشتركة بدل OAuth من المتصفح وهما للمدير فقط. كل موصّل مُختبَر بالكود والبيانات التجريبية فقط ولم يُتحقق منه على حساب إعلاني حي. المنصات الجديدة تعرض حالياً على مستوى الحساب/اليوم، وكل بطاقة تذكر حدودها.</p>
+          <h2 class="title">{{ 'accounts.integrations_amp_connected_accounts' | t }}</h2>
+          <p class="subtitle">{{ 'accounts.step_1_stores_the_developer' | t }}</p>
         </div>
       </div>
 
@@ -55,8 +57,8 @@ export interface SyncRunDto {
       <!-- رحلة التكامل الموحّدة: الخطوة 1 (للمدير) تضبط تطبيق المطوّر للمنصة، والخطوة 2 تربط حساباً إعلانياً -->
       @if (canManageDevelopers() && devConfigStatus() === 'error') {
         <p class="admin-note">
-          تعذّر تحميل حالة إعداد تطبيق المنصة، فحالتها غير معروفة وليست بالضرورة ناقصة. الخطوة 2 تبقى متاحة.
-          <button type="button" class="retry-btn" (click)="fetchDevConfigs()">إعادة المحاولة</button>
+          {{ 'accounts.could_not_load_the_platform' | t }}
+          <button type="button" class="retry-btn" (click)="fetchDevConfigs()">{{ 'accounts.retry' | t }}</button>
         </p>
       }
       <div class="providers-grid">
@@ -76,11 +78,11 @@ export interface SyncRunDto {
             @if (canManageDevelopers()) {
               <app-provider-app-config [provider]="p.id" [(config)]="devConfigs[p.id]" [configStatus]="devConfigStatus()"></app-provider-app-config>
             } @else {
-              <p class="admin-note">الخطوة 1 (إعداد تطبيق المنصة) يديرها المدير. أنت تربط الحساب الإعلاني فقط في الخطوة 2.</p>
+              <p class="admin-note">{{ 'accounts.step_1_platform_app_setup' | t }}</p>
             }
 
             <div class="card-footer">
-              <span class="connect-step-label">الخطوة 2 · ربط حساب إعلاني</span>
+              <span class="connect-step-label">{{ 'accounts.step_2_connect_an_ad' | t }}</span>
               <app-button
                 variant="primary"
                 size="sm"
@@ -92,7 +94,7 @@ export interface SyncRunDto {
                 <span>Connect {{ p.name }} Account</span>
               </app-button>
               @if (isConnectDisabled(p.id)) {
-                <span class="field-hint">أكمل الخطوة 1 أولاً: المنصة ترفض تسجيل الدخول حتى تُحفظ بيانات اعتماد التطبيق.</span>
+                <span class="field-hint">{{ 'accounts.finish_step_1_first_the' | t }}</span>
               }
             </div>
             <app-provider-setup-guide [providerId]="p.id"></app-provider-setup-guide>
@@ -103,7 +105,7 @@ export interface SyncRunDto {
       <!-- Reporting integration: Looker Studio connector (kept from the retired Developer API Hub page) -->
       <div class="section-container">
         <div class="section-header">
-          <h3 class="section-title">تكامل التقارير</h3>
+          <h3 class="section-title">{{ 'accounts.reporting_integration' | t }}</h3>
         </div>
         <div class="provider-card looker-highlight">
           <div class="provider-header">
@@ -112,32 +114,32 @@ export interface SyncRunDto {
             </div>
             <div>
               <span class="provider-name">Google Looker Studio Connector</span>
-              <span class="provider-type">مقاييس موحّدة من حساباتك المزامنة</span>
+              <span class="provider-type">{{ 'accounts.unified_metrics_from_your_synced' | t }}</span>
             </div>
             <app-badge [variant]="lookerTestStatus() === 'connected' ? 'success' : (lookerTestStatus() === 'error' ? 'danger' : 'neutral')">
-              {{ lookerTestStatus() === 'connected' ? 'تم التحقق من البنية' : (lookerTestStatus() === 'error' ? 'فشل الفحص' : 'لم يتم التحقق') }}
+              {{ lookerTestStatus() === 'connected' ? ('accounts.schema_verified' | t) : (lookerTestStatus() === 'error' ? ('accounts.check_failed' | t) : ('accounts.not_verified' | t)) }}
             </app-badge>
           </div>
-          <p class="provider-desc">يقدّم مقاييس أداء موحّدة عبر القنوات للوحات Looker Studio. حداثة البيانات تتبع آخر مزامنة للحساب (المزامنة يدوية)؛ اضغط تحقق لفحص نقطة الاتصال قبل الاعتماد عليها.</p>
+          <p class="provider-desc">{{ 'accounts.serves_unified_cross_channel_performance' | t }}</p>
           <div>
-            <span class="connect-step-label">نقطة بيانات الموصّل</span>
+            <span class="connect-step-label">{{ 'accounts.connector_data_endpoint' | t }}</span>
             <div class="url-copy-box">
               <input type="text" readonly [value]="lookerEndpointUrl" class="looker-url-input" />
               <app-button variant="outline" size="sm" (clicked)="copyLookerEndpoint()">
                 <app-icon name="copy" [size]="14"></app-icon>
-                <span>{{ copiedLookerUrl() ? 'تم النسخ!' : 'نسخ الرابط' }}</span>
+                <span>{{ copiedLookerUrl() ? ('accounts.copied' | t) : ('accounts.copy_url' | t) }}</span>
               </app-button>
             </div>
-            <span class="field-hint">استخدم نقطة HTTPS هذه في Looker Studio Community Connector أو Apps Script. تتطلب إعداد موصّل موثّقاً. الأبعاد: date, provider, account_name, campaign_name, currency. المقاييس: spend, clicks, impressions, conversions, conversion_value, roas, cpc. التحقق يفحص البنية فقط وليس حداثة البيانات ولا اكتمال إعداد Looker.</span>
+            <span class="field-hint">{{ 'accounts.use_this_https_endpoint_in' | t }}</span>
           </div>
           <div class="card-footer looker-actions">
             <app-button variant="primary" size="sm" [loading]="isTestingLooker()" (clicked)="testLookerEndpoint()">
               <app-icon name="sync" [size]="14"></app-icon>
-              <span>تحقق من نقطة Looker</span>
+              <span>{{ 'accounts.verify_looker_endpoint' | t }}</span>
             </app-button>
             <a href="https://lookerstudio.google.com" target="_blank" rel="noopener noreferrer" class="looker-portal-btn">
               <app-icon name="external-link" [size]="14"></app-icon>
-              <span>فتح Looker Studio</span>
+              <span>{{ 'accounts.open_looker_studio' | t }}</span>
             </a>
           </div>
         </div>
@@ -148,8 +150,8 @@ export interface SyncRunDto {
       <!-- Connected Accounts List -->
       <div class="section-container">
         <div class="section-header">
-          <h3 class="section-title">الاتصالات النشطة ({{ accounts().length }})</h3>
-          <button type="button" class="btn-refresh" (click)="fetchAccounts()" title="تحديث القائمة">
+          <h3 class="section-title">{{ 'accounts.active_connections' | t:{p0: (accounts().length)} }}</h3>
+          <button type="button" class="btn-refresh" (click)="fetchAccounts()" [title]="'accounts.refresh_list' | t">
             <app-icon name="sync" [size]="15"></app-icon>
             <span>Refresh</span>
           </button>
@@ -158,22 +160,22 @@ export interface SyncRunDto {
         @if (isLoading()) {
           <div class="loading-state">
             <span class="spinner"></span>
-            <span>جارٍ تحميل الحسابات المتصلة...</span>
+            <span>{{ 'accounts.loading_connected_accounts' | t }}</span>
           </div>
         } @else if (loadError()) {
-          <div class="loading-state">تعذّر تحميل الحسابات المتصلة. اضغط تحديث للمحاولة مجدداً.</div>
+          <div class="loading-state">{{ 'accounts.could_not_load_connected_accounts' | t }}</div>
         } @else if (accounts().length > 0) {
           <div class="table-card">
             <table class="accounts-table">
               <thead>
                 <tr>
-                  <th>المنصة</th>
-                  <th>اسم الحساب</th>
-                  <th>معرّف الحساب</th>
-                  <th>العملة والمنطقة الزمنية</th>
-                  <th>الحالة</th>
-                  <th>دليل المزامنة</th>
-                  <th>الإجراءات</th>
+                  <th>{{ 'accounts.platform' | t }}</th>
+                  <th>{{ 'accounts.account_name' | t }}</th>
+                  <th>{{ 'accounts.account_id' | t }}</th>
+                  <th>{{ 'accounts.currency_timezone' | t }}</th>
+                  <th>{{ 'accounts.status' | t }}</th>
+                  <th>{{ 'accounts.sync_evidence' | t }}</th>
+                  <th>{{ 'accounts.actions' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -204,27 +206,27 @@ export interface SyncRunDto {
                           (clicked)="triggerDynamicSync(acc)"
                         >
                           <app-icon name="sync" [size]="14"></app-icon>
-                          <span>{{ ['apple','x'].includes(acc.provider) ? 'مزامنة الإيراد غير متاحة' : (['microsoft','amazon'].includes(acc.provider) ? 'طلب تقرير غير متزامن' : 'مزامنة الآن') }}</span>
+                          <span>{{ ['apple','x'].includes(acc.provider) ? ('accounts.revenue_sync_unavailable' | t) : (['microsoft','amazon'].includes(acc.provider) ? ('accounts.request_async_report' | t) : ('accounts.sync_now' | t)) }}</span>
                         </app-button>
-                        @if (['microsoft','amazon'].includes(acc.provider)) { <app-button variant="outline" size="sm" (clicked)="viewAsyncReport(acc)">حالة التقرير</app-button> }
-                        @if (acc.provider === 'x') { <app-button variant="outline" size="sm" (clicked)="viewXDelivery(acc)">تسليم 7 أيام</app-button> }
+                        @if (['microsoft','amazon'].includes(acc.provider)) { <app-button variant="outline" size="sm" (clicked)="viewAsyncReport(acc)">{{ 'accounts.report_status' | t }}</app-button> }
+                        @if (acc.provider === 'x') { <app-button variant="outline" size="sm" (clicked)="viewXDelivery(acc)">{{ 'accounts.7_day_delivery' | t }}</app-button> }
                         @if (acc.provider === 'apple') {
-                          <app-button variant="outline" size="sm" (clicked)="viewAppleDelivery(acc)">تقرير التسليم</app-button>
+                          <app-button variant="outline" size="sm" (clicked)="viewAppleDelivery(acc)">{{ 'accounts.delivery_report' | t }}</app-button>
                         }
                         <app-button
                           variant="outline"
                           size="sm"
                           (clicked)="viewHistory(acc)"
                         >
-                          السجل
+                          {{ 'accounts.history' | t }}
                         </app-button>
                         <button 
                           type="button" 
                           class="disconnect-btn" 
                           (click)="disconnect(acc.id)"
-                          title="فصل الحساب"
+                          [title]="'accounts.disconnect_account' | t"
                         >
-                          فصل
+                          {{ 'accounts.disconnect' | t }}
                         </button>
                       </div>
                     </td>
@@ -235,31 +237,31 @@ export interface SyncRunDto {
           </div>
         } @else {
           <app-empty-state
-            title="لا توجد حسابات متصلة"
-            description="امنح الصلاحية لمنصة من الأعلى لاكتشاف حساباتك الإعلانية وبدء مزامنة بيانات الأداء الفعلية."
+            [title]="'accounts.no_accounts_connected' | t"
+            [description]="'accounts.authorize_a_provider_above_to' | t"
           />
         }
       </div>
 
       <!-- نافذة عدّاد استيراد البيانات -->
       @if (discovered(); as d) {
-        <section class="discovered" aria-label="الحسابات التي وُجدت">
-          <h3>الحسابات الموجودة على {{ d.provider }}</h3>
-          @if (!d.accounts.length) { <p>لم يُرجع هذا التفويض أي حسابات إعلانية.</p> }
+        <section class="discovered" [attr.aria-label]="'accounts.accounts_found' | t">
+          <h3>{{ 'accounts.accounts_found_on' | t:{p0: (d.provider)} }}</h3>
+          @if (!d.accounts.length) { <p>{{ 'accounts.no_ad_accounts_were_returned' | t }}</p> }
           @for (a of d.accounts; track a.external_account_id) {
             <label style="display:block;margin:6px 0">
               <input type="checkbox" [checked]="selectedIds().includes(a.external_account_id)" (change)="toggleSelected(a.external_account_id)" />
               {{ a.account_name }} ({{ a.external_account_id }}){{ a.currency ? ' - ' + a.currency : '' }}
             </label>
           }
-          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">ربط المحدد</app-button>
+          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">{{ 'accounts.connect_selected' | t }}</app-button>
         </section>
       }
-      <p class="x-note" style="font-size:13px;opacity:.8">X Ads يدعم قارئ تسليم حملات منفصلاً عبر OAuth1، وليس إيراد الشراء ولا مزامنة OR. كل موصّل يبقى مختبَراً بالبيانات التجريبية فقط حتى يُتحقق منه بحساب حي معتمد. Walmart Connect ما زال معلّقاً على توقيع الشريك وعقد الرمز.</p>
+      <p class="x-note" style="font-size:13px;opacity:.8">{{ 'accounts.x_ads_supports_a_separate' | t }}</p>
 
       <app-modal 
         [isOpen]="isSyncModalOpen()" 
-        title="استيراد البيانات الحية والمزامنة"
+        [title]="'accounts.live_data_ingestion_synchronization_engine' | t"
         (close)="closeSyncModal()"
       >
         <div class="dynamic-sync-modal">
@@ -276,14 +278,14 @@ export interface SyncRunDto {
           <!-- Live Animated Metric Counter Display -->
           <div class="sync-counter-panel">
             <div class="counter-box">
-              <span class="counter-label">السجلات المعالَجة</span>
+              <span class="counter-label">{{ 'accounts.records_processed' | t }}</span>
               <span class="counter-value">{{ syncKind() === 'completed' ? liveRecordsCount() : '-' }}</span>
-              <span class="counter-sub">{{ syncKind() === 'completed' ? 'كما أبلغ الخادم' : 'تظهر فقط بعد اكتمال التشغيل' }}</span>
+              <span class="counter-sub">{{ syncKind() === 'completed' ? ('accounts.reported_by_the_server' | t) : ('accounts.shown_only_after_a_completed' | t) }}</span>
             </div>
             <div class="counter-box">
-              <span class="counter-label">الوقت المنقضي</span>
+              <span class="counter-label">{{ 'accounts.elapsed_time' | t }}</span>
               <span class="counter-value">{{ syncElapsedTime() }}s</span>
-              <span class="counter-sub">وقت انتظار الخادم</span>
+              <span class="counter-sub">{{ 'accounts.time_waiting_for_the_server' | t }}</span>
             </div>
           </div>
 
@@ -311,7 +313,7 @@ export interface SyncRunDto {
             [disabled]="isSyncing()"
             (clicked)="closeSyncModal()"
           >
-            {{ isSyncing() ? 'بانتظار الخادم...' : 'إغلاق' }}
+            {{ isSyncing() ? ('accounts.waiting_for_the_server' | t) : ('accounts.close' | t) }}
           </app-button>
         </div>
       </app-modal>
@@ -320,26 +322,26 @@ export interface SyncRunDto {
       <app-modal [isOpen]="isModalOpen()" [title]="modalTitle()" (close)="isModalOpen.set(false)">
         <p>{{ modalMessage() }}</p>
         <div footer>
-          <app-button variant="outline" size="sm" (clicked)="isModalOpen.set(false)">إغلاق</app-button>
+          <app-button variant="outline" size="sm" (clicked)="isModalOpen.set(false)">{{ 'accounts.close' | t }}</app-button>
         </div>
       </app-modal>
 
       <!-- Sync History Modal -->
-      <app-modal [isOpen]="isHistoryModalOpen()" [title]="'سجل المزامنة: ' + historyAccountName()" (close)="isHistoryModalOpen.set(false)">
+      <app-modal [isOpen]="isHistoryModalOpen()" [title]="('accounts.sync_history' | t) + historyAccountName()" (close)="isHistoryModalOpen.set(false)">
         @if (isLoadingHistory()) {
-          <div class="loading-state">جارٍ تحميل سجلات تدقيق المزامنة...</div>
+          <div class="loading-state">{{ 'accounts.loading_sync_audit_records' | t }}</div>
         } @else if (syncRuns().length === 0) {
-          <app-empty-state title="لا توجد عمليات مزامنة مسجلة" description="لم تُجرَ أي دورة مزامنة لهذا الحساب بعد." />
+          <app-empty-state [title]="'accounts.no_sync_runs_recorded' | t" [description]="'accounts.no_sync_cycles_have_run' | t" />
         } @else {
           <div class="history-table-wrapper">
             <table class="history-table">
               <thead>
                 <tr>
-                  <th>النوع</th>
-                  <th>الحالة</th>
-                  <th>بدأت</th>
-                  <th>المدة</th>
-                  <th>السجلات</th>
+                  <th>{{ 'accounts.type' | t }}</th>
+                  <th>{{ 'accounts.status' | t }}</th>
+                  <th>{{ 'accounts.started' | t }}</th>
+                  <th>{{ 'accounts.duration' | t }}</th>
+                  <th>{{ 'accounts.records' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -352,7 +354,7 @@ export interface SyncRunDto {
                       </app-badge>
                     </td>
                     <td>{{ run.started_at | date:'medium' }}</td>
-                    <td>{{ run.completed_at ? (calculateDuration(run.started_at, run.completed_at)) : 'قيد التشغيل...' }}</td>
+                    <td>{{ run.completed_at ? (calculateDuration(run.started_at, run.completed_at)) : ('accounts.running' | t) }}</td>
                     <td>{{ run.records_processed }}</td>
                   </tr>
                 }
@@ -361,7 +363,7 @@ export interface SyncRunDto {
           </div>
         }
         <div footer>
-          <app-button variant="outline" size="sm" (clicked)="isHistoryModalOpen.set(false)">إغلاق</app-button>
+          <app-button variant="outline" size="sm" (clicked)="isHistoryModalOpen.set(false)">{{ 'accounts.close' | t }}</app-button>
         </div>
       </app-modal>
     </div>
@@ -848,7 +850,8 @@ export interface SyncRunDto {
   `]
 })
 export class AccountsFeatureComponent implements OnInit, OnDestroy {
-  syncEvidence=(a:ConnectedAccountDto)=>a.sync_provenance?provenanceLine(a.sync_provenance):'سجل تدقيق المزامنة غير متاح';
+  private readonly i18n = inject(I18nService);
+  syncEvidence=(a:ConnectedAccountDto)=>a.sync_provenance?provenanceLine(a.sync_provenance):this.i18n.t('accounts.sync_audit_unavailable');
 
   private readonly http = inject(HttpClient);
 
@@ -867,7 +870,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   readonly syncProgress = signal<number>(0);
   readonly syncKind = signal<SyncKind | 'running'>('running');
   readonly syncPill = () => SYNC_PILL[this.syncKind()];
-  readonly currentSyncStage = signal<string>('جارٍ بدء الاتصال...');
+  readonly currentSyncStage = signal<string>(this.i18n.t('accounts.initiating_connection'));
   readonly syncLogs = signal<{ time: string; message: string }[]>([]);
 
   private syncInterval?: any;
@@ -912,11 +915,11 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   };
 
   readonly providers: { id: ProviderId; name: string; type: string; desc: string; iconSize: number }[] = [
-    { id: 'meta', name: 'Meta Ads', type: 'Facebook وInstagram', desc: 'اربط الحسابات الإعلانية وأصول النشاط التجاري عبر Meta Marketing API الرسمي.', iconSize: 28 },
-    { id: 'google', name: 'Google Ads', type: 'بحث، YouTube، عرض', desc: 'اربط حسابات العملاء أو مديري MCC عبر Google Ads API الرسمي.', iconSize: 28 },
-    { id: 'tiktok', name: 'TikTok Ads', type: 'TikTok for Business', desc: 'اربط حسابات المعلنين عبر TikTok Marketing API الرسمي.', iconSize: 28 },
-    { id: 'snapchat', name: 'Snapchat Ads', type: 'Snap Marketing API', desc: 'اربط حسابات Snap الإعلانية عبر Snap Marketing API الرسمي. الإنفاق اليومي على مستوى الحساب والسحبات وقيمة الشراء (من Snap Pixel فقط).', iconSize: 22 },
-    { id:'x', name:'X Ads', type:'OAuth1 · تسليم الحملات فقط', desc:'مختبَر بالبيانات التجريبية وليس حياً. يتطلب وصولاً معتمداً إلى Ads API وبيانات اعتماد المستهلك. مسار مستخدم OAuth1 موقّع؛ سبعة أيام محلية مكتملة، BILLING/ENGAGEMENT على X فقط. بلا استيراد إيراد الشراء ولا سجل غير متزامن ولا مواضع خارج المنصة.', iconSize:22 },
+    { id: 'meta', name: 'Meta Ads', type: this.i18n.t('accounts.facebook_instagram'), desc: this.i18n.t('accounts.connect_ad_accounts_and_business'), iconSize: 28 },
+    { id: 'google', name: 'Google Ads', type: this.i18n.t('accounts.search_youtube_display'), desc: this.i18n.t('accounts.connect_customer_accounts_or_mcc'), iconSize: 28 },
+    { id: 'tiktok', name: 'TikTok Ads', type: 'TikTok for Business', desc: this.i18n.t('accounts.connect_advertiser_accounts_via_official'), iconSize: 28 },
+    { id: 'snapchat', name: 'Snapchat Ads', type: 'Snap Marketing API', desc: this.i18n.t('accounts.connect_snap_ad_accounts_through'), iconSize: 22 },
+    { id:'x', name:'X Ads', type:this.i18n.t('accounts.oauth1_campaign_delivery_only'), desc:this.i18n.t('accounts.fixture_tested_not_live_approved'), iconSize:22 },
   ];
 
   // Looker Studio connector (kept from the retired Developer API Hub page)
@@ -963,7 +966,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       setTimeout(() => this.copiedLookerUrl.set(false), 3000);
     } catch {
       this.copiedLookerUrl.set(false);
-      this.showModal('النسخ غير متاح', 'حدّد عنوان نقطة الاتصال من الحقل وانسخه.');
+      this.showModal(this.i18n.t('accounts.copy_not_available'), this.i18n.t('accounts.select_and_copy_the_endpoint'));
     }
   }
 
@@ -996,7 +999,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     if (!parsed) return;
     window.history.replaceState({}, '', window.location.pathname);
     if ('error' in parsed) {
-      this.showModal('لم يكتمل الاتصال', parsed.error);
+      this.showModal(this.i18n.t('accounts.connection_not_completed'), parsed.error);
       return;
     }
     const redirectUri = window.location.origin + '/accounts';
@@ -1013,13 +1016,13 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
           this.discovered.set({ provider: res.data.provider, accounts: res.data.accounts });
           this.selectedIds.set([]);
         } else {
-          this.showModal('لم يكتمل الاتصال', 'لم يُرجع الخادم أي حسابات.');
+          this.showModal(this.i18n.t('accounts.connection_not_completed'), this.i18n.t('accounts.the_server_did_not_return'));
         }
       },
       error: (err) => {
         window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
         window.localStorage.removeItem('adplatform_x_oauth_state');
-        this.showModal('لم يكتمل الاتصال', err.error?.error?.message || 'تعذّر إكمال التفويض.');
+        this.showModal(this.i18n.t('accounts.connection_not_completed'), err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be'));
       }
     });
   }
@@ -1042,7 +1045,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.isConnecting.set(false);
-        this.showModal('ربط الحسابات', err.error?.error?.message || 'فشل ربط الحسابات المحددة.');
+        this.showModal(this.i18n.t('accounts.connect_accounts'), err.error?.error?.message || this.i18n.t('accounts.connecting_the_selected_accounts_failed'));
       }
     });
   }
@@ -1073,14 +1076,14 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   }
 
   viewXDelivery(acc: ConnectedAccountDto): void {
-    if(!acc.timezone){this.showModal('المنطقة الزمنية لـ X مفقودة','أعد الربط بمنطقة زمنية محلية موثّقة للحساب.');return;}
+    if(!acc.timezone){this.showModal(this.i18n.t('accounts.x_timezone_missing'),this.i18n.t('accounts.reconnect_with_verified_account_local'));return;}
     const parts=new Intl.DateTimeFormat('en-CA',{timeZone:acc.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
     const get=(key:string)=>parts.find(p=>p.type===key)?.value;
     const end=new Date(`${get('year')}-${get('month')}-${get('day')}T00:00:00Z`);end.setUTCDate(end.getUTCDate()-1);
     const start=new Date(end);start.setUTCDate(start.getUTCDate()-6);
     this.http.get<any>(`/api/v1/ad-accounts/${acc.id}/x-delivery-report`,{params:{start_date:start.toISOString().slice(0,10),end_date:end.toISOString().slice(0,10)}}).subscribe({
-      next:r=>{const rows=r.data?.rows??[];this.showModal('تسليم حملات X الفعلي، وليس الإيراد',rows.length?rows.map((x:any)=>`${x.date} (${x.timezone}), ${x.campaign_id}: ${x.spend} ${x.currency}, ${x.impressions} ظهور، ${x.aggregate_clicks} نقرة مجمّعة. الإيراد غير متاح. الإنفاق قد يُعاد تقديره.`).join('\n'):'لا توجد صفوف. غياب البيانات لا يثبت الصلاحية ولا أن القياس صفر.');},
-      error:e=>this.showModal('تسليم X غير متاح',e.error?.message||'تحقق من وصول Ads المعتمد والنطاق الزمني المحلي وعملات التمويل وحدود المعدل.')
+      next:r=>{const rows=r.data?.rows??[];this.showModal(this.i18n.t('accounts.x_actual_campaign_delivery_not'),rows.length?rows.map((x:any)=>`${x.date} (${x.timezone}), ${x.campaign_id}: ${x.spend} ${x.currency}, ${x.impressions} ظهور، ${x.aggregate_clicks} نقرة مجمّعة. الإيراد غير متاح. الإنفاق قد يُعاد تقديره.`).join('\n'):this.i18n.t('accounts.no_rows_empty_data_does'));},
+      error:e=>this.showModal(this.i18n.t('accounts.x_delivery_unavailable'),e.error?.message||this.i18n.t('accounts.check_approved_ads_access_local'))
     });
   }
 
@@ -1092,10 +1095,10 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       next: r => {
         const rows = r.data?.rows ?? [];
         this.modalTitle.set(`تسليم Apple: ${start_date} إلى ${end_date} (UTC)`);
-        this.modalMessage.set(rows.length ? rows.map((x: any) => `${x.date}، الحملة ${x.campaign_id}: ${x.spend} ${x.currency}، ${x.impressions} ظهور، ${x.taps} نقرة، ${x.installs} تثبيت. الإيراد غير متاح.`).join('\n') : 'لا توجد صفوف تقرير. غياب النتائج لا يؤكد صلاحية التقارير الحية.');
+        this.modalMessage.set(rows.length ? rows.map((x: any) => `${x.date}، الحملة ${x.campaign_id}: ${x.spend} ${x.currency}، ${x.impressions} ظهور، ${x.taps} نقرة، ${x.installs} تثبيت. الإيراد غير متاح.`).join('\n') : this.i18n.t('accounts.no_report_rows_empty_results'));
         this.isModalOpen.set(true);
       },
-      error: e => { this.modalTitle.set('تسليم Apple غير متاح'); this.modalMessage.set(e.error?.message || 'فشل التقرير. تحقق من الوصول وانتهاء JWT وصلاحيات التقارير.'); this.isModalOpen.set(true); }
+      error: e => { this.modalTitle.set(this.i18n.t('accounts.apple_delivery_unavailable')); this.modalMessage.set(e.error?.message || this.i18n.t('accounts.report_failed_check_access_jwt')); this.isModalOpen.set(true); }
     });
   }
 
@@ -1104,7 +1107,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     if (provider === 'taboola' || provider === 'apple') {
       this.http.post<{success: boolean; data: {provider: string; accounts: any[]}}>(`/api/v1/integrations/${provider}/credential-discovery`, {}).subscribe({
         next: res => { this.connectingProvider.set(null); this.discovered.set(res.data); this.selectedIds.set([]); },
-        error: err => { this.connectingProvider.set(null); this.modalTitle.set(provider.toUpperCase() + ' اكتشاف الحسابات'); this.modalMessage.set(err.error?.message || 'فشل الاكتشاف. يلزم بيانات اعتماد المدير والوصول إلى API.'); this.isModalOpen.set(true); }
+        error: err => { this.connectingProvider.set(null); this.modalTitle.set(provider.toUpperCase() + this.i18n.t('accounts.account_discovery')); this.modalMessage.set(err.error?.message || this.i18n.t('accounts.discovery_failed_administrator_credentials_and')); this.isModalOpen.set(true); }
       });
       return;
     }
@@ -1134,20 +1137,20 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   readonly microsoftReportIds: Record<number, number> = {};
   submitAsyncReport(account: ConnectedAccountDto): void {
     const tz=account.timezone;
-    if (!tz) { this.modalTitle.set('المنطقة الزمنية للملف مفقودة');this.modalMessage.set('أعد الربط بمنطقة زمنية موثّقة للتقارير.');this.isModalOpen.set(true);return; }
+    if (!tz) { this.modalTitle.set(this.i18n.t('accounts.profile_timezone_missing'));this.modalMessage.set(this.i18n.t('accounts.reconnect_with_a_verified_reporting'));this.isModalOpen.set(true);return; }
     const localDay = new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const end=new Date(localDay+'T00:00:00Z');end.setUTCDate(end.getUTCDate()-1);
     const start=new Date(end);start.setUTCDate(start.getUTCDate()-29);
     this.http.post<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports`,{start_date:start.toISOString().slice(0,10),end_date:end.toISOString().slice(0,10)}).subscribe({
-      next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set('أُرسل التقرير ولم يُستورد');this.modalMessage.set('عامل خادم دائم يستعلم بتأخير. استخدم حالة التقرير لمعرفة الاكتمال. الإرسال ليس نجاح مزامنة.');this.isModalOpen.set(true);},
-      error:e=>{this.modalTitle.set('التقرير غير متاح');this.modalMessage.set(e.error?.message || 'تحقق من الطابور وسياسة التواريخ والمنطقة الزمنية وإعداد المنصة.');this.isModalOpen.set(true);}
+      next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set(this.i18n.t('accounts.report_submitted_not_imported'));this.modalMessage.set(this.i18n.t('accounts.a_durable_server_worker_polls'));this.isModalOpen.set(true);},
+      error:e=>{this.modalTitle.set(this.i18n.t('accounts.report_unavailable'));this.modalMessage.set(e.error?.message || this.i18n.t('accounts.check_queue_date_policy_timezone'));this.isModalOpen.set(true);}
     });
   }
   submitMicrosoftReport(account: ConnectedAccountDto): void {this.submitAsyncReport(account);}
   viewMicrosoftReport(account: ConnectedAccountDto): void {this.viewAsyncReport(account);}
   viewAsyncReport(account: ConnectedAccountDto): void {
     const id=this.microsoftReportIds[account.id] || 'latest';
-    this.http.get<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports/${id}`).subscribe({next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set('حالة التقرير');this.modalMessage.set(`الحالة: ${r.data.state}. المستورد: ${r.data.imported}. ${r.data.error || ''}`);this.isModalOpen.set(true);this.fetchAccounts();},error:()=>{this.modalTitle.set('حالة التقرير غير متاحة');this.modalMessage.set('لم يوجد تقرير متاح.');this.isModalOpen.set(true);}});
+    this.http.get<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports/${id}`).subscribe({next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set(this.i18n.t('accounts.report_status'));this.modalMessage.set(`الحالة: ${r.data.state}. المستورد: ${r.data.imported}. ${r.data.error || ''}`);this.isModalOpen.set(true);this.fetchAccounts();},error:()=>{this.modalTitle.set(this.i18n.t('accounts.report_status_unavailable'));this.modalMessage.set(this.i18n.t('accounts.no_accessible_report_found'));this.isModalOpen.set(true);}});
   }
 
   triggerDynamicSync(account: ConnectedAccountDto): void {
@@ -1159,7 +1162,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     this.syncKind.set('running');
     this.liveRecordsCount.set(0);
     this.syncProgress.set(0);
-    this.currentSyncStage.set('بانتظار رد الخادم. لن يظهر شيء قبل أن يردّ.');
+    this.currentSyncStage.set(this.i18n.t('accounts.waiting_for_the_server_to'));
     this.syncLogs.set([{ time: this.nowTime(), message: `طُلبت المزامنة لحساب ${account.provider.toUpperCase()} ${account.account_name}.` }]);
 
     this.syncTimerStart = Date.now();
@@ -1186,7 +1189,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
         finish(o.kind, o.message, o.records);
       },
       error: (err) => {
-        const msg = err?.error?.error?.message || err?.error?.message || 'فشل طلب المزامنة.';
+        const msg = err?.error?.error?.message || err?.error?.message || this.i18n.t('accounts.the_sync_request_failed');
         finish('failed', `فشل: ${msg}`, null);
       }
     });
@@ -1229,7 +1232,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   }
 
   disconnect(id: number): void {
-    if (confirm('هل أنت متأكد أنك تريد فصل هذا الحساب الإعلاني؟')) {
+    if (confirm(this.i18n.t('accounts.are_you_sure_you_want'))) {
       this.http.delete(`/api/v1/ad-accounts/${id}`).subscribe({
         next: () => this.fetchAccounts(),
       });

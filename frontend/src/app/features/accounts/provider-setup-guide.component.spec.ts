@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProviderSetupGuideComponent } from './provider-setup-guide.component';
 import { PROVIDER_GUIDES } from './provider-guides';
@@ -26,7 +27,7 @@ describe('ProviderSetupGuideComponent', () => {
     expect(text).toContain('ما تحتاجه');
     expect(text).toContain('القيود');
     for (const step of PROVIDER_GUIDES.meta.steps) {
-      expect(text).toContain(step);
+      expect(text).toContain(tr(step));
     }
   });
 

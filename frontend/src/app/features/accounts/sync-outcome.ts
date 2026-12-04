@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { tr } from '../../core/i18n/i18n.service';
 export type SyncKind = 'completed' | 'failed' | 'queued' | 'pending' | 'unknown';
 
 export interface SyncOutcome {
@@ -16,10 +18,10 @@ export function classifySync(httpStatus: number | null, body: any): SyncOutcome 
       if (Number.isFinite(n) && n >= 0) {
         return { kind: 'completed', records: n, message: `اكتملت. تمت معالجة ${n} سجلاً.` };
       }
-      return { kind: 'unknown', records: null, message: 'أفاد الخادم بالاكتمال لكنه لم يذكر عدد السجلات.' };
+      return { kind: 'unknown', records: null, message: tr('accounts.the_server_said_completed_but') };
     }
     if (run.status === 'failed') {
-      return { kind: 'failed', records: null, message: `فشلت: ${run.error_message || 'لم تصل رسالة خطأ'}` };
+      return { kind: 'failed', records: null, message: `فشلت: ${run.error_message || tr('accounts.no_error_message_was_returned')}` };
     }
     if (run.status === 'pending' || run.status === 'running') {
       return { kind: 'pending', records: null, message: `لم تنتهِ بعد (الحالة: ${run.status}). عدد السجلات غير متاح.` };
@@ -27,16 +29,16 @@ export function classifySync(httpStatus: number | null, body: any): SyncOutcome 
     return { kind: 'unknown', records: null, message: `حالة مزامنة غير معروفة: ${String(run.status)}.` };
   }
   if (httpStatus === 202 || body?.status === 'queued') {
-    return { kind: 'queued', records: null, message: 'في الانتظار. لم تعمل المزامنة بعد ولم تُعالج أي سجلات.' };
+    return { kind: 'queued', records: null, message: tr('accounts.queued_the_sync_has_not') };
   }
-  return { kind: 'unknown', records: null, message: 'لم يُرجع الخادم نتيجة المزامنة، لذلك لا نعلن النجاح.' };
+  return { kind: 'unknown', records: null, message: tr('accounts.the_server_did_not_return_2') };
 }
 
 export const SYNC_PILL: Record<SyncKind | 'running', string> = {
-  running: 'بانتظار الرد...',
-  completed: 'اكتملت المزامنة',
-  failed: 'فشلت المزامنة',
-  queued: 'في الانتظار ولم تعمل بعد',
-  pending: 'لم تنتهِ',
-  unknown: 'النتيجة غير معروفة',
+  running: tr('accounts.waiting_for_response'),
+  completed: tr('accounts.sync_completed'),
+  failed: tr('accounts.sync_failed'),
+  queued: tr('accounts.queued_not_run_yet'),
+  pending: tr('accounts.not_finished'),
+  unknown: tr('accounts.result_unknown'),
 };
