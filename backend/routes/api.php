@@ -54,6 +54,10 @@ Route::prefix('v1')->group(function () {
 
     // Read-only client portal (public, token link, rate limited)
     Route::get('/portal/{token}', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'show'])->middleware('throttle:60,1');
+    Route::get('/portal/{token}/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalList'])->middleware('throttle:60,1');
+    Route::post('/portal/{token}/approvals/{id}/approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalApprove'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::post('/portal/{token}/approvals/{id}/request-changes', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalRequestChanges'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::get('/connect/{token}', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'show'])->middleware('throttle:60,1');
     Route::get('/plans', [\App\Http\Controllers\Api\V1\BillingController::class, 'plans']);
     Route::post('/suggestions', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'store'])->middleware('throttle:5,1');
 
@@ -85,6 +89,17 @@ Route::prefix('v1')->group(function () {
         Route::delete('/clients/{id}', [\App\Http\Controllers\Api\V1\ClientController::class, 'destroy'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/clients/{id}/portal-link', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'create'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::delete('/clients/{id}/portal-link', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'revoke'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::post('/clients/{id}/connect-link', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'create'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/clients/{id}/connect-link', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'revoke'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::get('/clients/{id}/connect-link', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'status'])->whereNumber('id')->middleware('permission:manage-accounts');
+
+        // Approvals: Analyst and up propose, managers approve internally, the client approves in the portal
+        Route::get('/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'index']);
+        Route::post('/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'store'])->middleware('permission:export-reports');
+        Route::put('/approvals/{id}', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'update'])->whereNumber('id')->middleware('permission:export-reports');
+        Route::post('/approvals/{id}/submit', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'submit'])->whereNumber('id')->middleware('permission:export-reports');
+        Route::post('/approvals/{id}/internal-approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalApprove'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::post('/approvals/{id}/internal-reject', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalReject'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
 
         // The agency's own team (agency owner only, enforced in the controller)

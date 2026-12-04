@@ -8,6 +8,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/portal/portal.component').then(m => m.PortalComponent)
   },
   {
+    path: 'connect/:token',
+    loadComponent: () => import('./features/connect/connect.component').then(m => m.ConnectComponent)
+  },
+  {
     path: 'accept-invite/:token',
     loadComponent: () => import('./features/team/accept-invite/accept-invite.component').then(m => m.AcceptInviteComponent)
   },
@@ -105,6 +109,10 @@ export const routes: Routes = [
         path: 'admin',
         canActivate: [platformAdminGuard],
         loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
+      },
+      {
+        path: 'approvals',
+        loadComponent: () => import('./features/approvals/approvals.component').then(m => m.ApprovalsComponent)
       },
       {
         path: 'team',

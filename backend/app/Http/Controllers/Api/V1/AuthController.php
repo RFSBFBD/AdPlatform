@@ -112,6 +112,7 @@ class AuthController extends Controller
                     'email' => $user->email,
                     'status' => $user->status,
                     'is_platform_admin' => $user->isPlatformAdmin(),
+                    'is_team_member' => $user->isMember(),
                     'roles' => $user->getRoleNames(),
                     'permissions' => $user->getAllPermissions()->pluck('name'),
                 ],

@@ -401,6 +401,7 @@ export class AppShellComponent implements OnInit {
     { label: 'Clients', route: '/clients', icon: 'team' },
     { label: 'Business Profile', route: '/business-profile', icon: 'team' },
     { label: 'AI Model APIs', route: '/ai-center', icon: 'ai' },
+    { label: 'Approvals', route: '/approvals', icon: 'team' },
     { label: 'Team & Access', route: '/team', icon: 'team' },
   ];
 
