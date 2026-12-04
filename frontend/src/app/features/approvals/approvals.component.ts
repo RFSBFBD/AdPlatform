@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,19 +22,19 @@ const ACTION: Record<string, string> = {
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TPipe, CommonModule, FormsModule],
   template: `
     <section class="ap">
-      <p class="hint">اقترح عنصراً لعميل. يوافق عليه المدير أولاً، ثم يظهر في رابط تقرير العميل ليوافق عليه أو يطلب تعديلات. كل خطوة تُسجَّل.</p>
+      <p class="hint">{{ 'approvals.propose_an_item_for_a' | t }}</p>
       @if (canPropose) {
         <form class="add" (ngSubmit)="create()">
           <select name="client" [(ngModel)]="clientId" required>
-            <option [ngValue]="null">اختر العميل</option>
+            <option [ngValue]="null">{{ 'approvals.choose_client' | t }}</option>
             @for (c of workspace.clients(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
           </select>
-          <input name="title" [(ngModel)]="title" placeholder="العنوان" maxlength="200" required />
-          <textarea name="body" [(ngModel)]="body" rows="2" placeholder="التفاصيل (النص، الميزانية، التواريخ)"></textarea>
-          <button type="submit" [disabled]="busy() || !clientId || !title.trim()">إضافة مسودة</button>
+          <input name="title" [(ngModel)]="title" [placeholder]="'approvals.title' | t" maxlength="200" required />
+          <textarea name="body" [(ngModel)]="body" rows="2" [placeholder]="'approvals.details_copy_budget_dates' | t"></textarea>
+          <button type="submit" [disabled]="busy() || !clientId || !title.trim()">{{ 'approvals.add_draft' | t }}</button>
         </form>
       }
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
@@ -41,20 +43,20 @@ const ACTION: Record<string, string> = {
           <header><strong>{{ a.title }}</strong><span class="st">{{ label(a.status) }}</span></header>
           <p class="hint">{{ clientName(a.client_id) }}</p>
           @if (a.body) { <p class="b">{{ a.body }}</p> }
-          @if (a.last_note && a.status === 'draft') { <p class="note">أُعيد للتعديل: {{ a.last_note }}</p> }
+          @if (a.last_note && a.status === 'draft') { <p class="note">{{ 'approvals.sent_back' | t:{p0: (a.last_note)} }}</p> }
           <div class="acts">
-            @if (a.status === 'draft' && canPropose) { <button type="button" (click)="act(a, 'submit')" [disabled]="busy()">إرسال إلى المدير</button> }
+            @if (a.status === 'draft' && canPropose) { <button type="button" (click)="act(a, 'submit')" [disabled]="busy()">{{ 'approvals.send_to_a_manager' | t }}</button> }
             @if (a.status === 'pending_internal' && canManage) {
-              <button type="button" (click)="act(a, 'internal-approve')" [disabled]="busy()">موافقة وإرسال إلى العميل</button>
-              <input [name]="'r' + a.id" [(ngModel)]="reasons[a.id]" placeholder="سبب الإعادة" />
-              <button type="button" (click)="reject(a)" [disabled]="busy() || !(reasons[a.id] || '').trim()">إعادة للتعديل</button>
+              <button type="button" (click)="act(a, 'internal-approve')" [disabled]="busy()">{{ 'approvals.approve_and_send_to_client' | t }}</button>
+              <input [name]="'r' + a.id" [(ngModel)]="reasons[a.id]" [placeholder]="'approvals.reason_to_send_back' | t" />
+              <button type="button" (click)="reject(a)" [disabled]="busy() || !(reasons[a.id] || '').trim()">{{ 'approvals.send_back' | t }}</button>
             }
           </div>
-          <details><summary>السجل ({{ a.events.length }})</summary>
-            <ul>@for (e of a.events; track $index) { <li>{{ action(e.action) }} بواسطة {{ e.actor }} في {{ e.at.slice(0, 16).replace('T', ' ') }}@if (e.note) { : {{ e.note }} }</li> }</ul>
+          <details><summary>{{ 'approvals.history' | t:{p0: (a.events.length)} }}</summary>
+            <ul>@for (e of a.events; track $index) { <li>{{ 'approvals.by_on' | t:{p0: (action(e.action)), p1: (e.actor), p2: (e.at.slice(0, 16).replace('T', ' '))} }}@if (e.note) { : {{ e.note }} }</li> }</ul>
           </details>
         </article>
-      } @empty { <p class="hint">لا توجد عناصر بعد.</p> }
+      } @empty { <p class="hint">{{ 'approvals.no_items_yet' | t }}</p> }
     </section>
   `,
   styles: [`
@@ -71,6 +73,7 @@ const ACTION: Record<string, string> = {
   `]
 })
 export class ApprovalsComponent implements OnInit {
+  private readonly i18n = inject(I18nService);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   readonly workspace = inject(ClientWorkspaceService);
@@ -93,11 +96,11 @@ export class ApprovalsComponent implements OnInit {
   load(): void {
     this.http.get<{ data: Appr[] }>('/api/v1/approvals?client_id=').subscribe({
       next: (r) => this.items.set(r.data ?? []),
-      error: () => this.error.set('تعذّر تحميل الموافقات.'),
+      error: () => this.error.set(this.i18n.t('approvals.could_not_load_approvals')),
     });
   }
 
-  private done = { next: () => { this.busy.set(false); this.load(); }, error: (e: any) => { this.busy.set(false); this.error.set(e?.error?.message || 'لم يُحفظ التغيير.'); } };
+  private done = { next: () => { this.busy.set(false); this.load(); }, error: (e: any) => { this.busy.set(false); this.error.set(e?.error?.message || this.i18n.t('approvals.the_change_was_not_saved')); } };
 
   create(): void {
     this.busy.set(true); this.error.set('');

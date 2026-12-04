@@ -1,10 +1,11 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, input, output, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TPipe, CommonModule],
   template: `
     @if (isOpen()) {
       <div class="modal-backdrop" (click)="onBackdropClick($event)" role="presentation">
@@ -22,7 +23,7 @@ import { CommonModule } from '@angular/common';
               type="button" 
               class="close-btn" 
               (click)="close.emit()" 
-              aria-label="إغلاق"
+              [attr.aria-label]="'shared.close_modal' | t"
             >
               ✕
             </button>

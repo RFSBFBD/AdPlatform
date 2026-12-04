@@ -1,3 +1,5 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,13 +11,13 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
   template: `
     <div class="auth-wrapper">
       <div class="auth-card">
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">اختر كلمة مرور جديدة</h2>
+          <h2 class="title">{{ 'auth.choose_a_new_password' | t }}</h2>
           @if (email) { <p class="subtitle">for {{ email }}</p> }
         </div>
 
@@ -24,30 +26,30 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
         }
 
         @if (done()) {
-          <div class="alert-ok" role="status">تم تغيير كلمة المرور. يمكنك تسجيل الدخول بها الآن.</div>
-          <div class="auth-footer"><a routerLink="/login" class="link">الذهاب إلى تسجيل الدخول</a></div>
+          <div class="alert-ok" role="status">{{ 'auth.your_password_was_changed_you' | t }}</div>
+          <div class="auth-footer"><a routerLink="/login" class="link">{{ 'auth.go_to_sign_in' | t }}</a></div>
         } @else if (!token || !email) {
-          <div class="alert-error">رابط إعادة التعيين غير مكتمل. اطلب رابطاً جديداً.</div>
-          <div class="auth-footer"><a routerLink="/forgot-password" class="link">طلب رابط جديد</a></div>
+          <div class="alert-error">{{ 'auth.this_reset_link_is_incomplete' | t }}</div>
+          <div class="auth-footer"><a routerLink="/forgot-password" class="link">{{ 'auth.request_a_new_link' | t }}</a></div>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
             <div class="form-group">
-              <label for="password" class="form-label">كلمة المرور الجديدة</label>
+              <label for="password" class="form-label">{{ 'auth.new_password' | t }}</label>
               <input id="password" type="password" formControlName="password" class="form-input" autocomplete="new-password" />
               @if (form.controls.password.touched && form.controls.password.invalid) {
-                <span class="field-error">8 أحرف على الأقل.</span>
+                <span class="field-error">{{ 'auth.at_least_8_characters' | t }}</span>
               }
             </div>
             <div class="form-group">
-              <label for="password_confirmation" class="form-label">تأكيد كلمة المرور الجديدة</label>
+              <label for="password_confirmation" class="form-label">{{ 'auth.confirm_new_password' | t }}</label>
               <input id="password_confirmation" type="password" formControlName="password_confirmation" class="form-input" autocomplete="new-password" />
               @if (mismatch()) {
-                <span class="field-error">كلمتا المرور غير متطابقتين.</span>
+                <span class="field-error">{{ 'auth.passwords_do_not_match' | t }}</span>
               }
             </div>
             <div class="form-actions">
               <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid || mismatch()">
-                <span>تغيير كلمة المرور</span>
+                <span>{{ 'auth.change_password' | t }}</span>
               </app-button>
             </div>
           </form>
@@ -73,6 +75,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
   `]
 })
 export class ResetPasswordComponent {
+  private readonly i18n = inject(I18nService);
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
@@ -106,7 +109,7 @@ export class ResetPasswordComponent {
       next: () => { this.isLoading.set(false); this.done.set(true); },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('رابط إعادة التعيين غير صالح أو منتهي. اطلب رابطاً جديداً.');
+        this.errorMessage.set(this.i18n.t('auth.this_reset_link_is_invalid'));
       }
     });
   }

@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,13 +10,13 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TPipe, CommonModule, FormsModule],
   template: `
     <div class="admin" #root>
       <div class="head">
         <div>
-          <h2>لوحة المالك</h2>
-          <p class="sub">كل وكالة على المنصة وخطتها وحالة اشتراكها. الفوترة غير مربوطة: هذه تسميات تضبطها يدوياً.</p>
+          <h2>{{ 'admin.owner_admin' | t }}</h2>
+          <p class="sub">{{ 'admin.every_agency_on_the_platform' | t }}</p>
         </div>
       </div>
 
@@ -22,29 +24,29 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 
       @if (overview(); as o) {
         <div class="kpis">
-          <div class="kpi"><span class="k">الوكالات</span><strong class="n" [attr.data-n]="o.agencies">0</strong></div>
-          <div class="kpi"><span class="k">النشطة</span><strong class="n" [attr.data-n]="o.by_subscription_status['active'] || 0">0</strong></div>
-          <div class="kpi"><span class="k">في التجربة</span><strong class="n" [attr.data-n]="o.by_subscription_status['trial'] || 0">0</strong></div>
-          <div class="kpi"><span class="k">بلا خطة</span><strong class="n" [attr.data-n]="o.by_subscription_status['none'] || 0">0</strong></div>
-          <div class="kpi warn"><span class="k">بانتظار الموافقة</span><strong class="n" [attr.data-n]="o.by_subscription_status['pending'] || 0">0</strong></div>
-          <div class="kpi"><span class="k">الحسابات الإعلانية</span><strong class="n" [attr.data-n]="o.connected_ad_accounts">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.agencies' | t }}</span><strong class="n" [attr.data-n]="o.agencies">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.active' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['active'] || 0">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.on_trial' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['trial'] || 0">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.no_plan_set' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['none'] || 0">0</strong></div>
+          <div class="kpi warn"><span class="k">{{ 'admin.pending_approvals' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['pending'] || 0">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.ad_accounts' | t }}</span><strong class="n" [attr.data-n]="o.connected_ad_accounts">0</strong></div>
         </div>
       }
 
       @if (site(); as st) {
         <div class="panel">
           <div class="panel-h">
-            <h3>صفحة الهبوط، آخر {{ st.days }} يوماً</h3>
+            <h3>{{ 'admin.landing_page_last_days' | t:{p0: (st.days)} }}</h3>
             <select [ngModel]="days" (ngModelChange)="setDays($event)">
-              <option [ngValue]="7">7 أيام</option><option [ngValue]="30">30 يوماً</option><option [ngValue]="90">90 يوماً</option>
+              <option [ngValue]="7">{{ 'admin.7_days' | t }}</option><option [ngValue]="30">{{ 'admin.30_days' | t }}</option><option [ngValue]="90">{{ 'admin.90_days' | t }}</option>
             </select>
           </div>
           @if (!st.tracking_enabled) {
-            <p class="err">التتبع متوقف (PLATFORM_TRACKING_ENABLED). الموقع لا يعرض شريطاً ولا يجمع شيئاً. الأرقام أدناه من بيانات سابقة فقط.</p>
+            <p class="err">{{ 'admin.tracking_is_switched_off_platform' | t }}</p>
           } @else {
-            <p class="sub">التتبع يعمل. تُحذف الأحداث بعد {{ st.retention_days }} يوماً.</p>
+            <p class="sub">{{ 'admin.tracking_is_on_events_are' | t:{p0: (st.retention_days)} }}</p>
           }
-          <p class="sub">{{ st.visitors }} زائر، {{ st.page_views }} مشاهدة صفحة. {{ st.note }}</p>
+          <p class="sub">{{ 'admin.visitors_page_views' | t:{p0: (st.visitors), p1: (st.page_views), p2: (st.note)} }}</p>
           <div class="funnel">
             @for (f of st.funnel; track f.step) {
               <div class="frow">
@@ -62,12 +64,12 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 
       <div class="panel ai">
         <div class="panel-h">
-          <h3>مساعد الذكاء الاصطناعي</h3>
+          <h3>{{ 'admin.ai_assistant' | t }}</h3>
           <button type="button" class="btn" (click)="aiKeyOpen.set(!aiKeyOpen())">
-            {{ aiStatus()?.configured ? 'مفتاح API ✓' : 'ضبط مفتاح API' }}
+            {{ aiStatus()?.configured ? ('admin.api_key' | t) : ('admin.set_api_key' | t) }}
           </button>
         </div>
-        <p class="sub">اسأل عن الوكالات والتسجيلات ومسار صفحة الهبوط. يقرأ بيانات الإدارة الحية بأدوات للقراءة فقط ويجيب بالعربية أو الإنجليزية. مفتاح الذكاء الاصطناعي الخاص بك يدفع تكلفة الاستدعاءات.</p>
+        <p class="sub">{{ 'admin.ask_about_agencies_signups_and' | t }}</p>
 
         @if (aiKeyOpen()) {
           <div class="keyform">
@@ -76,16 +78,16 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
               <option value="anthropic">Anthropic</option>
               <option value="gemini">Gemini</option>
             </select>
-            <input type="password" placeholder="مفتاح API" [(ngModel)]="aiKeyValue" autocomplete="off" />
-            <input type="text" placeholder="النموذج (اختياري)" [(ngModel)]="aiKeyModel" />
-            <button type="button" class="btn go" [disabled]="aiKeyBusy() || !aiKeyValue" (click)="saveAiKey()">{{ aiKeyBusy() ? 'جارٍ الحفظ…' : 'حفظ واختبار' }}</button>
+            <input type="password" [placeholder]="'admin.api_key_2' | t" [(ngModel)]="aiKeyValue" autocomplete="off" />
+            <input type="text" [placeholder]="'admin.model_optional' | t" [(ngModel)]="aiKeyModel" />
+            <button type="button" class="btn go" [disabled]="aiKeyBusy() || !aiKeyValue" (click)="saveAiKey()">{{ aiKeyBusy() ? ('admin.saving' | t) : ('admin.save_test' | t) }}</button>
             @if (aiKeyMsg()) { <span class="kmsg" [class.bad]="aiKeyBad()">{{ aiKeyMsg() }}</span> }
           </div>
-          <p class="sub">يُحفظ المفتاح مشفّراً في حسابك ولا يظهر مرة أخرى.</p>
+          <p class="sub">{{ 'admin.the_key_is_stored_encrypted' | t }}</p>
         }
 
         @if (aiStatus() && !aiStatus()!.configured && !aiKeyOpen()) {
-          <p class="err">لا يوجد مفتاح ذكاء اصطناعي بعد. اضبط واحداً لاستخدام المساعد.</p>
+          <p class="err">{{ 'admin.no_ai_key_yet_set' | t }}</p>
         }
 
         <div class="chat">
@@ -95,19 +97,19 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
           @if (chatBusy()) { <div class="msg">…</div> }
         </div>
         <div class="chatbar">
-          <input type="text" placeholder="مثال: كم وكالة قيد الانتظار؟ / أي الوكالات تنتهي هذا الأسبوع؟" [(ngModel)]="chatInput" (keydown.enter)="sendChat()" />
-          <button type="button" class="btn go" [disabled]="chatBusy() || !chatInput.trim()" (click)="sendChat()">إرسال</button>
+          <input type="text" [placeholder]="'admin.e_g_which_agencies_expire' | t" [(ngModel)]="chatInput" (keydown.enter)="sendChat()" />
+          <button type="button" class="btn go" [disabled]="chatBusy() || !chatInput.trim()" (click)="sendChat()">{{ 'admin.send' | t }}</button>
         </div>
       </div>
 
       @if (pending().length) {
         <div class="panel pending">
-          <div class="panel-h"><h3>طلبات التسجيل المعلّقة</h3></div>
-          <p class="sub">وكالات جديدة طلبت هذه الخطط. تواصل معها على WhatsApp واستلم الدفع ثم فعّل بخطة ومدة. يُفتح الحساب فوراً ويتوقف تلقائياً عند انتهاء المدة.</p>
+          <div class="panel-h"><h3>{{ 'admin.pending_signup_requests' | t }}</h3></div>
+          <p class="sub">{{ 'admin.new_agencies_asked_for_these' | t }}</p>
           @for (a of pending(); track a.id) {
             <div class="prow2">
               <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small></span>
-              <span class="pw2">الخطة المطلوبة: <b>{{ planLabel(a.subscription?.plan) }}</b></span>
+              <span class="pw2">{{ 'admin.plan_asked' | t }} <b>{{ planLabel(a.subscription?.plan) }}</b></span>
               @if (a.subscription?.whatsapp) {
                 <a class="btn whats" [href]="whatsLink(a.subscription!.whatsapp!)" target="_blank" rel="noopener">WhatsApp {{ a.subscription!.whatsapp }}</a>
               }
@@ -116,10 +118,10 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
                   @for (p of planKeys(); track p) { <option [value]="p">{{ planLabel(p) }}</option> }
                 </select>
                 <select [ngModel]="1" #pMonths>
-                  <option [ngValue]="1">شهر</option><option [ngValue]="2">شهران</option>
-                  <option [ngValue]="3">3 أشهر</option><option [ngValue]="6">6 أشهر</option><option [ngValue]="12">12 شهراً</option>
+                  <option [ngValue]="1">{{ 'admin.1_month' | t }}</option><option [ngValue]="2">{{ 'admin.2_months' | t }}</option>
+                  <option [ngValue]="3">{{ 'admin.3_months' | t }}</option><option [ngValue]="6">{{ 'admin.6_months' | t }}</option><option [ngValue]="12">{{ 'admin.12_months' | t }}</option>
                 </select>
-                <button type="button" class="btn go" (click)="activate(a, pPlan.value, +pMonths.value)">تفعيل</button>
+                <button type="button" class="btn go" (click)="activate(a, pPlan.value, +pMonths.value)">{{ 'admin.activate' | t }}</button>
               </span>
             </div>
           }
@@ -128,59 +130,59 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 
       <div class="panel">
         <div class="panel-h">
-          <h3>الوارد @if (inboxNew() > 0) { <em class="pill due">{{ inboxNew() }} جديد</em> }</h3>
+          <h3>{{ 'admin.inbox' | t }} @if (inboxNew() > 0) { <em class="pill due">{{ 'admin.new' | t:{p0: (inboxNew())} }}</em> }</h3>
           <select [ngModel]="inboxFilter()" (ngModelChange)="inboxFilter.set($event); loadInbox()">
-            <option value="">الكل</option><option value="new">جديد</option><option value="read">مقروء</option><option value="archived">مؤرشف</option>
+            <option value="">{{ 'admin.all' | t }}</option><option value="new">{{ 'admin.new_2' | t }}</option><option value="read">{{ 'admin.read' | t }}</option><option value="archived">{{ 'admin.archived' | t }}</option>
           </select>
         </div>
         @for (it of inboxItems(); track it.id) {
           <div class="prow2 ibox">
-            <span class="pw2"><b>{{ it.type === 'feature_suggestion' ? 'اقتراح ميزة' : 'استعادة كلمة المرور' }}</b><small class="dim">{{ it.created_at | date:'medium' }}</small></span>
-            <span class="pw2">{{ it.name || 'مجهول' }}<small class="dim">{{ it.email }}</small></span>
+            <span class="pw2"><b>{{ it.type === 'feature_suggestion' ? ('admin.feature_suggestion' | t) : ('admin.password_reset' | t) }}</b><small class="dim">{{ it.created_at | date:'medium' }}</small></span>
+            <span class="pw2">{{ it.name || ('admin.anonymous' | t) }}<small class="dim">{{ it.email }}</small></span>
             <span class="pw2 imsg">{{ it.message }}</span>
             <span class="act">
               <em [class]="'pill ' + (it.status === 'new' ? 'due' : it.status === 'read' ? 'ok' : 'none')">{{ it.status }}</em>
-              @if (it.status === 'new') { <button type="button" class="btn sm" (click)="markInbox(it, 'read')">تعليم كمقروء</button> }
-              @if (it.status !== 'archived') { <button type="button" class="btn sm" (click)="markInbox(it, 'archived')">أرشفة</button> }
+              @if (it.status === 'new') { <button type="button" class="btn sm" (click)="markInbox(it, 'read')">{{ 'admin.mark_read' | t }}</button> }
+              @if (it.status !== 'archived') { <button type="button" class="btn sm" (click)="markInbox(it, 'archived')">{{ 'admin.archive' | t }}</button> }
             </span>
           </div>
         } @empty {
-          <div class="empty">الوارد فارغ.</div>
+          <div class="empty">{{ 'admin.inbox_is_empty' | t }}</div>
         }
       </div>
 
       <div class="bar">
-        <input type="search" placeholder="ابحث بالاسم أو البريد" [(ngModel)]="query" (ngModelChange)="load()" />
+        <input type="search" [placeholder]="'admin.search_name_or_email' | t" [(ngModel)]="query" (ngModelChange)="load()" />
         <select [(ngModel)]="statusFilter" (ngModelChange)="load()">
-          <option value="">كل الحالات</option>
-          <option value="none">بلا خطة</option>
+          <option value="">{{ 'admin.all_statuses' | t }}</option>
+          <option value="none">{{ 'admin.no_plan_set' | t }}</option>
           @for (s of overview()?.statuses ?? []; track s) { <option [value]="s">{{ s }}</option> }
         </select>
       </div>
 
       <div class="table">
-        <div class="row hd"><span>الوكالة</span><span>الخطة</span><span>حالة الدفع</span><span>الحسابات الإعلانية</span><span>نهاية المدة</span><span>الوصول</span><span></span></div>
+        <div class="row hd"><span>{{ 'admin.agency' | t }}</span><span>{{ 'admin.plan' | t }}</span><span>{{ 'admin.payment_status' | t }}</span><span>{{ 'admin.ad_accounts' | t }}</span><span>{{ 'admin.period_ends' | t }}</span><span>{{ 'admin.access' | t }}</span><span></span></div>
         @for (a of agencies(); track a.id) {
           <div class="row item">
             <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small>
               @if (a.subscription?.credits; as c) {
-                <small class="cr" data-test="credits">رصيد الذكاء الاصطناعي: @if (c.unlimited) { غير محدود } @else { استُخدم {{ c.used }}، المتبقي {{ c.balance }} }</small>
+                <small class="cr" data-test="credits">{{ 'admin.ai_credits' | t }} @if (c.unlimited) { {{ 'admin.unlimited' | t }} } @else { {{ 'admin.used_left' | t:{p0: (c.used), p1: (c.balance)} }} }</small>
                 <span class="cradj">
-                  <input type="number" #crDelta placeholder="+/- رصيد" aria-label="رصيد للإضافة أو الخصم" />
-                  <input type="text" #crNote placeholder="السبب" aria-label="السبب" maxlength="300" />
-                  <button type="button" class="btn sm" (click)="adjustCredits(a, +crDelta.value, crNote.value); crDelta.value=''; crNote.value=''">تعديل</button>
+                  <input type="number" #crDelta [placeholder]="'admin.credits' | t" [attr.aria-label]="'admin.credits_to_add_or_remove' | t" />
+                  <input type="text" #crNote [placeholder]="'admin.reason' | t" [attr.aria-label]="'admin.reason' | t" maxlength="300" />
+                  <button type="button" class="btn sm" (click)="adjustCredits(a, +crDelta.value, crNote.value); crDelta.value=''; crNote.value=''">{{ 'admin.adjust' | t }}</button>
                 </span>
               }
             </span>
             <span>
               <select [ngModel]="a.subscription?.plan ?? ''" (ngModelChange)="save(a, $event, a.subscription?.status ?? 'trial')">
-                <option value="" disabled>غير محدد</option>
+                <option value="" disabled>{{ 'admin.not_set' | t }}</option>
                 @for (p of planKeys(); track p) { <option [value]="p">{{ overview()?.plans?.[p]?.label ?? p }}</option> }
               </select>
             </span>
             <span>
               <select [ngModel]="a.subscription?.status ?? ''" (ngModelChange)="save(a, a.subscription?.plan ?? 'trial', $event)">
-                <option value="" disabled>غير محدد</option>
+                <option value="" disabled>{{ 'admin.not_set' | t }}</option>
                 @for (s of overview()?.statuses ?? []; track s) { <option [value]="s">{{ s }}</option> }
               </select>
             </span>
@@ -191,19 +193,19 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
               <em [class]="'pill ' + periodClass(a)">{{ periodLabel(a) }}</em>
               <span class="pset">
                 <select #rowMonths>
-                  <option [ngValue]="1">+1 شهر</option><option [ngValue]="2">+2 شهر</option>
-                  <option [ngValue]="3">+3 أشهر</option><option [ngValue]="6">+6 أشهر</option><option [ngValue]="12">+12 شهراً</option>
+                  <option [ngValue]="1">{{ 'admin.1_mo' | t }}</option><option [ngValue]="2">{{ 'admin.2_mo' | t }}</option>
+                  <option [ngValue]="3">{{ 'admin.3_mo' | t }}</option><option [ngValue]="6">{{ 'admin.6_mo' | t }}</option><option [ngValue]="12">{{ 'admin.12_mo' | t }}</option>
                 </select>
-                <button type="button" class="btn sm" (click)="setPeriod(a, +rowMonths.value)">تعيين</button>
+                <button type="button" class="btn sm" (click)="setPeriod(a, +rowMonths.value)">{{ 'admin.set' | t }}</button>
               </span>
             </span>
             <span><em [class]="'pill ' + (a.account_status === 'active' ? 'ok' : 'off')">{{ a.account_status ?? 'active' }}</em></span>
             <span>
-              <button type="button" class="btn" (click)="toggle(a)">{{ a.account_status === 'active' || !a.account_status ? 'إيقاف' : 'إعادة تفعيل' }}</button>
+              <button type="button" class="btn" (click)="toggle(a)">{{ a.account_status === 'active' || !a.account_status ? ('admin.suspend' | t) : ('admin.reactivate' | t) }}</button>
             </span>
           </div>
         } @empty {
-          <div class="empty">لا توجد وكالات مطابقة.</div>
+          <div class="empty">{{ 'admin.no_agencies_match' | t }}</div>
         }
       </div>
     </div>
@@ -272,6 +274,7 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
   `]
 })
 export class AdminComponent implements OnInit, AfterViewInit {
+  private readonly i18n = inject(I18nService);
   private readonly api = inject(AdminService);
   private readonly host = inject(ElementRef<HTMLElement>);
 
@@ -345,7 +348,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
           error: (err) => {
             this.aiKeyBusy.set(false);
             this.aiKeyBad.set(true);
-            this.aiKeyMsg.set(err.error?.message || 'تم الحفظ لكن المزوّد رفض المفتاح.');
+            this.aiKeyMsg.set(err.error?.message || this.i18n.t('admin.saved_but_the_provider_rejected'));
             this.loadAiStatus();
           },
         });
@@ -353,7 +356,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
       error: (err) => {
         this.aiKeyBusy.set(false);
         this.aiKeyBad.set(true);
-        this.aiKeyMsg.set(err.error?.message || 'تعذّر حفظ المفتاح.');
+        this.aiKeyMsg.set(err.error?.message || this.i18n.t('admin.could_not_save_the_key'));
       },
     });
   }
@@ -373,8 +376,8 @@ export class AdminComponent implements OnInit, AfterViewInit {
       error: (err) => {
         this.chatBusy.set(false);
         const msg = err.status === 422
-          ? 'لم يُضبط مفتاح ذكاء اصطناعي بعد. استخدم زر مفتاح API بالأعلى.'
-          : (err.error?.error?.message || 'تعذّر على المساعد الرد. حاول مجدداً.');
+          ? this.i18n.t('admin.no_ai_key_is_set')
+          : (err.error?.error?.message || this.i18n.t('admin.the_assistant_could_not_answer'));
         this.chat.update((c) => [...c, { role: 'assistant', content: msg }]);
       },
     });
@@ -389,7 +392,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
   }
 
   planLabel(key: string | undefined): string {
-    return (key && this.overview()?.plans?.[key]?.label) || key || 'غير محدد';
+    return (key && this.overview()?.plans?.[key]?.label) || key || this.i18n.t('admin.not_set');
   }
 
   whatsLink(whats: string): string {
@@ -402,7 +405,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
     end.setMonth(end.getMonth() + months);
     this.api.updateSubscription(a.id, { plan, status: 'active', current_period_end: end.toISOString() }).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('تعذّر تفعيل الحساب.'),
+      error: () => this.error.set(this.i18n.t('admin.could_not_activate_the_account')),
     });
   }
 
@@ -440,7 +443,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
 
   periodLabel(a: Agency): string {
     const end = a.subscription?.current_period_end;
-    if (!end) return 'بلا مدة';
+    if (!end) return this.i18n.t('admin.no_period');
     return new Date(end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
@@ -464,7 +467,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
       current_period_end: end.toISOString(),
     }).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('تعذّر تعيين المدة.'),
+      error: () => this.error.set(this.i18n.t('admin.could_not_set_the_period')),
     });
   }
 
@@ -487,7 +490,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
         this.site.set(s);
         setTimeout(() => this.animateFunnel());
       },
-      error: () => this.error.set('تعذّر تحميل أرقام صفحة الهبوط.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_load_landing_page'))
     });
   }
 
@@ -506,7 +509,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
         this.overview.set(o);
         setTimeout(() => this.animateKpis());
       },
-      error: () => this.error.set('تعذّر تحميل النظرة العامة.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_load_the_overview'))
     });
   }
 
@@ -516,7 +519,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
         this.agencies.set(a);
         setTimeout(() => this.animateRows());
       },
-      error: () => this.error.set('تعذّر تحميل الوكالات.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_load_agencies'))
     });
   }
 
@@ -527,10 +530,10 @@ export class AdminComponent implements OnInit, AfterViewInit {
 
   adjustCredits(a: Agency, delta: number, note: string): void {
     this.error.set('');
-    if (!delta || !note.trim()) { this.error.set('أدخل مقدار الرصيد والسبب.'); return; }
+    if (!delta || !note.trim()) { this.error.set(this.i18n.t('admin.enter_a_credit_amount_and')); return; }
     this.api.adjustCredits(a.id, delta, note.trim()).subscribe({
       next: () => this.load(),
-      error: () => this.error.set('تعذّر تعديل الرصيد.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_adjust_the_credits'))
     });
   }
 
@@ -538,7 +541,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
     this.error.set('');
     this.api.updateSubscription(a.id, { plan, status }).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('تعذّر حفظ الاشتراك.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_save_the_subscription'))
     });
   }
 
@@ -547,7 +550,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
     const suspend = a.account_status === 'active' || !a.account_status;
     this.api.setSuspended(a.id, suspend).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('لا يمكن تغيير هذا الحساب.')
+      error: () => this.error.set(this.i18n.t('admin.this_account_cannot_be_changed'))
     });
   }
 }

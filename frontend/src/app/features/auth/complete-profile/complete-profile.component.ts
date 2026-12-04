@@ -1,3 +1,5 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,14 +12,14 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 @Component({
   selector: 'app-complete-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
   template: `
     <div class="auth-wrapper">
       <div class="auth-card">
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">اقتربنا من الانتهاء</h2>
-          <p class="subtitle">أخبرنا ببعض التفاصيل لنجهّز حساب وكالتك.</p>
+          <h2 class="title">{{ 'auth.almost_done' | t }}</h2>
+          <p class="subtitle">{{ 'auth.tell_us_a_few_details' | t }}</p>
         </div>
 
         @if (errorMessage()) {
@@ -29,19 +31,19 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             Your details are in. Your account is pending approval and we will activate it shortly.
             We will reach you on WhatsApp if anything is missing.
           </div>
-          <div class="auth-footer"><a routerLink="/login" class="link">العودة إلى تسجيل الدخول</a></div>
+          <div class="auth-footer"><a routerLink="/login" class="link">{{ 'auth.back_to_sign_in' | t }}</a></div>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
             <div class="form-group">
-              <label for="name" class="form-label">اسمك</label>
+              <label for="name" class="form-label">{{ 'auth.your_name' | t }}</label>
               <input id="name" type="text" formControlName="name" class="form-input" autocomplete="name" />
             </div>
             <div class="form-group">
-              <label for="whatsapp" class="form-label">رقم واتساب</label>
+              <label for="whatsapp" class="form-label">{{ 'auth.whatsapp_number' | t }}</label>
               <input id="whatsapp" type="tel" formControlName="whatsapp" class="form-input" placeholder="+20…" autocomplete="tel" />
             </div>
             <div class="form-group">
-              <label for="plan" class="form-label">الباقة</label>
+              <label for="plan" class="form-label">{{ 'auth.plan' | t }}</label>
               <select id="plan" formControlName="plan" class="form-input">
                 <option value="starter">Starter</option>
                 <option value="agency">Agency</option>
@@ -50,7 +52,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             </div>
             <div class="form-actions">
               <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid">
-                <span>إنهاء الإعداد</span>
+                <span>{{ 'auth.finish_setup' | t }}</span>
               </app-button>
             </div>
           </form>
@@ -75,6 +77,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
   `]
 })
 export class CompleteProfileComponent {
+  private readonly i18n = inject(I18nService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
@@ -104,7 +107,7 @@ export class CompleteProfileComponent {
       next: () => { this.isLoading.set(false); this.done.set(true); },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('تعذّر حفظ بياناتك. حاول مرة أخرى.');
+        this.errorMessage.set(this.i18n.t('auth.could_not_save_your_details'));
       }
     });
   }
