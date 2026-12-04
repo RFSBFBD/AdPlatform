@@ -20,7 +20,8 @@ import { NotificationsService } from '../../core/services/notifications.service'
           <span>{{ a.client }}: {{ a.kind === 'cap' ? 'وصل الصرف إلى سقف الميزانية' : 'تجاوز الصرف حد التنبيه' }} ({{ a.period }}): <bdi dir="ltr">{{ fmt(a.spend) }} / {{ fmt(a.cap) }} {{ a.currency }}</bdi></span>
           @if (!a.read) { <button type="button" (click)="svc.markRead(a)">تمت القراءة</button> }
         </div>
-      } @empty { <p class="muted" data-test="empty">لا توجد تنبيهات.</p> }
+      }
+      @if (svc.loaded() && svc.alerts().length === 0) { <p class="muted" data-test="empty">لا توجد تنبيهات.</p> }
     </section>
   `,
   styles: [`

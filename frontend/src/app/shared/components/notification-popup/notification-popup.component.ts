@@ -21,7 +21,7 @@ const KEY = 'qarrarat_notif_popup_seen';
     }
   `,
   styles: [`
-    .pop { position: fixed; bottom: 20px; left: 20px; z-index: 50; background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 14px 18px 12px 34px; box-shadow: 0 8px 24px rgba(16,24,40,.18); min-width: 220px; }
+    .pop { position: fixed; bottom: 20px; right: 20px; z-index: 50; background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 14px 18px 12px 34px; box-shadow: 0 8px 24px rgba(16,24,40,.18); min-width: 220px; }
     .pop a { font-weight: 600; color: #1d4ed8; text-decoration: none; display: block; }
     .pop p { margin: 4px 0 0; font-size: 13px; opacity: .75; }
     .x { position: absolute; top: 4px; left: 8px; border: 0; background: none; font-size: 20px; cursor: pointer; line-height: 1; }
