@@ -5,6 +5,8 @@ import { AuthService } from '../../services/auth.service';
 import { ClientWorkspaceService } from '../../services/client-workspace.service';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { NotificationPopupComponent } from '../../../shared/components/notification-popup/notification-popup.component';
+import { NotificationsService } from '../../services/notifications.service';
 import { RouteProgressBarComponent } from '../../../shared/components/route-progress-bar/route-progress-bar.component';
 
 interface NavItem {
@@ -22,7 +24,8 @@ interface NavItem {
     RouterModule, 
     BrandLogoComponent, 
     IconComponent, 
-    RouteProgressBarComponent
+    RouteProgressBarComponent,
+    NotificationPopupComponent
   ],
   template: `
     <!-- Top Route Loading Tap Indicator -->
@@ -120,6 +123,7 @@ interface NavItem {
         <!-- Page Outlet -->
         <main class="content-container">
           <router-outlet></router-outlet>
+          <app-notification-popup></app-notification-popup>
         </main>
       </div>
     </div>
@@ -384,12 +388,15 @@ export class AppShellComponent implements OnInit {
   readonly authService = inject(AuthService);
   readonly workspace = inject(ClientWorkspaceService);
   private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationsService);
 
   readonly isMobileMenuOpen = signal<boolean>(false);
 
   // Modern navigation items: Billing and Accounts removed per user request, AI Chatbot replaced with Operations Research Engine
   visibleNav(): NavItem[] {
-    return this.authService.isTeamMember() ? this.navItems.filter(n => n.route !== '/team') : this.navItems;
+    const items = this.authService.isTeamMember() ? this.navItems.filter(n => n.route !== '/team') : this.navItems;
+    const unread = this.notifications.unread();
+    return items.map(n => (n.route === '/notifications' && unread > 0 ? { ...n, badge: String(unread) } : n));
   }
 
   readonly navItems: NavItem[] = [
@@ -401,6 +408,8 @@ export class AppShellComponent implements OnInit {
     { label: 'Clients', route: '/clients', icon: 'team' },
     { label: 'Business Profile', route: '/business-profile', icon: 'team' },
     { label: 'AI Model APIs', route: '/ai-center', icon: 'ai' },
+    { label: 'Notifications', route: '/notifications', icon: 'campaigns' },
+    { label: 'Reports & Alerts', route: '/reports', icon: 'team' },
     { label: 'Approvals', route: '/approvals', icon: 'team' },
     { label: 'Team & Access', route: '/team', icon: 'team' },
   ];

@@ -13,6 +13,17 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // 1. System Health Check Endpoint
+    // Free external trigger (GitHub Actions cron). Disabled unless CRON_TOKEN is set; compares in constant time.
+    Route::post('/internal/cron/alerts', function (Request $request) {
+        $expected = (string) env('CRON_TOKEN', '');
+        $given = (string) $request->bearerToken();
+        if ($expected === '' || strlen($expected) < 32 || ! hash_equals($expected, $given)) {
+            abort(404);
+        }
+
+        return response()->json(['success' => true, 'new_alerts' => count(app(\App\Services\Alerts\BudgetAlertService::class)->evaluate()), 'reports_ready' => app(\App\Services\Alerts\ReportScheduleService::class)->runDue()]);
+    })->middleware('throttle:10,1');
+
     Route::get('/health', function () {
         $dbStatus = 'unhealthy';
         $redisStatus = 'not_used';
@@ -100,6 +111,19 @@ Route::prefix('v1')->group(function () {
         Route::post('/approvals/{id}/submit', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'submit'])->whereNumber('id')->middleware('permission:export-reports');
         Route::post('/approvals/{id}/internal-approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalApprove'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/approvals/{id}/internal-reject', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalReject'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::get('/clients/{id}/report', [\App\Http\Controllers\Api\V1\ClientReportController::class, 'show'])->whereNumber('id');
+        // Budget alerts
+        Route::get('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'showRule'])->whereNumber('id');
+        Route::put('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'saveRule'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'deleteRule'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::get('/alerts', [\App\Http\Controllers\Api\V1\AlertController::class, 'index']);
+        Route::post('/alerts/evaluate', [\App\Http\Controllers\Api\V1\AlertController::class, 'evaluate'])->middleware('permission:manage-accounts');
+        Route::get('/clients/{id}/report-schedule', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'show'])->whereNumber('id');
+        Route::put('/clients/{id}/report-schedule', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'save'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/clients/{id}/report-schedule', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'destroy'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::get('/report-notices', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'notices']);
+        Route::post('/report-notices/{id}/seen', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'seen'])->whereNumber('id');
+        Route::post('/alerts/{id}/read', [\App\Http\Controllers\Api\V1\AlertController::class, 'markRead'])->whereNumber('id');
         Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
 
         // The agency's own team (agency owner only, enforced in the controller)

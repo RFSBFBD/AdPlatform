@@ -16,3 +16,6 @@ Schedule::command('adplatform:sync-all --type=incremental')
 
 // Landing analytics retention (events older than platform.tracking_retention_days are deleted)
 Schedule::command('site-events:prune')->daily();
+
+// Budget alerts (month-to-date spend against each client's monthly cap)
+Schedule::command('alerts:evaluate')->hourly()->withoutOverlapping(30);
