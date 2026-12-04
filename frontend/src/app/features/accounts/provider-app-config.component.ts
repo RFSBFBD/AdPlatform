@@ -59,7 +59,7 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
     @if (config(); as cfg) {
       <details class="app-setup" [attr.open]="(configStatus() !== 'loaded' || !isComplete(cfg)) ? '' : null" [attr.data-provider]="cfg.provider">
         <summary>
-          <span class="step-label">Step 1 · Platform app setup (Admin)</span>
+          <span class="step-label">الخطوة 1 · إعداد تطبيق المنصة (للمدير)</span>
           <app-badge [variant]="badgeVariant(cfg)">{{ badgeText(cfg) }}</app-badge>
         </summary>
 
@@ -70,15 +70,15 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
 
         @if (cfg.provider !== 'taboola' && cfg.provider !== 'apple') {
         <div class="form-group">
-          <label class="form-label">Redirect URI to register in the {{ providerName }} app</label>
+          <label class="form-label">عنوان إعادة التوجيه الذي يُسجَّل في تطبيق {{ providerName }}</label>
           <div class="url-copy-box">
             <input type="text" readonly [value]="redirectUri" class="form-input mono" />
             <app-button variant="outline" size="sm" (clicked)="copyRedirectUri()">
               <app-icon name="copy" [size]="14"></app-icon>
-              <span>{{ copiedUri() ? 'Copied!' : 'Copy' }}</span>
+              <span>{{ copiedUri() ? 'تم النسخ!' : 'نسخ' }}</span>
             </app-button>
           </div>
-          <span class="field-hint">Callback used by this deployment. Register it in the provider app AND the backend OAUTH_ALLOWED_REDIRECT_URIS allowlist. This does not confirm either is configured. Use the final HTTPS deployment, not a local preview.</span>
+          <span class="field-hint">عنوان الاستدعاء المستخدم في هذا النشر. سجّله في تطبيق المنصة وفي قائمة OAUTH_ALLOWED_REDIRECT_URIS في الباكند. هذا لا يؤكد أن أيّاً منهما مضبوط. استخدم نشر HTTPS النهائي وليس معاينة محلية.</span>
         </div>
 
         }
@@ -101,7 +101,7 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
           <label class="form-label" [for]="cfg.provider + 'Secret'">
             {{ secretLabel }}
             @if (cfg.has_secret) {
-              <span class="secure-tag">(Saved, encrypted: {{ cfg.masked_secret }})</span>
+              <span class="secure-tag">(محفوظ ومشفّر: {{ cfg.masked_secret }})</span>
             }
           </label>
           <div class="password-wrapper">
@@ -110,9 +110,9 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
               [type]="showSecret() ? 'text' : 'password'"
               class="form-input"
               [(ngModel)]="secretInput"
-              [placeholder]="cfg.has_secret ? 'Enter new secret to rotate' : 'Enter ' + secretLabel"
+              [placeholder]="cfg.has_secret ? 'أدخل سراً جديداً للتبديل' : 'أدخل ' + secretLabel"
             />
-            <button type="button" class="toggle-pwd" aria-label="Toggle new secret visibility" (click)="showSecret.update(v => !v)">
+            <button type="button" class="toggle-pwd" aria-label="إظهار أو إخفاء السر الجديد" (click)="showSecret.update(v => !v)">
               <app-icon [name]="showSecret() ? 'eye-off' : 'eye'" [size]="15"></app-icon>
             </button>
           </div>
@@ -121,9 +121,9 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
         @if (['google', 'microsoft'].includes(cfg.provider)) {
           <div class="form-group">
             <label class="form-label" for="googleDevToken">
-              Developer Token
+              رمز المطوّر (Developer Token)
               @if (cfg.has_developer_token) {
-                <span class="secure-tag">(Saved, encrypted: {{ cfg.masked_developer_token }})</span>
+                <span class="secure-tag">(محفوظ ومشفّر: {{ cfg.masked_developer_token }})</span>
               }
             </label>
             <div class="password-wrapper">
@@ -132,9 +132,9 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
                 [type]="showToken() ? 'text' : 'password'"
                 class="form-input"
                 [(ngModel)]="tokenInput"
-                [placeholder]="cfg.has_developer_token ? 'Enter new token to rotate' : 'Enter developer token'"
+                [placeholder]="cfg.has_developer_token ? 'أدخل رمزاً جديداً للتبديل' : 'أدخل رمز المطوّر'"
               />
-              <button type="button" class="toggle-pwd" aria-label="Toggle new token visibility" (click)="showToken.update(v => !v)">
+              <button type="button" class="toggle-pwd" aria-label="إظهار أو إخفاء الرمز الجديد" (click)="showToken.update(v => !v)">
                 <app-icon [name]="showToken() ? 'eye-off' : 'eye'" [size]="15"></app-icon>
               </button>
             </div>
@@ -142,15 +142,15 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
         }
 
         @if (cfg.provider === 'amazon') {
-          <label class="form-label" for="amazonRegion">Amazon profile region</label>
-          <select id="amazonRegion" class="form-input" [(ngModel)]="regionInput"><option value="">Choose region</option><option value="NA">North America</option><option value="EU">Europe / Middle East (including Egypt)</option><option value="FE">Far East</option></select>
-          <p class="field-hint">One configured region per app in this release. Report imports require a verified download-host allowlist and endDate policy in deployment.</p>
+          <label class="form-label" for="amazonRegion">منطقة ملف Amazon</label>
+          <select id="amazonRegion" class="form-input" [(ngModel)]="regionInput"><option value="">اختر المنطقة</option><option value="NA">أمريكا الشمالية</option><option value="EU">أوروبا / الشرق الأوسط (تشمل مصر)</option><option value="FE">الشرق الأقصى</option></select>
+          <p class="field-hint">منطقة واحدة مضبوطة لكل تطبيق في هذا الإصدار. استيراد التقارير يتطلب قائمة سماح موثّقة لمضيف التنزيل وسياسة endDate في النشر.</p>
         }
         @if (cfg.provider === 'linkedin') {
           <div class="form-group">
-            <label class="form-label" for="linkedinVersion">LinkedIn API version (YYYYMM)</label>
-            <input id="linkedinVersion" type="text" class="form-input" [(ngModel)]="versionInput" placeholder="Supported YYYYMM version, e.g. 202611" />
-            <span class="field-hint">Verify the version is currently supported. Conversion-value reporting is disabled until verified in deployment configuration.</span>
+            <label class="form-label" for="linkedinVersion">إصدار LinkedIn API (YYYYMM)</label>
+            <input id="linkedinVersion" type="text" class="form-input" [(ngModel)]="versionInput" placeholder="إصدار مدعوم بصيغة YYYYMM مثل 202611" />
+            <span class="field-hint">تحقق أن الإصدار مدعوم حالياً. تقارير قيمة التحويل معطّلة حتى يُتحقق منها في إعدادات النشر.</span>
           </div>
         }
         <div class="card-actions">
@@ -159,12 +159,12 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
           </app-button>
           <app-button variant="outline" size="sm" [loading]="testing()" [disabled]="!cfg.app_id || !cfg.has_secret" (clicked)="test()">
             <app-icon name="sync" [size]="14"></app-icon>
-            <span>Check saved fields</span>
+            <span>فحص الحقول المحفوظة</span>
           </app-button>
         </div>
         @if (cfg.last_tested_at) {
-          <span class="field-hint">This checks saved field presence only, not provider approval or a live connection.</span>
-          <span class="field-hint">Last checked: {{ cfg.last_tested_at | date:'medium' }}</span>
+          <span class="field-hint">هذا يفحص وجود الحقول المحفوظة فقط، وليس موافقة المنصة ولا اتصالاً حياً.</span>
+          <span class="field-hint">آخر فحص: {{ cfg.last_tested_at | date:'medium' }}</span>
         }
       </details>
     }
@@ -311,7 +311,7 @@ export class ProviderAppConfigComponent {
   }
 
   get idLabel(): string {
-    return this.provider()==='x'?'Consumer API key':(this.provider() === 'google' || this.provider() === 'snapchat' ? 'Client ID' : 'App ID');
+    return this.provider()==='x'?'مفتاح Consumer API':(this.provider() === 'google' || this.provider() === 'snapchat' ? 'معرّف العميل (Client ID)' : 'معرّف التطبيق (App ID)');
   }
 
   get idPlaceholder(): string {
@@ -321,21 +321,21 @@ export class ProviderAppConfigComponent {
       case 'tiktok': return 'e.g. 6900000000000000000';
       case 'snapchat': return 'OAuth app client ID';
       case 'x': return 'X consumer API key (OAuth1, not OAuth2 client ID)';
-      case 'amazon': return 'Login with Amazon client ID';
-      case 'apple': return 'Apple client ID';
-      case 'microsoft': return 'Microsoft Entra client ID';
-      case 'linkedin': return 'LinkedIn client ID';
-      case 'spotify': return 'Spotify client ID';
-      case 'reddit': return 'Reddit app ID';
-      case 'pinterest': return 'Pinterest app ID';
-      case 'taboola': return 'Taboola API client ID';
+      case 'amazon': return 'معرّف عميل Login with Amazon';
+      case 'apple': return 'معرّف عميل Apple';
+      case 'microsoft': return 'معرّف عميل Microsoft Entra';
+      case 'linkedin': return 'معرّف عميل LinkedIn';
+      case 'spotify': return 'معرّف عميل Spotify';
+      case 'reddit': return 'معرّف تطبيق Reddit';
+      case 'pinterest': return 'معرّف تطبيق Pinterest';
+      case 'taboola': return 'معرّف عميل Taboola API';
     }
   }
 
   get secretLabel(): string {
-    if (this.provider() === 'x') return 'Consumer API secret (OAuth1)';
-    if (this.provider() === 'apple') return 'Pre-signed ES256 client-secret JWT';
-    return this.provider() === 'google' || this.provider() === 'snapchat' ? 'Client Secret' : 'App Secret';
+    if (this.provider() === 'x') return 'سر Consumer API (OAuth1)';
+    if (this.provider() === 'apple') return 'JWT موقّع مسبقاً لسر العميل (ES256)';
+    return this.provider() === 'google' || this.provider() === 'snapchat' ? 'سر العميل (Client Secret)' : 'سر التطبيق (App Secret)';
   }
 
   isComplete(cfg: ProviderConfigDto): boolean {
@@ -344,9 +344,9 @@ export class ProviderAppConfigComponent {
   }
 
   badgeText(cfg: ProviderConfigDto): string {
-    if (this.configStatus() === 'error') return 'STATUS UNKNOWN';
-    if (this.configStatus() === 'loading') return 'CHECKING...';
-    return this.isComplete(cfg) ? 'CREDENTIALS SAVED' : 'SETUP NEEDED';
+    if (this.configStatus() === 'error') return 'الحالة غير معروفة';
+    if (this.configStatus() === 'loading') return 'جارٍ الفحص...';
+    return this.isComplete(cfg) ? 'بيانات الاعتماد محفوظة' : 'الإعداد مطلوب';
   }
 
   badgeVariant(cfg: ProviderConfigDto): BadgeVariant {
@@ -382,11 +382,11 @@ export class ProviderAppConfigComponent {
         this.appIdInput = res.data.app_id ?? '';
         this.secretInput = '';
         this.tokenInput = '';
-        this.flash(res.message || 'Configuration saved.', 'success');
+        this.flash(res.message || 'تم حفظ الإعدادات.', 'success');
       },
       error: (err) => {
         this.saving.set(false);
-        this.flash(err.error?.error?.message || 'Failed to save configuration.', 'error');
+        this.flash(err.error?.error?.message || 'فشل حفظ الإعدادات.', 'error');
       }
     });
   }
@@ -404,12 +404,12 @@ export class ProviderAppConfigComponent {
           test_status: res.data?.test_status ?? c.test_status,
           last_tested_at: res.data?.last_tested_at ?? c.last_tested_at,
         }));
-        this.flash(res.data?.message || 'Saved fields checked.', res.success ? 'success' : 'error');
+        this.flash(res.data?.message || 'تم فحص الحقول المحفوظة.', res.success ? 'success' : 'error');
       },
       error: (err) => {
         this.testing.set(false);
         this.config.update(c => ({ ...c, test_status: 'failed' }));
-        this.flash(err.error?.error?.message || 'Saved-field check failed.', 'error');
+        this.flash(err.error?.error?.message || 'فشل فحص الحقول المحفوظة.', 'error');
       }
     });
   }
