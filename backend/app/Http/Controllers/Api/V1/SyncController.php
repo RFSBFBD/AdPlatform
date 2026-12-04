@@ -23,7 +23,7 @@ class SyncController extends Controller
     {
         $account = ConnectedAdAccount::findOrFail($id);
 
-        if ($account->user_id !== $request->user()->id) {
+        if ($account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -85,7 +85,7 @@ class SyncController extends Controller
     {
         $account = ConnectedAdAccount::findOrFail($id);
 
-        if ($account->user_id !== $request->user()->id) {
+        if ($account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -124,7 +124,7 @@ class SyncController extends Controller
     {
         $account = ConnectedAdAccount::findOrFail($id);
 
-        if ($account->user_id !== $request->user()->id) {
+        if ($account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [

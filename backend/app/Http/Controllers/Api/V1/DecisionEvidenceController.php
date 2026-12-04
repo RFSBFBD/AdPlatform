@@ -34,14 +34,14 @@ final class DecisionEvidenceController extends Controller
             'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
             'problem' => 'required|array', 'custom' => 'sometimes|array|max:40',
         ]);
-        $account = ConnectedAdAccount::where('user_id', $request->user()->id)->findOrFail($v['account_id']);
+        $account = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->findOrFail($v['account_id']);
 
         return DB::transaction(function () use ($request, $v, $account) {
             if (DB::getDriverName() === 'pgsql' && DB::transactionLevel() === 1) {
                 DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             }
             try {
-                $source = (new RecordedDeliveryRepository)->latestForAccount($account, (int) $request->user()->id, $v['start_date'], $v['end_date']);
+                $source = (new RecordedDeliveryRepository)->latestForAccount($account, (int) $request->user()->tenantId(), $v['start_date'], $v['end_date']);
                 if ($source === null) {
                     return response()->json(['success' => false, 'error' => 'owned_current_original_snapshot_unavailable'], 409);
                 }
@@ -72,7 +72,7 @@ final class DecisionEvidenceController extends Controller
                     }
                 }
                 $result = (new IntegratedDecisionPipeline)->fromLedger($ledger, $problem, $v['custom'] ?? null);
-                $id = (new DecisionEvidenceArchive)->save((int) $request->user()->id, $result);
+                $id = (new DecisionEvidenceArchive)->save((int) $request->user()->tenantId(), $result);
 
                 return response()->json(['success' => true, 'data' => ['id' => $id, 'evidence' => $result]]);
             } catch (InvalidArgumentException|\JsonException $e) {
@@ -85,7 +85,7 @@ final class DecisionEvidenceController extends Controller
     {
         $v = $request->validate(['before_id' => 'sometimes|integer|min:1', 'limit' => 'sometimes|integer|min:1|max:20']);
         $limit = (int) ($v['limit'] ?? 10);
-        $rows = DB::table('decision_evidence_runs')->where('user_id', $request->user()->id)->when($v['before_id'] ?? null, fn ($q, $before) => $q->where('id', '<', $before))->orderByDesc('id')->limit($limit + 1)->get(['id', 'pipeline_version', 'snapshot_id', 'problem_id', 'audit_hash', 'created_at']);
+        $rows = DB::table('decision_evidence_runs')->where('user_id', $request->user()->tenantId())->when($v['before_id'] ?? null, fn ($q, $before) => $q->where('id', '<', $before))->orderByDesc('id')->limit($limit + 1)->get(['id', 'pipeline_version', 'snapshot_id', 'problem_id', 'audit_hash', 'created_at']);
         $more = $rows->count() > $limit;
         $page = $rows->take($limit)->values();
 
@@ -96,7 +96,7 @@ final class DecisionEvidenceController extends Controller
     public function show(Request $request, int $id)
     {
         try {
-            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->id, $id);
+            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->tenantId(), $id);
         } catch (InvalidArgumentException|\JsonException $e) {
             return response()->json(['success' => false, 'error' => 'owned_evidence_integrity_check_failed'], 409);
         }
@@ -109,7 +109,7 @@ final class DecisionEvidenceController extends Controller
     {
         $v = $request->validate(['intent' => 'required|string|max:40']);
         try {
-            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->id, $id);
+            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->tenantId(), $id);
         } catch (InvalidArgumentException|\JsonException $e) {
             return response()->json(['success' => false, 'error' => 'owned_evidence_integrity_check_failed'], 409);
         }
@@ -123,7 +123,7 @@ final class DecisionEvidenceController extends Controller
     {
         $v = $request->validate(['question' => 'required|string|max:1000', 'use_ai' => 'required|boolean']);
         try {
-            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->id, $id);
+            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->tenantId(), $id);
         } catch (InvalidArgumentException|\JsonException $e) {
             return response()->json(['success' => false, 'error' => 'owned_evidence_integrity_check_failed'], 409);
         }
@@ -131,7 +131,7 @@ final class DecisionEvidenceController extends Controller
         if (! $v['use_ai']) {
             return response()->json(['success' => true, 'data' => ['status' => 'ai_not_requested', 'snapshot_id' => $record['snapshot_id'], 'external_ai_called' => false, 'intents' => array_keys(FrozenReviewQuestions::ROUTES)]]);
         }
-        if (! \App\Models\AiConfig::where('user_id', $request->user()->id)->where('is_active', true)->exists()) {
+        if (! \App\Models\AiConfig::where('user_id', $request->user()->tenantId())->where('is_active', true)->exists()) {
             return response()->json(['success' => true, 'data' => ['status' => 'no_ai_config', 'snapshot_id' => $record['snapshot_id'], 'external_ai_called' => false, 'intents' => array_keys(FrozenReviewQuestions::ROUTES)]]);
         }
         $credits = app(\App\Services\Billing\AiCredits::class);
@@ -151,7 +151,7 @@ final class DecisionEvidenceController extends Controller
         }
         $v = $request->validate(['allocation' => 'required|array|min:1|max:100', 'allocation.*' => 'required|string|max:4096']);
         try {
-            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->id, $id);
+            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->tenantId(), $id);
         } catch (InvalidArgumentException|\JsonException) {
             return response()->json(['success' => false, 'error' => 'owned_evidence_integrity_check_failed'], 409);
         }
@@ -166,7 +166,7 @@ final class DecisionEvidenceController extends Controller
     public function replay(Request $request, int $id)
     {
         try {
-            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->id, $id);
+            $record = (new DecisionEvidenceArchive)->load((int) $request->user()->tenantId(), $id);
         } catch (InvalidArgumentException|\JsonException $e) {
             return response()->json(['success' => false, 'error' => 'owned_evidence_integrity_check_failed'], 409);
         }

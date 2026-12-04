@@ -8,6 +8,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/portal/portal.component').then(m => m.PortalComponent)
   },
   {
+    path: 'accept-invite/:token',
+    loadComponent: () => import('./features/team/accept-invite/accept-invite.component').then(m => m.AcceptInviteComponent)
+  },
+  {
     path: '',
     pathMatch: 'full',
     canMatch: [visitorMatch],

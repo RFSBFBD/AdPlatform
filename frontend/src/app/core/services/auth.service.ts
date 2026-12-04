@@ -13,6 +13,8 @@ export interface UserProfile {
   roles: string[];
   permissions: string[];
   is_platform_admin?: boolean;
+  is_team_member?: boolean;
+  agency_name?: string;
 }
 
 export interface LoginResponse {
@@ -146,6 +148,11 @@ export class AuthService {
   /** True only for the SaaS operator; the server enforces it again on every admin call. */
   isPlatformAdmin(): boolean {
     return !!this.currentUser()?.is_platform_admin;
+  }
+
+  /** A person invited into someone else's agency: no team management, no workspace creation. */
+  isTeamMember(): boolean {
+    return !!this.currentUser()?.is_team_member;
   }
 
   hasPermission(permission: string): boolean {

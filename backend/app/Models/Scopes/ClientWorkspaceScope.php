@@ -14,6 +14,13 @@ use Illuminate\Database\Eloquent\Scope;
 final class ClientWorkspaceScope implements Scope
 {
     private static ?int $clientId = null;
+    /** @var int[]|null a restricted team member only ever sees these clients' accounts */
+    private static ?array $allowed = null;
+
+    public static function restrictTo(?array $ids): void
+    {
+        self::$allowed = $ids;
+    }
 
     public static function set(?int $clientId): void
     {
@@ -29,6 +36,8 @@ final class ClientWorkspaceScope implements Scope
     {
         if (self::$clientId !== null) {
             $builder->where($model->getTable().'.client_id', self::$clientId);
+        } elseif (self::$allowed !== null) {
+            $builder->whereIn($model->getTable().'.client_id', self::$allowed);
         }
     }
 }

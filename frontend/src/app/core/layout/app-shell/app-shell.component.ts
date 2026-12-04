@@ -46,7 +46,7 @@ interface NavItem {
 
         <nav class="sidebar-nav">
           <div class="nav-section-title">CORE PLATFORM</div>
-          @for (item of navItems; track item.route) {
+          @for (item of visibleNav(); track item.route) {
             <a 
               [routerLink]="item.route" 
               routerLinkActive="active" 
@@ -388,6 +388,10 @@ export class AppShellComponent implements OnInit {
   readonly isMobileMenuOpen = signal<boolean>(false);
 
   // Modern navigation items: Billing and Accounts removed per user request, AI Chatbot replaced with Operations Research Engine
+  visibleNav(): NavItem[] {
+    return this.authService.isTeamMember() ? this.navItems.filter(n => n.route !== '/team') : this.navItems;
+  }
+
   readonly navItems: NavItem[] = [
     { label: 'Overview Dashboard', route: '/dashboard', icon: 'dashboard' },
     {label:'Evidence & Diagnostics',route:'/analytics-lab',icon:'dashboard'},

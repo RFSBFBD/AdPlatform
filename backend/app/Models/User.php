@@ -26,6 +26,7 @@ class User extends Authenticatable
         'password',
         'status',
         'uuid',
+        'agency_owner_id',
     ];
 
     /**
@@ -65,6 +66,40 @@ class User extends Authenticatable
         return $this->hasOne(AgencySubscription::class);
     }
 
+    public function agencyOwner()
+    {
+        return $this->belongsTo(User::class, 'agency_owner_id');
+    }
+
+    /** A team member works inside another user's agency. */
+    public function isMember(): bool
+    {
+        return $this->agency_owner_id !== null;
+    }
+
+    /** The id every agency-owned row (clients, accounts, runs, AI keys, credits) is stored under. */
+    public function tenantId(): int
+    {
+        return (int) ($this->agency_owner_id ?? $this->id);
+    }
+
+    /** The agency owner whose plan, status and data this user works with (the user themself for an owner). */
+    public function tenant(): User
+    {
+        return $this->isMember() ? ($this->agencyOwner ?? $this) : $this;
+    }
+
+    /** Client workspaces a member is limited to. null = all of the agency's clients. */
+    public function restrictedClientIds(): ?array
+    {
+        if (! $this->isMember()) {
+            return null;
+        }
+        $ids = \DB::table('client_user')->where('user_id', $this->id)->pluck('client_id')->map(fn ($i) => (int) $i)->all();
+
+        return $ids === [] ? null : $ids;
+    }
+
     /** The SaaS operator: an Owner whose email is listed in config('platform.admin_emails'). */
     public function isPlatformAdmin(): bool
     {
@@ -88,7 +123,7 @@ class User extends Authenticatable
             return false;
         }
 
-        $sub = $this->subscription;
+        $sub = $this->tenant()->subscription;
         if (! $sub || $sub->status !== 'active' || ! $sub->current_period_end) {
             return false;
         }

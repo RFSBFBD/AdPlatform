@@ -155,7 +155,7 @@ class PlanLimitsAndCreditsTest extends TestCase
         $u = $this->agency('pl-hist@example.com', 'starter');
         app(AiCredits::class)->spend($u, 'explain_suggestions');
         Sanctum::actingAs($u);
-        $this->getJson('/api/v1/billing/usage')->assertOk()->assertJsonPath('data.ai_credits.used', 1)->assertJsonPath('data.ai_credits.balance', 99)->assertJsonPath('data.seats.enforced', false)->assertJsonPath('data.price_egp', 900);
+        $this->getJson('/api/v1/billing/usage')->assertOk()->assertJsonPath('data.ai_credits.used', 1)->assertJsonPath('data.ai_credits.balance', 99)->assertJsonPath('data.seats.enforced', true)->assertJsonPath('data.price_egp', 900);
         $this->getJson('/api/v1/billing/credit-history')->assertOk()->assertJsonPath('data.0.kind', 'debit')->assertJsonPath('data.0.delta', -1);
         // an agency cannot reach the owner admin routes
         $this->postJson("/api/v1/platform/agencies/{$u->id}/credits", ['delta' => 500, 'note' => 'x'])->assertForbidden();

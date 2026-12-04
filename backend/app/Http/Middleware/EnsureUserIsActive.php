@@ -16,7 +16,9 @@ class EnsureUserIsActive
     {
         $user = $request->user();
 
-        if ($user && $user->status !== null && $user->status !== 'active') {
+        // A member is locked out when their agency is suspended or pending, not only when their own account is.
+        $tenant = $user?->tenant();
+        if ($user && (($user->status !== null && $user->status !== 'active') || ($tenant && $tenant->status !== null && $tenant->status !== 'active'))) {
             return response()->json([
                 'success' => false,
                 'error' => [

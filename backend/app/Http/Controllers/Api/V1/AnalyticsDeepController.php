@@ -51,7 +51,7 @@ class AnalyticsDeepController extends Controller
     /** Spec 10/65/67: deterministic data-quality scores + the optimization gate. */
     public function dataQuality(Request $request, DataQualityEngine $dq): JsonResponse
     {
-        $userId = $request->user()->id;
+        $userId = $request->user()->tenantId();
         $accounts = ConnectedAdAccount::where('user_id', $userId)->get();
         $orchestrator = app(\App\Services\OperationsResearch\OptimizationOrchestrator::class);
         $block = $orchestrator->dataQualityBlock($userId, $accounts);
@@ -68,12 +68,12 @@ class AnalyticsDeepController extends Controller
             'provider' => ['nullable', 'string', 'in:' . implode(',', self::PROVIDERS)],
         ]);
         $window=null;
-        if(isset($validated['completed_days'])){$window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->id,(int)$validated['completed_days'],$validated['provider']??null);if($window['status']!=='ok')return response()->json(['success'=>true,'data'=>$window+['groups'=>[]]]);}
+        if(isset($validated['completed_days'])){$window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->tenantId(),(int)$validated['completed_days'],$validated['provider']??null);if($window['status']!=='ok')return response()->json(['success'=>true,'data'=>$window+['groups'=>[]]]);}
         $start = $window['start'] ?? $validated['start_date'] ?? Carbon::now()->subDays(30)->format('Y-m-d');
         $end = $window['end'] ?? $validated['end_date'] ?? Carbon::now()->format('Y-m-d');
-        $ids = ConnectedAdAccount::where('user_id', $request->user()->id)->pluck('id');
+        $ids = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->pluck('id');
 
-        $scopeProblem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->id,$start,$end,$validated['provider']??null,null,false,false);
+        $scopeProblem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->tenantId(),$start,$end,$validated['provider']??null,null,false,false);
         if ($scopeProblem) { return response()->json(['success'=>true,'data'=>['status'=>'not_computable','reason'=>$scopeProblem,'groups'=>[]]]); }
 
         $rows = PerformanceMetric::whereIn('connected_ad_account_id', $ids)
@@ -93,7 +93,7 @@ class AnalyticsDeepController extends Controller
                 'spend'=>$r->getRawOriginal('spend'),'impressions'=>$r->getRawOriginal('impressions'),
                 'clicks'=>$r->getRawOriginal('clicks'),'conversions'=>$reason?null:$r->getRawOriginal('conversions'),
                 'conversion_value'=>$reason?null:$r->getRawOriginal('conversion_value')]);
-            $originalDelivery = (new \App\Services\Analytics\RecordedDeliveryKpis)->forGroup((int)$request->user()->id, (string)$r->provider, (string)$r->currency, $start, $end);
+            $originalDelivery = (new \App\Services\Analytics\RecordedDeliveryKpis)->forGroup((int)$request->user()->tenantId(), (string)$r->provider, (string)$r->currency, $start, $end);
             if ($originalDelivery !== null) { $recorded = $originalDelivery; }
             $byProvider[$r->provider . '/' . $r->currency] = [
                 'days_with_data' => (int) $r->days,
@@ -121,16 +121,16 @@ class AnalyticsDeepController extends Controller
             'horizon' => ['nullable', 'integer', 'min:1', 'max:30'],
         ]);
         $days = (int) ($validated['days'] ?? 30);
-        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->id,$days,$validated['provider']);
+        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->tenantId(),$days,$validated['provider']);
         if($window['status']!=='ok')return response()->json(['success'=>true,'data'=>$window+['points'=>[],'type'=>'EXPECTED']]);
-        $original=(new \App\Services\Analytics\RecordedDeliverySeries)->forWindow((int)$request->user()->id,$validated['provider'],$window['start'],$window['end']);
+        $original=(new \App\Services\Analytics\RecordedDeliverySeries)->forWindow((int)$request->user()->tenantId(),$validated['provider'],$window['start'],$window['end']);
         if($original!==null){return response()->json(['success'=>true,'data'=>[
             'status'=>'insufficient_data','type'=>'EXPECTED','metric'=>$validated['metric'],'provider'=>$validated['provider'],'window'=>$window,
             'reason'=>'Original returned-row source population and canonical outcomes are not qualified for forecasting. Rounded legacy rows are not substituted.',
             'points'=>[],'source_snapshot_ids'=>$original['snapshot_ids'],'calibration'=>'not_established','probability_of_success'=>null,
         ]]);}
-        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$request->user()->id,$validated['provider']??null)){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'points'=>[],'type'=>'EXPECTED']]);}
-        $ids = ConnectedAdAccount::where('user_id', $request->user()->id)->pluck('id');
+        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$request->user()->tenantId(),$validated['provider']??null)){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'points'=>[],'type'=>'EXPECTED']]);}
+        $ids = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->pluck('id');
         $col = $validated['metric'];
         $rows = PerformanceMetric::whereIn('connected_ad_account_id', $ids)
             ->where('provider', $validated['provider'])
@@ -138,7 +138,7 @@ class AnalyticsDeepController extends Controller
             ->whereDate('date', '<=', $window['end'])
             ->select('date', DB::raw("SUM($col) as v"), DB::raw('COUNT(DISTINCT currency) currencies'), DB::raw('MIN(currency) currency'))
             ->groupBy('date')->orderBy('date')->get();
-        $problem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->id,$window['start'],$window['end'],$validated['provider'],null,true) ?? $this->historyProblem($rows,$days);
+        $problem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->tenantId(),$window['start'],$window['end'],$validated['provider'],null,true) ?? $this->historyProblem($rows,$days);
         if ($problem !== null) {
             return response()->json(['success' => true, 'data' => ['status' => 'insufficient_data', 'reason' => $problem, 'points' => [], 'type' => 'EXPECTED']]);
         }
@@ -158,11 +158,11 @@ class AnalyticsDeepController extends Controller
             'metric' => ['required', 'string', 'in:spend,impressions,clicks,conversions,conversion_value'],
             'days' => ['nullable', 'integer', 'min:8', 'max:90'],
         ]);
-        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$request->user()->id,$validated['provider']??null)){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'dates'=>[]]]);}
+        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$request->user()->tenantId(),$validated['provider']??null)){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'dates'=>[]]]);}
         $days = (int) ($validated['days'] ?? 30);
-        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->id,$days,$validated['provider']);
+        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->tenantId(),$days,$validated['provider']);
         if($window['status']!=='ok')return response()->json(['success'=>true,'data'=>$window+['dates'=>[]]]);
-        $ids = ConnectedAdAccount::where('user_id', $request->user()->id)->pluck('id');
+        $ids = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->pluck('id');
         $col = $validated['metric'];
         $rows = PerformanceMetric::whereIn('connected_ad_account_id', $ids)
             ->where('provider', $validated['provider'])
@@ -170,7 +170,7 @@ class AnalyticsDeepController extends Controller
             ->whereDate('date', '<=', $window['end'])
             ->select('date', DB::raw("SUM($col) as v"), DB::raw('COUNT(DISTINCT currency) currencies'), DB::raw('MIN(currency) currency'))
             ->groupBy('date')->orderBy('date')->get();
-        $problem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->id,$window['start'],$window['end'],$validated['provider'],null,true) ?? $this->historyProblem($rows,$days);
+        $problem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->tenantId(),$window['start'],$window['end'],$validated['provider'],null,true) ?? $this->historyProblem($rows,$days);
         if ($problem !== null) {
             return response()->json(['success' => true, 'data' => ['status' => 'insufficient_data', 'reason' => $problem, 'dates' => []]]);
         }
@@ -190,9 +190,9 @@ class AnalyticsDeepController extends Controller
             'campaign_id' => ['nullable', 'integer'],
             'days' => ['nullable', 'integer', 'min:7', 'max:30'],
         ]);
-        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$request->user()->id,$validated['provider']??null)){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'signals'=>[],'decision_state'=>'INSUFFICIENT_DATA','classification'=>null]]);}
+        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$request->user()->tenantId(),$validated['provider']??null)){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'signals'=>[],'decision_state'=>'INSUFFICIENT_DATA','classification'=>null]]);}
         $days = (int) ($validated['days'] ?? 14);
-        $ids = ConnectedAdAccount::where('user_id', $request->user()->id)->pluck('id');
+        $ids = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->pluck('id');
 
         $sum = function (string $from, string $to) use ($ids, $validated) {
             return PerformanceMetric::whereIn('connected_ad_account_id', $ids)
@@ -202,10 +202,10 @@ class AnalyticsDeepController extends Controller
                 ->select(DB::raw('COALESCE(SUM(spend),0) spend'), DB::raw('COALESCE(SUM(impressions),0) impressions'), DB::raw('COALESCE(SUM(clicks),0) clicks'), DB::raw('COALESCE(SUM(conversions),0) conversions'), DB::raw('COALESCE(SUM(conversion_value),0) conversion_value'), DB::raw('COUNT(DISTINCT date) days'), DB::raw('COUNT(DISTINCT currency) currencies'), DB::raw('MIN(currency) currency'))
                 ->first();
         };
-        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->id,2*$days,$validated['provider']??null,$validated['campaign_id']??null);
+        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($request->user()->tenantId(),2*$days,$validated['provider']??null,$validated['campaign_id']??null);
         if($window['status']!=='ok')return response()->json(['success'=>true,'data'=>$window+['decision_state'=>'INSUFFICIENT_DATA','signals'=>[],'classification'=>null]]);
         $curEnd=$window['end'];$baseStart=$window['start'];$curStart=Carbon::parse($curEnd)->subDays($days-1)->toDateString();$baseEnd=Carbon::parse($curStart)->subDay()->toDateString();
-        $scopeProblem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->id,$baseStart,$curEnd,$validated['provider']??null,$validated['campaign_id']??null,true);
+        $scopeProblem=app(\App\Services\Analytics\MetricScopeGuard::class)->problem($request->user()->tenantId(),$baseStart,$curEnd,$validated['provider']??null,$validated['campaign_id']??null,true);
         if ($scopeProblem) { return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','decision_state'=>'INSUFFICIENT_DATA','reason'=>$scopeProblem,'signals'=>[],'classification'=>null]]); }
         $cur = $sum($curStart, $curEnd);
         $base = $sum($baseStart, $baseEnd);
@@ -240,7 +240,7 @@ class AnalyticsDeepController extends Controller
     public function audience(Request $request): JsonResponse
     {
         $v = $request->validate(['days' => ['nullable', 'integer', 'min:1', 'max:90']]);
-        $ids = ConnectedAdAccount::where('user_id', $request->user()->id)->pluck('id');
+        $ids = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->pluck('id');
         $rows = PerformanceMetric::whereIn('connected_ad_account_id', $ids)
             ->whereDate('date', '>=', now()->subDays((int) ($v['days'] ?? 30))->toDateString())
             ->whereDate('date', '<=', now()->subDay()->toDateString())

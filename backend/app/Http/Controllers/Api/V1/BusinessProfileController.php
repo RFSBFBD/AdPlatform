@@ -17,7 +17,7 @@ class BusinessProfileController extends Controller
 
     public function show(Request $request): JsonResponse
     {
-        $profile = BusinessProfile::where('user_id', $request->user()->id)->first();
+        $profile = BusinessProfile::where('user_id', $request->user()->tenantId())->first();
 
         return response()->json([
             'success' => true,
@@ -62,7 +62,7 @@ class BusinessProfileController extends Controller
         }
 
         // user_id always comes from the authenticated user, never from the request.
-        $profile = BusinessProfile::updateOrCreate(['user_id' => $request->user()->id], $validated);
+        $profile = BusinessProfile::updateOrCreate(['user_id' => $request->user()->tenantId()], $validated);
 
         return response()->json([
             'success' => true,

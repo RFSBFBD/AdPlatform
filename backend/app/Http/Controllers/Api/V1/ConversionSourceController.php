@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 /** Explicit manual aggregate import. Not provider verification, customer identity or event deduplication. */
 final class ConversionSourceController extends Controller
 {
- private function account(Request $r,int $id):ConnectedAdAccount{return ConnectedAdAccount::where('user_id',$r->user()->id)->findOrFail($id);}
+ private function account(Request $r,int $id):ConnectedAdAccount{return ConnectedAdAccount::where('user_id',$r->user()->tenantId())->findOrFail($id);}
  private function mayWrite(Request $r):void{abort_unless($r->user()->can('manage-accounts')||$r->user()->hasAnyRole(['Owner','Admin']),403);}
  public function index(Request $r,int $id){$a=$this->account($r,$id);return response()->json(['success'=>true,'data'=>ConversionDefinition::where('connected_ad_account_id',$a->id)->orderBy('id')->get(),'note'=>'User-declared conversion semantics. Not provider verified and not unique people.']);}
  public function store(Request $r,int $id){

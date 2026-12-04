@@ -78,6 +78,10 @@ class AuthController extends Controller
             ], 403);
         }
 
+        if ($user->isMember() && ($user->tenant()->status ?? 'active') !== 'active') {
+            return response()->json(['success' => false, 'error' => ['code' => 'ACCOUNT_SUSPENDED', 'message' => 'Your agency account is suspended or inactive. Contact your agency owner.']], 403);
+        }
+
         if ($user->markSubscriptionExpiredIfPastDue()) {
             return response()->json([
                 'success' => false,
@@ -193,6 +197,8 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'status' => $user->status,
                 'is_platform_admin' => $user->isPlatformAdmin(),
+                'is_team_member' => $user->isMember(),
+                'agency_name' => $user->tenant()->name,
                 'roles' => $user->getRoleNames(),
                 'permissions' => $user->getAllPermissions()->pluck('name'),
                 'created_at' => $user->created_at->toIso8601String(),

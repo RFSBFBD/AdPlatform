@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 final class CreativeMatrixController extends Controller
 {
  public function show(Request $r,AdFatigueReport $report){
-  $v=$r->validate(['account_id'=>'required|integer|min:1']);$a=ConnectedAdAccount::where('user_id',$r->user()->id)->findOrFail($v['account_id']);
+  $v=$r->validate(['account_id'=>'required|integer|min:1']);$a=ConnectedAdAccount::where('user_id',$r->user()->tenantId())->findOrFail($v['account_id']);
   $no=fn($status,$reason)=>response()->json(['success'=>true,'data'=>['status'=>$status,'reason'=>$reason,'rows'=>[]]]);
   if(!$a->currency||!in_array($a->timezone,\DateTimeZone::listIdentifiers(),true))return $no('invalid_scope','Known currency and verified reporting timezone required.');
   $ads=Ad::with('adSet.campaign')->whereHas('adSet.campaign',fn($q)=>$q->where('connected_ad_account_id',$a->id))->orderBy('id')->limit(26)->get();

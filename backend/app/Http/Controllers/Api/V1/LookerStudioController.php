@@ -43,7 +43,7 @@ class LookerStudioController extends Controller
         $endDate = $request->query('end_date', Carbon::now()->format('Y-m-d'));
 
         // Tenancy / User Scoping (SEC-POST-01) - indexed subquery
-        $userId = $request->user()->id;
+        $userId = $request->user()->tenantId();
 
         if($problem=(new \App\Services\Analytics\MetaDefinitionTransitionGuard)->userProblem($userId,$startDate,$endDate))return response()->json(['success'=>false,'message'=>$problem],409);
         $query = PerformanceMetric::query()

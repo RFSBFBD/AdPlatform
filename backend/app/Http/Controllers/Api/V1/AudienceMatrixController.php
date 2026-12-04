@@ -8,7 +8,7 @@ final class AudienceMatrixController extends Controller
 {
  public function show(Request $r){
   $v=$r->validate(['account_id'=>'required|integer|min:1','entity_level'=>'required|in:campaign,ad_set,ad','days'=>'nullable|integer|min:1|max:90']);
-  $a=ConnectedAdAccount::where('user_id',$r->user()->id)->findOrFail($v['account_id']);
+  $a=ConnectedAdAccount::where('user_id',$r->user()->tenantId())->findOrFail($v['account_id']);
   $no=fn($status,$reason)=>response()->json(['success'=>true,'data'=>['status'=>$status,'reason'=>$reason,'rows'=>[]]]);
   if(!$a->currency||!in_array($a->timezone,\DateTimeZone::listIdentifiers(),true))return $no('invalid_scope','Known currency and verified IANA timezone required.');
   $today=now()->setTimezone($a->timezone);$n=$v['days']??30;$start=$today->copy()->subDays($n)->toDateString();$end=$today->copy()->subDay()->toDateString();$level=$v['entity_level'];$column=$level.'_id';

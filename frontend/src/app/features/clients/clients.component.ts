@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { PlanUsageComponent } from '../../shared/components/plan-usage/plan-usage.component';
 import { BillingService } from '../../core/services/billing.service';
+import { AuthService } from '../../core/services/auth.service';
 import { ClientWorkspaceService } from '../../core/services/client-workspace.service';
 
 interface AccountRow { id: number; provider: string; account_name: string | null; client_id: number | null; }
@@ -19,11 +20,13 @@ interface AccountRow { id: number; provider: string; account_name: string | null
 
       <app-plan-usage section="limits"></app-plan-usage>
 
+      @if (!isMember) {
       <form class="add" (ngSubmit)="create()">
         <input name="name" [(ngModel)]="newName" placeholder="Client name" required maxlength="150" />
         <input name="currency" [(ngModel)]="newCurrency" placeholder="Currency (e.g. EGP)" maxlength="3" />
         <button type="submit" [disabled]="!newName.trim() || busy()">Add client</button>
       </form>
+      }
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
 
       <h3>Clients</h3>
@@ -33,7 +36,7 @@ interface AccountRow { id: number; provider: string; account_name: string | null
           <span>{{ c.currency || 'no currency set' }} · {{ c.account_count }} ad account(s)</span>
           <button type="button" (click)="makeLink(c.id)" [disabled]="busy()">Create report link</button>
           <button type="button" (click)="revokeLink(c.id)" [disabled]="busy()">Revoke link</button>
-          <button type="button" (click)="remove(c.id)" [disabled]="busy()">Delete</button>
+          @if (!isMember) { <button type="button" (click)="remove(c.id)" [disabled]="busy()">Delete</button> }
         </div>
         @if (links()[c.id]; as url) {
           <p class="hint">Read-only report link (shown once, valid 90 days, a new link replaces the old one): <code>{{ url }}</code></p>
@@ -69,6 +72,7 @@ interface AccountRow { id: number; provider: string; account_name: string | null
 export class ClientsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   readonly workspace = inject(ClientWorkspaceService);
+  readonly isMember = inject(AuthService).isTeamMember();
   readonly accounts = signal<AccountRow[]>([]);
   readonly busy = signal(false);
   readonly links = signal<Record<number, string>>({});

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 final class FirstPartyJourneyController extends Controller
 {
  private function scope(Request $r,int $id,int $definition):ConversionDefinition {
-  ConnectedAdAccount::where('user_id',$r->user()->id)->findOrFail($id);
+  ConnectedAdAccount::where('user_id',$r->user()->tenantId())->findOrFail($id);
   return ConversionDefinition::where('connected_ad_account_id',$id)->findOrFail($definition);
  }
  private function event(int $definition,int $event):FirstPartyConversionEvent {return FirstPartyConversionEvent::where('conversion_definition_id',$definition)->findOrFail($event);}

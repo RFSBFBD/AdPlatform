@@ -44,7 +44,7 @@ class SuggestionNarrator
         if ($suggestions === []) {
             return $fallback('nothing_to_order');
         }
-        if (!AiConfig::where('user_id', $user->id)->where('is_active', true)->exists()) {
+        if (!AiConfig::where('user_id', $user->tenantId())->where('is_active', true)->exists()) {
             return $fallback('no_ai_config');
         }
 

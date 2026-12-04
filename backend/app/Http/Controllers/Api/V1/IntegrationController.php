@@ -32,7 +32,7 @@ class IntegrationController extends Controller
 
         try {
             $adapter = $this->oauthManager->getAdapter($provider);
-            $state = $this->oauthManager->generateState($provider, $request->user()->id);
+            $state = $this->oauthManager->generateState($provider, $request->user()->tenantId());
             $authUrl = $adapter->getAuthorizationUrl($state, $request->redirect_uri);
 
             return response()->json([
@@ -75,7 +75,7 @@ class IntegrationController extends Controller
         }
 
         // Validate state
-        $statePayload = $this->oauthManager->validateState($request->state, $provider, $request->user()->id);
+        $statePayload = $this->oauthManager->validateState($request->state, $provider, $request->user()->tenantId());
         if (!$statePayload) {
             return response()->json([
                 'success' => false,
@@ -94,7 +94,7 @@ class IntegrationController extends Controller
             $discoveredAccounts = $adapter->discoverAccounts($tokenData['access_token']);
 
             // Cache discovered accounts for import
-            $sessionKey = "discovered_accounts:{$provider}:{$request->user()->id}";
+            $sessionKey = "discovered_accounts:{$provider}:{$request->user()->tenantId()}";
             // Shared cache stores (database, redis) serialize without objects, and the payload holds provider tokens.
             // Dates become ISO strings and the whole payload is stored encrypted, never as plain text.
             $tokenForCache = array_map(
@@ -136,7 +136,7 @@ class IntegrationController extends Controller
         $token = $adapter->issueToken();
         $accounts = $adapter->discoverAccounts($token['access_token']);
         $token['expires_at'] = $token['expires_at']->toIso8601String();
-        Cache::put("discovered_accounts:{$provider}:{$request->user()->id}", Crypt::encryptString(json_encode([
+        Cache::put("discovered_accounts:{$provider}:{$request->user()->tenantId()}", Crypt::encryptString(json_encode([
             'token_data' => $token, 'accounts' => $accounts,
         ], JSON_THROW_ON_ERROR)), 1800);
         return response()->json(['success' => true, 'data' => ['provider' => $provider, 'accounts' => $accounts, 'discovered_count' => count($accounts)]]);
@@ -153,7 +153,7 @@ class IntegrationController extends Controller
             'selected_account_ids.*' => 'string',
         ]);
 
-        $sessionKey = "discovered_accounts:{$provider}:{$request->user()->id}";
+        $sessionKey = "discovered_accounts:{$provider}:{$request->user()->tenantId()}";
         $cachedSession = Cache::get($sessionKey);
         if (is_string($cachedSession)) {
             try {
@@ -203,7 +203,7 @@ class IntegrationController extends Controller
                 ->where('external_account_id', $accId)
                 ->first();
 
-            if ($existing && $existing->user_id !== null && $existing->user_id !== $request->user()->id) {
+            if ($existing && $existing->user_id !== null && $existing->user_id !== $request->user()->tenantId()) {
                 return response()->json([
                     'success' => false,
                     'error' => [
@@ -219,7 +219,7 @@ class IntegrationController extends Controller
                     'external_account_id' => $accId,
                 ],
                 [
-                    'user_id' => $request->user()->id,
+                    'user_id' => $request->user()->tenantId(),
                     'account_name' => $accountMeta['account_name'],
                     'currency' => $accountMeta['currency'],
                     'timezone' => $accountMeta['timezone'],
@@ -257,7 +257,7 @@ class IntegrationController extends Controller
         $query = ConnectedAdAccount::query();
 
         // Tenancy / User Scoping (SEC-001)
-        $query->where('user_id', $request->user()->id);
+        $query->where('user_id', $request->user()->tenantId());
 
         if ($request->has('provider')) {
             $query->where('provider', $request->provider);
@@ -291,7 +291,7 @@ class IntegrationController extends Controller
         $account = ConnectedAdAccount::findOrFail($id);
 
         // Enforce tenancy / ownership check (SEC-001 / SEC-POST-03)
-        if ($account->user_id !== $request->user()->id) {
+        if ($account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -317,7 +317,7 @@ class IntegrationController extends Controller
     /** Delivery-only Apple data never enters revenue tables or optimizer. */
     public function appleDeliveryReport(Request $request, int $id): JsonResponse
     {
-        $account = ConnectedAdAccount::where('user_id', $request->user()->id)->where('provider', 'apple')->findOrFail($id);
+        $account = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->where('provider', 'apple')->findOrFail($id);
         $data = $request->validate(['start_date' => 'required|date_format:Y-m-d', 'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date']);
         $result = $this->oauthManager->getAdapter('apple')->deliveryReport($account, $data['start_date'], $data['end_date']);
         unset($result['raw']);
@@ -326,7 +326,7 @@ class IntegrationController extends Controller
 
     public function xDeliveryReport(Request $request, int $id): JsonResponse
     {
-        $account=ConnectedAdAccount::where('user_id',$request->user()->id)->where('provider','x')->findOrFail($id);
+        $account=ConnectedAdAccount::where('user_id',$request->user()->tenantId())->where('provider','x')->findOrFail($id);
         $v=$request->validate(['start_date'=>'required|date_format:Y-m-d','end_date'=>'required|date_format:Y-m-d|after_or_equal:start_date']);
         return response()->json(['success'=>true,'data'=>$this->oauthManager->getAdapter('x')->deliveryReport($account,$v['start_date'],$v['end_date'])]);
     }

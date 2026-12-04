@@ -16,7 +16,7 @@ final class ObservedSeriesController extends Controller
     {
         $v = $r->validate(['provider' => 'required|in:meta,google,tiktok,snapchat,taboola,pinterest,reddit,spotify,linkedin,microsoft,amazon', 'days' => 'nullable|integer|min:7|max:90']);
         $days = (int) ($v['days'] ?? 30);
-        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($r->user()->id,$days,$v['provider']);
+        $window=app(\App\Services\Analytics\ReportingWindow::class)->completed($r->user()->tenantId(),$days,$v['provider']);
         if($window['status']!=='ok')return response()->json(['success'=>true,'data'=>$window+['points'=>[]]]);
         $start=$window['start'];$end=$window['end'];
 
@@ -24,13 +24,13 @@ final class ObservedSeriesController extends Controller
             if (DB::getDriverName() === 'pgsql' && DB::transactionLevel() === 1) {
                 DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             }
-            $original=(new \App\Services\Analytics\RecordedDeliverySeries)->forWindow((int)$r->user()->id,$v['provider'],$start,$end);
+            $original=(new \App\Services\Analytics\RecordedDeliverySeries)->forWindow((int)$r->user()->tenantId(),$v['provider'],$start,$end);
             if($original!==null){return response()->json(['success'=>true,'data'=>$original]);}
-            $problem = app(MetricScopeGuard::class)->problem($r->user()->id, $start, $end, $v['provider'], null, true);
+            $problem = app(MetricScopeGuard::class)->problem($r->user()->tenantId(), $start, $end, $v['provider'], null, true);
             if ($problem) {
                 return response()->json(['success' => true, 'data' => ['status' => 'not_computable', 'reason' => $problem, 'points' => []]]);
             }
-            $accounts = ConnectedAdAccount::where('user_id', $r->user()->id)->where('provider', $v['provider'])->get(['id', 'currency', 'timezone']);
+            $accounts = ConnectedAdAccount::where('user_id', $r->user()->tenantId())->where('provider', $v['provider'])->get(['id', 'currency', 'timezone']);
             $tz = $accounts->pluck('timezone')->unique();
             $curr = $accounts->pluck('currency')->unique();
             if ($tz->count() !== 1 || ! $tz->first() || $curr->count() !== 1 || ! $curr->first()) {

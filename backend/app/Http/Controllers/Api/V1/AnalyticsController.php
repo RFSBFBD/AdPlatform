@@ -30,7 +30,7 @@ class AnalyticsController extends Controller
         $start = $validated['start_date'] ?? Carbon::now()->subDays(30)->format('Y-m-d');
         $end = $validated['end_date'] ?? Carbon::now()->format('Y-m-d');
 
-        $data = $this->coverageFor($request->user()->id, $start, $end);
+        $data = $this->coverageFor($request->user()->tenantId(), $start, $end);
 
         return response()->json([
             'success' => true,
@@ -167,7 +167,7 @@ class AnalyticsController extends Controller
         $windowSource = $w ? 'or_window' : 'default_30_days_no_or_window';
         $start = $w['start'] ?? Carbon::now()->subDays(30)->format('Y-m-d');
         $end = $w['end'] ?? Carbon::now()->format('Y-m-d');
-        $coverage = $this->coverageFor($request->user()->id, $start, $end);
+        $coverage = $this->coverageFor($request->user()->tenantId(), $start, $end);
         $suggestions = $builder->build($coverage, $or);
         // Volatile bookkeeping (run id, timestamps) must not churn the snapshot id:
         // the snapshot fingerprints data + result + suggestions, not the audit row.
@@ -211,7 +211,7 @@ class AnalyticsController extends Controller
         $targetCurrency = strtoupper($validated['reporting_currency'] ?? ($request->user()->reporting_currency ?: 'USD'));
 
         // Tenancy / User Scoping (SEC-001)
-        $userAccountIds = ConnectedAdAccount::where('user_id', $request->user()->id)->pluck('id');
+        $userAccountIds = ConnectedAdAccount::where('user_id', $request->user()->tenantId())->pluck('id');
 
         $query = PerformanceMetric::query()
             ->whereIn('performance_metrics.connected_ad_account_id', $userAccountIds)
@@ -244,7 +244,7 @@ class AnalyticsController extends Controller
             });
         }
 
-        if($problem=(new \App\Services\Analytics\MetaDefinitionTransitionGuard)->userProblem($request->user()->id,$startDate,$endDate,$validated['provider']??null,$validated['account_id']??null,false,false,$excludeSnapchat))return response()->json(['success'=>false,'message'=>$problem],409);
+        if($problem=(new \App\Services\Analytics\MetaDefinitionTransitionGuard)->userProblem($request->user()->tenantId(),$startDate,$endDate,$validated['provider']??null,$validated['account_id']??null,false,false,$excludeSnapchat))return response()->json(['success'=>false,'message'=>$problem],409);
         // 1. Currency Breakdown (DATA-001)
         $currencyBreakdown = (clone $query)
             ->join('connected_ad_accounts', 'performance_metrics.connected_ad_account_id', '=', 'connected_ad_accounts.id')
@@ -280,7 +280,7 @@ class AnalyticsController extends Controller
             ])
             ->get();
 
-        $nativeEvidence=(new \App\Services\Analytics\RecordedOverviewEvidence)->build((int)$request->user()->id,$metricRows,$startDate,$endDate,empty($validated['account_id']));
+        $nativeEvidence=(new \App\Services\Analytics\RecordedOverviewEvidence)->build((int)$request->user()->tenantId(),$metricRows,$startDate,$endDate,empty($validated['account_id']));
         $outcomeProblem=(new \App\Services\Analytics\OutcomeSemanticGuard)->problem($metricRows);
         $conversionResult = $this->currencyService->convertMetricsRows($metricRows, $targetCurrency);
         $convertedRows = collect($conversionResult['rows']);
@@ -378,7 +378,7 @@ class AnalyticsController extends Controller
         $targetCurrency = strtoupper($validated['reporting_currency'] ?? ($request->user()->reporting_currency ?: 'USD'));
 
         // Tenancy / User Scoping (SEC-001) - using indexed subquery to avoid pulling IDs into PHP memory
-        $userId = $request->user()->id;
+        $userId = $request->user()->tenantId();
         $query = Campaign::with('connectedAdAccount:id,account_name,provider,currency')
             ->whereIn('connected_ad_account_id', function ($sub) use ($userId) {
                 $sub->select('id')
@@ -407,7 +407,7 @@ class AnalyticsController extends Controller
             });
         }
 
-        if($problem=(new \App\Services\Analytics\MetaDefinitionTransitionGuard)->userProblem($request->user()->id,$startDate,$endDate,$validated['provider']??null,null,true,true,$excludeSnapchat))return response()->json(['success'=>false,'message'=>$problem],409);
+        if($problem=(new \App\Services\Analytics\MetaDefinitionTransitionGuard)->userProblem($request->user()->tenantId(),$startDate,$endDate,$validated['provider']??null,null,true,true,$excludeSnapchat))return response()->json(['success'=>false,'message'=>$problem],409);
         $paginator = $query->paginate($perPage);
 
         // Fetch metrics rows per campaign in the specified date range for currency-aware aggregation
@@ -503,7 +503,7 @@ class AnalyticsController extends Controller
 
         // Tenancy check (SEC-001 / SEC-POST-03)
         if ($campaign->connectedAdAccount &&
-            $campaign->connectedAdAccount->user_id !== $request->user()->id) {
+            $campaign->connectedAdAccount->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -516,7 +516,7 @@ class AnalyticsController extends Controller
         $startDate = $request->query('start_date', Carbon::now()->subDays(30)->format('Y-m-d'));
         $endDate = $request->query('end_date', Carbon::now()->format('Y-m-d'));
 
-        if($problem=(new \App\Services\Analytics\MetaDefinitionTransitionGuard)->userProblem($request->user()->id,$startDate,$endDate,$campaign->provider,$campaign->connected_ad_account_id))return response()->json(['success'=>false,'message'=>$problem],409);
+        if($problem=(new \App\Services\Analytics\MetaDefinitionTransitionGuard)->userProblem($request->user()->tenantId(),$startDate,$endDate,$campaign->provider,$campaign->connected_ad_account_id))return response()->json(['success'=>false,'message'=>$problem],409);
         $timeline = PerformanceMetric::query()
             ->where('campaign_id', $campaign->id)
             ->whereBetween('date', [$startDate, $endDate])
@@ -566,7 +566,7 @@ class AnalyticsController extends Controller
     ): JsonResponse {
         $v = $request->validate(['evaluation_days' => ['nullable', 'integer', 'min:3', 'max:14']]);
 
-        return response()->json(['success' => true, 'data' => $backtest->run($request->user()->id, $v)]);
+        return response()->json(['success' => true, 'data' => $backtest->run($request->user()->tenantId(), $v)]);
     }
 
     private function computeOr(Request $request, $orchestrator): array
@@ -593,7 +593,7 @@ class AnalyticsController extends Controller
 
         // Nothing is defaulted here: missing assumptions make the engine abstain.
         $options = array_filter($validated, fn($v) => $v !== null);
-        $profile = \App\Models\BusinessProfile::where('user_id', $request->user()->id)->first();
+        $profile = \App\Models\BusinessProfile::where('user_id', $request->user()->tenantId())->first();
         if ($profile) {
             $options['profile'] = [
                 'currency' => $profile->currency,
@@ -602,6 +602,6 @@ class AnalyticsController extends Controller
             ];
         }
 
-        return $orchestrator->run($request->user()->id, $options);
+        return $orchestrator->run($request->user()->tenantId(), $options);
     }
 }
