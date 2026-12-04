@@ -21,6 +21,8 @@ class ClientPortalController extends Controller
     /** Agency side: create a new link (the previous one stops working). The token is shown once. */
     public function create(Request $r, int $id): JsonResponse
     {
+        $allowed = $r->user()->restrictedClientIds();
+        abort_if($allowed !== null && ! in_array($id, $allowed, true), 404);
         $client = Client::where('user_id', $r->user()->tenantId())->findOrFail($id);
         $v = $r->validate(['expires_in_days' => 'nullable|integer|min:1|max:365']);
         ClientPortalLink::where('client_id', $client->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
@@ -37,6 +39,8 @@ class ClientPortalController extends Controller
 
     public function revoke(Request $r, int $id): JsonResponse
     {
+        $allowed = $r->user()->restrictedClientIds();
+        abort_if($allowed !== null && ! in_array($id, $allowed, true), 404);
         $client = Client::where('user_id', $r->user()->tenantId())->findOrFail($id);
         ClientPortalLink::where('client_id', $client->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
         AuditLog::log('client.portal_link_revoked', $r->user()->id, 'Client', (string) $client->id, []);
