@@ -238,7 +238,7 @@ describe('OperationsResearchComponent strengthened OR surface', () => {
     expect(rec!.textContent).toContain('محاكاة فقط');
     expect(rec!.textContent).toContain('خط أساس مزيج نفس الميزانية 1,200');
     expect(rec!.textContent).toContain('إنفاق السيناريو 1,387.2');
-    expect(rec!.textContent).toContain('change vs same-budget baseline 15.6%');
+    expect(rec!.textContent).toContain('التغيّر مقابل خط أساس نفس الميزانية 15.6%');
     expect(rec!.textContent).toContain('Change vs ACTUAL spend -13.3%');
     expect(rec!.textContent).toContain('Confidence: not available');
     expect(rec!.textContent).toContain('No calibrated confidence for allocation shifts.');
