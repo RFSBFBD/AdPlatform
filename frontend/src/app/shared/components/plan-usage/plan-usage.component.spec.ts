@@ -48,6 +48,6 @@ describe('PlanUsageComponent', () => {
     const t = f.nativeElement.textContent;
     expect(t).toContain('3 / 3');
     expect(t).toContain('150 EGP');
-    expect(t).toContain('not available yet');
+    expect(t).toContain('open invitations');
   });
 });
