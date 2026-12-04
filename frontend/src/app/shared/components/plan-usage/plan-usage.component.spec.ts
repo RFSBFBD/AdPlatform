@@ -5,7 +5,7 @@ import { PlanUsageComponent } from './plan-usage.component';
 
 const usage = (balance: number) => ({
   data: {
-    plan: 'starter', label: 'Starter', status: 'active', billing_interval: 'yearly', price_egp: 900, annual_months: 10, extra_workspace_price_egp: 150, unlimited_owner: false,
+    plan: 'starter', label: 'Starter', status: 'active', billing_interval: 'yearly', price_egp: 9000, annual_months: 10, extra_workspace_price_egp: 150, unlimited_owner: false,
     workspaces: { used: 3, limit: 3, extra: 0 }, platforms: { used: 2, limit: 3, connected: ['meta', 'google'] },
     seats: { limit: 2, enforced: false },
     ai_credits: { period: '2026-12', resets_at: '2027-01-01T00:00:00Z', unlimited: false, allowance: 100, adjustments: 0, used: 100 - balance, balance },
@@ -28,7 +28,7 @@ describe('PlanUsageComponent', () => {
     f.detectChanges();
     const t = f.nativeElement.textContent;
     expect(t).toContain('40');
-    expect(t).toContain('9,000 EGP');
+    expect(t).toContain('9,000 EGP per year');
     expect(t).toContain('evidence_claims');
     expect(f.nativeElement.querySelector('.err')).toBeNull();
   });

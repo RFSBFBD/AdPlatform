@@ -12,7 +12,7 @@ import { BillingService } from '../../../core/services/billing.service';
       <section class="pu" [attr.data-section]="section">
         <header>
           <strong>{{ u.label }} plan</strong>
-          <span class="sub">{{ u.billing_interval === 'yearly' ? 'Billed yearly' : 'Billed monthly' }}@if (u.price_egp !== null) { · {{ u.price_egp * (u.billing_interval === 'yearly' ? u.annual_months : 1) | number }} EGP }</span>
+          <span class="sub">{{ u.billing_interval === 'yearly' ? 'Billed yearly' : 'Billed monthly' }}@if (u.price_egp !== null) { · {{ u.price_egp | number }} EGP{{ u.billing_interval === 'yearly' ? ' per year' : ' per month' }} }</span>
         </header>
         @if (section === 'credits') {
           <div class="meter" data-test="credits">
