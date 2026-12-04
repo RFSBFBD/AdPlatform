@@ -16,9 +16,11 @@ function readLang(): Lang {
  */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
+  static instance: I18nService | null = null;
   readonly lang = signal<Lang>(readLang());
 
   constructor() {
+    I18nService.instance = this;
     effect(() => this.apply(this.lang()));
   }
 
@@ -47,4 +49,9 @@ export class I18nService {
     el.setAttribute('lang', l);
     el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
   }
+}
+
+/** For code outside a component or service (module-level helpers). Not reactive: it reads the language at call time. */
+export function tr(key: string, params?: Record<string, unknown>): string {
+  return I18nService.instance ? I18nService.instance.t(key, params) : key;
 }

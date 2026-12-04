@@ -1,3 +1,6 @@
+import { tr } from '../../core/i18n/i18n.service';
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -37,13 +40,13 @@ export function dqView(b: DqBlock | null | undefined): DqView | null {
   const ch = Array.isArray(b.channels) ? {} : (b.channels ?? {});
   const channels = Object.entries(ch).map(([provider, c]) => ({
     provider,
-    line: 'الدرجة ' + c.score + '/100 (' + c.level + ')',
+    line: tr('dashboard.dq_channel_score', { score: c.score, level: c.level }),
     issues: (c.checks ?? []).filter(k => k.status !== 'pass').map(k => k.detail),
   }));
   return {
-    portfolioLine: p.score === null ? 'لا توجد درجة جودة: لا بيانات قنوات في الفترة' : 'درجة المحفظة ' + p.score + '/100 (' + p.level + ')',
-    gate: p.optimize_allowed ? null : (p.gate_reason ?? 'التحسين غير مسموح به بسبب بوابة الجودة.'),
-    note: b.note ?? 'معيار هندسي وليس مقياساً إحصائياً معايَراً.',
+    portfolioLine: p.score === null ? tr('dashboard.dq_no_score') : tr('dashboard.dq_portfolio_score', { score: p.score, level: p.level }),
+    gate: p.optimize_allowed ? null : (p.gate_reason ?? tr('dashboard.dq_gate_default')),
+    note: b.note ?? tr('dashboard.dq_note_default'),
     channels,
   };
 }
@@ -74,14 +77,14 @@ export interface TimelineItem {
 @Component({
   selector: 'app-dashboard-feature',
   standalone: true,
-  imports: [CommonModule, RouterLink, StatCardComponent, EmptyStateComponent, IconComponent],
+  imports: [TPipe, CommonModule, RouterLink, StatCardComponent, EmptyStateComponent, IconComponent],
   template: `
     <div class="dashboard-page">
       <!-- Header with Filters -->
       <div class="page-header">
         <div>
-          <h2 class="title">مركز الذكاء الإعلاني والقرار</h2>
-          <p class="subtitle">نظرة على التقارير المخزنة. ملخصات عملة التقرير أدناه تقريبية، أما المعاملات الأصلية الدقيقة فتظهر منفصلة.</p>
+          <h2 class="title">{{ 'dashboard.advertising_intelligence_decision_hub' | t }}</h2>
+          <p class="subtitle">{{ 'dashboard.stored_report_overview_reporting_currency' | t }}</p>
         </div>
         <div class="filters-row">
           <!-- Platform Filter -->
@@ -92,7 +95,7 @@ export interface TimelineItem {
               [class.active]="selectedPlatform() === ''"
               (click)="setPlatform('')"
             >
-              كل القنوات
+              {{ 'dashboard.all_channels' | t }}
             </button>
             @for (p of platformOptions; track p.id) {
               <button
@@ -115,7 +118,7 @@ export interface TimelineItem {
               [class.active]="dateRangePreset() === '7d'"
               (click)="setDatePreset('7d')"
             >
-              آخر 7 أيام
+              {{ 'dashboard.last_7d' | t }}
             </button>
             <button
               type="button"
@@ -123,7 +126,7 @@ export interface TimelineItem {
               [class.active]="dateRangePreset() === '30d'"
               (click)="setDatePreset('30d')"
             >
-              آخر 30 يوماً
+              {{ 'dashboard.last_30d' | t }}
             </button>
             <button
               type="button"
@@ -131,49 +134,49 @@ export interface TimelineItem {
               [class.active]="dateRangePreset() === '90d'"
               (click)="setDatePreset('90d')"
             >
-              آخر 90 يوماً
+              {{ 'dashboard.last_90d' | t }}
             </button>
           </div>
         </div>
       </div>
 
       @if (!loadError()) {
-      @if (outcomeReason()) { <div role="status" class="outcome-boundary" style="padding:16px;margin-bottom:16px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e">{{ outcomeReason() }} إجماليات الإنفاق وأحداث التسليم تبقى منفصلة، وهي ليست أشخاصاً فريدين. تحسين الميزانية المشترك لنتائج المنصات غير متاح دون أدلة مصدرية قابلة للمقارنة.</div> }
+      @if (outcomeReason()) { <div role="status" class="outcome-boundary" style="padding:16px;margin-bottom:16px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e">{{ 'dashboard.spend_and_delivery_event_totals' | t:{p0: (outcomeReason())} }}</div> }
       @if(nativeEvidence();as evidence){
-        <section class="native-evidence" aria-label="المعاملات المسجلة بالعملة الأصلية بدقة">
-          <h3>المعاملات المسجلة بالعملة الأصلية</h3><p>{{evidence.limits}}</p>
-          <p>هذه المعاملات الأصلية منفصلة عن تقديرات عملة التقرير القديمة أدناه. تحويل العملة وإحداثيات الرسم تقريبية.</p>
+        <section class="native-evidence" [attr.aria-label]="'dashboard.exact_native_currency_recorded_operands' | t">
+          <h3>{{ 'dashboard.native_currency_recorded_operands' | t }}</h3><p>{{evidence.limits}}</p>
+          <p>{{ 'dashboard.these_native_operands_are_separate' | t }}</p>
           @for(group of nativeGroups();track group.key){
-            <div class="native-group"><strong>{{group.key}}</strong><p>الإنفاق {{nativeValue(group.value,'spend')}} · مرات الظهور {{nativeValue(group.value,'impressions')}} · النقرات {{nativeValue(group.value,'clicks')}}</p>
-            <p>قيمة النتيجة المُبلَّغ عنها {{nativeValue(group.value,'conversion_value')}}. {{group.value.recorded_arithmetic.arithmetic==='unavailable_original_source_integrity'?'المصدر الأصلي الحالي غير متاح أو فشلت إعادة التحقق منه. لا تُستبدل به قيم قديمة.':group.value.recorded_arithmetic.arithmetic==='exact_over_original_reported_delivery_operands'?'رموز المنصة الأصلية، الصفوف المُرجعة فقط. النتائج المعيارية غير متاحة.':'معاملات مخزنة دقيقة، ودقة المصدر الأصلي غير موثّقة.'}}</p>@if(group.value.reason){<p>{{group.value.reason}}</p>}</div>
+            <div class="native-group"><strong>{{group.key}}</strong><p>{{ 'dashboard.spend_impressions_clicks' | t:{p0: (nativeValue(group.value,'spend')), p1: (nativeValue(group.value,'impressions')), p2: (nativeValue(group.value,'clicks'))} }}</p>
+            <p>{{ 'dashboard.reported_outcome_value' | t:{p0: (nativeValue(group.value,'conversion_value')), p1: (group.value.recorded_arithmetic.arithmetic==='unavailable_original_source_integrity'?('dashboard.current_original_source_is_unavailable' | t):group.value.recorded_arithmetic.arithmetic==='exact_over_original_reported_delivery_operands'?('dashboard.original_provider_tokens_returned_rows' | t):('dashboard.exact_stored_operands_original_source' | t))} }}</p>@if(group.value.reason){<p>{{group.value.reason}}</p>}</div>
           }
         </section>
       }
-      <p class="summary-precision">ملخص قديم بعملة التقرير. القيم والرسوم تقريبية وقد تعتمد على معاملات مخزنة مقرّبة سابقاً، وليست الأرقام الأصلية الدقيقة أعلاه.</p>
+      <p class="summary-precision">{{ 'dashboard.legacy_reporting_currency_summary_values' | t }}</p>
       <!-- Quick Metrics Grid -->
       <div class="stats-grid">
         <app-stat-card
-          title="الإنفاق التقريبي بعملة التقرير"
+          [title]="'dashboard.approximate_reporting_spend' | t"
           [value]="(summary().spend | currency:reportingCurrency():'symbol':'1.2-2') || '0.00'"
-          [subtext]="'إنفاق مخزن قديم محوّل إلى (' + reportingCurrency() + ')'"
+          [subtext]="('dashboard.legacy_stored_spend_converted_to' | t) + reportingCurrency() + ')'"
         />
         <app-stat-card
-          title="إجمالي مرات الظهور"
+          [title]="'dashboard.total_impressions' | t"
           [value]="(summary().impressions | number) || '0'"
-          subtext="أحداث ظهور مُبلَّغ عنها، وليست وصولاً لأشخاص فريدين"
+          [subtext]="'dashboard.reported_impression_events_not_unique' | t"
         />
         <app-stat-card
-          title="إجمالي النقرات"
+          [title]="'dashboard.total_clicks' | t"
           [value]="(summary().clicks | number) || '0'"
           [subtext]="'CTR: ' + summary().ctr + '% • CPC: ' + summary().cpc + ' ' + reportingCurrency()"
         />
         <app-stat-card
-          title="ROAS المدمج"
-          [value]="summary().roas === null ? 'محجوب' : summary().roas + 'x'"
-          [subtext]="summary().roas === null ? 'تعريفات النتائج غير قابلة للمقارنة في هذا النطاق' : 'القيمة المنسوبة من المنصة ÷ الإنفاق، وليست مبيعات موثّقة'"
+          [title]="'dashboard.blended_roas' | t"
+          [value]="summary().roas === null ? ('dashboard.withheld' | t) : summary().roas + 'x'"
+          [subtext]="summary().roas === null ? ('dashboard.outcome_definitions_are_not_comparable' | t) : ('dashboard.provider_attributed_value_spend_not' | t)"
         />
         <app-stat-card
-          title="CPA المدمج"
+          [title]="'dashboard.blended_cpa' | t"
           [value]="cpaValue()"
           [subtext]="cpaSubtext()"
         />
@@ -188,7 +191,7 @@ export interface TimelineItem {
               <app-icon name="trend-up" [size]="18"></app-icon>
             </div>
             <div class="decision-content">
-              <span class="decision-tag">نتائج مُبلَّغ عنها من المصدر</span>
+              <span class="decision-tag">{{ 'dashboard.source_reported_outcomes' | t }}</span>
               <p class="decision-text">{{ getBestChannelInsight() }}</p>
             </div>
           </div>
@@ -202,10 +205,10 @@ export interface TimelineItem {
             <app-icon name="chart" [size]="18"></app-icon>
           </div>
           <div>
-            <h3 class="or-card-title">محرك بحوث العمليات</h3>
-            <p class="or-card-sub">سيناريوهات ميزانية حتمية واقتراحات مبنية على بيانات. هذه هي واجهة القرار الأساسية في المنصة.</p>
+            <h3 class="or-card-title">{{ 'dashboard.operations_research_engine' | t }}</h3>
+            <p class="or-card-sub">{{ 'dashboard.deterministic_budget_scenarios_and_grounded' | t }}</p>
           </div>
-          <a routerLink="/operations-research" class="or-card-link">افتح محرك OR</a>
+          <a routerLink="/operations-research" class="or-card-link">{{ 'dashboard.open_or_engine' | t }}</a>
         </div>
         @if (orSuggestions().length > 0) {
           <ul class="or-suggestion-list">
@@ -217,13 +220,13 @@ export interface TimelineItem {
             }
           </ul>
         } @else {
-          <p class="or-empty">لا يوجد اقتراح للمحفظة. نتائج المنصات المُبلَّغ عنها ليست هدفاً تجارياً مشتركاً موثّقاً، وسيناريوهات الكيانات المدعومة بحسب المصدر تبقى منفصلة.</p>
+          <p class="or-empty">{{ 'dashboard.no_portfolio_suggestion_is_available' | t }}</p>
         }
       </div>
 
       @if (freshness().length) {
-        <section class="freshness" aria-label="حداثة البيانات" data-testid="data-freshness">
-          <h3>حداثة البيانات</h3>
+        <section class="freshness" [attr.aria-label]="'dashboard.data_freshness' | t" data-testid="data-freshness">
+          <h3>{{ 'dashboard.data_freshness' | t }}</h3>
           <ul>
             @for (r of freshness(); track r.provider + r.account) {
               <li [attr.data-state]="r.state"><strong>{{ r.label }}</strong> · {{ r.account }}: {{ r.text }}. <span class="freshness-note">{{ r.note }}</span></li>
@@ -235,8 +238,8 @@ export interface TimelineItem {
       }
 
       @if (dq(); as q) {
-        <section class="quality-card" aria-label="جودة البيانات" data-testid="data-quality">
-          <h3>جودة البيانات</h3>
+        <section class="quality-card" [attr.aria-label]="'dashboard.data_quality' | t" data-testid="data-quality">
+          <h3>{{ 'dashboard.data_quality' | t }}</h3>
           <p class="dq-line"><strong>{{ q.portfolioLine }}</strong></p>
           @if (q.gate) { <p role="status" class="dq-gate" data-testid="dq-gate">{{ q.gate }}</p> }
           <ul>
@@ -257,17 +260,17 @@ export interface TimelineItem {
       @if (isLoading()) {
         <div class="loading-state">
           <span class="spinner"></span>
-          <span>جارٍ تجميع تحليلات الإعلانات عبر القنوات...</span>
+          <span>{{ 'dashboard.aggregating_cross_channel_advertising_analytics' | t }}</span>
         </div>
       } @else if (loadError()) {
         <div class="state-error" role="alert" data-testid="overview-error">
-          <strong>تعذّر عرض التحليلات.</strong>
+          <strong>{{ 'dashboard.analytics_could_not_be_shown' | t }}</strong>
           <span>{{ loadError() }}</span>
         </div>
       } @else if (summary().spend === 0 && platforms().length === 0) {
         <app-empty-state
-          title="لا يوجد نشاط إعلاني مسجّل"
-          description="اربط حسابات Meta Ads أو Google Ads أو TikTok Ads من صفحة التكاملات لمزامنة مؤشرات الأداء."
+          [title]="'dashboard.no_advertising_activity_recorded' | t"
+          [description]="'dashboard.connect_your_meta_ads_google' | t"
         />
       } @else {
         <!-- Main Decision Graph & Breakdown Grid -->
@@ -276,8 +279,8 @@ export interface TimelineItem {
           <div class="panel-card chart-panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">اتجاه الأداء عبر القنوات</h3>
-                <p class="panel-subtitle">مسار الأداء اليومي التفاعلي خلال {{ timeline().length }} يوماً.</p>
+                <h3 class="panel-title">{{ 'dashboard.cross_channel_performance_trend' | t }}</h3>
+                <p class="panel-subtitle">{{ 'dashboard.interactive_daily_performance_trajectory_over' | t:{p0: (timeline().length)} }}</p>
               </div>
 
               <!-- Metric Mode Selector -->
@@ -288,7 +291,7 @@ export interface TimelineItem {
                   [class.active]="selectedMetric() === 'spend'"
                   (click)="selectedMetric.set('spend')"
                 >
-                  الإنفاق ($)
+                  {{ 'dashboard.spend' | t }}
                 </button>
                 <button
                   type="button"
@@ -304,7 +307,7 @@ export interface TimelineItem {
                   [class.active]="selectedMetric() === 'clicks'"
                   (click)="selectedMetric.set('clicks')"
                 >
-                  النقرات
+                  {{ 'dashboard.clicks' | t }}
                 </button>
                 <button
                   type="button"
@@ -312,7 +315,7 @@ export interface TimelineItem {
                   [class.active]="selectedMetric() === 'conversions'"
                   (click)="selectedMetric.set('conversions')"
                 >
-                  التحويلات
+                  {{ 'dashboard.conversions' | t }}
                 </button>
               </div>
             </div>
@@ -389,14 +392,14 @@ export interface TimelineItem {
                     <span class="tooltip-val">{{ formatMetricValue(hoverPoint()!.item) }}</span>
                   </div>
                   <div class="tooltip-sub">
-                    <span>النقرات: {{ hoverPoint()!.item.clicks }}</span> • <span>ROAS: {{ hoverPoint()!.item.roas === null ? 'غير معروف' : hoverPoint()!.item.roas + 'x' }}</span>
+                    <span>{{ 'dashboard.clicks_2' | t:{p0: (hoverPoint()!.item.clicks)} }}</span> • <span>{{ 'dashboard.roas' | t:{p0: (hoverPoint()!.item.roas === null ? ('dashboard.unknown' | t) : hoverPoint()!.item.roas + 'x')} }}</span>
                   </div>
                 </div>
               }
 
               <div class="timeline-labels">
                 <span>{{ timeline()[0]?.date }}</span>
-                <span>منتصف الفترة</span>
+                <span>{{ 'dashboard.mid_period' | t }}</span>
                 <span>{{ timeline()[timeline().length - 1]?.date }}</span>
               </div>
             </div>
@@ -404,8 +407,8 @@ export interface TimelineItem {
 
           <!-- Platform Share of Voice & Comparison Breakdown -->
           <div class="panel-card breakdown-panel">
-            <h3 class="panel-title">حصة القنوات ومقارنة ROAS</h3>
-            <p class="panel-subtitle">تفصيل الأداء حسب الشبكات المصرّح بها.</p>
+            <h3 class="panel-title">{{ 'dashboard.channel_share_roas_comparison' | t }}</h3>
+            <p class="panel-subtitle">{{ 'dashboard.performance_breakdown_by_authorized_network' | t }}</p>
 
             <div class="platform-list">
               @for (plat of platforms(); track plat.provider) {
@@ -416,7 +419,7 @@ export interface TimelineItem {
                         <app-icon [name]="plat.provider" [size]="16"></app-icon>
                         <span>{{ plat.provider | uppercase }}</span>
                       </span>
-                      <span class="platform-roas-pill">{{ plat.roas === null ? 'النتيجة محجوبة' : plat.roas + 'x ROAS بالقيمة المُبلَّغ عنها' }}</span>
+                      <span class="platform-roas-pill">{{ plat.roas === null ? ('dashboard.outcome_withheld' | t) : plat.roas + ('dashboard.x_reported_value_roas' | t) }}</span>
                     </div>
                     <span class="platform-spend">{{ plat.spend | currency:reportingCurrency():'symbol':'1.2-2' }}</span>
                   </div>
@@ -429,9 +432,9 @@ export interface TimelineItem {
                   </div>
 
                   <div class="platform-metrics-row">
-                    <span>النقرات: <strong>{{ plat.clicks | number }}</strong></span>
-                    <span>التحويلات: <strong>{{ plat.conversions === null ? 'غير معروف' : (plat.conversions | number) }}</strong></span>
-                    <span>الحصة: <strong>{{ summary().spend > 0 ? ((plat.spend / summary().spend) * 100 | number:'1.0-1') : 0 }}%</strong></span>
+                    <span>{{ 'dashboard.clicks_3' | t }} <strong>{{ plat.clicks | number }}</strong></span>
+                    <span>{{ 'dashboard.conv' | t }} <strong>{{ plat.conversions === null ? ('dashboard.unknown' | t) : (plat.conversions | number) }}</strong></span>
+                    <span>{{ 'dashboard.share' | t }} <strong>{{ summary().spend > 0 ? ((plat.spend / summary().spend) * 100 | number:'1.0-1') : 0 }}%</strong></span>
                   </div>
                 </div>
               }
@@ -877,6 +880,7 @@ export interface TimelineItem {
   `]
 })
 export class DashboardFeatureComponent implements OnInit {
+  private readonly i18n = inject(I18nService);
   private readonly http = inject(HttpClient);
 
   readonly isLoading = signal<boolean>(false);
@@ -888,7 +892,7 @@ export class DashboardFeatureComponent implements OnInit {
   private overviewRequest=0;
   readonly nativeEvidence=signal<any>(null);
   nativeGroups=()=>Object.entries(this.nativeEvidence()?.groups??{}).map(([key,value])=>({key,value:value as any}));
-  nativeValue=(g:any,k:string)=>g.recorded_arithmetic?.metrics?.[k]?.decimal??'غير معروف';
+  nativeValue=(g:any,k:string)=>g.recorded_arithmetic?.metrics?.[k]?.decimal??this.i18n.t('dashboard.unknown_2');
   readonly outcomeReason=signal<string|null>(null);
   readonly selectedMetric = signal<'spend' | 'roas' | 'clicks' | 'conversions'>('spend');
 
@@ -932,7 +936,7 @@ export class DashboardFeatureComponent implements OnInit {
       },
       error: () => {
         this.freshness.set([]);
-        this.freshnessError.set('حداثة البيانات غير متاحة الآن. هي غير معروفة وليست مؤكدة كحديثة.');
+        this.freshnessError.set(this.i18n.t('dashboard.data_freshness_is_unavailable_right'));
       },
     });
   }
@@ -941,18 +945,18 @@ export class DashboardFeatureComponent implements OnInit {
   cpaValue(): string {
     const s = this.summary();
     const c = s.cpa;
-    if (c === null || c === undefined) { return this.outcomeReason() ? 'محجوب' : 'غير معرّف'; }
-    if (!s.conversions) { return 'غير معرّف'; }
+    if (c === null || c === undefined) { return this.outcomeReason() ? this.i18n.t('dashboard.withheld') : this.i18n.t('dashboard.not_defined'); }
+    if (!s.conversions) { return this.i18n.t('dashboard.not_defined'); }
     return c + ' ' + this.reportingCurrency();
   }
   cpaSubtext(): string {
     const s = this.summary();
     const c = s.cpa;
     if (c === null || c === undefined) {
-      return this.outcomeReason() ? 'تعريفات النتائج غير قابلة للمقارنة في هذا النطاق' : 'لا تحويلات مُبلَّغ عنها من المنصات في هذه الفترة، لذلك تكلفة التحويل غير معرّفة';
+      return this.outcomeReason() ? this.i18n.t('dashboard.outcome_definitions_are_not_comparable') : this.i18n.t('dashboard.no_provider_reported_conversions_in');
     }
-    if (!s.conversions) { return 'لا تحويلات مُبلَّغ عنها من المنصات في هذه الفترة، لذلك تكلفة التحويل غير معرّفة'; }
-    return 'الإنفاق المحوّل التقريبي ÷ التحويلات المُبلَّغ عنها من المنصات، وليست مبيعات موثّقة';
+    if (!s.conversions) { return this.i18n.t('dashboard.no_provider_reported_conversions_in'); }
+    return this.i18n.t('dashboard.approximate_converted_spend_provider_reported');
   }
 
   readonly dq = signal<DqView | null>(null);
@@ -960,8 +964,8 @@ export class DashboardFeatureComponent implements OnInit {
 
   fetchQuality(): void {
     this.http.get<{ success: boolean; data: DqBlock }>('/api/v1/analytics/data-quality').subscribe({
-      next: (res) => { this.dqError.set(null); this.dq.set(dqView(res?.data)); if (!this.dq()) this.dqError.set('جودة البيانات غير متاحة. هي غير معروفة وليست مؤكدة كجيدة.'); },
-      error: () => { this.dq.set(null); this.dqError.set('جودة البيانات غير متاحة. هي غير معروفة وليست مؤكدة كجيدة.'); },
+      next: (res) => { this.dqError.set(null); this.dq.set(dqView(res?.data)); if (!this.dq()) this.dqError.set(this.i18n.t('dashboard.data_quality_is_unavailable_it')); },
+      error: () => { this.dq.set(null); this.dqError.set(this.i18n.t('dashboard.data_quality_is_unavailable_it')); },
     });
   }
 
@@ -976,7 +980,7 @@ export class DashboardFeatureComponent implements OnInit {
   }
 
   readonly platformOptions: ReadonlyArray<{ id: string; label: string }> = [
-    { id: 'meta', label: 'Meta (فيسبوك + إنستغرام)' }, { id: 'google', label: 'Google' }, { id: 'tiktok', label: 'TikTok' },
+    { id: 'meta', label: this.i18n.t('dashboard.meta_facebook_instagram') }, { id: 'google', label: 'Google' }, { id: 'tiktok', label: 'TikTok' },
     { id: 'snapchat', label: 'Snapchat' },
   ];
 
@@ -1031,7 +1035,7 @@ export class DashboardFeatureComponent implements OnInit {
         if(requestId!==this.overviewRequest)return;
         this.isLoading.set(false);
         // Never show zeros as if they were data: clear stale numbers and show the server's reason.
-        this.loadError.set(err?.error?.message || err?.error?.error?.message || 'تعذّر على الخادم إرجاع التحليلات لهذا الاختيار. حاول مرة أخرى أو اختر منصة واحدة.');
+        this.loadError.set(err?.error?.message || err?.error?.error?.message || this.i18n.t('dashboard.the_server_could_not_return'));
         this.platforms.set([]);this.timeline.set([]);this.outcomeReason.set(null);
         this.summary.set({spend:0,impressions:0,clicks:0,conversions:0,conversion_value:0,cpc:0,cpm:0,ctr:0,roas:0} as OverviewSummary);
       }
@@ -1039,9 +1043,9 @@ export class DashboardFeatureComponent implements OnInit {
   }
 
   getBestChannelInsight(): string {
-    if(this.outcomeReason())return 'نتائج المنصات المُبلَّغ عنها ليست هدفاً تجارياً مشتركاً قابلاً للمقارنة. اعرض كل منصة على حدة، ولا يوجد حكم بأفضل قناة عبر المنصات.';
+    if(this.outcomeReason())return this.i18n.t('dashboard.reported_provider_outcomes_are_not');
     const list = this.platforms().filter(p=>p.roas!==null);
-    if (list.length === 0) return 'جارٍ تحليل مؤشرات أداء القنوات...';
+    if (list.length === 0) return this.i18n.t('dashboard.analyzing_channel_performance_metrics');
     const sorted = [...list].sort((a, b) => b.roas! - a.roas!);
     const best = sorted[0];
     return `${best.provider.toUpperCase()} سجّلت أعلى ROAS مرصود (${best.roas}x) في هذه الفترة. هذا مقياس مرصود وليس توصية، وسيناريوهات الميزانية في محرك OR أدناه.`;
