@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ClientWorkspaceService } from '../../core/services/client-workspace.service';
 
@@ -50,6 +50,20 @@ const PROVIDER_AR: Record<string, string> = { meta: 'ميتا (فيسبوك وإ
               <input name="warn" type="number" min="1" max="99" [(ngModel)]="warn" placeholder="تنبيه عند %" />
               <button type="submit" [disabled]="busy() || !cap || cur.length !== 3">حفظ السقف</button>
               @if (r.budget) { <button type="button" (click)="removeRule()" [disabled]="busy()">حذف السقف</button> }
+            </form>
+          }
+        </section>
+
+        <section class="box no-print" data-test="schedule">
+          <h4>التقرير المجدول</h4>
+          @if (schedule(); as sc) { <p>يصلك إشعار «التقرير جاهز» داخل المنصة {{ sc.frequency === 'monthly' ? 'كل شهر' : 'كل أسبوع' }} (تقرير آخر {{ sc.days }} يوم). الموعد القادم: <bdi dir="ltr">{{ sc.next_run_at.slice(0, 10) }}</bdi></p> }
+          @else { <p class="muted">لا يوجد جدول لهذا العميل.</p> }
+          @if (canManage) {
+            <form class="rule" (ngSubmit)="saveSchedule()">
+              <select name="freq" [(ngModel)]="freq"><option value="weekly">أسبوعي</option><option value="monthly">شهري</option></select>
+              <select name="sdays" [(ngModel)]="sdays"><option [ngValue]="7">آخر 7 يوم</option><option [ngValue]="30">آخر 30 يوم</option><option [ngValue]="90">آخر 90 يوم</option></select>
+              <button type="submit" [disabled]="busy()">حفظ الجدول</button>
+              @if (schedule()) { <button type="button" (click)="removeSchedule()" [disabled]="busy()">إلغاء الجدول</button> }
             </form>
           }
         </section>
@@ -126,7 +140,35 @@ export class ReportsComponent implements OnInit {
   cur = 'EGP';
   warn = 80;
 
-  ngOnInit(): void { this.workspace.load(); }
+  readonly schedule = signal<{ frequency: string; days: number; next_run_at: string } | null>(null);
+  freq = 'weekly';
+  sdays = 7;
+  private readonly route = inject(ActivatedRoute);
+
+  ngOnInit(): void {
+    this.workspace.load();
+    const q = Number(this.route.snapshot.queryParamMap.get('client'));
+    const d = Number(this.route.snapshot.queryParamMap.get('days'));
+    if (d === 7 || d === 30 || d === 90) { this.days.set(d); }
+    if (q > 0) { this.pick(q); }
+  }
+
+  loadSchedule(): void {
+    const id = this.clientId();
+    if (id === null) { this.schedule.set(null); return; }
+    this.http.get<{ data: { frequency: string; days: number; next_run_at: string } | null }>(`/api/v1/clients/${id}/report-schedule`).subscribe({
+      next: (r) => { this.schedule.set(r.data); if (r.data) { this.freq = r.data.frequency; this.sdays = r.data.days; } },
+      error: () => this.schedule.set(null),
+    });
+  }
+  saveSchedule(): void {
+    this.busy.set(true);
+    this.http.put(`/api/v1/clients/${this.clientId()}/report-schedule`, { frequency: this.freq, days: this.sdays }).subscribe({ next: () => { this.busy.set(false); this.loadSchedule(); }, error: (e: any) => { this.busy.set(false); this.error.set(e?.error?.message || 'لم يتم حفظ الجدول.'); } });
+  }
+  removeSchedule(): void {
+    this.busy.set(true);
+    this.http.delete(`/api/v1/clients/${this.clientId()}/report-schedule`).subscribe({ next: () => { this.busy.set(false); this.loadSchedule(); }, error: () => this.busy.set(false) });
+  }
 
   label(p: string): string { return PROVIDER_AR[p] ?? p; }
   currencies(p: Platform): string[] { return Object.keys(p.totals_by_currency).sort(); }
@@ -136,7 +178,7 @@ export class ReportsComponent implements OnInit {
   min100(n: number): number { return Math.min(100, n); }
   print(): void { window.print(); }
 
-  pick(id: number | null): void { this.clientId.set(id); this.load(); }
+  pick(id: number | null): void { this.clientId.set(id); this.load(); this.loadSchedule(); }
   setDays(n: number): void { this.days.set(n); this.load(); }
 
   load(): void {

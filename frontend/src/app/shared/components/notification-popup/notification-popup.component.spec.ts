@@ -14,6 +14,7 @@ describe('NotificationPopupComponent', () => {
     const f = TestBed.createComponent(NotificationPopupComponent);
     f.detectChanges();
     TestBed.inject(HttpTestingController).expectOne('/api/v1/alerts').flush({ data: [{ id: 1, read: false }, { id: 2, read: true }] });
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/report-notices').flush({ data: [] });
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
     expect(el.textContent).toContain('الانتقال إلى الإشعارات');
