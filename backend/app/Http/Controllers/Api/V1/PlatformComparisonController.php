@@ -13,7 +13,7 @@ final class PlatformComparisonController extends Controller
     public function show(Request $r)
     {
         $v = $r->validate(['account_ids' => 'required|array|min:1|max:8', 'account_ids.*' => 'integer|min:1|distinct', 'days' => 'nullable|integer|min:1|max:90']);
-        $accounts = ConnectedAdAccount::where('user_id', $r->user()->id)->whereIn('id', $v['account_ids'])->get()->keyBy('id');
+        $accounts = ConnectedAdAccount::where('user_id', $r->user()->tenantId())->whereIn('id', $v['account_ids'])->get()->keyBy('id');
         if ($accounts->count() !== count($v['account_ids'])) {
             abort(404);
         }

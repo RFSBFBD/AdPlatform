@@ -48,6 +48,10 @@ Route::prefix('v1')->group(function () {
         ], $isHealthy ? 200 : 503);
     });
 
+    // Team invitations (public, token link, rate limited)
+    Route::get('/team/invitations/{token}', [\App\Http\Controllers\Api\V1\TeamController::class, 'showInvitation'])->middleware('throttle:30,1');
+    Route::post('/team/invitations/{token}/accept', [\App\Http\Controllers\Api\V1\TeamController::class, 'accept'])->middleware('throttle:10,1');
+
     // Read-only client portal (public, token link, rate limited)
     Route::get('/portal/{token}', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'show'])->middleware('throttle:60,1');
     Route::get('/plans', [\App\Http\Controllers\Api\V1\BillingController::class, 'plans']);
@@ -82,6 +86,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/clients/{id}/portal-link', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'create'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::delete('/clients/{id}/portal-link', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'revoke'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
+
+        // The agency's own team (agency owner only, enforced in the controller)
+        Route::get('/team', [\App\Http\Controllers\Api\V1\TeamController::class, 'index'])->middleware('permission:manage-accounts');
+        Route::post('/team/invitations', [\App\Http\Controllers\Api\V1\TeamController::class, 'invite'])->middleware('permission:manage-accounts');
+        Route::delete('/team/invitations/{id}', [\App\Http\Controllers\Api\V1\TeamController::class, 'revokeInvitation'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::put('/team/members/{id}', [\App\Http\Controllers\Api\V1\TeamController::class, 'update'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/team/members/{id}', [\App\Http\Controllers\Api\V1\TeamController::class, 'destroy'])->whereNumber('id')->middleware('permission:manage-accounts');
 
         // Plan, limits and AI credits for the signed-in agency
         Route::get('/billing/usage', [\App\Http\Controllers\Api\V1\BillingController::class, 'usage']);

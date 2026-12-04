@@ -15,7 +15,7 @@ class ClientController extends Controller
 {
     private function mine(Request $r, int $id): Client
     {
-        return Client::where('user_id', $r->user()->id)->findOrFail($id);
+        return Client::where('user_id', $r->user()->tenantId())->when($r->user()->restrictedClientIds(), fn ($q, $ids) => $q->whereIn('id', $ids))->findOrFail($id);
     }
 
     private function shape(Client $c, int $accounts): array
@@ -28,10 +28,10 @@ class ClientController extends Controller
 
     public function index(Request $r): JsonResponse
     {
-        $clients = Client::where('user_id', $r->user()->id)->orderBy('name')->get();
-        $counts = ConnectedAdAccount::withoutGlobalScopes()->where('user_id', $r->user()->id)->whereNotNull('client_id')
+        $clients = Client::where('user_id', $r->user()->tenantId())->when($r->user()->restrictedClientIds(), fn ($q, $ids) => $q->whereIn('id', $ids))->orderBy('name')->get();
+        $counts = ConnectedAdAccount::withoutGlobalScopes()->where('user_id', $r->user()->tenantId())->whereNotNull('client_id')
             ->selectRaw('client_id, count(*) as n')->groupBy('client_id')->pluck('n', 'client_id');
-        $unassigned = ConnectedAdAccount::withoutGlobalScopes()->where('user_id', $r->user()->id)->whereNull('client_id')->count();
+        $unassigned = ConnectedAdAccount::withoutGlobalScopes()->where('user_id', $r->user()->tenantId())->whereNull('client_id')->count();
 
         return response()->json(['success' => true, 'data' => [
             'clients' => $clients->map(fn ($c) => $this->shape($c, (int) ($counts[$c->id] ?? 0)))->values(),
@@ -42,7 +42,7 @@ class ClientController extends Controller
     private function rules(Request $r, ?int $ignore = null): array
     {
         return [
-            'name' => ['required', 'string', 'max:150', Rule::unique('clients', 'name')->where('user_id', $r->user()->id)->ignore($ignore)],
+            'name' => ['required', 'string', 'max:150', Rule::unique('clients', 'name')->where('user_id', $r->user()->tenantId())->ignore($ignore)],
             'currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
             'brand_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo_url' => ['nullable', 'url', 'max:500', 'starts_with:https://'],
@@ -52,6 +52,9 @@ class ClientController extends Controller
 
     public function store(Request $r): JsonResponse
     {
+        if ($r->user()->isMember()) {
+            return response()->json(['success' => false, 'error' => ['code' => 'OWNER_ONLY', 'message' => 'Only the agency owner can create or delete client workspaces.']], 403);
+        }
         $v = $r->validate($this->rules($r));
         try {
             app(\App\Services\Billing\PlanLimits::class)->assertCanCreateWorkspace($r->user());
@@ -59,7 +62,7 @@ class ClientController extends Controller
             return response()->json(['success' => false, 'message' => $e->getMessage(), 'error' => ['code' => $e->limitCode, 'message' => $e->getMessage()] + $e->details], 422);
         }
         if (isset($v['currency'])) { $v['currency'] = strtoupper($v['currency']); }
-        $c = Client::create($v + ['user_id' => $r->user()->id]);
+        $c = Client::create($v + ['user_id' => $r->user()->tenantId()]);
         AuditLog::log('client.created', $r->user()->id, 'Client', (string) $c->id, ['name' => $c->name]);
 
         return response()->json(['success' => true, 'data' => $this->shape($c, 0)], 201);
@@ -80,6 +83,9 @@ class ClientController extends Controller
     /** Deleting a client never deletes ad accounts or their data: they simply become unassigned. */
     public function destroy(Request $r, int $id): JsonResponse
     {
+        if ($r->user()->isMember()) {
+            return response()->json(['success' => false, 'error' => ['code' => 'OWNER_ONLY', 'message' => 'Only the agency owner can create or delete client workspaces.']], 403);
+        }
         $c = $this->mine($r, $id);
         ConnectedAdAccount::withoutGlobalScopes()->where('client_id', $c->id)->update(['client_id' => null]);
         $c->delete();
@@ -93,7 +99,7 @@ class ClientController extends Controller
     {
         $c = $this->mine($r, $id);
         $v = $r->validate(['account_ids' => 'present|array|max:200', 'account_ids.*' => 'integer|min:1|distinct']);
-        $owned = ConnectedAdAccount::withoutGlobalScopes()->where('user_id', $r->user()->id)->whereIn('id', $v['account_ids'])->pluck('id')->all();
+        $owned = ConnectedAdAccount::withoutGlobalScopes()->where('user_id', $r->user()->tenantId())->whereIn('id', $v['account_ids'])->pluck('id')->all();
         if (count($owned) !== count($v['account_ids'])) {
             abort(404, 'Account not found.');
         }

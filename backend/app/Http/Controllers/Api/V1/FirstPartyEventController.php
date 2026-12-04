@@ -19,7 +19,7 @@ final class FirstPartyEventController extends Controller
     ];
     private function definition(Request $r, int $id, int $definition): ConversionDefinition
     {
-        ConnectedAdAccount::where('user_id',$r->user()->id)->findOrFail($id);
+        ConnectedAdAccount::where('user_id',$r->user()->tenantId())->findOrFail($id);
         return ConversionDefinition::where('connected_ad_account_id',$id)->findOrFail($definition);
     }
     public function index(Request $r, int $id, int $definition)

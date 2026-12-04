@@ -16,7 +16,7 @@ class BillingController extends Controller
 
     public function usage(Request $r): JsonResponse
     {
-        $u = $r->user()->loadMissing('subscription');
+        $u = $r->user()->tenant()->loadMissing('subscription');
         $key = $this->limits->planKey($u);
         $cfg = $this->limits->config($u);
         $interval = $u->subscription?->billing_interval ?? 'monthly';
@@ -33,15 +33,16 @@ class BillingController extends Controller
             'unlimited_owner' => $this->limits->exempt($u),
             'workspaces' => ['used' => $this->limits->workspaceCount($u), 'limit' => $this->limits->workspaceLimit($u), 'extra' => (int) ($u->subscription?->extra_workspaces ?? 0)],
             'platforms' => ['used' => count($platforms), 'limit' => $this->limits->platformLimit($u), 'connected' => $platforms],
-            // One login per agency today: seats are not enforced and not offered yet.
-            'seats' => ['limit' => $cfg['seats'], 'enforced' => false],
+            // Seats = the owner's login plus team members and open invitations.
+            'seats' => ['limit' => $this->limits->seatLimit($u), 'used' => $this->limits->seatsUsed($u), 'enforced' => ! $this->limits->exempt($u)],
+            'viewer_is_member' => $r->user()->isMember(),
             'ai_credits' => $this->credits->summary($u),
         ]]);
     }
 
     public function creditHistory(Request $r): JsonResponse
     {
-        $page = AiCreditEntry::where('user_id', $r->user()->id)->latest('id')->paginate(min(100, max(1, $r->integer('per_page', 25))));
+        $page = AiCreditEntry::where('user_id', $r->user()->tenantId())->latest('id')->paginate(min(100, max(1, $r->integer('per_page', 25))));
 
         return response()->json(['success' => true, 'data' => $page->items(), 'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
     }

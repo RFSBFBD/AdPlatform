@@ -7,7 +7,7 @@ export interface Usage {
   annual_months: number; extra_workspace_price_egp: number; unlimited_owner: boolean;
   workspaces: { used: number; limit: number | null; extra: number };
   platforms: { used: number; limit: number | null; connected: string[] };
-  seats: { limit: number | null; enforced: boolean };
+  seats: { limit: number | null; used?: number; enforced: boolean };
   ai_credits: CreditSummary;
 }
 export interface CreditEntry { id: number; period: string; kind: 'debit' | 'refund' | 'adjustment'; delta: number; action: string | null; note: string | null; created_at: string; }

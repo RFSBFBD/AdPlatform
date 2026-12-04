@@ -22,7 +22,7 @@ class AiController extends Controller
     public function getConfig(Request $request): JsonResponse
     {
         $user = $request->user();
-        $configs = AiConfig::where('user_id', $user->id)->get();
+        $configs = AiConfig::where('user_id', $user->tenantId())->get();
 
         $data = $configs->map(fn($c) => $c->toSafeArray());
 
@@ -59,7 +59,7 @@ class AiController extends Controller
         }
 
         $config = AiConfig::firstOrNew([
-            'user_id' => $user->id,
+            'user_id' => $user->tenantId(),
             'provider' => strtolower($provider),
         ]);
 
@@ -99,7 +99,7 @@ class AiController extends Controller
     public function deleteConfig(Request $request, string $provider): JsonResponse
     {
         $user = $request->user();
-        AiConfig::where('user_id', $user->id)
+        AiConfig::where('user_id', $user->tenantId())
             ->where('provider', strtolower($provider))
             ->delete();
 
@@ -115,7 +115,7 @@ class AiController extends Controller
     public function testConnection(Request $request, string $provider): JsonResponse
     {
         $user = $request->user();
-        $config = AiConfig::where('user_id', $user->id)
+        $config = AiConfig::where('user_id', $user->tenantId())
             ->where('provider', $provider)
             ->firstOrFail();
 

@@ -5,11 +5,11 @@ use App\Models\{ConnectedAdAccount,CanonicalAudience,AudienceTargetingObservatio
 use Illuminate\Http\Request;
 final class CanonicalAudienceController extends Controller {
  public function index(Request $r,int $id){
-  $a=ConnectedAdAccount::where('user_id',$r->user()->id)->findOrFail($id);$v=$r->validate(['before_id'=>'sometimes|integer|min:1','limit'=>'sometimes|integer|min:1|max:100']);$limit=(int)($v['limit']??50);$q=CanonicalAudience::where('connected_ad_account_id',$id)->where('provider',$a->provider);if(isset($v['before_id']))$q->where('id','<',$v['before_id']);$all=$q->orderByDesc('id')->limit($limit+1)->get();$more=$all->count()>$limit;$rows=$all->take($limit)->values();
+  $a=ConnectedAdAccount::where('user_id',$r->user()->tenantId())->findOrFail($id);$v=$r->validate(['before_id'=>'sometimes|integer|min:1','limit'=>'sometimes|integer|min:1|max:100']);$limit=(int)($v['limit']??50);$q=CanonicalAudience::where('connected_ad_account_id',$id)->where('provider',$a->provider);if(isset($v['before_id']))$q->where('id','<',$v['before_id']);$all=$q->orderByDesc('id')->limit($limit+1)->get();$more=$all->count()>$limit;$rows=$all->take($limit)->values();
   return response()->json(['success'=>true,'data'=>['status'=>'ok','type'=>'CANONICAL_PROVIDER_AUDIENCE_OBJECTS','rows'=>$rows,'next_before_id'=>$more?$rows->last()->id:null,'provider_verified'=>false,'note'=>'Exact account/provider/audience-object IDs, not audience members, overlap, delivery, unique people or cross-platform equivalence. No reach or conversions assigned.']]);
  }
  public function observations(Request $r,int $id){
-  $a=ConnectedAdAccount::where('user_id',$r->user()->id)->findOrFail($id);$v=$r->validate(['before_id'=>'sometimes|integer|min:1','limit'=>'sometimes|integer|min:1|max:100']);$limit=(int)($v['limit']??50);
+  $a=ConnectedAdAccount::where('user_id',$r->user()->tenantId())->findOrFail($id);$v=$r->validate(['before_id'=>'sometimes|integer|min:1','limit'=>'sometimes|integer|min:1|max:100']);$limit=(int)($v['limit']??50);
   $sets=AdSet::whereHas('campaign',fn($q)=>$q->where('connected_ad_account_id',$id)->where('provider',$a->provider));
   $q=AudienceTargetingObservation::whereIn('ad_set_id',(clone $sets)->select('id'));if(isset($v['before_id']))$q->where('id','<',$v['before_id']);$all=$q->orderByDesc('id')->limit($limit+1)->get();$more=$all->count()>$limit;$items=$all->take($limit)->values();
   $refs=AudienceTargetingReference::whereIn('audience_targeting_observation_id',$items->pluck('id'))->orderBy('id')->limit(200001)->get();

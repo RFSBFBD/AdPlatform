@@ -14,8 +14,8 @@ final class CampaignHealthController extends Controller
     public function show(Request $r, DiagnosticsEngine $engine)
     {
         $v = $r->validate(['provider' => 'required|in:meta,google,tiktok,snapchat,taboola,pinterest,reddit,spotify,linkedin,microsoft,amazon']);
-        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$r->user()->id,$v['provider'])){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'rows'=>[]]]);}
-        $accounts = ConnectedAdAccount::where('user_id', $r->user()->id)->where('provider', $v['provider'])->get()->keyBy('id');
+        if($originalProblem=(new \App\Services\Analytics\OriginalSourceAnalysisGate)->problem((int)$r->user()->tenantId(),$v['provider'])){return response()->json(['success'=>true,'data'=>['status'=>'insufficient_data','reason'=>$originalProblem,'rows'=>[]]]);}
+        $accounts = ConnectedAdAccount::where('user_id', $r->user()->tenantId())->where('provider', $v['provider'])->get()->keyBy('id');
         $campaigns = Campaign::whereIn('connected_ad_account_id', $accounts->keys())->orderBy('id')->limit(101)->get();
         if ($campaigns->count() > 100) {
             return response()->json(['success' => true, 'data' => ['status' => 'local_limit', 'reason' => 'Health matrix local 100-campaign cap. Narrow the report population.', 'rows' => []]]);

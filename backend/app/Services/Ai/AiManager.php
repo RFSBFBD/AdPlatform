@@ -267,7 +267,7 @@ class AiManager
     protected function getActiveConfig(User $user): AiConfig
     {
         // Strictly per-user: never borrow another tenant's AI configuration or key.
-        $config = AiConfig::where('user_id', $user->id)
+        $config = AiConfig::where('user_id', $user->tenantId())
             ->where('is_active', true)
             ->first();
 

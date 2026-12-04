@@ -37,7 +37,7 @@ import { BillingService } from '../../../core/services/billing.service';
           <ul class="limits" data-test="limits">
             <li><span>Client workspaces</span><b>{{ u.workspaces.used }} / {{ u.workspaces.limit ?? 'unlimited' }}</b>@if (u.workspaces.limit !== null && u.workspaces.used >= u.workspaces.limit) { <em class="err">limit reached: extra workspace {{ u.extra_workspace_price_egp }} EGP per month</em> }</li>
             <li><span>Ad platforms</span><b>{{ u.platforms.used }} / {{ u.platforms.limit ?? 'unlimited' }}</b></li>
-            <li><span>Team seats</span><b>{{ u.seats.limit ?? 'custom' }}</b><em>not available yet: one login per agency</em></li>
+            <li><span>Team seats</span><b>{{ u.seats.used ?? 1 }} / {{ u.seats.limit ?? 'unlimited' }}</b><em>you, team members and open invitations</em></li>
           </ul>
         }
       </section>

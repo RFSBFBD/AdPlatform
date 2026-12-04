@@ -35,6 +35,7 @@ class AiCredits
     /** @return int|null null = unlimited (platform owner only) */
     public function allowance(User $u): ?int
     {
+        $u = $u->tenant();
         if ($this->limits->exempt($u)) {
             return null;
         }
@@ -44,16 +45,19 @@ class AiCredits
 
     public function used(User $u, ?string $period = null): int
     {
+        $u = $u->tenant();
         return -1 * (int) AiCreditEntry::where('user_id', $u->id)->where('period', $period ?? $this->period())->whereIn('kind', ['debit', 'refund'])->sum('delta');
     }
 
     public function adjustments(User $u, ?string $period = null): int
     {
+        $u = $u->tenant();
         return (int) AiCreditEntry::where('user_id', $u->id)->where('period', $period ?? $this->period())->where('kind', 'adjustment')->sum('delta');
     }
 
     public function balance(User $u): ?int
     {
+        $u = $u->tenant();
         $a = $this->allowance($u);
 
         return $a === null ? null : $a + $this->adjustments($u) - $this->used($u);
@@ -62,6 +66,7 @@ class AiCredits
     /** Debit before the provider call. Throws PlanLimitException(AI_CREDITS_EXHAUSTED) when the month is used up. */
     public function spend(User $u, string $action, array $meta = []): ?AiCreditEntry
     {
+        $u = $u->tenant();
         if ($this->limits->exempt($u)) {
             return null;
         }
@@ -100,6 +105,7 @@ class AiCredits
 
     public function summary(User $u): array
     {
+        $u = $u->tenant();
         $a = $this->allowance($u);
         $used = $this->used($u);
 
