@@ -32,7 +32,7 @@ export class I18nService {
   toggle(): void { this.setLang(this.lang() === 'ar' ? 'en' : 'ar'); }
 
   /** Look up a key. A missing key falls back to the other language, then to the key itself. */
-  t(key: string, params?: Record<string, string | number>): string {
+  t(key: string, params?: Record<string, unknown>): string {
     const l = this.lang();
     const primary = l === 'ar' ? DICT_AR : DICT_EN;
     const other = l === 'ar' ? DICT_EN : DICT_AR;

@@ -1,3 +1,4 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { BillingService } from '../../../core/services/billing.service';
@@ -6,38 +7,38 @@ import { BillingService } from '../../../core/services/billing.service';
 @Component({
   selector: 'app-plan-usage',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  imports: [TPipe, CommonModule, DatePipe],
   template: `
     @if (b.usage(); as u) {
       <section class="pu" [attr.data-section]="section">
         <header>
-          <strong>باقة {{ u.label }}</strong>
-          <span class="sub">{{ u.billing_interval === 'yearly' ? 'فوترة سنوية' : 'فوترة شهرية' }}@if (u.price_egp !== null) { · {{ u.price_egp | number }} EGP{{ u.billing_interval === 'yearly' ? ' في السنة' : ' في الشهر' }} }</span>
+          <strong>{{ 'shared.plan' | t:{p0: (u.label)} }}</strong>
+          <span class="sub">{{ u.billing_interval === 'yearly' ? ('shared.billed_yearly' | t) : ('shared.billed_monthly' | t) }}@if (u.price_egp !== null) { {{ 'shared.egp' | t:{p0: (u.price_egp | number), p1: (u.billing_interval === 'yearly' ? ('shared.per_year' | t) : ('shared.per_month' | t))} }} }</span>
         </header>
         @if (section === 'credits') {
           <div class="meter" data-test="credits">
             @if (u.ai_credits.unlimited) {
-              <p>رصيد الذكاء الاصطناعي: غير محدود (مالك المنصة).</p>
+              <p>{{ 'shared.ai_credits_unlimited_platform_owner' | t }}</p>
             } @else {
-              <p><b>{{ u.ai_credits.balance }}</b> من {{ (u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments }} رصيد ذكاء اصطناعي متبقٍ هذا الشهر. يتجدد في {{ u.ai_credits.resets_at | date: 'mediumDate' }}.</p>
+              <p><b>{{ u.ai_credits.balance }}</b> {{ 'shared.of_ai_credits_left_this' | t:{p0: ((u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments), p1: (u.ai_credits.resets_at | date: 'mediumDate')} }}</p>
               <div class="bar"><i [style.width.%]="pct(u.ai_credits.used, (u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments)"></i></div>
-              @if ((u.ai_credits.balance ?? 0) <= 0) { <p class="err" role="alert">انتهى رصيد هذا الشهر. ميزات الذكاء الاصطناعي متوقفة حتى التجديد. الاقتراحات تستمر بترتيبها الثابت.</p> }
+              @if ((u.ai_credits.balance ?? 0) <= 0) { <p class="err" role="alert">{{ 'shared.monthly_credits_are_used_up' | t }}</p> }
             }
-            <p class="hint">كل استدعاء للذكاء الاصطناعي يكلف رصيداً واحداً ويُخصم قبل الاستدعاء. الاستدعاء الذي يفشل يُردّ رصيده.</p>
+            <p class="hint">{{ 'shared.each_ai_call_costs_1' | t }}</p>
           </div>
           <table class="hist">
-            <thead><tr><th>الوقت</th><th>العملية</th><th>الرصيد</th></tr></thead>
+            <thead><tr><th>{{ 'shared.when' | t }}</th><th>{{ 'shared.what' | t }}</th><th>{{ 'shared.credits' | t }}</th></tr></thead>
             <tbody>
               @for (e of b.history(); track e.id) {
                 <tr><td>{{ e.created_at | date: 'short' }}</td><td>{{ e.kind }}{{ e.action ? ' · ' + e.action : '' }}{{ e.note ? ' · ' + e.note : '' }}</td><td [class.neg]="e.delta < 0">{{ e.delta > 0 ? '+' : '' }}{{ e.delta }}</td></tr>
-              } @empty { <tr><td colspan="3">لا توجد استدعاءات ذكاء اصطناعي في هذا الحساب بعد.</td></tr> }
+              } @empty { <tr><td colspan="3">{{ 'shared.no_ai_calls_yet_this' | t }}</td></tr> }
             </tbody>
           </table>
         } @else {
           <ul class="limits" data-test="limits">
-            <li><span>مساحات العملاء</span><b>{{ u.workspaces.used }} / {{ u.workspaces.limit ?? 'غير محدود' }}</b>@if (u.workspaces.limit !== null && u.workspaces.used >= u.workspaces.limit) { <em class="err">وصلت للحد: المساحة الإضافية {{ u.extra_workspace_price_egp }} EGP في الشهر</em> }</li>
-            <li><span>المنصات الإعلانية</span><b>{{ u.platforms.used }} / {{ u.platforms.limit ?? 'غير محدود' }}</b></li>
-            <li><span>مقاعد الفريق</span><b>{{ u.seats.used ?? 1 }} / {{ u.seats.limit ?? 'غير محدود' }}</b><em>أنت وأعضاء الفريق والدعوات المفتوحة</em></li>
+            <li><span>{{ 'shared.client_workspaces' | t }}</span><b>{{ u.workspaces.used }} / {{ u.workspaces.limit ?? ('shared.unlimited' | t) }}</b>@if (u.workspaces.limit !== null && u.workspaces.used >= u.workspaces.limit) { <em class="err">{{ 'shared.limit_reached_extra_workspace_egp' | t:{p0: (u.extra_workspace_price_egp)} }}</em> }</li>
+            <li><span>{{ 'shared.ad_platforms' | t }}</span><b>{{ u.platforms.used }} / {{ u.platforms.limit ?? ('shared.unlimited' | t) }}</b></li>
+            <li><span>{{ 'shared.team_seats' | t }}</span><b>{{ u.seats.used ?? 1 }} / {{ u.seats.limit ?? ('shared.unlimited' | t) }}</b><em>{{ 'shared.you_team_members_and_open' | t }}</em></li>
           </ul>
         }
       </section>

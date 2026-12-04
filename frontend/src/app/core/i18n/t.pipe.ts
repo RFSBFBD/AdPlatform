@@ -5,7 +5,7 @@ import { I18nService } from './i18n.service';
 @Pipe({ name: 't', standalone: true, pure: false })
 export class TPipe implements PipeTransform {
   private readonly i18n = inject(I18nService);
-  transform(key: string, params?: Record<string, string | number>): string {
+  transform(key: string, params?: Record<string, unknown>): string {
     this.i18n.lang();
     return this.i18n.t(key, params);
   }
