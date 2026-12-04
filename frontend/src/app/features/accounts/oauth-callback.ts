@@ -27,18 +27,18 @@ export function parseOAuthCallback(
   const state = q.get('state');
   const err = q.get('error');
   if (!code && !err && !q.has('oauth_token') && !q.has('denied')) return null;
-  if (q.has('denied')) return {error: 'X authorization was declined.'};
+  if (q.has('denied')) return {error: 'تم رفض التفويض على X.'};
   if (err) return { error: q.get('error_description') || err };
   const provider = storage.getItem(OAUTH_PROVIDER_KEY) as OAuthProvider | null;
   if (!provider || !SUPPORTED_OAUTH_PROVIDERS.includes(provider)) {
-    return { error: 'The sign-in return could not be matched to a connection you started. Start the connection again.' };
+    return { error: 'تعذّر مطابقة عودة تسجيل الدخول مع ربط بدأته. ابدأ الربط من جديد.' };
   }
   if(provider==='x') {
     const oauth1State=state || storage.getItem('adplatform_x_oauth_state');
     const token=q.get('oauth_token'), verifier=q.get('oauth_verifier');
-    if(!token || !verifier || !oauth1State) return {error:'X callback token, verifier and state are required.'};
+    if(!token || !verifier || !oauth1State) return {error:'رمز X والمُتحقِّق والحالة مطلوبة.'};
     return {provider,code:'',state:oauth1State,oauth_token:token,oauth_verifier:verifier};
   }
-  if (!code || !state) return { error: 'The provider return was missing the code or state.' };
+  if (!code || !state) return { error: 'عودة المنصة ينقصها الرمز أو الحالة.' };
   return { provider, code, state };
 }

@@ -888,7 +888,7 @@ export class DashboardFeatureComponent implements OnInit {
   private overviewRequest=0;
   readonly nativeEvidence=signal<any>(null);
   nativeGroups=()=>Object.entries(this.nativeEvidence()?.groups??{}).map(([key,value])=>({key,value:value as any}));
-  nativeValue=(g:any,k:string)=>g.recorded_arithmetic?.metrics?.[k]?.decimal??'unknown';
+  nativeValue=(g:any,k:string)=>g.recorded_arithmetic?.metrics?.[k]?.decimal??'غير معروف';
   readonly outcomeReason=signal<string|null>(null);
   readonly selectedMetric = signal<'spend' | 'roas' | 'clicks' | 'conversions'>('spend');
 

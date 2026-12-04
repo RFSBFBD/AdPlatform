@@ -20,7 +20,7 @@ describe('dashboard outcome estimands',()=>{
   c.fetchOverview();const first=http.expectOne(r=>r.url.includes('/overview'));c.setPlatform('google');const second=http.expectOne(r=>r.url.includes('/overview'));
   second.flush({summary:{spend:1},recorded_native_evidence:{groups:{'google/EGP':{recorded_arithmetic:{metrics:{spend:{decimal:'9007199254740993.123456789'}}}}}}});
   first.flush({summary:{spend:2},recorded_native_evidence:{groups:{old:{}}}});
-  expect(c.summary().spend).toBe(1);expect(c.nativeValue(c.nativeGroups()[0].value,'spend')).toBe('9007199254740993.123456789');expect(c.nativeValue(c.nativeGroups()[0].value,'conversion_value')).toBe('unknown');http.verify();
+  expect(c.summary().spend).toBe(1);expect(c.nativeValue(c.nativeGroups()[0].value,'spend')).toBe('9007199254740993.123456789');expect(c.nativeValue(c.nativeGroups()[0].value,'conversion_value')).toBe('غير معروف');http.verify();
  });
 
  it('shows the server reason on a 409 instead of zeros, and the Snapchat exclusion note on success',()=>{
@@ -44,9 +44,9 @@ describe('dashboard outcome estimands',()=>{
    {provider:'google',status:'connected_no_data',accounts:[{id:2,name:null,sync_provenance:{last_successful_sync_at:null,legacy_sync_timestamp:iso(5)}}]},
    {provider:'tiktok',status:'not_connected',accounts:[]}]}});
   const rows=c.freshness();expect(rows.length).toBe(2);
-  expect(rows[0].text).toMatch(/Last successful sync (8|9) minutes ago/);
-  expect(rows[1].state).toBe('no_completed_audit');expect(rows[1].account).toBe('Account #2');
-  expect(rows[1].text).toBe('No completed sync recorded');
+  expect(rows[0].text).toMatch(/آخر مزامنة ناجحة منذ (8|9) دقائق/);
+  expect(rows[1].state).toBe('no_completed_audit');expect(rows[1].account).toBe('حساب #2');
+  expect(rows[1].text).toBe('لا توجد مزامنة مكتملة مسجّلة');
   expect(JSON.stringify(rows)).not.toMatch(/delayed|stale|fresh enough/i);
   http.verify();
  });
@@ -58,12 +58,12 @@ describe('dashboard outcome estimands',()=>{
  });
  it('formats elapsed time without guessing on bad or future timestamps',async()=>{
   const m=await import('../accounts/data-coverage');const now=Date.parse('2026-11-25T12:00:00Z');
-  expect(m.elapsedSince('2026-11-25T11:59:30Z',now)).toBe('less than 1 minute');
-  expect(m.elapsedSince('2026-11-25T11:59:00Z',now)).toBe('1 minute');
-  expect(m.elapsedSince('2026-11-25T06:00:00Z',now)).toBe('6 hours');
-  expect(m.elapsedSince('2026-11-20T12:00:00Z',now)).toBe('5 days');
-  expect(m.elapsedSince('nonsense',now)).toBe('unknown');
-  expect(m.elapsedSince('2026-11-25T12:05:00Z',now)).toContain('future');
+  expect(m.elapsedSince('2026-11-25T11:59:30Z',now)).toBe('أقل من دقيقة');
+  expect(m.elapsedSince('2026-11-25T11:59:00Z',now)).toBe('دقيقة');
+  expect(m.elapsedSince('2026-11-25T06:00:00Z',now)).toBe('6 ساعات');
+  expect(m.elapsedSince('2026-11-20T12:00:00Z',now)).toBe('5 يوماً');
+  expect(m.elapsedSince('nonsense',now)).toBe('غير معروف');
+  expect(m.elapsedSince('2026-11-25T12:05:00Z',now)).toContain('المستقبل');
  });
  it('shows the server quality rubric as returned, including the gate, without computing a score',()=>{
   const c=setup().componentInstance;const http=TestBed.inject(HttpTestingController);

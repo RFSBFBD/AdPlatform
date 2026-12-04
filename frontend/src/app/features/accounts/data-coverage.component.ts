@@ -10,17 +10,17 @@ import { CoverageResponse, PROVIDER_LABEL, STATUS_LABEL, formatRecordedTotals, s
   template: `
     <div class="section-container cov">
       <div class="cov-head">
-        <h3 class="cov-title">Stored reports by platform</h3>
-        <button type="button" class="cov-refresh" (click)="load()">Refresh</button>
+        <h3 class="cov-title">التقارير المخزنة حسب المنصة</h3>
+        <button type="button" class="cov-refresh" (click)="load()">تحديث</button>
       </div>
       @if (state() === 'loading') {
-        <p class="cov-msg">Loading pulled-report status...</p>
+        <p class="cov-msg">جارٍ تحميل حالة التقارير المسحوبة...</p>
       } @else if (state() === 'error') {
-        <p class="cov-msg cov-error">Could not load report status. Nothing is shown rather than guessing. Press Refresh to retry.</p>
+        <p class="cov-msg cov-error">تعذّر تحميل حالة التقارير. لا نعرض شيئاً بدل التخمين. اضغط تحديث للمحاولة مجدداً.</p>
       } @else if (data(); as d) {
-        <p class="cov-sub">{{ d.start_date }} to {{ d.end_date }}. {{ d.note }}</p>
+        <p class="cov-sub">{{ d.start_date }} إلى {{ d.end_date }}. {{ d.note }}</p>
         @if (allEmpty()) {
-          <p class="cov-msg">No platform is connected yet. Connect an account above, then pull reports.</p>
+          <p class="cov-msg">لا توجد منصة مربوطة بعد. اربط حساباً من الأعلى ثم اسحب التقارير.</p>
         }
         <div class="cov-grid">
           @for (p of visible(d.platforms); track p.provider) {
@@ -30,14 +30,14 @@ import { CoverageResponse, PROVIDER_LABEL, STATUS_LABEL, formatRecordedTotals, s
                 <span class="cov-pill" [class.ok]="p.status === 'data_available'">{{ status(p.status) }}</span>
               </div>
               @if (p.status === 'data_available') {
-                <p>{{ p.days_with_data }} days with stored data ({{ p.first_date }} to {{ p.last_date }})</p>
+                <p>{{ p.days_with_data }} يوماً ببيانات مخزنة ({{ p.first_date }} إلى {{ p.last_date }})</p>
                 @for (t of totals(p); track t.currency) {
-                  <p>{{ t.currency }}: spend {{ t.spend }}, reported outcome value {{ t.value }}</p>
+                  <p>{{ t.currency }}: الإنفاق {{ t.spend }}، قيمة النتيجة المُبلَّغ عنها {{ t.value }}</p>
                   <p class="cov-sub">{{ t.note }}</p>
                 }
               }
               @for (a of p.accounts; track a.id) {
-                <p class="cov-acc">{{ a.name || 'Account ' + a.id }} ({{ a.currency || 'currency unknown' }}): {{ sync(a) }}</p>
+                <p class="cov-acc">{{ a.name || 'حساب ' + a.id }} ({{ a.currency || 'العملة غير معروفة' }}): {{ sync(a) }}</p>
               }
               @for (g of p.gaps; track g) {
                 <p class="cov-gap">{{ g }}</p>
