@@ -126,101 +126,101 @@ export interface OperationsResearchData {
       <div class="page-header">
         <div>
           <div class="header-badge-row">
-            <h2 class="title">Operations Research Budget Optimizer</h2>
-            <span class="math-badge">{{ curveMode() === 'fitted' ? 'Deterministic solver on curves fitted to your data (observational scenario)' : 'Deterministic solver on an assumed response curve (estimate)' }}</span>
+            <h2 class="title">محسّن الميزانية (بحوث العمليات)</h2>
+            <span class="math-badge">{{ curveMode() === 'fitted' ? 'حلّال حتمي على منحنيات مُلاءمة لبياناتك (سيناريو رصدي)' : 'حلّال حتمي على منحنى استجابة مفترض (تقدير)' }}</span>
           </div>
           <p class="subtitle">
-Compares budget splits using an explicit assumed curve or a curve fitted to your observed daily history. Fitted period scenarios assume equal daily spend. These scenarios are not causal forecasts, and nothing changes your campaigns.
+يقارن توزيعات الميزانية باستخدام منحنى مفترض صراحةً أو منحنى مُلاءم لسجلك اليومي المرصود. سيناريوهات الفترة المُلاءمة تفترض إنفاقاً يومياً متساوياً. هذه السيناريوهات ليست توقعات سببية، ولا شيء يتغير في حملاتك.
           </p>
         </div>
 
         <div class="budget-controller">
           <div class="bc-field">
-            <label class="budget-label" for="or_budget">Budget amount (profile currency)</label>
+            <label class="budget-label" for="or_budget">مبلغ الميزانية (عملة الملف)</label>
             <input id="or_budget" type="number" [ngModel]="targetBudget()" (ngModelChange)="targetBudget.set($event)"
               (keyup.enter)="solveOptimization()" min="100" max="500000" step="500" class="budget-input" />
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_horizon">Budget period</label>
+            <label class="budget-label" for="or_horizon">فترة الميزانية</label>
             <select id="or_horizon" [ngModel]="horizon()" (ngModelChange)="horizon.set($event)" class="budget-input">
-              <option [ngValue]="null">Select…</option>
-              <option value="per_30_days">per 30 days</option>
-              <option value="daily">per day (x30)</option>
+              <option [ngValue]="null">اختر…</option>
+              <option value="per_30_days">لكل 30 يوماً</option>
+              <option value="daily">لكل يوم (×30)</option>
             </select>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_objective">Scenario objective</label>
+            <label class="budget-label" for="or_objective">هدف السيناريو</label>
             <select id="or_objective" class="budget-input" [ngModel]="objective()" (ngModelChange)="objective.set($event)">
-              <option [ngValue]="null">Select objective...</option>
-              <option value="MAXIMIZE_REPORTED_VALUE">Maximize reported conversion value</option>
-              <option value="MAXIMIZE_REVENUE">Maximize business revenue (source unavailable)</option>
-              <option value="MAXIMIZE_CONVERSIONS">Maximize business conversions (unsupported)</option>
+              <option [ngValue]="null">اختر الهدف...</option>
+              <option value="MAXIMIZE_REPORTED_VALUE">تعظيم قيمة التحويل المُبلَّغ عنها</option>
+              <option value="MAXIMIZE_REVENUE">تعظيم إيراد النشاط (المصدر غير متاح)</option>
+              <option value="MAXIMIZE_CONVERSIONS">تعظيم تحويلات النشاط (غير مدعوم)</option>
             </select>
-            <small>Reported value is attribution credit, not profit or proven sales. Unsupported objectives return a reason, not a substitute.</small>
+            <small>القيمة المُبلَّغ عنها هي نسب إسناد وليست ربحاً ولا مبيعات مثبتة. الأهداف غير المدعومة تعيد سبباً وليس بديلاً.</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_basis">Outcome basis</label>
+            <label class="budget-label" for="or_basis">أساس النتيجة</label>
             <select id="or_basis" class="budget-input" [ngModel]="outcomeBasis()" (ngModelChange)="outcomeBasis.set($event)">
-              <option [ngValue]="null">Select outcome basis...</option>
-              <option value="platform_reported_credit">Platform-reported credit, not unique outcomes</option>
-              <option value="common_business_events">Common business events (source unavailable)</option>
+              <option [ngValue]="null">اختر أساس النتيجة...</option>
+              <option value="platform_reported_credit">إسناد مُبلَّغ من المنصة وليس نتائج فريدة</option>
+              <option value="common_business_events">أحداث نشاط مشتركة (المصدر غير متاح)</option>
             </select>
-            <small>Selection records intent only. It does not verify source equivalence or enable cross-provider optimization.</small>
+            <small>الاختيار يسجّل النية فقط. لا يتحقق من تكافؤ المصادر ولا يفعّل التحسين عبر المنصات.</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_custom">Optional custom allocation (JSON)</label>
-            <input id="or_custom" class="budget-input" [ngModel]="customAllocationText()" (ngModelChange)="customAllocationText.set($event)" placeholder='Allocation JSON' />
-            <small>Example: <code>{{ '{"meta":1000,"google":2000}' }}</code><br />Include every modeled channel. Uses your selected budget period. Zero simulates pause only if bounds permit.</small>
+            <label class="budget-label" for="or_custom">توزيع مخصص اختياري (JSON)</label>
+            <input id="or_custom" class="budget-input" [ngModel]="customAllocationText()" (ngModelChange)="customAllocationText.set($event)" placeholder='JSON التوزيع' />
+            <small>مثال: <code>{{ '{"meta":1000,"google":2000}' }}</code><br />ضمّن كل قناة مُنمذجة. يستخدم فترة الميزانية المختارة. الصفر يحاكي الإيقاف فقط إذا سمحت الحدود.</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_target">Optional 30-day reported value target</label>
+            <label class="budget-label" for="or_target">هدف قيمة مُبلَّغ عنها لـ30 يوماً (اختياري)</label>
             <input id="or_target" type="number" min="0" class="budget-input" [ngModel]="targetValue()" (ngModelChange)="targetValue.set($event)" />
-            <small>Separate minimum-spend scenario within your budget cap, not a revenue promise.</small>
+            <small>سيناريو منفصل لأقل إنفاق ضمن سقف ميزانيتك، وليس وعداً بإيراد.</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_robust">Optional robust scale bounds (JSON)</label>
-            <input id="or_robust" class="budget-input" [ngModel]="robustBoundsText()" (ngModelChange)="robustBoundsText.set($event)" placeholder='Scale bounds JSON' />
-            <small>Example: <code>{{ '{"meta":0.2,"google":0.1}' }}</code><br />Fractional error per channel, 0 to below 1. Independent scale boxes are your assumptions, not probabilities.</small>
+            <label class="budget-label" for="or_robust">حدود مقياس متينة اختيارية (JSON)</label>
+            <input id="or_robust" class="budget-input" [ngModel]="robustBoundsText()" (ngModelChange)="robustBoundsText.set($event)" placeholder='JSON حدود المقياس' />
+            <small>مثال: <code>{{ '{"meta":0.2,"google":0.1}' }}</code><br />خطأ كسري لكل قناة، من 0 إلى أقل من 1. صناديق المقياس المستقلة افتراضات منك وليست احتمالات.</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_curve" title="assumed: you state the response shape via the saturation multiplier. fitted: the shape is estimated from your own spend/revenue history (observational, not causal proof).">Response curve</label>
+            <label class="budget-label" for="or_curve" title="مفترض: تحدد أنت شكل الاستجابة عبر مضاعف التشبع. مُلاءم: يُقدَّر الشكل من سجل إنفاقك/إيرادك (رصدي وليس إثباتاً سببياً).">منحنى الاستجابة</label>
             <select id="or_curve" [ngModel]="curveMode()" (ngModelChange)="curveMode.set($event)" class="budget-input">
-              <option value="fitted">fitted from your data</option>
-              <option value="assumed">assumed (you set saturation)</option>
+              <option value="fitted">مُلاءم من بياناتك</option>
+              <option value="assumed">مفترض (تحدد أنت التشبع)</option>
             </select>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_sat" title="Explicit assumption: revenue ceiling as a multiple of observed revenue. Not defaulted. Only used with the assumed curve.">Saturation multiplier (assumption)</label>
+            <label class="budget-label" for="or_sat" title="افتراض صريح: سقف الإيراد كمضاعف للإيراد المرصود. بلا قيمة افتراضية. يُستخدم مع المنحنى المفترض فقط.">مضاعف التشبع (افتراض)</label>
             <input id="or_sat" type="number" [ngModel]="saturation()" (ngModelChange)="saturation.set($event)"
-              (keyup.enter)="solveOptimization()" min="1.1" max="20" step="0.1" [placeholder]="curveMode() === 'fitted' ? 'not used with fitted' : 'e.g. 3'" [disabled]="curveMode() === 'fitted'" class="budget-input" />
+              (keyup.enter)="solveOptimization()" min="1.1" max="20" step="0.1" [placeholder]="curveMode() === 'fitted' ? 'لا يُستخدم مع المُلاءم' : 'مثال: 3'" [disabled]="curveMode() === 'fitted'" class="budget-input" />
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_mode" title="exact spends the whole budget; at_most may spend less if the marginal return is below your minimum.">Budget mode</label>
+            <label class="budget-label" for="or_mode" title="exact ينفق الميزانية كلها؛ at_most قد ينفق أقل إذا كان العائد الحدي دون حدك الأدنى.">وضع الميزانية</label>
             <select id="or_mode" [ngModel]="mode()" (ngModelChange)="mode.set($event)" class="budget-input">
-              <option [ngValue]="null">Not set</option>
-              <option value="exact">exact (spend all)</option>
-              <option value="at_most">at most (may spend less)</option>
+              <option [ngValue]="null">غير محدد</option>
+              <option value="exact">exact (إنفاق الكل)</option>
+              <option value="at_most">at most (قد ينفق أقل)</option>
             </select>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_minroas" title="Stop spending where the marginal ROAS falls below this value.">Min marginal ROAS (at most only)</label>
-            <input id="or_minroas" type="number" [ngModel]="minRoas()" (ngModelChange)="minRoas.set($event)" [disabled]="mode() !== 'at_most'" min="0.01" step="0.1" placeholder="only with at most" class="budget-input" />
+            <label class="budget-label" for="or_minroas" title="أوقف الإنفاق حيث يقل ROAS الحدي عن هذه القيمة.">أدنى ROAS حدي (مع at most فقط)</label>
+            <input id="or_minroas" type="number" [ngModel]="minRoas()" (ngModelChange)="minRoas.set($event)" [disabled]="mode() !== 'at_most'" min="0.01" step="0.1" placeholder="مع at most فقط" class="budget-input" />
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_lh">Channel limits period</label>
+            <label class="budget-label" for="or_lh">فترة حدود القنوات</label>
             <select id="or_lh" [ngModel]="limitsHorizon()" (ngModelChange)="limitsHorizon.set($event)" class="budget-input">
-              <option [ngValue]="null">No limits</option>
-              <option value="per_30_days">per 30 days</option>
-              <option value="daily">per day</option>
+              <option [ngValue]="null">بلا حدود</option>
+              <option value="per_30_days">لكل 30 يوماً</option>
+              <option value="daily">لكل يوم</option>
             </select>
           </div>
           @if (limitsHorizon()) {
             @for (ch of channels; track ch) {
               <div class="bc-field" [attr.data-limits]="ch">
-                <span class="budget-label">{{ ch }} min / max</span>
+                <span class="budget-label">{{ ch }} أدنى / أقصى</span>
                 <div style="display:flex;gap:6px">
-                  <input [id]="'or_min_' + ch" type="number" min="0" placeholder="min" [ngModel]="limits()[ch].min" (ngModelChange)="setLimit(ch,'min',$event)" class="budget-input" />
-                  <input [id]="'or_max_' + ch" type="number" min="0" placeholder="max" [ngModel]="limits()[ch].max" (ngModelChange)="setLimit(ch,'max',$event)" class="budget-input" />
+                  <input [id]="'or_min_' + ch" type="number" min="0" placeholder="أدنى" [ngModel]="limits()[ch].min" (ngModelChange)="setLimit(ch,'min',$event)" class="budget-input" />
+                  <input [id]="'or_max_' + ch" type="number" min="0" placeholder="أقصى" [ngModel]="limits()[ch].max" (ngModelChange)="setLimit(ch,'max',$event)" class="budget-input" />
                 </div>
               </div>
             }
@@ -230,131 +230,131 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
               @for (e of validationErrors(); track e) { <div>{{ e }}</div> }
             </div>
           }
-          <app-button variant="primary" [loading]="isLoading()" [disabled]="validationErrors().length > 0" (clicked)="solveOptimization()">Solve Model</app-button>
+          <app-button variant="primary" [loading]="isLoading()" [disabled]="validationErrors().length > 0" (clicked)="solveOptimization()">حل النموذج</app-button>
           
         </div>
       </div>
 
       @if (rawData() && !data()) {
         <div class="or-stale" role="status" style="padding:12px;margin:12px 0;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,.1)">
-          <strong>Inputs changed.</strong> The previous result is hidden because it was computed for different inputs. Press Solve Model.
+          <strong>تغيّرت المدخلات.</strong> النتيجة السابقة مخفية لأنها حُسبت لمدخلات مختلفة. اضغط حل النموذج.
         </div>
       }
       @if (data() && data()?.status !== 'ok') {
         <div class="or-status" role="status" style="padding:16px;margin:16px 0;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,.1)">
-          <strong>{{ data()?.status === 'infeasible' ? 'No allocation fits the stated limits' : (data()?.status === 'constraints_required' ? 'Budget and assumption required' : (data()?.status === 'no_allocation' ? 'No allocation: nothing clears your minimum marginal ROAS' : (data()?.status === 'insufficient_data_quality' ? 'Data quality too low to optimize' : 'No scenario produced'))) }}</strong>
+          <strong>{{ data()?.status === 'infeasible' ? 'لا يوجد توزيع يناسب الحدود المذكورة' : (data()?.status === 'constraints_required' ? 'الميزانية والافتراض مطلوبان' : (data()?.status === 'no_allocation' ? 'لا توزيع: لا شيء يتجاوز أدنى ROAS حدي لديك' : (data()?.status === 'insufficient_data_quality' ? 'جودة البيانات أقل من أن تسمح بالتحسين' : 'لم يُنتج سيناريو'))) }}</strong>
           <p style="margin:6px 0 0">{{ data()?.status_message }}</p>
         </div>
       }
       @if (data()?.warnings?.length) {
-        <div class="or-warnings" role="note" aria-label="Warnings and excluded channels" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(99,102,241,.08);font-size:13px">
-          <strong>{{ data()?.status === 'ok' ? 'Read before using this scenario' : 'Why no numbers were produced' }}</strong>
+        <div class="or-warnings" role="note" aria-label="التحذيرات والقنوات المستبعدة" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(99,102,241,.08);font-size:13px">
+          <strong>{{ data()?.status === 'ok' ? 'اقرأ قبل استخدام هذا السيناريو' : 'لماذا لم تُنتج أرقام' }}</strong>
           @for (w of data()?.warnings; track w) { <div>{{ w }}</div> }
         </div>
       }
 
       @if (data()?.recommendation_certificate; as rc) {
-        <div class="or-cert" role="note" aria-label="Recommendation certificate"
+        <div class="or-cert" role="note" aria-label="شهادة التوصية"
              [ngStyle]="{ 'padding': '12px', 'margin': '12px 0', 'border-radius': '8px', 'font-size': '13px', 'border': '1px solid',
               'border-color': rc.verdict === 'certified' ? '#10b981' : (rc.verdict === 'certified_with_caveats' ? '#f59e0b' : '#f87171'),
               'background': rc.verdict === 'certified' ? 'rgba(16,185,129,.08)' : (rc.verdict === 'certified_with_caveats' ? 'rgba(245,158,11,.08)' : 'rgba(248,113,113,.08)') }">
-          <strong>Recommendation certificate: {{ rc.verdict === 'certified' ? 'Certified' : (rc.verdict === 'certified_with_caveats' ? 'Certified with caveats' : 'Not certified') }}</strong>
+          <strong>شهادة التوصية: {{ rc.verdict === 'certified' ? 'معتمدة' : (rc.verdict === 'certified_with_caveats' ? 'معتمدة مع تحفظات' : 'غير معتمدة') }}</strong>
           @for (chk of rc.checks; track chk.id) {
             <div>{{ chk.status === 'pass' ? '✓' : (chk.status === 'warn' ? '!' : (chk.status === 'skipped' ? '–' : '✗')) }} {{ chk.id }}: {{ chk.detail }}</div>
           }
           @if (rc.caveats?.length) {
-            <div style="margin-top:6px"><strong>Caveats</strong>
+            <div style="margin-top:6px"><strong>التحفظات</strong>
               @for (cv of rc.caveats; track cv) { <div>{{ cv }}</div> }
             </div>
           }
-          <small>{{ rc.note }} Engine {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
+          <small>{{ rc.note }} المحرك {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, التشغيل #{{ rc.run_id }}}.</small>
         </div>
       }
       <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <strong>Backtest (model replay on the last 7 unseen days)</strong>
-          <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ backtestLoading() ? 'Running…' : 'Run backtest' }}</button>
+          <strong>اختبار رجعي (إعادة تشغيل النموذج على آخر 7 أيام غير مرئية)</strong>
+          <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ backtestLoading() ? 'قيد التشغيل…' : 'تشغيل الاختبار الرجعي' }}</button>
         </div>
         @if (backtest(); as bt) {
           @if (bt.status === 'ok') {
             <div style="margin-top:8px">
-              Portfolio: modeled revenue at your actual spend {{ bt.portfolio.modeled_revenue_at_actual_spend | number:'1.0-2' }} vs actual reported {{ bt.portfolio.actual_revenue | number:'1.0-2' }}
-              (error {{ bt.portfolio.prediction_error_rel === null ? 'n/a' : (bt.portfolio.prediction_error_rel * 100 | number:'1.0-1') + '%' }}).
-              At the optimizer's allocation for the same budget: {{ bt.portfolio.modeled_revenue_at_optimal_spend | number:'1.0-2' }}
-              (estimated uplift {{ bt.portfolio.opportunity_gain_rel === null ? 'n/a' : (bt.portfolio.opportunity_gain_rel * 100 | number:'1.0-1') + '%' }}).
+              المحفظة: الإيراد المُنمذج عند إنفاقك الفعلي {{ bt.portfolio.modeled_revenue_at_actual_spend | number:'1.0-2' }} مقابل الفعلي المُبلَّغ {{ bt.portfolio.actual_revenue | number:'1.0-2' }}
+              (الخطأ {{ bt.portfolio.prediction_error_rel === null ? 'غير متاح' : (bt.portfolio.prediction_error_rel * 100 | number:'1.0-1') + '%' }}).
+              عند توزيع المحسّن لنفس الميزانية: {{ bt.portfolio.modeled_revenue_at_optimal_spend | number:'1.0-2' }}
+              (الزيادة المقدّرة {{ bt.portfolio.opportunity_gain_rel === null ? 'غير متاح' : (bt.portfolio.opportunity_gain_rel * 100 | number:'1.0-1') + '%' }}).
             </div>
             @for (ch of bt.channels; track ch.channel) {
-              <div style="margin-top:4px">{{ ch.channel }} ({{ ch.model }}): spend {{ ch.eval_spend | number:'1.0-2' }}, actual {{ ch.actual_revenue | number:'1.0-2' }}, predicted {{ ch.modeled_revenue_at_actual_spend | number:'1.0-2' }}, error {{ ch.prediction_error_rel === null ? 'n/a' : (ch.prediction_error_rel * 100 | number:'1.0-1') + '%' }}, optimal spend {{ ch.optimal_spend | number:'1.0-2' }}</div>
+              <div style="margin-top:4px">{{ ch.channel }} ({{ ch.model }}): الإنفاق {{ ch.eval_spend | number:'1.0-2' }}, الفعلي {{ ch.actual_revenue | number:'1.0-2' }}, المتوقع {{ ch.modeled_revenue_at_actual_spend | number:'1.0-2' }}, الخطأ {{ ch.prediction_error_rel === null ? 'غير متاح' : (ch.prediction_error_rel * 100 | number:'1.0-1') + '%' }}, الإنفاق الأمثل {{ ch.optimal_spend | number:'1.0-2' }}</div>
             }
-            @for (ex of bt.excluded; track ex) { <div>Excluded: {{ ex }}</div> }
+            @for (ex of bt.excluded; track ex) { <div>مستبعد: {{ ex }}</div> }
             @for (cv of bt.caveats; track cv) { <small style="display:block;margin-top:4px">{{ cv }}</small> }
           } @else {
-            <p style="margin-top:8px">Backtest abstained: {{ bt.reason || bt.status }}</p>
+            <p style="margin-top:8px">امتنع الاختبار الرجعي: {{ bt.reason || bt.status }}</p>
             @for (ex of bt.excluded; track ex) { <div>{{ ex }}</div> }
           }
         }
       </section>
       @if (pacing(); as pc) {
         <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
-          <strong>Daily pacing plan (next 14 days, CP-SAT proven-optimal even pacing)</strong>
+          <strong>خطة الوتيرة اليومية (الـ14 يوماً القادمة، وتيرة متساوية مثبتة الأمثلية CP-SAT)</strong>
           @if (pc.status === 'ok') {
             @for (row of pc.plan | keyvalue; track row.key) {
-              <div style="margin-top:6px"><b>{{ row.key }}</b> (total {{ pc.totals[row.key] | number:'1.0-2' }}):
-                {{ row.value[0] | number:'1.0-2' }}, {{ row.value[1] | number:'1.0-2' }}, {{ row.value[2] | number:'1.0-2' }}, {{ row.value[3] | number:'1.0-2' }}, {{ row.value[4] | number:'1.0-2' }}, {{ row.value[5] | number:'1.0-2' }}, {{ row.value[6] | number:'1.0-2' }} … (days 1-7 of {{ pc.days }})
+              <div style="margin-top:6px"><b>{{ row.key }}</b> (المجموع {{ pc.totals[row.key] | number:'1.0-2' }}):
+                {{ row.value[0] | number:'1.0-2' }}, {{ row.value[1] | number:'1.0-2' }}, {{ row.value[2] | number:'1.0-2' }}, {{ row.value[3] | number:'1.0-2' }}, {{ row.value[4] | number:'1.0-2' }}, {{ row.value[5] | number:'1.0-2' }}, {{ row.value[6] | number:'1.0-2' }} … (الأيام 1-7 من {{ pc.days }})
               </div>
             }
-            <small style="display:block;margin-top:4px">Solver: {{ pc.certificate.solver }} {{ pc.certificate.ortools_version }}, {{ pc.certificate.optimality }}, total deviation {{ pc.certificate.objective_deviation | number:'1.0-2' }}. {{ pc.note }}</small>
+            <small style="display:block;margin-top:4px">الحلّال: {{ pc.certificate.solver }} {{ pc.certificate.ortools_version }}, {{ pc.certificate.optimality }}, إجمالي الانحراف {{ pc.certificate.objective_deviation | number:'1.0-2' }}. {{ pc.note }}</small>
           } @else {
-            <p style="margin-top:8px">Pacing unavailable: {{ pc.reason || pc.status }}</p>
+            <p style="margin-top:8px">الوتيرة غير متاحة: {{ pc.reason || pc.status }}</p>
           }
         </section>
       }
-      <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ pacingLoading() ? 'Planning…' : 'Plan 14-day pacing' }}</button>
+      <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ pacingLoading() ? 'جارٍ التخطيط…' : 'تخطيط وتيرة 14 يوماً' }}</button>
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
         <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
-          <strong>Solver check passed</strong>
-          <div>Budget gap {{ c.budget_residual | number:'1.0-8' }} (allowed {{ c.budget_tolerance | number:'1.0-8' }}); optimality gap {{ c.stationarity_residual | number:'1.0-10' }} (allowed {{ c.stationarity_tolerance | number:'1.0-8' }}); limits respected: {{ c.within_bounds ? 'yes' : 'no' }}.</div>
+          <strong>نجح فحص الحلّال</strong>
+          <div>فجوة الميزانية {{ c.budget_residual | number:'1.0-8' }} (المسموح {{ c.budget_tolerance | number:'1.0-8' }}); فجوة الأمثلية {{ c.stationarity_residual | number:'1.0-10' }} (المسموح {{ c.stationarity_tolerance | number:'1.0-8' }}); الحدود مُحترَمة: {{ c.within_bounds ? 'نعم' : 'لا' }}.</div>
           <div>{{ c.scope }}</div>
         </div>
       }
 
       @if (data()?.objective_preflight; as pf) {
         <section class="or-preflight" style="margin:16px 0;padding:16px;border:1px solid #64748b;border-radius:8px;overflow-wrap:anywhere">
-          <h3>Objective and outcome basis</h3>
-          <p>{{ pf.selection.objective || 'No objective selected' }} / {{ pf.selection.outcome_basis || 'No outcome basis selected' }}</p>
+          <h3>الهدف وأساس النتيجة</h3>
+          <p>{{ pf.selection.objective || 'لم يُختر هدف' }} / {{ pf.selection.outcome_basis || 'لم يُختر أساس نتيجة' }}</p>
           <p>{{ pf.reason }}</p>
-          @if (pf.missing_inputs.length) { <p>Missing: {{ pf.missing_inputs.join(', ') }}</p> }
-          @for (source of pf.source_limitations; track source.source_key) { <p>Source {{ source.source_key.slice(0, 8) }} unverified: {{ source.unverified_dimensions.join(', ') }}</p> }
+          @if (pf.missing_inputs.length) { <p>ناقص: {{ pf.missing_inputs.join(', ') }}</p> }
+          @for (source of pf.source_limitations; track source.source_key) { <p>المصدر {{ source.source_key.slice(0, 8) }} غير موثّق: {{ source.unverified_dimensions.join(', ') }}</p> }
           <small>{{ pf.limits }}</small>
         </section>
       }
       @if (data()?.descriptive_reported_sources; as sources) {
         @if ((sources.groups | keyvalue).length) {
           <section class="or-reported-sources" style="margin:16px 0;padding:16px;border:1px solid #64748b;border-radius:8px;overflow-wrap:anywhere">
-            <h3>Source-reported arithmetic, not an allocation</h3>
+            <h3>حسابات مُبلَّغ عنها من المصدر، وليست توزيعاً</h3>
             @for (item of sources.groups | keyvalue; track item.key) {
-              <p>{{ item.value.provider }} / account {{ item.value.connected_ad_account_id }} / {{ item.value.currency }}:
+              <p>{{ item.value.provider }} / الحساب {{ item.value.connected_ad_account_id }} / {{ item.value.currency }}:
               @if (item.value.status === 'reported') {
-                {{ item.value.platform_reported_conversions | number:'1.0-4' }} platform-reported conversions;
-                {{ item.value.platform_reported_conversion_value | number:'1.0-4' }} reported conversion value.
-              } @else { Withheld. {{ item.value.reason }} }</p>
+                {{ item.value.platform_reported_conversions | number:'1.0-4' }} تحويلات مُبلَّغ عنها من المنصة؛
+                {{ item.value.platform_reported_conversion_value | number:'1.0-4' }} قيمة تحويل مُبلَّغ عنها.
+              } @else { محجوب. {{ item.value.reason }} }</p>
             }
             <small>{{ sources.note }}</small>
           </section>
         }
       }
       @if (data()?.data_quality; as dq) {
-        <div class="dq-panel" role="note" aria-label="Data quality" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
-          <strong>Data quality ({{ dq.window.days }}-day window ending {{ dq.window.end }})</strong>
+        <div class="dq-panel" role="note" aria-label="جودة البيانات" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
+          <strong>جودة البيانات (نافذة {{ dq.window.days }} يوماً تنتهي في {{ dq.window.end }})</strong>
           @if (!dq.portfolio.optimize_allowed) {
             <div class="dq-gate" role="alert" style="margin-top:6px;color:#f87171">
-              Optimization is blocked: {{ dq.portfolio.gate_reason }}
+              التحسين متوقف: {{ dq.portfolio.gate_reason }}
             </div>
           }
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
             @for (entry of dq.channels | keyvalue; track entry.key) {
               <div class="dq-channel" [attr.data-channel]="entry.key" style="border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:8px 10px;min-width:180px">
-                <div><strong>{{ entry.key }}</strong>, score {{ entry.value.score }}/100 ({{ entry.value.level }})</div>
+                <div><strong>{{ entry.key }}</strong>، الدرجة {{ entry.value.score }}/100 ({{ entry.value.level }})</div>
                 @for (chk of entry.value.checks; track chk.id) {
                   @if (chk.status !== 'pass') {
                     <div style="color:#fbbf24;margin-top:4px">{{ chk.detail }}</div>
@@ -363,7 +363,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
               </div>
             }
             <div class="dq-channel" data-channel="portfolio" style="border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:8px 10px;min-width:180px">
-              <div><strong>Portfolio</strong>, {{ dq.portfolio.score === null ? 'no score' : dq.portfolio.score + '/100' }}; optimization threshold {{ dq.portfolio.threshold }}/100</div>
+              <div><strong>المحفظة</strong>، {{ dq.portfolio.score === null ? 'بلا درجة' : dq.portfolio.score + '/100' }}؛ حد التحسين {{ dq.portfolio.threshold }}/100</div>
             </div>
           </div>
         </div>
@@ -374,56 +374,56 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       <!-- Key KPI Cards -->
       @if (data()?.status === 'ok') {
         <div class="typing-legend" role="note" style="font-size:12px;color:#94a3b8;margin:8px 0">
-          <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-right:6px">OBSERVED</span> measured from your platform data (ACTUAL).
-          <span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">SCENARIO</span> computed under the stated curve; an estimate, not a forecast. Forecast outputs elsewhere use EXPECTED.
+          <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-right:6px">مرصود</span> مقيس من بيانات منصاتك (ACTUAL).
+          <span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">سيناريو</span> محسوب تحت المنحنى المذكور؛ تقدير وليس توقعاً. مخرجات التوقع في أماكن أخرى تستخدم EXPECTED.
         </div>
         <div class="kpi-grid">
           <!-- Total Optimal Revenue -->
           <div class="kpi-card highlight">
             <div class="kpi-header">
-              <span class="kpi-label">Scenario Revenue ({{ curveMode() }} curve)</span>
-              <span class="kpi-pill success">{{ data()!.revenue_gain_delta >= 0 ? '+' : '' }}{{ data()!.revenue_gain_percentage }}% vs same-spend mix</span>
+              <span class="kpi-label">إيراد السيناريو (منحنى {{ curveMode() }})</span>
+              <span class="kpi-pill success">{{ data()!.revenue_gain_delta >= 0 ? '+' : '' }}{{ data()!.revenue_gain_percentage }}% مقابل المزيج بنفس الإنفاق</span>
             </div>
             <div class="kpi-value">{{ data()!.optimal_total_revenue | number:'1.0-0' }}</div>
             <div class="kpi-subtext">
-              Reallocation effect: {{ data()!.revenue_gain_delta >= 0 ? '+' : '' }}{{ data()!.revenue_gain_delta | number:'1.0-0' }} against your current mix at the same total spend ({{ data()?.comparison?.reference_spend | number:'1.0-0' }}).
-              Versus the observed 30 days: spend {{ (data()?.comparison?.spend_change_vs_observed ?? 0) >= 0 ? '+' : '' }}{{ data()?.comparison?.spend_change_vs_observed | number:'1.0-0' }}, revenue {{ (data()?.comparison?.revenue_change_vs_observed ?? 0) >= 0 ? '+' : '' }}{{ data()?.comparison?.revenue_change_vs_observed | number:'1.0-0' }}. Not profit.
+              أثر إعادة التوزيع: {{ data()!.revenue_gain_delta >= 0 ? '+' : '' }}{{ data()!.revenue_gain_delta | number:'1.0-0' }} مقارنةً بمزيجك الحالي بنفس إجمالي الإنفاق ({{ data()?.comparison?.reference_spend | number:'1.0-0' }}).
+              مقابل الـ30 يوماً المرصودة: الإنفاق {{ (data()?.comparison?.spend_change_vs_observed ?? 0) >= 0 ? '+' : '' }}{{ data()?.comparison?.spend_change_vs_observed | number:'1.0-0' }}, الإيراد {{ (data()?.comparison?.revenue_change_vs_observed ?? 0) >= 0 ? '+' : '' }}{{ data()?.comparison?.revenue_change_vs_observed | number:'1.0-0' }}. ليس ربحاً.
             </div>
           </div>
 
           <!-- Optimal Blended ROAS -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-label">Optimized Blended ROAS</span>
-              <span class="kpi-pill info">{{ data()!.roas_gain_delta >= 0 ? '+' : '' }}{{ data()!.roas_gain_delta | number:'1.2-2' }}x vs same-spend mix</span>
+              <span class="kpi-label">ROAS المدمج المحسّن</span>
+              <span class="kpi-pill info">{{ data()!.roas_gain_delta >= 0 ? '+' : '' }}{{ data()!.roas_gain_delta | number:'1.2-2' }}x مقابل المزيج بنفس الإنفاق</span>
             </div>
             <div class="kpi-value">{{ data()!.optimal_blended_roas | number:'1.2-2' }}x</div>
             <div class="kpi-subtext">
-              Same-spend mix ROAS: {{ data()?.comparison?.baseline_roas_same_spend | number:'1.2-2' }}x. Observed ROAS: {{ data()!.current_blended_roas | number:'1.2-2' }}x
+              ROAS المزيج بنفس الإنفاق: {{ data()?.comparison?.baseline_roas_same_spend | number:'1.2-2' }}x. ROAS المرصود: {{ data()!.current_blended_roas | number:'1.2-2' }}x
             </div>
           </div>
 
           <!-- Equilibrium Marginal Return -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-label">Equilibrium Threshold (&lambda;*)</span>
-              <span class="kpi-pill">Solver optimum ({{ curveMode() }} curve)</span>
+              <span class="kpi-label">عتبة التوازن (&lambda;*)</span>
+              <span class="kpi-pill">أمثل الحلّال (منحنى {{ curveMode() }})</span>
             </div>
             <div class="kpi-value">{{ data()!.equilibrium_lambda | number:'1.3-3' }}x</div>
             <div class="kpi-subtext">
-              Marginal return equalized for interior channels; bounded channels can differ.
+              العائد الحدي متساوٍ للقنوات الداخلية؛ والقنوات المقيّدة قد تختلف.
             </div>
           </div>
 
           <!-- Optimization Solver Status -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-label">Solver result</span>
-              <span class="kpi-pill success">Within tolerance</span>
+              <span class="kpi-label">نتيجة الحلّال</span>
+              <span class="kpi-pill success">ضمن التسامح</span>
             </div>
-            <div class="kpi-value text-base">Optimal on selected curve</div>
+            <div class="kpi-value text-base">أمثل على المنحنى المختار</div>
             <div class="kpi-subtext">
-              Optimal only for the selected response curve. Not a forecast of real results.
+              أمثل لمنحنى الاستجابة المختار فقط. وليس توقعاً للنتائج الفعلية.
             </div>
           </div>
         </div>
@@ -435,12 +435,12 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <div class="graph-card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Cross-Channel Efficiency Frontier</h3>
-                <p class="card-desc">Concave diminishing returns curve showing revenue vs total capital allocated.</p>
+                <h3 class="card-title">حدّ الكفاءة عبر القنوات</h3>
+                <p class="card-desc">منحنى عوائد متناقصة مقعّر يوضح الإيراد مقابل إجمالي رأس المال الموزّع.</p>
               </div>
               <div class="legend-row">
-                <span class="legend-item"><span class="dot curve-dot"></span> Optimal Curve</span>
-                <span class="legend-item"><span class="dot current-dot"></span> Selected-budget scenario</span>
+                <span class="legend-item"><span class="dot curve-dot"></span> المنحنى الأمثل</span>
+                <span class="legend-item"><span class="dot current-dot"></span> سيناريو الميزانية المختارة</span>
               </div>
             </div>
 
@@ -489,12 +489,12 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <div class="graph-card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Optimal Budget Reallocation</h3>
-                <p class="card-desc">Current spend vs scenario allocation ({{ curveMode() }} curve) per platform.</p>
+                <h3 class="card-title">إعادة التوزيع الأمثل للميزانية</h3>
+                <p class="card-desc">الإنفاق الحالي مقابل توزيع السيناريو (منحنى {{ curveMode() }}) لكل منصة.</p>
               </div>
               <div class="legend-row">
-                <span class="legend-item"><span class="dot current-bar-dot"></span> ACTUAL</span>
-                <span class="legend-item"><span class="dot optimal-bar-dot"></span> SCENARIO</span>
+                <span class="legend-item"><span class="dot current-bar-dot"></span> الفعلي (ACTUAL)</span>
+                <span class="legend-item"><span class="dot optimal-bar-dot"></span> سيناريو (SCENARIO)</span>
               </div>
             </div>
 
@@ -507,7 +507,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                       <span class="channel-title">{{ c.display_name }}</span>
                     </div>
                     <span [class]="'action-pill ' + c.action.toLowerCase()">
-                      {{ c.action === 'SCALE_UP' ? 'Shift +' + c.delta_vs_baseline_percentage + '% vs same-spend mix' : (c.action === 'SCALE_DOWN' ? 'Shift ' + c.delta_vs_baseline_percentage + '% vs same-spend mix' : 'Near current mix') }}
+                      {{ c.action === 'SCALE_UP' ? 'إزاحة +' + c.delta_vs_baseline_percentage + '% مقابل المزيج بنفس الإنفاق' : (c.action === 'SCALE_DOWN' ? 'إزاحة ' + c.delta_vs_baseline_percentage + '% مقابل المزيج بنفس الإنفاق' : 'قريب من المزيج الحالي') }}
                     </span>
                   </div>
 
@@ -539,8 +539,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         <div class="directives-section">
           <div class="section-header">
             <div>
-              <h3 class="section-title">Algorithmic Decision Directives</h3>
-              <p class="section-subtitle">Scenario steps computed on the selected curve. Not operational advice.</p>
+              <h3 class="section-title">توجيهات القرار الخوارزمية</h3>
+              <p class="section-subtitle">خطوات سيناريو محسوبة على المنحنى المختار. ليست نصيحة تشغيلية.</p>
             </div>
           </div>
 
@@ -550,7 +550,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                 <div class="directive-top">
                   <span class="directive-type">{{ rec.type | titlecase }}</span>
                   @if (rec.projected_revenue_lift !== 0) {
-                    <span class="lift-pill">{{ rec.projected_revenue_lift > 0 ? '+' : '' }}{{ rec.projected_revenue_lift | number:'1.0-0' }} vs same-spend mix</span>
+                    <span class="lift-pill">{{ rec.projected_revenue_lift > 0 ? '+' : '' }}{{ rec.projected_revenue_lift | number:'1.0-0' }} مقابل المزيج بنفس الإنفاق</span>
                   }
                 </div>
                 <h4 class="directive-title">{{ rec.title }}</h4>
@@ -564,20 +564,20 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         <!-- Channel Detailed Breakdown Table -->
         <div class="table-card">
           <div class="table-header">
-            <h4>Channel Sensitivity & Optimization Breakdown</h4>
+            <h4>تفصيل حساسية القنوات والتحسين</h4>
           </div>
           <table class="or-table">
             <thead>
               <tr>
-                <th>Advertising Platform</th>
-                <th>Current Spend</th>
-                <th>Optimal Spend</th>
-                <th>Delta (account currency)</th>
-                <th>Response Model</th>
-                <th>Current Marginal ROAS</th>
-                <th>Optimal Marginal ROAS</th>
-                <th>Expected ROAS</th>
-                <th style="min-width:160px">Share vs same-budget mix (not actual spend)</th>
+                <th>المنصة الإعلانية</th>
+                <th>الإنفاق الحالي</th>
+                <th>الإنفاق الأمثل</th>
+                <th>الفرق (عملة الحساب)</th>
+                <th>نموذج الاستجابة</th>
+                <th>ROAS الحدي الحالي</th>
+                <th>ROAS الحدي الأمثل</th>
+                <th>ROAS المتوقع</th>
+                <th style="min-width:160px">الحصة مقابل مزيج نفس الميزانية (ليست الإنفاق الفعلي)</th>
               </tr>
             </thead>
             <tbody>
@@ -595,9 +595,9 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                     {{ row.delta_spend >= 0 ? '+' : '' }}{{ row.delta_spend | number:'1.0-0' }} ({{ row.delta_spend_percentage }}%)
                   </td>
                   <td>
-                    {{ row.model ? row.model : 'assumed' }}
+                    {{ row.model ? row.model : 'مفترض' }}
                     @if (row.extrapolates_beyond_support) {
-                      <span class="lift-pill" style="margin-left:4px" title="The scenario spends outside the observed spend range for this channel; treat with extra caution.">extrapolated</span>
+                      <span class="lift-pill" style="margin-left:4px" title="السيناريو ينفق خارج نطاق الإنفاق المرصود لهذه القناة؛ تعامل معه بحذر إضافي.">استقراء</span>
                     }
                   </td>
                   <td>{{ row.marginal_roas_current }}x</td>
@@ -605,7 +605,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                   <td class="font-semibold">{{ row.optimal_roas }}x</td>
                   <td>
                     <span [class]="'action-pill ' + row.action.toLowerCase()" style="display:inline-block;line-height:1.5;white-space:normal">
-                      {{ row.action === 'SCALE_UP' ? 'Higher share vs same-budget mix' : row.action === 'SCALE_DOWN' ? 'Lower share vs same-budget mix' : 'Near same-budget mix' }}
+                      {{ row.action === 'SCALE_UP' ? 'حصة أعلى مقابل مزيج نفس الميزانية' : row.action === 'SCALE_DOWN' ? 'حصة أقل مقابل مزيج نفس الميزانية' : 'قريب من مزيج نفس الميزانية' }}
                     </span>
                   </td>
                 </tr>
@@ -616,10 +616,10 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
 
         @if (data()?.target_scenario; as target) {
           <section class="table-card target-card" style="padding:20px">
-            <h3>Minimum-spend target scenario</h3>
+            <h3>سيناريو هدف أقل إنفاق</h3>
             @if (target.status === 'ok') {
-              <p>30-day target reported value {{ target.target_reported_value | number:'1.2-2' }}. Modeled value {{ target.modeled_conversion_value | number:'1.2-2' }} at spend {{ target.total_spend | number:'1.2-2' }}.</p>
-              <p>Certified spend-search gap: {{ target.budget_gap | number:'1.2-6' }}.</p>
+              <p>القيمة المُبلَّغ عنها المستهدفة لـ30 يوماً {{ target.target_reported_value | number:'1.2-2' }}. القيمة المُنمذجة {{ target.modeled_conversion_value | number:'1.2-2' }} عند إنفاق {{ target.total_spend | number:'1.2-2' }}.</p>
+              <p>فجوة بحث الإنفاق المعتمدة: {{ target.budget_gap | number:'1.2-6' }}.</p>
               @for (row of target.channels; track row.channel) {<p>{{ row.channel }}: spend {{ row.spend | number:'1.2-2' }}, modeled value {{ row.modeled_conversion_value | number:'1.2-2' }}.</p>}
               <p>{{ target.note }}</p>
             } @else {<p>{{ target.status }}: {{ target.reason }}</p>}
@@ -627,10 +627,10 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         }
         @if (data()?.robust_scenario; as robust) {
           <div class="table-card robust-card" style="padding:20px;margin:20px 0">
-            <h3>Box-robust budget scenario</h3>
+            <h3>سيناريو ميزانية متين بالصناديق</h3>
             @if (robust.status === 'ok') {
-              <p>Nominal reported value: {{ robust.nominal_conversion_value | number:'1.2-2' }}. Joint worst case: {{ robust.worst_case_conversion_value | number:'1.2-2' }}.</p>
-              <div style="overflow-x:auto"><table class="or-table"><thead><tr><th>Channel</th><th>Scenario spend</th><th>Worst-case value</th><th>Scale bound</th></tr></thead><tbody>
+              <p>القيمة المُبلَّغ عنها الاسمية: {{ robust.nominal_conversion_value | number:'1.2-2' }}. أسوأ حالة مشتركة: {{ robust.worst_case_conversion_value | number:'1.2-2' }}.</p>
+              <div style="overflow-x:auto"><table class="or-table"><thead><tr><th>القناة</th><th>إنفاق السيناريو</th><th>قيمة أسوأ حالة</th><th>حد المقياس</th></tr></thead><tbody>
                 @for (row of robust.channels; track row.channel) {<tr><td>{{ row.channel }}</td><td>{{ row.spend | number:'1.2-2' }}</td><td>{{ row.worst_case_conversion_value | number:'1.2-2' }}</td><td>{{ row.scale_error_bound | percent }}</td></tr>}
               </tbody></table></div><p style="margin-top:12px">{{ robust.note }}</p>
             } @else { <p>{{ robust.status }}: {{ robust.reason }}</p> }
@@ -639,26 +639,26 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
 
         @if (data()?.response_curve_charts?.length) {
           <section class="response-chart-section">
-            <h3>Fitted response and marginal-return curves</h3>
-            <p>SCENARIO under equal daily spend over 30 days. Dashed markers show observed support boundaries when inside the plotted range. Compare the stated support values; outside is extrapolation, not identified lift.</p>
+            <h3>منحنيات الاستجابة المُلاءمة والعائد الحدي</h3>
+            <p>سيناريو (SCENARIO) بإنفاق يومي متساوٍ على 30 يوماً. العلامات المتقطعة تُظهر حدود الدعم المرصود عندما تقع داخل النطاق المرسوم. قارن قيم الدعم المذكورة؛ ما خارجها استقراء وليس أثراً مثبتاً.</p>
             <div class="graphs-grid">
               @for (chart of data()!.response_curve_charts; track chart.channel) {
                 <div class="graph-card">
                   <h4>{{ chart.channel }} · {{ chart.model }}</h4>
-                  <p>Spend support {{ chart.support_min | number:'1.0-0' }} to {{ chart.support_max | number:'1.0-0' }}.</p>
-                  <svg viewBox="0 0 600 220" style="width:100%;height:220px" role="img" [attr.aria-label]="chart.channel + ' modeled reported value by spend'">
-                    <text x="20" y="15" fill="#64748b" font-size="11">Modeled reported value, maximum {{ responseMax(chart,'modeled_value') | number:'1.0-0' }}</text>
+                  <p>دعم الإنفاق {{ chart.support_min | number:'1.0-0' }} إلى {{ chart.support_max | number:'1.0-0' }}.</p>
+                  <svg viewBox="0 0 600 220" style="width:100%;height:220px" role="img" [attr.aria-label]="chart.channel + ' القيمة المُبلَّغ عنها المُنمذجة حسب الإنفاق'">
+                    <text x="20" y="15" fill="#64748b" font-size="11">القيمة المُبلَّغ عنها المُنمذجة، الحد الأقصى {{ responseMax(chart,'modeled_value') | number:'1.0-0' }}</text>
                     <line x1="50" y1="185" x2="570" y2="185" stroke="#94a3b8" />
                     <path [attr.d]="responsePath(chart,'modeled_value')" fill="none" stroke="var(--brand-gold)" stroke-width="3" />
                     @if (chart.support_min <= chart.points[20].spend) {<line [attr.x1]="responseSupportX(chart,chart.support_min)" y1="25" [attr.x2]="responseSupportX(chart,chart.support_min)" y2="185" stroke="#f59e0b" stroke-dasharray="4 4" />}
                     @if (chart.support_max <= chart.points[20].spend) {<line [attr.x1]="responseSupportX(chart,chart.support_max)" y1="25" [attr.x2]="responseSupportX(chart,chart.support_max)" y2="185" stroke="#f59e0b" stroke-dasharray="4 4" />}
-                    <text x="50" y="205" fill="#64748b" font-size="11">0 spend</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} spend</text>
+                    <text x="50" y="205" fill="#64748b" font-size="11">0 إنفاق</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} إنفاق</text>
                   </svg>
-                  <svg viewBox="0 0 600 220" style="width:100%;height:220px" role="img" [attr.aria-label]="chart.channel + ' marginal return by spend'">
-                    <text x="20" y="15" fill="#64748b" font-size="11">Marginal value / budget unit, maximum {{ responseMax(chart,'marginal_return') | number:'1.2-2' }}</text>
+                  <svg viewBox="0 0 600 220" style="width:100%;height:220px" role="img" [attr.aria-label]="chart.channel + ' العائد الحدي حسب الإنفاق'">
+                    <text x="20" y="15" fill="#64748b" font-size="11">القيمة الحدية / وحدة ميزانية، الحد الأقصى {{ responseMax(chart,'marginal_return') | number:'1.2-2' }}</text>
                     <line x1="50" y1="185" x2="570" y2="185" stroke="#94a3b8" />
                     <path [attr.d]="responsePath(chart,'marginal_return')" fill="none" stroke="#059669" stroke-width="3" />
-                    <text x="50" y="205" fill="#64748b" font-size="11">0 spend</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} spend</text>
+                    <text x="50" y="205" fill="#64748b" font-size="11">0 إنفاق</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} إنفاق</text>
                   </svg>
                 </div>
               }
@@ -666,12 +666,12 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           </section>
         }
 
-        @if(data()?.sensitivity?.status==='partial') {<div class="source-note">Sensitivity incomplete. Stability withheld because some perturbations were infeasible or uncertified. Completed runs do not establish overall stability.</div>}
+        @if(data()?.sensitivity?.status==='partial') {<div class="source-note">الحساسية غير مكتملة. حُجب الاستقرار لأن بعض الاضطرابات كانت غير ممكنة أو غير معتمدة. التشغيلات المكتملة لا تثبت الاستقرار الكلي.</div>}
         <!-- Deterministic sensitivity (not a probability) -->
         @if (data()?.sensitivity?.status === 'ok'; as hasSens) {
           <div class="sens-panel" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
-            <strong>Stability: {{ data()!.sensitivity!.stability }}</strong>
-            <div>Largest share shift under a +/-{{ data()!.sensitivity!.perturbation_percent }}% curve perturbation: {{ data()!.sensitivity!.max_share_shift_pp }} percentage points (stable below {{ data()!.sensitivity!.thresholds_pp?.stable_below }}, moderate below {{ data()!.sensitivity!.thresholds_pp?.moderate_below }}).</div>
+            <strong>الاستقرار: {{ data()!.sensitivity!.stability }}</strong>
+            <div>أكبر إزاحة في الحصة تحت اضطراب المنحنى بمقدار +/-{{ data()!.sensitivity!.perturbation_percent }}%: {{ data()!.sensitivity!.max_share_shift_pp }} نقطة مئوية (مستقر أقل من {{ data()!.sensitivity!.thresholds_pp?.stable_below }}، متوسط أقل من {{ data()!.sensitivity!.thresholds_pp?.moderate_below }}).</div>
             <div style="color:#94a3b8;margin-top:4px">{{ data()!.sensitivity!.label }}</div>
           </div>
         }
@@ -680,12 +680,12 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         @if (data()?.stress?.status === 'ok' && data()!.stress!.channels.length) {
           <div class="table-card stress-card">
             <div class="table-header">
-              <h4>Stress Range per Channel</h4>
+              <h4>نطاق الضغط لكل قناة</h4>
               <p style="font-size:12px;color:#94a3b8;margin:4px 0 0">{{ data()!.stress!.label }}</p>
             </div>
             <table class="or-table">
               <thead>
-                <tr><th>Channel</th><th>Scenario Spend</th><th>Expected</th><th>Best</th><th>Worst</th><th>Uncertainty Source</th></tr>
+                <tr><th>القناة</th><th>إنفاق السيناريو</th><th>المتوقع</th><th>الأفضل</th><th>الأسوأ</th><th>مصدر عدم اليقين</th></tr>
               </thead>
               <tbody>
                 @for (sc of data()!.stress!.channels; track sc.channel) {
@@ -706,9 +706,9 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         <!-- Structured recommendations (spec-shaped) -->
           @if (data()?.custom_scenario; as cs) {
             <section class="directives-section">
-              <h3>Custom allocation scenario</h3>
+              <h3>سيناريو التوزيع المخصص</h3>
               @if (cs.status === 'ok') {
-                <p>SCENARIO spend {{ cs.spend | number:'1.0-2' }}, modeled conversion value {{ cs.modeled_conversion_value | number:'1.0-2' }}, modeled ROAS {{ cs.modeled_roas | number:'1.2-2' }}.</p>
+                <p>سيناريو (SCENARIO) إنفاق {{ cs.spend | number:'1.0-2' }}, قيمة التحويل المُنمذجة {{ cs.modeled_conversion_value | number:'1.0-2' }}, ROAS المُنمذج {{ cs.modeled_roas | number:'1.2-2' }}.</p>
                 <p>{{ cs.note }}</p>
                 @for (c of cs.channels; track c.channel) { <p>{{ c.channel }}: spend {{ c.spend | number:'1.0-2' }}, modeled value {{ c.modeled_conversion_value | number:'1.0-2' }} {{ c.extrapolates_beyond_support ? '(outside observed support)' : '' }}</p> }
               } @else { <p>{{ cs.status }}: {{ cs.reason }}</p> }
@@ -718,8 +718,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <div class="directives-section struct-recs">
             <div class="section-header">
               <div>
-                <h3 class="section-title">Structured Recommendations</h3>
-                <p class="section-subtitle">Scenario-based, simulation only. Confidence is null where no calibrated confidence exists, with the reason stated.</p>
+                <h3 class="section-title">التوصيات المنظّمة</h3>
+                <p class="section-subtitle">قائمة على سيناريو، محاكاة فقط. الثقة فارغة (null) حيث لا توجد ثقة معايَرة، مع ذكر السبب.</p>
               </div>
             </div>
             <div class="directives-grid">
@@ -727,16 +727,16 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                 <div [class]="'directive-card ' + rec.severity.toLowerCase()" [attr.data-rec-id]="rec.id">
                   <div class="directive-top">
                     <span class="directive-type">{{ rec.type | titlecase }}</span>
-                    <span class="lift-pill">{{ rec.action.type === 'SIMULATION_ONLY' ? 'Simulation only' : rec.action.type }}</span>
+                    <span class="lift-pill">{{ rec.action.type === 'SIMULATION_ONLY' ? 'محاكاة فقط' : rec.action.type }}</span>
                   </div>
                   <h4 class="directive-title">{{ rec.title }}</h4>
                   <p class="directive-desc">{{ rec.description }}</p>
                   <p class="directive-desc" style="font-size:12px;color:#94a3b8">
-                    ACTUAL spend {{ rec.observed.value | number:'1.0-2' }}. Same-budget mix baseline {{ rec.baseline.value | number:'1.0-2' }}. Scenario spend {{ rec.scenario?.value | number:'1.0-2' }}; change vs same-budget baseline {{ rec.change_percent }}%. Change vs ACTUAL spend {{ rec.change_vs_actual_percent }}%. Model {{ rec.model.name }} v{{ rec.model.version }}. Stability: {{ rec.stability }}.
+                    الإنفاق الفعلي (ACTUAL) {{ rec.observed.value | number:'1.0-2' }}. خط أساس مزيج نفس الميزانية {{ rec.baseline.value | number:'1.0-2' }}. إنفاق السيناريو {{ rec.scenario?.value | number:'1.0-2' }}; التغيّر مقابل خط أساس نفس الميزانية {{ rec.change_percent }}%. التغيّر مقابل الإنفاق الفعلي {{ rec.change_vs_actual_percent }}%. النموذج {{ rec.model.name }} v{{ rec.model.version }}. الاستقرار: {{ rec.stability }}.
                     @if (rec.confidence === null) {
-                      <span class="conf-reason">Confidence: not available: {{ rec.confidence_reason }}</span>
+                      <span class="conf-reason">الثقة: غير متاحة: {{ rec.confidence_reason }}</span>
                     } @else {
-                      <span>Confidence: {{ rec.confidence }}</span>
+                      <span>الثقة: {{ rec.confidence }}</span>
                     }
                   </p>
                 </div>
@@ -748,15 +748,15 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         <!-- Reproducibility footer -->
         @if (data()?.reproducibility; as rep) {
           <div class="repro-footer" role="contentinfo" style="font-size:12px;color:#64748b;margin:16px 0 4px">
-            Run #{{ rep.run_id }} · {{ rep.engine }} v{{ rep.engine_version }} · input hash {{ rep.input_hash | slice:0:12 }}… · {{ rep.created_at | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC. Archive: {{ rep.archive_status || 'not available' }}. Replay requires the same engine version.
-            <app-button variant="outline" size="sm" (clicked)="replayRun(rep.run_id)">Replay archived fitted base</app-button>
+            التشغيل #{{ rep.run_id }} · {{ rep.engine }} v{{ rep.engine_version }} · بصمة المدخلات {{ rep.input_hash | slice:0:12 }}… · {{ rep.created_at | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC. الأرشيف: {{ rep.archive_status || 'غير متاح' }}. إعادة التشغيل تتطلب نفس إصدار المحرك.
+            <app-button variant="outline" size="sm" (clicked)="replayRun(rep.run_id)">إعادة تشغيل الأساس المُلاءم المؤرشف</app-button>
             @if (replayMessage()) {<p>{{ replayMessage() }}</p>}
           </div>
         }
       } @else if (isLoading()) {
         <div class="loading-state">
           <div class="spinner"></div>
-          <p>Solving convex non-linear optimization model...</p>
+          <p>جارٍ حل نموذج التحسين المحدّب غير الخطي...</p>
         </div>
       }
     </div>
@@ -1288,33 +1288,33 @@ export class OperationsResearchComponent implements OnInit {
     const e: string[] = [];
     const num = (v: any) => v !== null && v !== undefined && v !== '';
     const b = this.targetBudget();
-    if (this.targetValue()!==null && !(Number(this.targetValue())>0)) e.push('Target reported value must be positive.');
-    if (num(b) && !(Number(b) > 0)) e.push('Budget must be greater than 0.');
+    if (this.targetValue()!==null && !(Number(this.targetValue())>0)) e.push('القيمة المُبلَّغ عنها المستهدفة يجب أن تكون موجبة.');
+    if (num(b) && !(Number(b) > 0)) e.push('يجب أن تكون الميزانية أكبر من 0.');
     if (this.robustBoundsText().trim()) {
-      try { const c=JSON.parse(this.robustBoundsText()); if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0 || v>=1)) e.push('Robust scale bounds must be numeric fractions in [0,1), one for each channel.'); }
-      catch {e.push('Robust scale bounds must be valid JSON.');}
+      try { const c=JSON.parse(this.robustBoundsText()); if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0 || v>=1)) e.push('حدود المقياس المتينة يجب أن تكون كسوراً رقمية في [0,1)، واحدة لكل قناة.'); }
+      catch {e.push('حدود المقياس المتينة يجب أن تكون JSON صالحاً.');}
     }
     if (this.customAllocationText().trim()) {
       try {
         const c=JSON.parse(this.customAllocationText());
-        if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0)) e.push('Custom allocation must be a JSON object of nonnegative numeric amounts.');
-      } catch { e.push('Custom allocation must be valid JSON.'); }
+        if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0)) e.push('التوزيع المخصص يجب أن يكون كائن JSON بمبالغ رقمية غير سالبة.');
+      } catch { e.push('التوزيع المخصص يجب أن يكون JSON صالحاً.'); }
     }
-    if (this.curveMode() === 'assumed' && num(this.saturation()) && !(Number(this.saturation()) > 1 && Number(this.saturation()) <= 20)) e.push('Saturation multiplier must be above 1 and at most 20.');
-    if (num(this.minRoas()) && this.mode() !== 'at_most') e.push('Min marginal ROAS is used only with budget mode "at most". Clear it or choose at most.');
-    if (this.mode() === 'at_most' && !(Number(this.minRoas()) > 0)) e.push('Budget mode "at most" needs a minimum marginal ROAS above 0.');
+    if (this.curveMode() === 'assumed' && num(this.saturation()) && !(Number(this.saturation()) > 1 && Number(this.saturation()) <= 20)) e.push('مضاعف التشبع يجب أن يكون أكبر من 1 ولا يزيد عن 20.');
+    if (num(this.minRoas()) && this.mode() !== 'at_most') e.push('أدنى ROAS حدي يُستخدم فقط مع وضع الميزانية "at most". امسحه أو اختر at most.');
+    if (this.mode() === 'at_most' && !(Number(this.minRoas()) > 0)) e.push('وضع الميزانية "at most" يحتاج أدنى ROAS حدي أكبر من 0.');
     if (this.limitsHorizon()) {
       let sumMin = 0;
       let anyLimit = false;
       for (const ch of this.channels) {
         const { min, max } = this.limits()[ch];
-        if (num(min)) { anyLimit = true; if (!(Number(min) >= 0)) e.push(ch + ': min cannot be negative.'); else sumMin += Number(min); }
-        if (num(max)) { anyLimit = true; if (!(Number(max) > 0)) e.push(ch + ': max must be above 0.'); }
-        if (num(min) && num(max) && Number(min) > Number(max)) e.push(ch + ': min is above max.');
-        if (num(min) && num(b) && this.horizon() === this.limitsHorizon() && Number(min) > Number(b)) e.push(ch + ': minimum exceeds the budget.');
+        if (num(min)) { anyLimit = true; if (!(Number(min) >= 0)) e.push(ch + ': الحد الأدنى لا يمكن أن يكون سالباً.'); else sumMin += Number(min); }
+        if (num(max)) { anyLimit = true; if (!(Number(max) > 0)) e.push(ch + ': الحد الأقصى يجب أن يكون أكبر من 0.'); }
+        if (num(min) && num(max) && Number(min) > Number(max)) e.push(ch + ': الحد الأدنى أكبر من الأقصى.');
+        if (num(min) && num(b) && this.horizon() === this.limitsHorizon() && Number(min) > Number(b)) e.push(ch + ': الحد الأدنى يتجاوز الميزانية.');
       }
-      if (!anyLimit) e.push('Enter at least one min or max, or choose "No limits".');
-      if (num(b) && this.horizon() === this.limitsHorizon() && sumMin > Number(b)) e.push('Channel minimums add up to more than the budget.');
+      if (!anyLimit) e.push('أدخل حداً أدنى أو أقصى واحداً على الأقل، أو اختر "بلا حدود".');
+      if (num(b) && this.horizon() === this.limitsHorizon() && sumMin > Number(b)) e.push('مجموع الحدود الدنيا للقنوات يتجاوز الميزانية.');
     }
     return e;
   }
@@ -1347,12 +1347,12 @@ export class OperationsResearchComponent implements OnInit {
     const d = this.data();
     const recs: any[] = d?.channel_allocations ?? [];
     const channels = recs.filter(r => (r.optimal_spend ?? 0) > 0).map(r => ({ channel: r.channel, budget: r.optimal_spend, daily_cap: r.optimal_spend / 14 * 2 }));
-    if (!channels.length) { this.pacing.set({ status: 'no_recommendation', reason: 'Run the optimization first; pacing plans the recommended budgets.' }); return; }
+    if (!channels.length) { this.pacing.set({ status: 'no_recommendation', reason: 'شغّل التحسين أولاً؛ الوتيرة تخطط للميزانيات الموصى بها.' }); return; }
     this.pacingLoading.set(true);
     this.pacing.set(null);
     this.http.post<any>('/api/v1/analytics/optimization-pacing', { days: 14, channels }).subscribe({
       next: r => { this.pacingLoading.set(false); this.pacing.set(r?.data ?? null); },
-      error: e => { this.pacingLoading.set(false); this.pacing.set({ status: 'error', reason: e.error?.message || 'Pacing planner unavailable.' }); },
+      error: e => { this.pacingLoading.set(false); this.pacing.set({ status: 'error', reason: e.error?.message || 'مخطط الوتيرة غير متاح.' }); },
     });
   }
   readonly backtestLoading = signal(false);
@@ -1361,12 +1361,12 @@ export class OperationsResearchComponent implements OnInit {
     this.backtest.set(null);
     this.http.post<any>('/api/v1/analytics/optimization-backtest', { evaluation_days: 7 }).subscribe({
       next: r => { this.backtestLoading.set(false); this.backtest.set(r?.data ?? null); },
-      error: e => { this.backtestLoading.set(false); this.backtest.set({ status: 'error', reason: e.error?.message || 'Backtest unavailable.' }); },
+      error: e => { this.backtestLoading.set(false); this.backtest.set({ status: 'error', reason: e.error?.message || 'الاختبار الرجعي غير متاح.' }); },
     });
   }
   replayRun(id:number): void {
-    this.replayMessage.set('Checking archived fitted curves...');
-    this.http.post<any>(`/api/v1/analytics/optimization-runs/${id}/replay`,{}).subscribe({next:r=>this.replayMessage.set(`Matches archived base result: ${r.data.matches_archived_base_result}. Maximum allocation difference: ${r.data.max_allocation_delta}. ${r.data.note}`),error:e=>this.replayMessage.set(e.error?.message || 'Replay unavailable.')});
+    this.replayMessage.set('جارٍ فحص المنحنيات المُلاءمة المؤرشفة...');
+    this.http.post<any>(`/api/v1/analytics/optimization-runs/${id}/replay`,{}).subscribe({next:r=>this.replayMessage.set(`يطابق نتيجة الأساس المؤرشفة: ${r.data.matches_archived_base_result}. أقصى فرق في التوزيع: ${r.data.max_allocation_delta}. ${r.data.note}`),error:e=>this.replayMessage.set(e.error?.message || 'إعادة التشغيل غير متاحة.')});
   }
 
   ngOnInit(): void {
@@ -1418,14 +1418,14 @@ export class OperationsResearchComponent implements OnInit {
             this.snapshotId.set(res.snapshot_id ?? '');
             this.suggestQuery.set(query);
           } else {
-            this.rawData.set({ status: 'insufficient_data', status_message: 'The analysis service did not return data, so no numbers are shown.' } as OperationsResearchData);
+            this.rawData.set({ status: 'insufficient_data', status_message: 'لم تُرجع خدمة التحليل بيانات، لذلك لا تُعرض أرقام.' } as OperationsResearchData);
             this.sugItems.set([]); this.snapshotId.set('');
           }
         },
         error: () => {
           if (mine !== this.solveSeq) return;
           this.isLoading.set(false);
-          this.rawData.set({ status: 'insufficient_data', status_message: 'The analysis service did not respond correctly, so no numbers are shown.' } as OperationsResearchData);
+          this.rawData.set({ status: 'insufficient_data', status_message: 'لم تستجب خدمة التحليل بشكل صحيح، لذلك لا تُعرض أرقام.' } as OperationsResearchData);
           this.sugItems.set([]); this.snapshotId.set('');
         }
       });
