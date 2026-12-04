@@ -64,8 +64,8 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
         </summary>
 
         <p class="setup-explainer">
-          One setup per platform, for the app owner only. These credentials identify this platform's app at
-          {{ providerName }}; report access comes from Step 2. Taboola and Apple instead use shared client credentials and are restricted to administrators.
+          إعداد واحد لكل منصة، لمالك التطبيق فقط. هذه البيانات تعرّف تطبيق هذه المنصة لدى
+          {{ providerName }}؛ والوصول إلى التقارير يأتي من الخطوة 2. Taboola وApple تستخدمان بدلاً من ذلك بيانات اعتماد عميل مشتركة وهما مقصورتان على المدير.
         </p>
 
         @if (cfg.provider !== 'taboola' && cfg.provider !== 'apple') {
@@ -316,11 +316,11 @@ export class ProviderAppConfigComponent {
 
   get idPlaceholder(): string {
     switch (this.provider()) {
-      case 'meta': return 'e.g. 123456789012345';
-      case 'google': return 'e.g. 12345-abc.apps.googleusercontent.com';
-      case 'tiktok': return 'e.g. 6900000000000000000';
-      case 'snapchat': return 'OAuth app client ID';
-      case 'x': return 'X consumer API key (OAuth1, not OAuth2 client ID)';
+      case 'meta': return 'مثال: 123456789012345';
+      case 'google': return 'مثال: 12345-abc.apps.googleusercontent.com';
+      case 'tiktok': return 'مثال: 6900000000000000000';
+      case 'snapchat': return 'معرّف عميل تطبيق OAuth';
+      case 'x': return 'مفتاح X consumer API (OAuth1 وليس معرّف عميل OAuth2)';
       case 'amazon': return 'معرّف عميل Login with Amazon';
       case 'apple': return 'معرّف عميل Apple';
       case 'microsoft': return 'معرّف عميل Microsoft Entra';
