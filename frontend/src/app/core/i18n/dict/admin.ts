@@ -85,6 +85,7 @@ export const ADMIN_AR: Record<string, string> = {
   "admin.could_not_adjust_the_credits": "تعذّر تعديل الرصيد.",
   "admin.could_not_save_the_subscription": "تعذّر حفظ الاشتراك.",
   "admin.this_account_cannot_be_changed": "لا يمكن تغيير هذا الحساب.",
+  "admin.key_saved": "تم الحفظ والتحقق{ms}.",
 };
 export const ADMIN_EN: Record<string, string> = {
   "admin.owner_admin": "Owner Admin",
@@ -173,4 +174,5 @@ export const ADMIN_EN: Record<string, string> = {
   "admin.could_not_adjust_the_credits": "Could not adjust the credits.",
   "admin.could_not_save_the_subscription": "Could not save the subscription.",
   "admin.this_account_cannot_be_changed": "This account cannot be changed.",
+  "admin.key_saved": "Saved and verified{ms}.",
 };

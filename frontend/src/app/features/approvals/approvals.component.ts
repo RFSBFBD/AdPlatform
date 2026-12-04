@@ -1,5 +1,5 @@
 import { TPipe } from '../../core/i18n/t.pipe';
-import { I18nService } from '../../core/i18n/i18n.service';
+import { I18nService, lazyLabels } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,13 +10,13 @@ import { ClientWorkspaceService } from '../../core/services/client-workspace.ser
 interface Ev { action: string; actor_type: string; actor: string | null; note: string | null; at: string; }
 interface Appr { id: number; client_id: number; title: string; body: string | null; status: string; last_note: string | null; events: Ev[]; }
 
-const STATUS: Record<string, string> = {
-  draft: 'مسودة', pending_internal: 'بانتظار المدير', pending_client: 'بانتظار العميل', approved: 'وافق عليه العميل',
-};
-const ACTION: Record<string, string> = {
-  created: 'أُنشئ', edited: 'عُدّل', submitted: 'أُرسل إلى المدير', internal_approved: 'وافق المدير', internal_rejected: 'أعاده المدير',
-  client_approved: 'وافق العميل', client_changes_requested: 'طلب العميل تعديلات',
-};
+const STATUS: Record<string, string> = lazyLabels({
+  draft: 'approvals.s_draft', pending_internal: 'approvals.s_pending_internal', pending_client: 'approvals.s_pending_client', approved: 'approvals.s_approved',
+});
+const ACTION: Record<string, string> = lazyLabels({
+  created: 'approvals.a_created', edited: 'approvals.a_edited', submitted: 'approvals.a_submitted', internal_approved: 'approvals.a_internal_approved', internal_rejected: 'approvals.a_internal_rejected',
+  client_approved: 'approvals.a_client_approved', client_changes_requested: 'approvals.a_client_changes_requested',
+});
 
 /** Two-step approvals: propose, manager approves, then the client approves from their portal link. Nothing is published from here. */
 @Component({

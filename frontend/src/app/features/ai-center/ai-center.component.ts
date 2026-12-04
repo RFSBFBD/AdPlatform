@@ -649,7 +649,7 @@ export class AiCenterFeatureComponent implements OnInit {
           next: (res) => {
             this.isTestingModal.set(false);
             const latency = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
-            this.modalTestResult.set({ success: true, text: `✓ تم التحقق من الاتصال${latency}` });
+            this.modalTestResult.set({ success: true, text: this.i18n.t('ai-center.verified_latency',{latency}) });
           },
           error: (err) => {
             this.isTestingModal.set(false);
@@ -676,7 +676,7 @@ export class AiCenterFeatureComponent implements OnInit {
     }).subscribe({
       next: () => {
         this.isSavingModal.set(false);
-        this.showFeedback(`تم حفظ واجهة الذكاء الاصطناعي لـ ${provider.toUpperCase()} بنجاح!`, 'success');
+        this.showFeedback(this.i18n.t('ai-center.saved_ok',{provider:provider.toUpperCase()}), 'success');
         this.closeAddModal();
         this.loadConfigs();
       },
@@ -688,11 +688,11 @@ export class AiCenterFeatureComponent implements OnInit {
   }
 
   deleteModel(provider: string): void {
-    if (!confirm(`هل أنت متأكد أنك تريد إزالة واجهة ${provider.toUpperCase()}؟`)) return;
+    if (!confirm(this.i18n.t('ai-center.confirm_remove',{provider:provider.toUpperCase()}))) return;
 
     this.http.delete(`/api/v1/ai/config/${provider}`).subscribe({
       next: () => {
-        this.showFeedback(`تمت إزالة واجهة الذكاء الاصطناعي لـ ${provider.toUpperCase()}.`, 'success');
+        this.showFeedback(this.i18n.t('ai-center.removed_ok',{provider:provider.toUpperCase()}), 'success');
         this.loadConfigs();
       },
       error: (err) => {
@@ -714,9 +714,9 @@ export class AiCenterFeatureComponent implements OnInit {
         const latency = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
         this.connectionStatus[provider] = {
           success: true,
-          text: `✓ متصل${latency}`
+          text: this.i18n.t('ai-center.connected_latency',{latency})
         };
-        this.showFeedback(`تم التحقق من الاتصال بـ ${provider.toUpperCase()}${latency}.`, 'success');
+        this.showFeedback(this.i18n.t('ai-center.verified_ok',{provider:provider.toUpperCase(),latency}), 'success');
       },
       error: (err) => {
         this.testingProviders.update(p => ({ ...p, [provider]: false }));
@@ -724,7 +724,7 @@ export class AiCenterFeatureComponent implements OnInit {
           success: false,
           text: this.i18n.t('ai-center.failed')
         };
-        this.showFeedback(err.error?.message || `تعذّر الاتصال بـ ${provider}.`, 'error');
+        this.showFeedback(err.error?.message || this.i18n.t('ai-center.connect_failed',{provider}), 'error');
       }
     });
   }

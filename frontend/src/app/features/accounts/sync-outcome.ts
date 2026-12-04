@@ -16,17 +16,17 @@ export function classifySync(httpStatus: number | null, body: any): SyncOutcome 
     if (run.status === 'completed') {
       const n = Number(run.records_processed);
       if (Number.isFinite(n) && n >= 0) {
-        return { kind: 'completed', records: n, message: `اكتملت. تمت معالجة ${n} سجلاً.` };
+        return { kind: 'completed', records: n, message: tr('accounts.sync_done',{n}) };
       }
       return { kind: 'unknown', records: null, message: tr('accounts.the_server_said_completed_but') };
     }
     if (run.status === 'failed') {
-      return { kind: 'failed', records: null, message: `فشلت: ${run.error_message || tr('accounts.no_error_message_was_returned')}` };
+      return { kind: 'failed', records: null, message: tr('accounts.sync_failed_msg',{msg:run.error_message || tr('accounts.no_error_message_was_returned')}) };
     }
     if (run.status === 'pending' || run.status === 'running') {
-      return { kind: 'pending', records: null, message: `لم تنتهِ بعد (الحالة: ${run.status}). عدد السجلات غير متاح.` };
+      return { kind: 'pending', records: null, message: tr('accounts.sync_not_finished',{status:run.status}) };
     }
-    return { kind: 'unknown', records: null, message: `حالة مزامنة غير معروفة: ${String(run.status)}.` };
+    return { kind: 'unknown', records: null, message: tr('accounts.sync_unknown_status',{status:String(run.status)}) };
   }
   if (httpStatus === 202 || body?.status === 'queued') {
     return { kind: 'queued', records: null, message: tr('accounts.queued_the_sync_has_not') };

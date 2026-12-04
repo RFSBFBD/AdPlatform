@@ -341,7 +341,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
             this.aiKeyBusy.set(false);
             this.aiKeyBad.set(false);
             const ms = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
-            this.aiKeyMsg.set(`تم الحفظ والتحقق${ms}.`);
+            this.aiKeyMsg.set(this.i18n.t('admin.key_saved',{ms}));
             this.aiKeyValue = '';
             this.loadAiStatus();
           },

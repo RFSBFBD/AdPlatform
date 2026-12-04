@@ -67,6 +67,7 @@ export const DASHBOARD_AR: Record<string, string> = {
   "dashboard.dq_portfolio_score": "درجة المحفظة {score}/100 ({level})",
   "dashboard.dq_gate_default": "التحسين غير مسموح به بسبب بوابة الجودة.",
   "dashboard.dq_note_default": "معيار هندسي وليس مقياساً إحصائياً معايَراً.",
+  "dashboard.best_roas_note": "{provider} سجّلت أعلى ROAS مرصود ({roas}x) في هذه الفترة. هذا مقياس مرصود وليس توصية، وسيناريوهات الميزانية في محرك OR أدناه.",
 };
 export const DASHBOARD_EN: Record<string, string> = {
   "dashboard.advertising_intelligence_decision_hub": "Advertising Intelligence & Decision Hub",
@@ -137,4 +138,5 @@ export const DASHBOARD_EN: Record<string, string> = {
   "dashboard.dq_portfolio_score": "Portfolio score {score}/100 ({level})",
   "dashboard.dq_gate_default": "Optimization is not allowed by the quality gate.",
   "dashboard.dq_note_default": "Engineering rubric, not a calibrated statistical measure.",
+  "dashboard.best_roas_note": "{provider} recorded the highest observed ROAS ({roas}x) in this period. This is an observed metric, not a recommendation. Budget scenarios are in the OR engine below.",
 };

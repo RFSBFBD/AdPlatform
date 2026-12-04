@@ -1082,7 +1082,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     const end=new Date(`${get('year')}-${get('month')}-${get('day')}T00:00:00Z`);end.setUTCDate(end.getUTCDate()-1);
     const start=new Date(end);start.setUTCDate(start.getUTCDate()-6);
     this.http.get<any>(`/api/v1/ad-accounts/${acc.id}/x-delivery-report`,{params:{start_date:start.toISOString().slice(0,10),end_date:end.toISOString().slice(0,10)}}).subscribe({
-      next:r=>{const rows=r.data?.rows??[];this.showModal(this.i18n.t('accounts.x_actual_campaign_delivery_not'),rows.length?rows.map((x:any)=>`${x.date} (${x.timezone}), ${x.campaign_id}: ${x.spend} ${x.currency}, ${x.impressions} ظهور، ${x.aggregate_clicks} نقرة مجمّعة. الإيراد غير متاح. الإنفاق قد يُعاد تقديره.`).join('\n'):this.i18n.t('accounts.no_rows_empty_data_does'));},
+      next:r=>{const rows=r.data?.rows??[];this.showModal(this.i18n.t('accounts.x_actual_campaign_delivery_not'),rows.length?rows.map((x:any)=>this.i18n.t('accounts.x_row',{date:x.date,tz:x.timezone,campaign:x.campaign_id,spend:x.spend,currency:x.currency,impressions:x.impressions,clicks:x.aggregate_clicks})).join('\n'):this.i18n.t('accounts.no_rows_empty_data_does'));},
       error:e=>this.showModal(this.i18n.t('accounts.x_delivery_unavailable'),e.error?.message||this.i18n.t('accounts.check_approved_ads_access_local'))
     });
   }
@@ -1094,8 +1094,8 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     this.http.get<any>(`/api/v1/ad-accounts/${acc.id}/apple-delivery-report`, { params: {start_date, end_date} }).subscribe({
       next: r => {
         const rows = r.data?.rows ?? [];
-        this.modalTitle.set(`تسليم Apple: ${start_date} إلى ${end_date} (UTC)`);
-        this.modalMessage.set(rows.length ? rows.map((x: any) => `${x.date}، الحملة ${x.campaign_id}: ${x.spend} ${x.currency}، ${x.impressions} ظهور، ${x.taps} نقرة، ${x.installs} تثبيت. الإيراد غير متاح.`).join('\n') : this.i18n.t('accounts.no_report_rows_empty_results'));
+        this.modalTitle.set(this.i18n.t('accounts.apple_delivery_title',{start:start_date,end:end_date}));
+        this.modalMessage.set(rows.length ? rows.map((x: any) => this.i18n.t('accounts.apple_row',{date:x.date,campaign:x.campaign_id,spend:x.spend,currency:x.currency,impressions:x.impressions,taps:x.taps,installs:x.installs})).join('\n') : this.i18n.t('accounts.no_report_rows_empty_results'));
         this.isModalOpen.set(true);
       },
       error: e => { this.modalTitle.set(this.i18n.t('accounts.apple_delivery_unavailable')); this.modalMessage.set(e.error?.message || this.i18n.t('accounts.report_failed_check_access_jwt')); this.isModalOpen.set(true); }
@@ -1126,8 +1126,8 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.connectingProvider.set(null);
-        const errorMsg = err.error?.error?.message || `تعذّر بدء OAuth لـ ${provider}. تحقق من بيانات اعتماد المطوّر.`;
-        this.modalTitle.set(`ربط ${provider.toUpperCase()}`);
+        const errorMsg = err.error?.error?.message || this.i18n.t('accounts.oauth_start_failed',{provider});
+        this.modalTitle.set(this.i18n.t('accounts.connect_title',{provider:provider.toUpperCase()}));
         this.modalMessage.set(errorMsg);
         this.isModalOpen.set(true);
       }
@@ -1150,7 +1150,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   viewMicrosoftReport(account: ConnectedAccountDto): void {this.viewAsyncReport(account);}
   viewAsyncReport(account: ConnectedAccountDto): void {
     const id=this.microsoftReportIds[account.id] || 'latest';
-    this.http.get<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports/${id}`).subscribe({next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set(this.i18n.t('accounts.report_status'));this.modalMessage.set(`الحالة: ${r.data.state}. المستورد: ${r.data.imported}. ${r.data.error || ''}`);this.isModalOpen.set(true);this.fetchAccounts();},error:()=>{this.modalTitle.set(this.i18n.t('accounts.report_status_unavailable'));this.modalMessage.set(this.i18n.t('accounts.no_accessible_report_found'));this.isModalOpen.set(true);}});
+    this.http.get<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports/${id}`).subscribe({next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set(this.i18n.t('accounts.report_status'));this.modalMessage.set(this.i18n.t('accounts.report_state',{state:r.data.state,imported:r.data.imported,error:r.data.error||''}));this.isModalOpen.set(true);this.fetchAccounts();},error:()=>{this.modalTitle.set(this.i18n.t('accounts.report_status_unavailable'));this.modalMessage.set(this.i18n.t('accounts.no_accessible_report_found'));this.isModalOpen.set(true);}});
   }
 
   triggerDynamicSync(account: ConnectedAccountDto): void {
@@ -1163,7 +1163,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     this.liveRecordsCount.set(0);
     this.syncProgress.set(0);
     this.currentSyncStage.set(this.i18n.t('accounts.waiting_for_the_server_to'));
-    this.syncLogs.set([{ time: this.nowTime(), message: `طُلبت المزامنة لحساب ${account.provider.toUpperCase()} ${account.account_name}.` }]);
+    this.syncLogs.set([{ time: this.nowTime(), message: this.i18n.t('accounts.sync_requested',{provider:account.provider.toUpperCase(),name:account.account_name}) }]);
 
     this.syncTimerStart = Date.now();
     clearInterval(this.syncInterval);
@@ -1190,7 +1190,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         const msg = err?.error?.error?.message || err?.error?.message || this.i18n.t('accounts.the_sync_request_failed');
-        finish('failed', `فشل: ${msg}`, null);
+        finish('failed', this.i18n.t('accounts.failed_msg',{msg}), null);
       }
     });
   }

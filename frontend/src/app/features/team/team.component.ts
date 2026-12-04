@@ -1,5 +1,5 @@
 import { TPipe } from '../../core/i18n/t.pipe';
-import { I18nService } from '../../core/i18n/i18n.service';
+import { I18nService, lazyLabels } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -15,11 +15,9 @@ interface TeamData {
   seats: { limit: number | null; used: number };
 }
 
-export const ROLE_HELP: Record<string, string> = {
-  Agency: 'مدير: يربط الحسابات ويزامن ويستخدم الذكاء الاصطناعي ويرى التقارير',
-  Analyst: 'محلل: يرى التقارير ويزامن البيانات',
-  Viewer: 'مشاهد: يرى التقارير فقط',
-};
+export const ROLE_HELP: Record<string, string> = lazyLabels({
+  Agency: 'team.role_help_Agency', Analyst: 'team.role_help_Analyst', Viewer: 'team.role_help_Viewer',
+});
 
 /** The agency's own team: invite people, set their role, and limit them to chosen client workspaces. */
 @Component({
@@ -169,9 +167,9 @@ export class TeamFeatureComponent implements OnInit {
 
   setRole(m: TeamMember, role: string): void { this.act(this.http.put(`/api/v1/team/members/${m.id}`, { role })); }
   toggleStatus(m: TeamMember): void { this.act(this.http.put(`/api/v1/team/members/${m.id}`, { status: m.status === 'active' ? 'suspended' : 'active' })); }
-  roleName(r: string): string { return ({ Agency: 'مدير', Analyst: 'محلل', Viewer: 'مشاهد' } as Record<string, string>)[r] ?? r; }
-  statusName(s: string): string { return ({ active: 'نشط', suspended: 'موقوف' } as Record<string, string>)[s] ?? s; }
+  roleName(r: string): string { return (['Agency','Analyst','Viewer'].includes(r) ? this.i18n.t('team.role_' + r) : r); }
+  statusName(s: string): string { return (['active','suspended'].includes(s) ? this.i18n.t('team.status_' + s) : s); }
 
-  remove(m: TeamMember): void { if (confirm(`إزالة ${m.name} من فريقك؟`)) this.act(this.http.delete(`/api/v1/team/members/${m.id}`)); }
+  remove(m: TeamMember): void { if (confirm(this.i18n.t('team.confirm_remove',{name:m.name}))) this.act(this.http.delete(`/api/v1/team/members/${m.id}`)); }
   revoke(i: TeamInvitation): void { this.act(this.http.delete(`/api/v1/team/invitations/${i.id}`)); }
 }

@@ -47,9 +47,9 @@ export function formatTotals(t: Record<string, CoverageTotals>): { currency: str
 /** Last sync line: states what is known, never invents a time. */
 export function syncLine(a: CoverageAccount): string {
   if(a.sync_provenance)return provenanceLine(a.sync_provenance);
-  if (a.last_sync_status === 'failed') return `فشلت آخر مزامنة${a.last_sync_error ? ': ' + a.last_sync_error : ''}`;
+  if (a.last_sync_status === 'failed') return tr('accounts.last_sync_failed',{err:a.last_sync_error ? ': ' + a.last_sync_error : ''});
   if (!a.last_synced_at) return tr('accounts.no_successful_sync_timestamp_recorded');
-  return `آخر مزامنة ${a.last_synced_at.slice(0, 16).replace('T', ' ')} UTC`;
+  return tr('accounts.last_sync_at',{at:a.last_synced_at.slice(0, 16).replace('T', ' ')});
 }
 
 /** Source-preserving display never falls back to rounded legacy coverage totals. */

@@ -1048,7 +1048,7 @@ export class DashboardFeatureComponent implements OnInit {
     if (list.length === 0) return this.i18n.t('dashboard.analyzing_channel_performance_metrics');
     const sorted = [...list].sort((a, b) => b.roas! - a.roas!);
     const best = sorted[0];
-    return `${best.provider.toUpperCase()} سجّلت أعلى ROAS مرصود (${best.roas}x) في هذه الفترة. هذا مقياس مرصود وليس توصية، وسيناريوهات الميزانية في محرك OR أدناه.`;
+    return this.i18n.t('dashboard.best_roas_note',{provider:best.provider.toUpperCase(),roas:best.roas});
   }
 
 

@@ -40,6 +40,13 @@ export const AI_CENTER_AR: Record<string, string> = {
   "ai-center.failed_to_save_ai_api": "فشل حفظ واجهة الذكاء الاصطناعي.",
   "ai-center.failed_to_remove_model": "فشلت إزالة النموذج.",
   "ai-center.failed": "✕ فشل",
+  "ai-center.verified_latency": "✓ تم التحقق من الاتصال{latency}",
+  "ai-center.saved_ok": "تم حفظ واجهة الذكاء الاصطناعي لـ {provider} بنجاح!",
+  "ai-center.confirm_remove": "هل أنت متأكد أنك تريد إزالة واجهة {provider}؟",
+  "ai-center.removed_ok": "تمت إزالة واجهة الذكاء الاصطناعي لـ {provider}.",
+  "ai-center.connected_latency": "✓ متصل{latency}",
+  "ai-center.verified_ok": "تم التحقق من الاتصال بـ {provider}{latency}.",
+  "ai-center.connect_failed": "تعذّر الاتصال بـ {provider}.",
 };
 export const AI_CENTER_EN: Record<string, string> = {
   "ai-center.ai_model_apis": "AI Model APIs",
@@ -83,4 +90,11 @@ export const AI_CENTER_EN: Record<string, string> = {
   "ai-center.failed_to_save_ai_api": "Failed to save AI API.",
   "ai-center.failed_to_remove_model": "Failed to remove model.",
   "ai-center.failed": "✕ Failed",
+  "ai-center.verified_latency": "✓ Connection verified{latency}",
+  "ai-center.saved_ok": "AI interface for {provider} saved successfully!",
+  "ai-center.confirm_remove": "Are you sure you want to remove the {provider} interface?",
+  "ai-center.removed_ok": "AI interface for {provider} removed.",
+  "ai-center.connected_latency": "✓ Connected{latency}",
+  "ai-center.verified_ok": "Connection to {provider} verified{latency}.",
+  "ai-center.connect_failed": "Could not connect to {provider}.",
 };
