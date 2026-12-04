@@ -46,7 +46,7 @@ export const PORTAL_PROVIDER_LABEL: Record<string, string> = {
 
         @if (approvals().length) {
           <section class="platform approvals no-print" data-test="approvals">
-            <h2>Waiting for your approval</h2>
+            <h2>Your approvals</h2>
             @for (a of approvals(); track a.id) {
               <div class="appr">
                 <strong>{{ a.title }}</strong>
