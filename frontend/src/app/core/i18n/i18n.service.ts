@@ -1,0 +1,50 @@
+import { Injectable, effect, signal } from '@angular/core';
+import { DICT_AR, DICT_EN } from './dict';
+
+export type Lang = 'ar' | 'en';
+
+/** Same storage key as the landing and register pages, so the choice is shared everywhere. */
+export const LANG_KEY = 'q-lang';
+
+function readLang(): Lang {
+  try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch { return 'ar'; }
+}
+
+/**
+ * Key-based translation. Arabic is the default. RTL is on only while the language is Arabic.
+ * Technical terms (Meta, API, ROAS...) are written inside the dictionary strings, in both languages.
+ */
+@Injectable({ providedIn: 'root' })
+export class I18nService {
+  readonly lang = signal<Lang>(readLang());
+
+  constructor() {
+    effect(() => this.apply(this.lang()));
+  }
+
+  get dir(): 'rtl' | 'ltr' { return this.lang() === 'ar' ? 'rtl' : 'ltr'; }
+
+  setLang(next: Lang): void {
+    try { localStorage.setItem(LANG_KEY, next); } catch { /* storage blocked: keep it for this session */ }
+    this.lang.set(next);
+  }
+
+  toggle(): void { this.setLang(this.lang() === 'ar' ? 'en' : 'ar'); }
+
+  /** Look up a key. A missing key falls back to the other language, then to the key itself. */
+  t(key: string, params?: Record<string, string | number>): string {
+    const l = this.lang();
+    const primary = l === 'ar' ? DICT_AR : DICT_EN;
+    const other = l === 'ar' ? DICT_EN : DICT_AR;
+    let s = primary[key] ?? other[key] ?? key;
+    if (params) for (const [k, v] of Object.entries(params)) s = s.split('{' + k + '}').join(String(v));
+    return s;
+  }
+
+  private apply(l: Lang): void {
+    if (typeof document === 'undefined') return;
+    const el = document.documentElement;
+    el.setAttribute('lang', l);
+    el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+  }
+}
