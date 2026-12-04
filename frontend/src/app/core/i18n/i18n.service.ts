@@ -55,3 +55,13 @@ export class I18nService {
 export function tr(key: string, params?: Record<string, unknown>): string {
   return I18nService.instance ? I18nService.instance.t(key, params) : key;
 }
+
+/** A record whose values are looked up lazily, so they follow the active language. */
+export function lazyLabels<K extends string>(keys: Record<K, string>): Record<K, string> {
+  return new Proxy({} as Record<K, string>, {
+    get: (_t, p) => (typeof p === 'string' && p in keys ? tr(keys[p as K]) : undefined),
+    has: (_t, p) => typeof p === 'string' && p in keys,
+    ownKeys: () => Object.keys(keys),
+    getOwnPropertyDescriptor: (_t, p) => (typeof p === 'string' && p in keys ? { enumerable: true, configurable: true, value: tr(keys[p as K]) } : undefined),
+  });
+}

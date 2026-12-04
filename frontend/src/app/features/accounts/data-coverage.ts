@@ -1,4 +1,4 @@
-import { I18nService, tr } from '../../core/i18n/i18n.service';
+import { I18nService, tr, lazyLabels } from '../../core/i18n/i18n.service';
 export interface SyncProvenance { stored_rows:number; row_provenance:string; last_attempt_status:string|null; last_successful_sync_at:string|null; legacy_sync_timestamp:string|null; success_basis:string; }
 export function provenanceLine(p:SyncProvenance):string {
  const d=(v:string)=>new Date(v).toISOString().slice(0,16).replace('T',' ')+' UTC';
@@ -29,11 +29,11 @@ export const PROVIDER_LABEL: Record<CoveragePlatform['provider'], string> = {
   taboola:'Taboola Ads',pinterest:'Pinterest Ads',reddit:'Reddit Ads',spotify:'Spotify Ads',linkedin:'LinkedIn Ads',microsoft:'Microsoft Advertising',amazon:'Amazon Ads',x:'X Ads',apple:'Apple Search Ads',outbrain:'Outbrain',walmart:'Walmart Connect',
 };
 
-export const STATUS_LABEL: Record<CoveragePlatform['status'], string> = {
-  not_connected: tr('accounts.not_connected'),
-  connected_no_data: tr('accounts.connected_no_data_pulled'),
-  data_available: tr('accounts.stored_report_rows'),
-};
+export const STATUS_LABEL: Record<CoveragePlatform['status'], string> = lazyLabels({
+  not_connected: 'accounts.not_connected',
+  connected_no_data: 'accounts.connected_no_data_pulled',
+  data_available: 'accounts.stored_report_rows',
+});
 
 /** Money is shown per currency and never summed across currencies. */
 export function formatTotals(t: Record<string, CoverageTotals>): { currency: string; spend: string; value: string }[] {

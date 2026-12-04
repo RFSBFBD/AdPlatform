@@ -32,7 +32,7 @@ describe('dashboard outcome estimands',()=>{
   expect(c.loadError()).toBeNull();expect(c.excludedNote()).toBe('Snapchat excluded note');http.verify();
  });
  it('offers only Meta, Google, TikTok and Snapchat in the platform filter',()=>{
-  const f=setup();expect(f.componentInstance.platformOptions.map((o:any)=>o.id)).toEqual(['meta','google','tiktok','snapchat']);
+  const f=setup();expect(f.componentInstance.platformOptions().map((o:any)=>o.id)).toEqual(['meta','google','tiktok','snapchat']);
  });
 
  it('shows last successful sync per connected account and never a delay verdict',()=>{

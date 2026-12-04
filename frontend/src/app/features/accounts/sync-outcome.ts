@@ -1,5 +1,5 @@
 import { TPipe } from '../../core/i18n/t.pipe';
-import { tr } from '../../core/i18n/i18n.service';
+import { tr, lazyLabels } from '../../core/i18n/i18n.service';
 export type SyncKind = 'completed' | 'failed' | 'queued' | 'pending' | 'unknown';
 
 export interface SyncOutcome {
@@ -34,11 +34,11 @@ export function classifySync(httpStatus: number | null, body: any): SyncOutcome 
   return { kind: 'unknown', records: null, message: tr('accounts.the_server_did_not_return_2') };
 }
 
-export const SYNC_PILL: Record<SyncKind | 'running', string> = {
-  running: tr('accounts.waiting_for_response'),
-  completed: tr('accounts.sync_completed'),
-  failed: tr('accounts.sync_failed'),
-  queued: tr('accounts.queued_not_run_yet'),
-  pending: tr('accounts.not_finished'),
-  unknown: tr('accounts.result_unknown'),
-};
+export const SYNC_PILL: Record<SyncKind | 'running', string> = lazyLabels({
+  running: 'accounts.waiting_for_response',
+  completed: 'accounts.sync_completed',
+  failed: 'accounts.sync_failed',
+  queued: 'accounts.queued_not_run_yet',
+  pending: 'accounts.not_finished',
+  unknown: 'accounts.result_unknown',
+});

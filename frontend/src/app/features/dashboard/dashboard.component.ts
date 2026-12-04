@@ -97,7 +97,7 @@ export interface TimelineItem {
             >
               {{ 'dashboard.all_channels' | t }}
             </button>
-            @for (p of platformOptions; track p.id) {
+            @for (p of platformOptions(); track p.id) {
               <button
                 type="button"
                 class="filter-btn"
@@ -979,10 +979,10 @@ export class DashboardFeatureComponent implements OnInit {
     });
   }
 
-  readonly platformOptions: ReadonlyArray<{ id: string; label: string }> = [
+  readonly platformOptions = computed((): ReadonlyArray<{ id: string; label: string }> => { this.i18n.lang(); return [
     { id: 'meta', label: this.i18n.t('dashboard.meta_facebook_instagram') }, { id: 'google', label: 'Google' }, { id: 'tiktok', label: 'TikTok' },
     { id: 'snapchat', label: 'Snapchat' },
-  ];
+  ]; });
 
   setPlatform(platform: string): void {
     this.selectedPlatform.set(platform);

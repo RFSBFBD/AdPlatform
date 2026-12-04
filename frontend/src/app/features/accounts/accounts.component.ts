@@ -62,7 +62,7 @@ export interface SyncRunDto {
         </p>
       }
       <div class="providers-grid">
-        @for (p of providers; track p.id) {
+        @for (p of providers(); track p.id) {
           <div class="provider-card">
             <div class="provider-header">
               <div class="provider-badge-icon">
@@ -914,13 +914,13 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     x: createDefaultConfig('x'),
   };
 
-  readonly providers: { id: ProviderId; name: string; type: string; desc: string; iconSize: number }[] = [
+  readonly providers = computed((): { id: ProviderId; name: string; type: string; desc: string; iconSize: number }[] => { this.i18n.lang(); return [
     { id: 'meta', name: 'Meta Ads', type: this.i18n.t('accounts.facebook_instagram'), desc: this.i18n.t('accounts.connect_ad_accounts_and_business'), iconSize: 28 },
     { id: 'google', name: 'Google Ads', type: this.i18n.t('accounts.search_youtube_display'), desc: this.i18n.t('accounts.connect_customer_accounts_or_mcc'), iconSize: 28 },
     { id: 'tiktok', name: 'TikTok Ads', type: 'TikTok for Business', desc: this.i18n.t('accounts.connect_advertiser_accounts_via_official'), iconSize: 28 },
     { id: 'snapchat', name: 'Snapchat Ads', type: 'Snap Marketing API', desc: this.i18n.t('accounts.connect_snap_ad_accounts_through'), iconSize: 22 },
     { id:'x', name:'X Ads', type:this.i18n.t('accounts.oauth1_campaign_delivery_only'), desc:this.i18n.t('accounts.fixture_tested_not_live_approved'), iconSize:22 },
-  ];
+  ]; });
 
   // Looker Studio connector (kept from the retired Developer API Hub page)
   readonly lookerTestStatus = signal<'untested' | 'connected' | 'error'>('untested');
