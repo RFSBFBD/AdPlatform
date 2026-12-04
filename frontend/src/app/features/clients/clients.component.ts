@@ -34,12 +34,18 @@ interface AccountRow { id: number; provider: string; account_name: string | null
         <div class="row">
           <strong>{{ c.name }}</strong>
           <span>{{ c.currency || 'no currency set' }} · {{ c.account_count }} ad account(s)</span>
-          <button type="button" (click)="makeLink(c.id)" [disabled]="busy()">Create report link</button>
-          <button type="button" (click)="revokeLink(c.id)" [disabled]="busy()">Revoke link</button>
+          @if (canManage) {
+            <button type="button" (click)="makeLink(c.id)" [disabled]="busy()">Create report link</button>
+            <button type="button" (click)="revokeLink(c.id)" [disabled]="busy()">Revoke link</button>
+            <button type="button" (click)="makeConnect(c.id)" [disabled]="busy()">Create connect link</button>
+          }
           @if (!isMember) { <button type="button" (click)="remove(c.id)" [disabled]="busy()">Delete</button> }
         </div>
         @if (links()[c.id]; as url) {
-          <p class="hint">Read-only report link (shown once, valid 90 days, a new link replaces the old one): <code>{{ url }}</code></p>
+          <p class="hint">Read-only report link (shown once, valid 90 days, a new link replaces the old one). The client also approves items here: <code>{{ url }}</code></p>
+        }
+        @if (connects()[c.id]; as curl) {
+          <p class="hint">Client connect link (Arabic page, shown once, valid 7 days, a new link replaces the old one): <code>{{ curl }}</code></p>
         }
       } @empty {
         <p class="hint">No clients yet. Ad accounts you already connected stay visible under "All clients".</p>
@@ -72,7 +78,11 @@ interface AccountRow { id: number; provider: string; account_name: string | null
 export class ClientsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   readonly workspace = inject(ClientWorkspaceService);
-  readonly isMember = inject(AuthService).isTeamMember();
+  private readonly auth = inject(AuthService);
+  readonly isMember = this.auth.isTeamMember();
+  /** Viewers and Analysts cannot create or revoke client links (the server answers 403), so the buttons are not shown. */
+  readonly canManage = this.auth.hasPermission('manage-accounts');
+  readonly connects = signal<Record<number, string>>({});
   readonly accounts = signal<AccountRow[]>([]);
   readonly busy = signal(false);
   readonly links = signal<Record<number, string>>({});
@@ -112,6 +122,14 @@ export class ClientsComponent implements OnInit {
     this.busy.set(true);
     this.http.post<{ data: { path: string } }>(`/api/v1/clients/${id}/portal-link`, {}).subscribe({
       next: (res) => { this.links.update((m) => ({ ...m, [id]: window.location.origin + res.data.path })); this.busy.set(false); },
+      error: (e) => this.fail(e),
+    });
+  }
+
+  makeConnect(id: number): void {
+    this.busy.set(true);
+    this.http.post<{ data: { path: string } }>(`/api/v1/clients/${id}/connect-link`, {}).subscribe({
+      next: (res) => { this.connects.update((m) => ({ ...m, [id]: window.location.origin + res.data.path })); this.busy.set(false); },
       error: (e) => this.fail(e),
     });
   }

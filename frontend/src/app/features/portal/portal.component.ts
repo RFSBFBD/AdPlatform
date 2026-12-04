@@ -2,6 +2,9 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+interface PortalApproval { id: number; title: string; body: string | null; status: string; decided_at: string | null; }
 
 interface PortalPlatform {
   provider: string; status: string; days_with_data: number; first_date: string | null; last_date: string | null;
@@ -21,7 +24,7 @@ export const PORTAL_PROVIDER_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-portal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     @if (state() === 'loading') { <p class="msg">Loading report...</p> }
     @if (state() === 'missing') { <p class="msg">This report link is not valid. It may have expired or been replaced. Ask your agency for a new one.</p> }
@@ -40,6 +43,28 @@ export const PORTAL_PROVIDER_LABEL: Record<string, string> = {
           }
           <button type="button" class="print" (click)="print()">Download PDF</button>
         </nav>
+
+        @if (approvals().length) {
+          <section class="platform approvals no-print" data-test="approvals">
+            <h2>Waiting for your approval</h2>
+            @for (a of approvals(); track a.id) {
+              <div class="appr">
+                <strong>{{ a.title }}</strong>
+                @if (a.body) { <p class="abody">{{ a.body }}</p> }
+                @if (a.status === 'approved') {
+                  <p class="done">Approved{{ a.decided_at ? ' on ' + a.decided_at.slice(0, 10) : '' }}.</p>
+                } @else {
+                  <textarea [(ngModel)]="notes[a.id]" [name]="'n' + a.id" rows="2" placeholder="What should change? (needed only if you request changes)"></textarea>
+                  <div class="acts">
+                    <button type="button" class="ok" (click)="approve(a.id)" [disabled]="busyId() === a.id">Approve</button>
+                    <button type="button" (click)="requestChanges(a.id)" [disabled]="busyId() === a.id || !(notes[a.id] || '').trim()">Request changes</button>
+                  </div>
+                }
+              </div>
+            }
+            @if (apprError()) { <p class="gap" role="alert">{{ apprError() }}</p> }
+          </section>
+        }
 
         @for (p of d.platforms; track p.provider) {
           <section class="platform">
@@ -89,6 +114,14 @@ export const PORTAL_PROVIDER_LABEL: Record<string, string> = {
     th, td { text-align: start; padding: 6px 8px; border-bottom: 1px solid #e4e7ec; }
     th { font-weight: 500; width: 45%; }
     .gap { font-size: 13px; color: #b54708; margin: 4px 0; }
+    .appr { border: 1px solid #e4e7ec; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: grid; gap: 8px; }
+    .abody { margin: 0; white-space: pre-wrap; }
+    .appr textarea { width: 100%; box-sizing: border-box; }
+    .acts { display: flex; gap: 8px; }
+    .acts button { border: 1px solid var(--brand); background: #fff; color: var(--brand); padding: 6px 14px; border-radius: 8px; cursor: pointer; }
+    .acts button.ok { background: var(--brand); color: #fff; }
+    .acts button:disabled { opacity: .5; cursor: default; }
+    .done { color: #067647; margin: 0; }
     footer { margin-top: 32px; font-size: 12px; opacity: .65; }
     @media print { .no-print { display: none !important; } .report { padding: 0; } }
   `]
@@ -99,7 +132,32 @@ export class PortalComponent implements OnInit {
   readonly data = signal<PortalData | null>(null);
   readonly state = signal<'loading' | 'ready' | 'missing'>('loading');
 
-  ngOnInit(): void { this.load(30); }
+  readonly approvals = signal<PortalApproval[]>([]);
+  readonly busyId = signal<number | null>(null);
+  readonly apprError = signal('');
+  notes: Record<number, string> = {};
+
+  ngOnInit(): void { this.load(30); this.loadApprovals(); }
+
+  private get token(): string { return this.route.snapshot.paramMap.get('token') ?? ''; }
+
+  loadApprovals(): void {
+    this.http.get<{ data: PortalApproval[] }>(`/api/v1/portal/${encodeURIComponent(this.token)}/approvals`).subscribe({
+      next: (res) => this.approvals.set(res.data ?? []),
+      error: () => this.approvals.set([]),
+    });
+  }
+
+  private answer(id: number, path: string, body: object): void {
+    this.busyId.set(id); this.apprError.set('');
+    this.http.post(`/api/v1/portal/${encodeURIComponent(this.token)}/approvals/${id}/${path}`, body).subscribe({
+      next: () => { this.busyId.set(null); this.loadApprovals(); },
+      error: () => { this.busyId.set(null); this.apprError.set('Your answer was not saved. Please try again.'); },
+    });
+  }
+
+  approve(id: number): void { this.answer(id, 'approve', {}); }
+  requestChanges(id: number): void { this.answer(id, 'request-changes', { note: (this.notes[id] || '').trim() }); }
 
   load(days: number): void {
     const token = this.route.snapshot.paramMap.get('token') ?? '';
