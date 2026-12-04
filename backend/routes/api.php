@@ -100,6 +100,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/approvals/{id}/submit', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'submit'])->whereNumber('id')->middleware('permission:export-reports');
         Route::post('/approvals/{id}/internal-approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalApprove'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/approvals/{id}/internal-reject', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalReject'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::get('/clients/{id}/report', [\App\Http\Controllers\Api\V1\ClientReportController::class, 'show'])->whereNumber('id');
         // Budget alerts
         Route::get('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'showRule'])->whereNumber('id');
         Route::put('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'saveRule'])->whereNumber('id')->middleware('permission:manage-accounts');

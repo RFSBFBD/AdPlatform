@@ -57,10 +57,16 @@ class ClientPortalController extends Controller
         }
         $client = Client::findOrFail($link->client_id);
         $v = $r->validate(['days' => 'nullable|integer|in:7,30,90']);
-        $days = $v['days'] ?? 30;
+        $link->forceFill(['last_used_at' => now()])->save();
+
+        return response()->json(['success' => true, 'data' => self::reportData($client, $v['days'] ?? 30, $analytics)]);
+    }
+
+    /** The recorded figures of one client over the last N days (shared by the portal and the Arabic report). */
+    public static function reportData(Client $client, int $days, AnalyticsController $analytics): array
+    {
         $end = now()->format('Y-m-d');
         $start = now()->subDays($days)->format('Y-m-d');
-        $link->forceFill(['last_used_at' => now()])->save();
 
         ClientWorkspaceScope::set($client->id);
         try {
@@ -80,11 +86,11 @@ class ClientPortalController extends Controller
             'gaps' => $p['gaps'],
         ])->values();
 
-        return response()->json(['success' => true, 'data' => [
+        return [
             'client' => ['name' => $client->name, 'brand_color' => $client->brand_color, 'logo_url' => $client->logo_url],
             'start_date' => $start, 'end_date' => $end, 'days' => $days,
             'platforms' => $platforms,
             'note' => $cov['note'],
-        ]]);
+        ];
     }
 }

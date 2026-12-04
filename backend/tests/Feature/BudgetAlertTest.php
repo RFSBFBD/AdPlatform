@@ -95,4 +95,19 @@ class BudgetAlertTest extends TestCase
         $this->assertCount(0, $o2->tenantId() === $o->tenantId() ? [1] : []);
         $this->as($o2)->getJson('/api/v1/alerts')->assertJsonCount(0, 'data');
     }
+
+    public function test_agency_report_endpoint_carries_figures_and_budget_and_respects_access(): void
+    {
+        $o = $this->user('al-o9@example.test', 'Agency');
+        $o2 = $this->user('al-o10@example.test', 'Agency');
+        $viewer = $this->user('al-v9@example.test', 'Viewer', $o);
+        $c = Client::create(['user_id' => $o->id, 'name' => 'Rep Client']);
+        $this->as($o)->putJson("/api/v1/clients/{$c->id}/alert-rule", ['monthly_cap' => 100, 'currency' => 'EGP'])->assertOk();
+        $this->spend($o, $c, 'r1', now()->toDateString(), 90);
+        $this->as($o)->postJson('/api/v1/alerts/evaluate')->assertOk();
+        $res = $this->as($viewer)->getJson("/api/v1/clients/{$c->id}/report?days=7")->assertOk();
+        $res->assertJsonPath('data.client.name', 'Rep Client')->assertJsonPath('data.days', 7)->assertJsonPath('data.budget.month_to_date.spend', 90)->assertJsonPath('data.budget.alerts.0.kind', 'warn');
+        $this->as($o2)->getJson("/api/v1/clients/{$c->id}/report")->assertStatus(404);
+        $this->as($o)->getJson("/api/v1/clients/{$c->id}/report?days=5")->assertStatus(422);
+    }
 }
