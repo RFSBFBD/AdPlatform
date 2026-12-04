@@ -87,7 +87,7 @@ class ClientPortalController extends Controller
         ])->values();
 
         return [
-            'client' => ['name' => $client->name, 'brand_color' => $client->brand_color, 'logo_url' => $client->logo_url],
+            'client' => ['name' => $client->name] + \App\Models\AgencyBranding::forClient($client),
             'start_date' => $start, 'end_date' => $end, 'days' => $days,
             'platforms' => $platforms,
             'note' => $cov['note'],
