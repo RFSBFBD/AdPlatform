@@ -111,6 +111,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
       },
       {
+        path: 'branding',
+        loadComponent: () => import('./features/branding/branding.component').then(m => m.BrandingComponent)
+      },
+      {
         path: 'notifications',
         loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent)
       },

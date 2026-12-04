@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
-interface ConnectInfo { client: string; agency: string | null; expires_at: string; connect_available: boolean; }
+interface ConnectInfo { client: string; agency: string | null; branding?: { agency_name: string | null; logo_url: string | null; brand_color: string | null; show_powered_by: boolean }; expires_at: string; connect_available: boolean; }
 
 /** Public Arabic page behind a client connect link. It explains the steps; it never asks for a password or token. */
 @Component({
@@ -17,7 +17,7 @@ interface ConnectInfo { client: string; agency: string | null; expires_at: strin
       @if (state() === 'expired') { <h1>انتهت صلاحية الرابط</h1><p data-test="expired">هذا الرابط انتهت مدته. اطلب من الوكالة رابطاً جديداً وسيصلك في دقيقة.</p> }
       @if (state() === 'ready' && info(); as i) {
         <h1>ربط حساباتك الإعلانية</h1>
-        <p>مرحباً <bdi>{{ i.client }}</bdi>. <bdi>{{ i.agency || 'وكالتك' }}</bdi> تطلب منك ربط حساباتك الإعلانية بمنصة قرارات حتى تتمكن من عرض أرقام حملاتك وإعداد تقاريرك.</p>
+        <p>مرحباً <bdi>{{ i.client }}</bdi>. <bdi>{{ i.branding?.agency_name || i.agency || 'وكالتك' }}</bdi> تطلب منك ربط حساباتك الإعلانية بمنصة قرارات حتى تتمكن من عرض أرقام حملاتك وإعداد تقاريرك.</p>
         <h2>الخطوات</h2>
         <ol>
           <li>سجّل الدخول إلى فيسبوك بالحساب الذي يدير صفحتك وحسابك الإعلاني.</li>

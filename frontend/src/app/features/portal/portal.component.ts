@@ -12,7 +12,7 @@ interface PortalPlatform {
   totals_status: string; gaps: string[];
 }
 interface PortalData {
-  client: { name: string; brand_color: string | null; logo_url: string | null };
+  client: { name: string; brand_color: string | null; logo_url: string | null; agency_name?: string | null; show_powered_by?: boolean };
   start_date: string; end_date: string; days: number; platforms: PortalPlatform[]; note: string;
 }
 
@@ -33,6 +33,7 @@ export const PORTAL_PROVIDER_LABEL: Record<string, string> = {
         <header>
           @if (d.client.logo_url) { <img class="logo" [src]="d.client.logo_url" alt="" /> }
           <div>
+            @if (d.client.agency_name) { <p class="agency" data-test="agency">{{ d.client.agency_name }}</p> }
             <h1>{{ d.client.name }}: advertising report</h1>
             <p class="period">{{ d.start_date }} to {{ d.end_date }}</p>
           </div>
@@ -93,6 +94,7 @@ export const PORTAL_PROVIDER_LABEL: Record<string, string> = {
           <p>No connected platforms yet.</p>
         }
         <footer>{{ d.note }} "Not available" means the platform did not report that number, not zero.</footer>
+      @if (d.client.show_powered_by !== false) { <p class="powered" data-test="powered">Powered by Qarrarat</p> }
       </article>
     }
   `,
@@ -101,6 +103,8 @@ export const PORTAL_PROVIDER_LABEL: Record<string, string> = {
     .msg { padding: 48px 24px; text-align: center; }
     .report { max-width: 820px; margin: 0 auto; padding: 32px 24px; }
     header { display: flex; gap: 16px; align-items: center; border-bottom: 4px solid var(--brand); padding-bottom: 16px; }
+    .agency { margin: 0 0 2px; font-weight: 600; color: var(--brand); }
+    .powered { margin-top: 24px; font-size: 12px; opacity: .6; text-align: center; }
     .logo { max-height: 56px; max-width: 160px; }
     h1 { margin: 0; font-size: 24px; color: var(--brand); }
     .period { margin: 4px 0 0; opacity: .7; }
