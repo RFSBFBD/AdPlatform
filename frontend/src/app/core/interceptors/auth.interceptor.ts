@@ -2,6 +2,7 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 import { ClientWorkspaceService } from '../services/client-workspace.service';
+import { I18nService } from '../i18n/i18n.service';
 import { catchError, throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -23,6 +24,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
     });
   }
+
+  cloned = cloned.clone({ setHeaders: { 'Accept-Language': inject(I18nService).lang() } });
 
   const clientId = inject(ClientWorkspaceService).headerFor(req.url);
   if (clientId) {
