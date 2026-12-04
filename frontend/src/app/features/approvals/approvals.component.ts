@@ -9,11 +9,11 @@ interface Ev { action: string; actor_type: string; actor: string | null; note: s
 interface Appr { id: number; client_id: number; title: string; body: string | null; status: string; last_note: string | null; events: Ev[]; }
 
 const STATUS: Record<string, string> = {
-  draft: 'Draft', pending_internal: 'Waiting for a manager', pending_client: 'Waiting for the client', approved: 'Approved by the client',
+  draft: 'مسودة', pending_internal: 'بانتظار المدير', pending_client: 'بانتظار العميل', approved: 'وافق عليه العميل',
 };
 const ACTION: Record<string, string> = {
-  created: 'Created', edited: 'Edited', submitted: 'Sent to a manager', internal_approved: 'Manager approved', internal_rejected: 'Manager sent back',
-  client_approved: 'Client approved', client_changes_requested: 'Client asked for changes',
+  created: 'أُنشئ', edited: 'عُدّل', submitted: 'أُرسل إلى المدير', internal_approved: 'وافق المدير', internal_rejected: 'أعاده المدير',
+  client_approved: 'وافق العميل', client_changes_requested: 'طلب العميل تعديلات',
 };
 
 /** Two-step approvals: propose, manager approves, then the client approves from their portal link. Nothing is published from here. */
@@ -23,16 +23,16 @@ const ACTION: Record<string, string> = {
   imports: [CommonModule, FormsModule],
   template: `
     <section class="ap">
-      <p class="hint">Propose an item for a client. A manager approves it first, then it shows up in the client's report link where the client approves it or asks for changes. Every step is recorded.</p>
+      <p class="hint">اقترح عنصراً لعميل. يوافق عليه المدير أولاً، ثم يظهر في رابط تقرير العميل ليوافق عليه أو يطلب تعديلات. كل خطوة تُسجَّل.</p>
       @if (canPropose) {
         <form class="add" (ngSubmit)="create()">
           <select name="client" [(ngModel)]="clientId" required>
-            <option [ngValue]="null">Choose client</option>
+            <option [ngValue]="null">اختر العميل</option>
             @for (c of workspace.clients(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
           </select>
-          <input name="title" [(ngModel)]="title" placeholder="Title" maxlength="200" required />
-          <textarea name="body" [(ngModel)]="body" rows="2" placeholder="Details (copy, budget, dates)"></textarea>
-          <button type="submit" [disabled]="busy() || !clientId || !title.trim()">Add draft</button>
+          <input name="title" [(ngModel)]="title" placeholder="العنوان" maxlength="200" required />
+          <textarea name="body" [(ngModel)]="body" rows="2" placeholder="التفاصيل (النص، الميزانية، التواريخ)"></textarea>
+          <button type="submit" [disabled]="busy() || !clientId || !title.trim()">إضافة مسودة</button>
         </form>
       }
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
@@ -41,20 +41,20 @@ const ACTION: Record<string, string> = {
           <header><strong>{{ a.title }}</strong><span class="st">{{ label(a.status) }}</span></header>
           <p class="hint">{{ clientName(a.client_id) }}</p>
           @if (a.body) { <p class="b">{{ a.body }}</p> }
-          @if (a.last_note && a.status === 'draft') { <p class="note">Sent back: {{ a.last_note }}</p> }
+          @if (a.last_note && a.status === 'draft') { <p class="note">أُعيد للتعديل: {{ a.last_note }}</p> }
           <div class="acts">
-            @if (a.status === 'draft' && canPropose) { <button type="button" (click)="act(a, 'submit')" [disabled]="busy()">Send to a manager</button> }
+            @if (a.status === 'draft' && canPropose) { <button type="button" (click)="act(a, 'submit')" [disabled]="busy()">إرسال إلى المدير</button> }
             @if (a.status === 'pending_internal' && canManage) {
-              <button type="button" (click)="act(a, 'internal-approve')" [disabled]="busy()">Approve and send to client</button>
-              <input [name]="'r' + a.id" [(ngModel)]="reasons[a.id]" placeholder="Reason to send back" />
-              <button type="button" (click)="reject(a)" [disabled]="busy() || !(reasons[a.id] || '').trim()">Send back</button>
+              <button type="button" (click)="act(a, 'internal-approve')" [disabled]="busy()">موافقة وإرسال إلى العميل</button>
+              <input [name]="'r' + a.id" [(ngModel)]="reasons[a.id]" placeholder="سبب الإعادة" />
+              <button type="button" (click)="reject(a)" [disabled]="busy() || !(reasons[a.id] || '').trim()">إعادة للتعديل</button>
             }
           </div>
-          <details><summary>History ({{ a.events.length }})</summary>
-            <ul>@for (e of a.events; track $index) { <li>{{ action(e.action) }} by {{ e.actor }} on {{ e.at.slice(0, 16).replace('T', ' ') }}@if (e.note) { : {{ e.note }} }</li> }</ul>
+          <details><summary>السجل ({{ a.events.length }})</summary>
+            <ul>@for (e of a.events; track $index) { <li>{{ action(e.action) }} بواسطة {{ e.actor }} في {{ e.at.slice(0, 16).replace('T', ' ') }}@if (e.note) { : {{ e.note }} }</li> }</ul>
           </details>
         </article>
-      } @empty { <p class="hint">No items yet.</p> }
+      } @empty { <p class="hint">لا توجد عناصر بعد.</p> }
     </section>
   `,
   styles: [`
@@ -93,11 +93,11 @@ export class ApprovalsComponent implements OnInit {
   load(): void {
     this.http.get<{ data: Appr[] }>('/api/v1/approvals?client_id=').subscribe({
       next: (r) => this.items.set(r.data ?? []),
-      error: () => this.error.set('Could not load approvals.'),
+      error: () => this.error.set('تعذّر تحميل الموافقات.'),
     });
   }
 
-  private done = { next: () => { this.busy.set(false); this.load(); }, error: (e: any) => { this.busy.set(false); this.error.set(e?.error?.message || 'The change was not saved.'); } };
+  private done = { next: () => { this.busy.set(false); this.load(); }, error: (e: any) => { this.busy.set(false); this.error.set(e?.error?.message || 'لم يُحفظ التغيير.'); } };
 
   create(): void {
     this.busy.set(true); this.error.set('');

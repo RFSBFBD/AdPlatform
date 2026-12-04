@@ -31,75 +31,75 @@ const EMPTY: BusinessProfileDto = {
   template: `
     <div class="bp-page">
       <header class="bp-header">
-        <h2 class="bp-title">Business profile</h2>
-        <p class="bp-sub">You fill these in. Nothing is guessed: empty fields stay empty and the optimizer says what it is missing.</p>
+        <h2 class="bp-title">الملف التجاري</h2>
+        <p class="bp-sub">أنت من يملأ هذه البيانات. لا نخمّن شيئاً: الحقول الفارغة تبقى فارغة، ويوضّح المحسّن ما ينقصه.</p>
       </header>
 
       @if (missing().length) {
-        <div class="bp-missing" role="status">Still needed for a meaningful scenario: {{ missing().join(', ') }}</div>
+        <div class="bp-missing" role="status">مطلوب لسيناريو مفيد: {{ missing().join(', ') }}</div>
       }
       @if (message()) { <div class="bp-message" role="status">{{ message() }}</div> }
 
       <form (ngSubmit)="save()" class="bp-card">
         <div class="bp-grid">
           <div class="bp-field">
-            <label for="bp_name">Business name</label>
+            <label for="bp_name">اسم النشاط</label>
             <input id="bp_name" name="business_name" [(ngModel)]="p.business_name" maxlength="255" />
           </div>
           <div class="bp-field">
-            <label for="bp_model">Business model</label>
+            <label for="bp_model">نموذج العمل</label>
             <select id="bp_model" name="business_model" [(ngModel)]="p.business_model">
-              <option [ngValue]="null">Not set</option>
-              <option value="ecommerce">E-commerce</option><option value="lead_gen">Lead generation</option>
-              <option value="app">App</option><option value="other">Other</option>
+              <option [ngValue]="null">غير محدد</option>
+              <option value="ecommerce">تجارة إلكترونية</option><option value="lead_gen">جمع عملاء محتملين</option>
+              <option value="app">تطبيق</option><option value="other">أخرى</option>
             </select>
           </div>
           <div class="bp-field">
-            <label for="bp_cur">Currency (ISO code, e.g. USD)</label>
+            <label for="bp_cur">العملة (رمز ISO مثل USD)</label>
             <input id="bp_cur" name="currency" [(ngModel)]="p.currency" maxlength="3" />
           </div>
           <div class="bp-field">
-            <label for="bp_goal">Primary goal</label>
+            <label for="bp_goal">الهدف الرئيسي</label>
             <select id="bp_goal" name="primary_goal" [(ngModel)]="p.primary_goal">
-              <option [ngValue]="null">Not set</option>
-              <option value="revenue">Revenue</option><option value="roas">ROAS</option>
-              <option value="leads">Leads</option><option value="profit">Profit</option>
+              <option [ngValue]="null">غير محدد</option>
+              <option value="revenue">الإيراد</option><option value="roas">ROAS</option>
+              <option value="leads">العملاء المحتملون</option><option value="profit">الربح</option>
             </select>
           </div>
           <div class="bp-field bp-wide">
-            <label for="bp_conv">What counts as a conversion</label>
+            <label for="bp_conv">ما الذي يُحسب تحويلاً</label>
             <input id="bp_conv" name="conversion_definition" [(ngModel)]="p.conversion_definition" maxlength="255" />
           </div>
           <div class="bp-field">
-            <label for="bp_margin">Gross margin % (optional)</label>
+            <label for="bp_margin">هامش الربح الإجمالي % (اختياري)</label>
             <input id="bp_margin" name="gross_margin_percent" type="number" min="0" max="100" [(ngModel)]="p.gross_margin_percent" />
           </div>
           <div class="bp-field">
-            <label for="bp_aov">Average order value (optional)</label>
+            <label for="bp_aov">متوسط قيمة الطلب (اختياري)</label>
             <input id="bp_aov" name="average_order_value" type="number" min="0" [(ngModel)]="p.average_order_value" />
           </div>
           <div class="bp-field">
-            <label for="bp_roas">Target ROAS (optional)</label>
+            <label for="bp_roas">ROAS المستهدف (اختياري)</label>
             <input id="bp_roas" name="target_roas" type="number" min="0" [(ngModel)]="p.target_roas" />
           </div>
           <div class="bp-field">
-            <label for="bp_cap">Budget cap, never exceeded (optional)</label>
+            <label for="bp_cap">سقف الميزانية الذي لا يُتجاوز (اختياري)</label>
             <div class="bp-pair">
               <input id="bp_cap" name="budget_cap" type="number" min="0" [(ngModel)]="p.budget_cap" />
-              <select name="budget_cap_horizon" [(ngModel)]="p.budget_cap_horizon" aria-label="Budget cap period">
-                <option [ngValue]="null">Period…</option>
-                <option value="per_30_days">per 30 days</option><option value="daily">per day</option>
+              <select name="budget_cap_horizon" [(ngModel)]="p.budget_cap_horizon" aria-label="فترة سقف الميزانية">
+                <option [ngValue]="null">الفترة…</option>
+                <option value="per_30_days">لكل 30 يوماً</option><option value="daily">في اليوم</option>
               </select>
             </div>
           </div>
           <div class="bp-field bp-wide">
-            <label for="bp_notes">Notes</label>
+            <label for="bp_notes">ملاحظات</label>
             <textarea id="bp_notes" name="notes" [(ngModel)]="p.notes" maxlength="5000" rows="3"></textarea>
           </div>
         </div>
-        <p class="bp-hint">Do not enter passwords, keys or card numbers here. Notes are not used by the optimizer.</p>
+        <p class="bp-hint">لا تُدخل كلمات مرور أو مفاتيح أو أرقام بطاقات هنا. الملاحظات لا يستخدمها المحسّن.</p>
         <div class="bp-actions">
-          <button type="submit" class="bp-save" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save profile' }}</button>
+          <button type="submit" class="bp-save" [disabled]="saving()">{{ saving() ? 'جارٍ الحفظ…' : 'حفظ الملف' }}</button>
         </div>
       </form>
     </div>
@@ -150,10 +150,10 @@ export class BusinessProfileComponent implements OnInit {
           this.p = { ...EMPTY, ...(res.data ?? {}) };
           this.missing.set(res.missing_fields ?? []);
         } else {
-          this.message.set('The profile service did not respond correctly.');
+          this.message.set('خدمة الملف لم تستجب بشكل صحيح.');
         }
       },
-      error: () => this.message.set('Could not load your profile.'),
+      error: () => this.message.set('تعذّر تحميل ملفك.'),
     });
   }
 
@@ -168,15 +168,15 @@ export class BusinessProfileComponent implements OnInit {
         if (res?.success) {
           this.p = { ...EMPTY, ...res.data };
           this.missing.set(res.missing_fields ?? []);
-          this.message.set('Saved.');
+          this.message.set('تم الحفظ.');
         } else {
-          this.message.set('The profile service did not confirm the save.');
+          this.message.set('خدمة الملف لم تؤكد الحفظ.');
         }
       },
       error: (err) => {
         this.saving.set(false);
         const first = err.error?.errors ? (Object.values(err.error.errors)[0] as string[])[0] : null;
-        this.message.set(first || err.error?.message || 'Saving failed.');
+        this.message.set(first || err.error?.message || 'فشل الحفظ.');
       },
     });
   }

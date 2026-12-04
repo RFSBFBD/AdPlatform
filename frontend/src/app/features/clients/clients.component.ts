@@ -16,53 +16,53 @@ interface AccountRow { id: number; provider: string; account_name: string | null
   imports: [CommonModule, FormsModule, PlanUsageComponent],
   template: `
     <section class="clients">
-      <p class="hint">Each client has its own ad accounts. Pick a client in the top bar and every page (dashboard, campaigns, Operations Research, sync) shows only that client.</p>
+      <p class="hint">لكل عميل حساباته الإعلانية. اختر عميلاً من الشريط العلوي فتعرض كل الصفحات (لوحة المتابعة، الحملات، بحوث العمليات، المزامنة) بيانات هذا العميل فقط.</p>
 
       <app-plan-usage section="limits"></app-plan-usage>
 
       @if (!isMember) {
       <form class="add" (ngSubmit)="create()">
-        <input name="name" [(ngModel)]="newName" placeholder="Client name" required maxlength="150" />
-        <input name="currency" [(ngModel)]="newCurrency" placeholder="Currency (e.g. EGP)" maxlength="3" />
-        <button type="submit" [disabled]="!newName.trim() || busy()">Add client</button>
+        <input name="name" [(ngModel)]="newName" placeholder="اسم العميل" required maxlength="150" />
+        <input name="currency" [(ngModel)]="newCurrency" placeholder="العملة (مثل EGP)" maxlength="3" />
+        <button type="submit" [disabled]="!newName.trim() || busy()">إضافة عميل</button>
       </form>
       }
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
 
-      <h3>Clients</h3>
+      <h3>العملاء</h3>
       @for (c of workspace.clients(); track c.id) {
         <div class="row">
           <strong>{{ c.name }}</strong>
-          <span>{{ c.currency || 'no currency set' }} · {{ c.account_count }} ad account(s)</span>
+          <span>{{ c.currency || 'بدون عملة' }} · {{ c.account_count }} حساب إعلاني</span>
           @if (canManage) {
-            <button type="button" (click)="makeLink(c.id)" [disabled]="busy()">Create report link</button>
-            <button type="button" (click)="revokeLink(c.id)" [disabled]="busy()">Revoke link</button>
-            <button type="button" (click)="makeConnect(c.id)" [disabled]="busy()">Create connect link</button>
+            <button type="button" (click)="makeLink(c.id)" [disabled]="busy()">إنشاء رابط التقرير</button>
+            <button type="button" (click)="revokeLink(c.id)" [disabled]="busy()">إلغاء الرابط</button>
+            <button type="button" (click)="makeConnect(c.id)" [disabled]="busy()">إنشاء رابط الربط</button>
           }
-          @if (!isMember) { <button type="button" (click)="remove(c.id)" [disabled]="busy()">Delete</button> }
+          @if (!isMember) { <button type="button" (click)="remove(c.id)" [disabled]="busy()">حذف</button> }
         </div>
         @if (links()[c.id]; as url) {
-          <p class="hint">Read-only report link (shown once, valid 90 days, a new link replaces the old one). The client also approves items here: <code>{{ url }}</code></p>
+          <p class="hint">رابط تقرير للقراءة فقط (يظهر مرة واحدة، صالح 90 يوماً، والرابط الجديد يلغي القديم). يوافق العميل على العناصر من هنا أيضاً: <code>{{ url }}</code></p>
         }
         @if (connects()[c.id]; as curl) {
-          <p class="hint">Client connect link (Arabic page, shown once, valid 7 days, a new link replaces the old one): <code>{{ curl }}</code></p>
+          <p class="hint">رابط ربط العميل (صفحة عربية، يظهر مرة واحدة، صالح 7 أيام، والرابط الجديد يلغي القديم): <code>{{ curl }}</code></p>
         }
       } @empty {
-        <p class="hint">No clients yet. Ad accounts you already connected stay visible under "All clients".</p>
+        <p class="hint">لا يوجد عملاء بعد. الحسابات الإعلانية التي ربطتها تبقى ظاهرة تحت «كل العملاء».</p>
       }
 
-      <h3>Ad accounts</h3>
+      <h3>الحسابات الإعلانية</h3>
       @for (a of accounts(); track a.id) {
         <div class="row">
           <strong>{{ a.account_name || a.provider }}</strong>
           <span>{{ a.provider }}</span>
           <select [ngModel]="a.client_id ?? ''" (ngModelChange)="assign(a, $event)" [name]="'acc' + a.id" [disabled]="busy()">
-            <option value="">No client</option>
+            <option value="">بدون عميل</option>
             @for (c of workspace.clients(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
           </select>
         </div>
       } @empty {
-        <p class="hint">No connected ad accounts yet. Connect them under Integrations.</p>
+        <p class="hint">لا توجد حسابات إعلانية مربوطة بعد. اربطها من صفحة التكاملات.</p>
       }
     </section>
   `,
@@ -99,12 +99,12 @@ export class ClientsComponent implements OnInit {
   private loadAccounts(): void {
     this.http.get<{ success: boolean; data: AccountRow[] }>('/api/v1/ad-accounts?client_id=all').subscribe({
       next: (res) => this.accounts.set(res?.data ?? []),
-      error: () => this.error.set('Could not load ad accounts.'),
+      error: () => this.error.set('تعذّر تحميل الحسابات الإعلانية.'),
     });
   }
 
   private fail(e: any): void {
-    this.error.set(e?.error?.message || 'The change was not saved.');
+    this.error.set(e?.error?.message || 'لم يُحفظ التغيير.');
     this.busy.set(false);
   }
 

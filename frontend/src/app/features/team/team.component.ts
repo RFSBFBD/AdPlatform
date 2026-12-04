@@ -14,9 +14,9 @@ interface TeamData {
 }
 
 export const ROLE_HELP: Record<string, string> = {
-  Agency: 'Manager: connects accounts, syncs, uses AI, sees reports',
-  Analyst: 'Analyst: sees reports and syncs data',
-  Viewer: 'Viewer: sees reports only',
+  Agency: 'مدير: يربط الحسابات ويزامن ويستخدم الذكاء الاصطناعي ويرى التقارير',
+  Analyst: 'محلل: يرى التقارير ويزامن البيانات',
+  Viewer: 'مشاهد: يرى التقارير فقط',
 };
 
 /** The agency's own team: invite people, set their role, and limit them to chosen client workspaces. */
@@ -27,25 +27,25 @@ export const ROLE_HELP: Record<string, string> = {
   template: `
     <section class="team">
       @if (forbidden()) {
-        <p class="hint" role="alert">Only the agency owner can manage the team.</p>
+        <p class="hint" role="alert">مالك الوكالة فقط يستطيع إدارة الفريق.</p>
       } @else {
-      <p class="hint">Add people to your agency. Each person signs in with their own login and sees only the client workspaces you give them.</p>
+      <p class="hint">أضف أشخاصاً إلى وكالتك. كل شخص يسجّل الدخول بحسابه ويرى مساحات العملاء التي تمنحها له فقط.</p>
       @if (data(); as d) {
         <p class="seats" data-test="seats">
-          Seats: {{ d.seats.used }} of {{ d.seats.limit ?? 'unlimited' }} used (you, members and open invitations).
+          المقاعد: {{ d.seats.used }} من {{ d.seats.limit ?? 'غير محدود' }} مستخدمة (أنت والأعضاء والدعوات المفتوحة).
         </p>
 
         <form class="add" (ngSubmit)="invite()">
-          <input name="email" type="email" [(ngModel)]="email" placeholder="Email" required maxlength="190" />
-          <input name="name" [(ngModel)]="name" placeholder="Name (optional)" maxlength="150" />
+          <input name="email" type="email" [(ngModel)]="email" placeholder="البريد الإلكتروني" required maxlength="190" />
+          <input name="name" [(ngModel)]="name" placeholder="الاسم (اختياري)" maxlength="150" />
           <select name="role" [(ngModel)]="role">
             @for (r of d.roles; track r) { <option [value]="r">{{ roleHelp(r) }}</option> }
           </select>
-          <button type="submit" [disabled]="!email.trim() || busy()">Create invitation</button>
+          <button type="submit" [disabled]="!email.trim() || busy()">إنشاء دعوة</button>
         </form>
         @if (workspace.clients().length) {
           <fieldset class="clients">
-            <legend>Client workspaces for the new person (none ticked = all clients)</legend>
+            <legend>مساحات العملاء للشخص الجديد (بدون تحديد = كل العملاء)</legend>
             @for (c of workspace.clients(); track c.id) {
               <label><input type="checkbox" [checked]="picked().includes(c.id)" (change)="toggle(c.id)" /> {{ c.name }}</label>
             }
@@ -54,39 +54,39 @@ export const ROLE_HELP: Record<string, string> = {
         @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
         @if (link()) {
           <p class="ok" data-test="invite-link">
-            Invitation ready. No email is sent: copy this link and send it to {{ lastEmail() }} (valid 7 days, shown once):
+            الدعوة جاهزة. لا يُرسل بريد: انسخ هذا الرابط وأرسله إلى {{ lastEmail() }} (صالح 7 أيام، يظهر مرة واحدة):
             <code>{{ link() }}</code>
           </p>
         }
 
-        <h3>Team</h3>
-        <div class="row"><strong>{{ d.owner.name }}</strong><span>{{ d.owner.email }} · Owner (you)</span></div>
+        <h3>الفريق</h3>
+        <div class="row"><strong>{{ d.owner.name }}</strong><span>{{ d.owner.email }} · المالك (أنت)</span></div>
         @for (m of d.members; track m.id) {
           <div class="row" data-test="member">
             <strong>{{ m.name }}</strong>
-            <span>{{ m.email }} · {{ m.status }} · {{ scope(m.client_ids) }}</span>
+            <span>{{ m.email }} · {{ statusName(m.status) }} · {{ scope(m.client_ids) }}</span>
             <select [ngModel]="m.role" (ngModelChange)="setRole(m, $event)" [name]="'role' + m.id" [disabled]="busy()">
-              @for (r of d.roles; track r) { <option [value]="r">{{ r }}</option> }
+              @for (r of d.roles; track r) { <option [value]="r">{{ roleName(r) }}</option> }
             </select>
-            <button type="button" (click)="toggleStatus(m)" [disabled]="busy()">{{ m.status === 'active' ? 'Suspend' : 'Reactivate' }}</button>
-            <button type="button" (click)="remove(m)" [disabled]="busy()">Remove</button>
+            <button type="button" (click)="toggleStatus(m)" [disabled]="busy()">{{ m.status === 'active' ? 'إيقاف' : 'إعادة تفعيل' }}</button>
+            <button type="button" (click)="remove(m)" [disabled]="busy()">إزالة</button>
           </div>
         } @empty {
-          <p class="hint">No team members yet.</p>
+          <p class="hint">لا يوجد أعضاء في الفريق بعد.</p>
         }
 
         @if (d.invitations.length) {
-          <h3>Waiting invitations</h3>
+          <h3>دعوات معلّقة</h3>
           @for (i of d.invitations; track i.id) {
             <div class="row" data-test="invitation">
               <strong>{{ i.email }}</strong>
-              <span>{{ i.role }} · {{ scope(i.client_ids) }} · expires {{ i.expires_at | date: 'mediumDate' }}</span>
-              <button type="button" (click)="revoke(i)" [disabled]="busy()">Cancel</button>
+              <span>{{ roleName(i.role) }} · {{ scope(i.client_ids) }} · تنتهي {{ i.expires_at | date: 'mediumDate' }}</span>
+              <button type="button" (click)="revoke(i)" [disabled]="busy()">إلغاء</button>
             </div>
           }
         }
       } @else if (loading()) {
-        <p class="hint">Loading team...</p>
+        <p class="hint">جارٍ تحميل الفريق...</p>
       }
       }
       <app-plan-usage section="limits"></app-plan-usage>
@@ -126,7 +126,7 @@ export class TeamFeatureComponent implements OnInit {
   roleHelp(r: string): string { return ROLE_HELP[r] ?? r; }
 
   scope(ids: number[]): string {
-    if (!ids?.length) return 'all clients';
+    if (!ids?.length) return 'كل العملاء';
     const names = this.workspace.clients().filter(c => ids.includes(c.id)).map(c => c.name);
     return names.length ? names.join(', ') : `${ids.length} client(s)`;
   }
@@ -143,7 +143,7 @@ export class TeamFeatureComponent implements OnInit {
   }
 
   private msg(e: any): string {
-    return e?.error?.error?.message || 'Something went wrong. Try again.';
+    return e?.error?.error?.message || 'حدث خطأ. حاول مرة أخرى.';
   }
 
   invite(): void {
@@ -166,6 +166,9 @@ export class TeamFeatureComponent implements OnInit {
 
   setRole(m: TeamMember, role: string): void { this.act(this.http.put(`/api/v1/team/members/${m.id}`, { role })); }
   toggleStatus(m: TeamMember): void { this.act(this.http.put(`/api/v1/team/members/${m.id}`, { status: m.status === 'active' ? 'suspended' : 'active' })); }
-  remove(m: TeamMember): void { if (confirm(`Remove ${m.name} from your team?`)) this.act(this.http.delete(`/api/v1/team/members/${m.id}`)); }
+  roleName(r: string): string { return ({ Agency: 'مدير', Analyst: 'محلل', Viewer: 'مشاهد' } as Record<string, string>)[r] ?? r; }
+  statusName(s: string): string { return ({ active: 'نشط', suspended: 'موقوف' } as Record<string, string>)[s] ?? s; }
+
+  remove(m: TeamMember): void { if (confirm(`إزالة ${m.name} من فريقك؟`)) this.act(this.http.delete(`/api/v1/team/members/${m.id}`)); }
   revoke(i: TeamInvitation): void { this.act(this.http.delete(`/api/v1/team/invitations/${i.id}`)); }
 }
