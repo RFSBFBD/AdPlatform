@@ -53,6 +53,11 @@ class ClientController extends Controller
     public function store(Request $r): JsonResponse
     {
         $v = $r->validate($this->rules($r));
+        try {
+            app(\App\Services\Billing\PlanLimits::class)->assertCanCreateWorkspace($r->user());
+        } catch (\App\Exceptions\PlanLimitException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage(), 'error' => ['code' => $e->limitCode, 'message' => $e->getMessage()] + $e->details], 422);
+        }
         if (isset($v['currency'])) { $v['currency'] = strtoupper($v['currency']); }
         $c = Client::create($v + ['user_id' => $r->user()->id]);
         AuditLog::log('client.created', $r->user()->id, 'Client', (string) $c->id, ['name' => $c->name]);

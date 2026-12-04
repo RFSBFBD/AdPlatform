@@ -50,6 +50,9 @@ class PlatformAdminController extends Controller
                 'notes' => $sub->notes,
                 'whatsapp' => $sub->whatsapp,
                 'max_ad_accounts' => $max,
+                'billing_interval' => $sub->billing_interval,
+                'extra_workspaces' => (int) $sub->extra_workspaces,
+                'credits' => app(\App\Services\Billing\AiCredits::class)->summary($u),
                 'over_limit' => $max !== null && $accounts > $max,
             ] : null,
         ];
@@ -121,6 +124,9 @@ class PlatformAdminController extends Controller
             'trial_ends_at' => 'nullable|date',
             'current_period_end' => 'nullable|date',
             'notes' => 'nullable|string|max:2000',
+            'billing_interval' => ['sometimes', Rule::in(['monthly', 'yearly'])],
+            'extra_workspaces' => 'sometimes|integer|min:0|max:500',
+            'ai_credits_override' => 'sometimes|nullable|integer|min:0|max:1000000',
         ]);
         if ($data['status'] === 'trial' && empty($data['trial_ends_at'])) {
             $existing = $u->subscription?->trial_ends_at;
@@ -138,6 +144,29 @@ class PlatformAdminController extends Controller
         ]);
 
         return response()->json(['success' => true, 'data' => $this->row($u->fresh(['subscription', 'roles']), $this->accountCounts())]);
+    }
+
+    public function credits(Request $request, int $id): JsonResponse
+    {
+        $u = User::with('subscription')->findOrFail($id);
+        $svc = app(\App\Services\Billing\AiCredits::class);
+
+        return response()->json(['success' => true, 'data' => [
+            'summary' => $svc->summary($u),
+            'history' => \App\Models\AiCreditEntry::where('user_id', $u->id)->latest('id')->limit(100)->get(),
+        ]]);
+    }
+
+    /** Owner grants (positive) or removes (negative) credits for the current month. Always recorded with a note and the actor. */
+    public function adjustCredits(Request $request, int $id): JsonResponse
+    {
+        $u = User::with('subscription')->findOrFail($id);
+        $v = $request->validate(['delta' => 'required|integer|not_in:0|between:-100000,100000', 'note' => 'required|string|max:300']);
+        $svc = app(\App\Services\Billing\AiCredits::class);
+        $svc->adjust($u, (int) $v['delta'], $v['note'], $request->user());
+        AuditLog::log('platform.ai_credits_adjusted', $request->user()->id, 'User', (string) $u->id, ['delta' => (int) $v['delta']]);
+
+        return response()->json(['success' => true, 'data' => ['summary' => $svc->summary($u->fresh('subscription'))]]);
     }
 
     public function suspend(Request $request, int $id): JsonResponse

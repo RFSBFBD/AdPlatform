@@ -134,6 +134,11 @@ final class DecisionEvidenceController extends Controller
         if (! \App\Models\AiConfig::where('user_id', $request->user()->id)->where('is_active', true)->exists()) {
             return response()->json(['success' => true, 'data' => ['status' => 'no_ai_config', 'snapshot_id' => $record['snapshot_id'], 'external_ai_called' => false, 'intents' => array_keys(FrozenReviewQuestions::ROUTES)]]);
         }
+        $credits = app(\App\Services\Billing\AiCredits::class);
+        $left = $credits->balance($request->user());
+        if ($left !== null && $left < $credits->cost('evidence_claims')) {
+            return response()->json(['success' => false, 'error' => ['code' => 'AI_CREDITS_EXHAUSTED', 'message' => 'The monthly AI credits for your plan are used up. They reset at the start of next month.', 'resets_at' => $credits->resetsAt()], 'external_ai_called' => false], 402);
+        }
         $answer = (new GroundedAnalystQa(new AiManagerAnalystProvider(app(AiManager::class), $request->user())))->ask($record, $v['question']);
 
         return response()->json(['success' => true, 'data' => $answer]);

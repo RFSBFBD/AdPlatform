@@ -19,15 +19,22 @@ return [
 
     'trial_days' => (int) env('PLATFORM_TRIAL_DAYS', 14),
 
-    // max_ad_accounts: null means unlimited. Edit freely, no code change needed elsewhere.
+    // Plan limits are enforced on the server. null means unlimited.
+    // price_egp is the monthly price; yearly billing charges annual_months x monthly (10 months, get 12).
+    // seats: the product has one login per agency today, so seats are NOT enforced and are shown as "soon".
+    'annual_months' => 10,
+    'extra_workspace_price_egp' => 150,
     'plans' => [
-        'trial'   => ['label' => 'Trial',   'max_ad_accounts' => 5],
-        'starter' => ['label' => 'Starter', 'max_ad_accounts' => 10],
-        'growth'  => ['label' => 'Growth',  'max_ad_accounts' => 30],
-        'agency'  => ['label' => 'Agency',  'max_ad_accounts' => null],
-        'pro'        => ['label' => 'Pro',        'max_ad_accounts' => 60],
-        'enterprise' => ['label' => 'Enterprise', 'max_ad_accounts' => null],
+        'trial'      => ['label' => 'Trial',      'price_egp' => 0,    'workspaces' => 1,    'seats' => 1,    'platforms' => 2,    'ai_credits' => 20,   'max_ad_accounts' => 5],
+        'starter'    => ['label' => 'Starter',    'price_egp' => 900,  'workspaces' => 3,    'seats' => 2,    'platforms' => 3,    'ai_credits' => 100,  'max_ad_accounts' => 10],
+        'growth'     => ['label' => 'Growth',     'price_egp' => 1500, 'workspaces' => 5,    'seats' => 3,    'platforms' => 5,    'ai_credits' => 250,  'max_ad_accounts' => 30],
+        'agency'     => ['label' => 'Agency',     'price_egp' => 2500, 'workspaces' => 10,   'seats' => 5,    'platforms' => 5,    'ai_credits' => 500,  'max_ad_accounts' => null],
+        'pro'        => ['label' => 'Pro',        'price_egp' => 5500, 'workspaces' => 30,   'seats' => 15,   'platforms' => 5,    'ai_credits' => 1500, 'max_ad_accounts' => 60],
+        'enterprise' => ['label' => 'Enterprise', 'price_egp' => null, 'workspaces' => null, 'seats' => null, 'platforms' => 5,    'ai_credits' => 5000, 'max_ad_accounts' => null],
     ],
+
+    // Credits charged per AI call, by action. Unlisted actions cost 'default'. The platform owner is exempt.
+    'ai_credit_costs' => ['default' => 1],
 
     // pending: self-signup waiting for owner activation. expired: period ended, owner renews by hand.
     'statuses' => ['trial', 'active', 'past_due', 'canceled', 'pending', 'expired'],

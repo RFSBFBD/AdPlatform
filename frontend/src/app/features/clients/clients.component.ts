@@ -2,6 +2,8 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { PlanUsageComponent } from '../../shared/components/plan-usage/plan-usage.component';
+import { BillingService } from '../../core/services/billing.service';
 import { ClientWorkspaceService } from '../../core/services/client-workspace.service';
 
 interface AccountRow { id: number; provider: string; account_name: string | null; client_id: number | null; }
@@ -10,10 +12,12 @@ interface AccountRow { id: number; provider: string; account_name: string | null
 @Component({
   selector: 'app-clients',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PlanUsageComponent],
   template: `
     <section class="clients">
       <p class="hint">Each client has its own ad accounts. Pick a client in the top bar and every page (dashboard, campaigns, Operations Research, sync) shows only that client.</p>
+
+      <app-plan-usage section="limits"></app-plan-usage>
 
       <form class="add" (ngSubmit)="create()">
         <input name="name" [(ngModel)]="newName" placeholder="Client name" required maxlength="150" />

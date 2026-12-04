@@ -109,6 +109,11 @@ class AiManager
             throw new RuntimeException("Monthly AI token limit reached ({$config->monthly_token_limit} tokens). Adjust your limit in AI Center settings.");
         }
 
+        // Plan credits: debited before the call, hard stop when the month is used up, refunded if the call fails.
+        $user = $config->user ?? \App\Models\User::find($config->user_id);
+        $credits = app(\App\Services\Billing\AiCredits::class);
+        $debit = $credits->spend($user, $action, ['provider' => $config->provider]);
+
         // Provider Execution (OpenAI, Anthropic, or Gemini)
         $tokensUsed = 350;
         $content = [];
@@ -207,6 +212,7 @@ class AiManager
                     $content = json_decode($json['choices'][0]['message']['content'] ?? '{}', true) ?: [];
                 }
             } catch (\Throwable $e) {
+                $credits->refund($debit, 'provider_call_failed');
                 \Illuminate\Support\Facades\Log::error("AI provider [{$config->provider}] failed: " . $e->getMessage());
                 throw new RuntimeException("AI provider [{$config->provider}] request failed: " . $e->getMessage(), 0, $e);
             }
@@ -214,6 +220,7 @@ class AiManager
             // A fake/test provider never produces a completion. The narrator checks usesFakeProvider()
             // before calling this and falls back to deterministic order, so reaching here with a mock
             // key means a caller skipped that guard. Refuse instead of inventing canned text.
+            $credits->refund($debit, 'no_completion');
             throw new RuntimeException('A fake or placeholder AI key cannot produce a completion.');
         }
 
@@ -228,7 +235,7 @@ class AiManager
             'completion_tokens' => (int) ($tokensUsed * 0.4),
             'total_tokens' => $tokensUsed,
             'estimated_cost' => round(($tokensUsed / 1000) * 0.005, 4),
-            'metadata' => ['model' => $config->model],
+            'metadata' => ['model' => $config->model, 'credits' => $debit ? -$debit->delta : 0],
         ]);
 
         return [

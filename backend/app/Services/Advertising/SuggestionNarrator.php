@@ -64,6 +64,8 @@ class SuggestionNarrator
 
         try {
             $res = $this->ai->explainSuggestions($user, $system, $prompt);
+        } catch (\App\Exceptions\PlanLimitException $e) {
+            return $fallback('ai_credits_exhausted');
         } catch (\Throwable $e) {
             return $fallback('ai_unavailable');
         }
