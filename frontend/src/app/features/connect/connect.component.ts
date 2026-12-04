@@ -17,7 +17,7 @@ interface ConnectInfo { client: string; agency: string | null; expires_at: strin
       @if (state() === 'expired') { <h1>انتهت صلاحية الرابط</h1><p data-test="expired">هذا الرابط انتهت مدته. اطلب من الوكالة رابطاً جديداً وسيصلك في دقيقة.</p> }
       @if (state() === 'ready' && info(); as i) {
         <h1>ربط حساباتك الإعلانية</h1>
-        <p>مرحباً {{ i.client }}. {{ i.agency || 'وكالتك' }} تطلب منك ربط حساباتك الإعلانية بمنصة قرارات حتى تتمكن من عرض أرقام حملاتك وإعداد تقاريرك.</p>
+        <p>مرحباً <bdi>{{ i.client }}</bdi>. <bdi>{{ i.agency || 'وكالتك' }}</bdi> تطلب منك ربط حساباتك الإعلانية بمنصة قرارات حتى تتمكن من عرض أرقام حملاتك وإعداد تقاريرك.</p>
         <h2>الخطوات</h2>
         <ol>
           <li>سجّل الدخول إلى فيسبوك بالحساب الذي يدير صفحتك وحسابك الإعلاني.</li>
@@ -31,7 +31,7 @@ interface ConnectInfo { client: string; agency: string | null; expires_at: strin
           <li>تستطيع إلغاء الربط في أي وقت من إعدادات فيسبوك.</li>
         </ul>
         <p class="soon" data-test="soon">زر الربط المباشر بفيسبوك وإنستغرام قيد الإعداد. ستخبرك الوكالة عندما يصبح جاهزاً، ولا حاجة لأي إجراء الآن.</p>
-        <p class="small">هذا الرابط صالح حتى {{ i.expires_at.slice(0, 10) }}.</p>
+        <p class="small">هذا الرابط صالح حتى <bdi dir="ltr">{{ i.expires_at.slice(0, 10) }}</bdi>.</p>
       }
     </main>
   `,
