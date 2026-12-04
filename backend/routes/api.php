@@ -13,6 +13,17 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // 1. System Health Check Endpoint
+    // Free external trigger (GitHub Actions cron). Disabled unless CRON_TOKEN is set; compares in constant time.
+    Route::post('/internal/cron/alerts', function (Request $request) {
+        $expected = (string) env('CRON_TOKEN', '');
+        $given = (string) $request->bearerToken();
+        if ($expected === '' || strlen($expected) < 32 || ! hash_equals($expected, $given)) {
+            abort(404);
+        }
+
+        return response()->json(['success' => true, 'new_alerts' => count(app(\App\Services\Alerts\BudgetAlertService::class)->evaluate())]);
+    })->middleware('throttle:10,1');
+
     Route::get('/health', function () {
         $dbStatus = 'unhealthy';
         $redisStatus = 'not_used';
