@@ -122,4 +122,26 @@ class BudgetAlertTest extends TestCase
         putenv('CRON_TOKEN');
         unset($_ENV['CRON_TOKEN']);
     }
+
+    public function test_report_schedule_becomes_a_notice_when_due_with_permissions_and_isolation(): void
+    {
+        $o = $this->user('rs-o@example.test', 'Agency');
+        $c = Client::create(['user_id' => $o->id, 'name' => 'A']);
+        $viewer = $this->user('rs-v@example.test', 'Viewer', $o);
+        $o2 = $this->user('rs-o2@example.test', 'Agency');
+        $this->as($viewer)->putJson("/api/v1/clients/{$c->id}/report-schedule", ['frequency' => 'weekly', 'days' => 7])->assertStatus(403);
+        $this->as($o2)->putJson("/api/v1/clients/{$c->id}/report-schedule", ['frequency' => 'weekly', 'days' => 7])->assertStatus(404);
+        $this->as($o)->putJson("/api/v1/clients/{$c->id}/report-schedule", ['frequency' => 'daily', 'days' => 7])->assertStatus(422);
+        $this->as($o)->putJson("/api/v1/clients/{$c->id}/report-schedule", ['frequency' => 'weekly', 'days' => 7])->assertOk();
+        $this->as($o)->getJson('/api/v1/report-notices')->assertJsonCount(0, 'data');
+        $this->assertSame(0, app(\App\Services\Alerts\ReportScheduleService::class)->runDue());
+        Carbon::setTestNow(now()->addDays(15));
+        $this->assertSame(1, app(\App\Services\Alerts\ReportScheduleService::class)->runDue());
+        $n = $this->as($o)->getJson('/api/v1/report-notices')->assertJsonCount(1, 'data')->json('data.0');
+        $this->as($viewer)->getJson('/api/v1/report-notices')->assertJsonCount(1, 'data'); // viewers may read notices
+        $this->as($o2)->postJson("/api/v1/report-notices/{$n['id']}/seen")->assertStatus(404);
+        $this->as($o)->postJson("/api/v1/report-notices/{$n['id']}/seen")->assertOk();
+        $this->as($o)->getJson('/api/v1/report-notices')->assertJsonCount(0, 'data');
+        Carbon::setTestNow();
+    }
 }

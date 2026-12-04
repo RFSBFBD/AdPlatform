@@ -11,9 +11,11 @@ class EvaluateBudgetAlerts extends Command
 
     protected $description = 'Raise budget alerts for every active rule (idempotent per month)';
 
-    public function handle(BudgetAlertService $svc): int
+    public function handle(BudgetAlertService $svc, \App\Services\Alerts\ReportScheduleService $reports): int
     {
         $this->info('New alerts: '.count($svc->evaluate()));
+
+        $this->info('Reports ready: '.$reports->runDue());
 
         return self::SUCCESS;
     }

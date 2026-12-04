@@ -21,7 +21,7 @@ Route::prefix('v1')->group(function () {
             abort(404);
         }
 
-        return response()->json(['success' => true, 'new_alerts' => count(app(\App\Services\Alerts\BudgetAlertService::class)->evaluate())]);
+        return response()->json(['success' => true, 'new_alerts' => count(app(\App\Services\Alerts\BudgetAlertService::class)->evaluate()), 'reports_ready' => app(\App\Services\Alerts\ReportScheduleService::class)->runDue()]);
     })->middleware('throttle:10,1');
 
     Route::get('/health', function () {
@@ -118,6 +118,11 @@ Route::prefix('v1')->group(function () {
         Route::delete('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'deleteRule'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::get('/alerts', [\App\Http\Controllers\Api\V1\AlertController::class, 'index']);
         Route::post('/alerts/evaluate', [\App\Http\Controllers\Api\V1\AlertController::class, 'evaluate'])->middleware('permission:manage-accounts');
+        Route::get('/clients/{id}/report-schedule', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'show'])->whereNumber('id');
+        Route::put('/clients/{id}/report-schedule', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'save'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/clients/{id}/report-schedule', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'destroy'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::get('/report-notices', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'notices']);
+        Route::post('/report-notices/{id}/seen', [\App\Http\Controllers\Api\V1\ReportScheduleController::class, 'seen'])->whereNumber('id');
         Route::post('/alerts/{id}/read', [\App\Http\Controllers\Api\V1\AlertController::class, 'markRead'])->whereNumber('id');
         Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
 
