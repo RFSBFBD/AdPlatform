@@ -29,8 +29,8 @@ export interface AiConfigDto {
       <!-- Header -->
       <div class="page-header">
         <div>
-          <h2 class="title">AI Model APIs</h2>
-          <p class="subtitle">Bring-Your-Own-Key (BYOK) model connection. The connected model has one bounded job: it orders the deterministic Operations Research suggestions and attaches fixed, server-written notes. It never writes free text and never touches campaigns or budgets.</p>
+          <h2 class="title">واجهات نماذج الذكاء الاصطناعي (API)</h2>
+          <p class="subtitle">ربط نموذج بمفتاحك الخاص (BYOK). للنموذج المتصل مهمة محدودة واحدة: يرتّب اقتراحات بحوث العمليات الحتمية ويرفق ملاحظات ثابتة يكتبها الخادم. لا يكتب نصاً حراً ولا يلمس الحملات أو الميزانيات.</p>
         </div>
       </div>
 
@@ -49,19 +49,19 @@ export interface AiConfigDto {
           <div class="ai-role-card">
             <app-icon name="ai" [size]="20"></app-icon>
             <div>
-              <h4>What the connected model does here</h4>
-              <p>It only <strong>orders</strong> the Operations Research suggestions and picks fixed, server-written notes for them. Suggestion wording, numbers, platforms and actions always come from the deterministic engine, never from the model. If the model is unreachable or answers outside that contract, the deterministic order is kept automatically.</p>
+              <h4>ماذا يفعل النموذج المتصل هنا</h4>
+              <p>هو فقط <strong>يرتّب</strong> اقتراحات بحوث العمليات ويختار لها ملاحظات ثابتة يكتبها الخادم. صياغة الاقتراح وأرقامه ومنصاته وإجراءاته تأتي دائماً من المحرك الحتمي وليس من النموذج. إذا تعذّر الوصول للنموذج أو أجاب خارج هذا العقد يُحفظ الترتيب الحتمي تلقائياً.</p>
             </div>
           </div>
 
           <div class="ai-apis-header">
             <div>
-              <h3 class="section-title">Connected AI APIs</h3>
-              <p class="section-subtitle">Connect a supported model (DeepSeek, Groq, OpenAI, Claude, Gemini, Ollama) with your own API key for that provider.</p>
+              <h3 class="section-title">واجهات الذكاء الاصطناعي المتصلة</h3>
+              <p class="section-subtitle">اربط نموذجاً مدعوماً (DeepSeek, Groq, OpenAI, Claude, Gemini, Ollama) بمفتاح API الخاص بك لدى ذلك المزوّد.</p>
             </div>
             <app-button variant="primary" (clicked)="openAddModal()">
               <app-icon name="plus" [size]="16"></app-icon>
-              <span>Add AI API (أضف API)</span>
+              <span>إضافة واجهة ذكاء اصطناعي (API)</span>
             </app-button>
           </div>
 
@@ -71,12 +71,12 @@ export interface AiConfigDto {
               <table class="models-table">
                 <thead>
                   <tr>
-                    <th>Provider / Name</th>
-                    <th>Model</th>
-                    <th>API Endpoint</th>
-                    <th>Status</th>
-                    <th>State</th>
-                    <th>Actions</th>
+                    <th>المزوّد / الاسم</th>
+                    <th>النموذج</th>
+                    <th>نقطة API</th>
+                    <th>الحالة</th>
+                    <th>التفعيل</th>
+                    <th>الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -86,7 +86,7 @@ export interface AiConfigDto {
                         <span class="provider-badge-tag">{{ m.provider | uppercase }}</span>
                       </td>
                       <td class="font-mono model-name">{{ m.model }}</td>
-                      <td class="font-mono text-muted text-xs">{{ m.base_url || 'Default Cloud Gateway' }}</td>
+                      <td class="font-mono text-muted text-xs">{{ m.base_url || 'البوابة السحابية الافتراضية' }}</td>
                       <td>
                         @if (connectionStatus[m.provider]) {
                           <span [class]="'status-pill ' + (connectionStatus[m.provider].success ? 'ok' : 'err')">
@@ -98,7 +98,7 @@ export interface AiConfigDto {
                       </td>
                       <td>
                         <app-badge [variant]="m.is_active ? 'success' : 'neutral'">
-                          {{ m.is_active ? 'ACTIVE' : 'STANDBY' }}
+                          {{ m.is_active ? 'نشط' : 'احتياطي' }}
                         </app-badge>
                       </td>
                       <td>
@@ -110,13 +110,13 @@ export interface AiConfigDto {
                             (clicked)="testConnection(m.provider)"
                           >
                             <app-icon name="sync" [size]="13"></app-icon>
-                            <span>Test Ping</span>
+                            <span>اختبار الاتصال</span>
                           </app-button>
                           <button 
                             type="button" 
                             class="delete-btn" 
                             (click)="deleteModel(m.provider)"
-                            title="Remove Model"
+                            title="إزالة النموذج"
                           >
                             <app-icon name="trash" [size]="15"></app-icon>
                           </button>
@@ -132,11 +132,11 @@ export interface AiConfigDto {
               <div class="empty-icon-circle">
                 <app-icon name="ai" [size]="32"></app-icon>
               </div>
-              <h4>No AI APIs Connected Yet</h4>
-              <p>Add your model API key (DeepSeek, Groq, OpenAI, Claude, Gemini, Ollama, etc.). It will only order Operations Research suggestions with fixed server-written notes.</p>
+              <h4>لا توجد واجهات ذكاء اصطناعي متصلة بعد</h4>
+              <p>أضف مفتاح API لنموذجك (DeepSeek, Groq, OpenAI, Claude, Gemini, Ollama وغيرها). سيرتّب اقتراحات بحوث العمليات فقط بملاحظات ثابتة يكتبها الخادم.</p>
               <app-button variant="primary" (clicked)="openAddModal()">
                 <app-icon name="plus" [size]="15"></app-icon>
-                <span>Add AI API (أضف API)</span>
+                <span>إضافة واجهة ذكاء اصطناعي (API)</span>
               </app-button>
             </div>
           }
@@ -147,13 +147,13 @@ export interface AiConfigDto {
     <!-- Modal: Add New AI API -->
     <app-modal 
       [isOpen]="isAddModalOpen()" 
-      title="Add AI API (إضافة واجهة ذكاء اصطناعي)" 
+      title="إضافة واجهة ذكاء اصطناعي (API)" 
       (close)="closeAddModal()"
     >
       <div class="modal-form-content">
         <!-- Quick 1-Click Template Selector -->
         <div class="field">
-          <label class="form-label">Quick 1-Click Presets (اختيار سريع)</label>
+          <label class="form-label">اختيار سريع بنقرة</label>
           <div class="modal-preset-pills">
             <button type="button" class="mini-pill" (click)="selectModalPreset('deepseek')">DeepSeek</button>
             <button type="button" class="mini-pill" (click)="selectModalPreset('groq')">Groq</button>
@@ -166,42 +166,42 @@ export interface AiConfigDto {
         </div>
 
         <div class="field">
-          <label class="form-label">Provider Name / Alias (اسم المزود)</label>
+          <label class="form-label">اسم المزوّد / الاسم المستعار</label>
           <input 
             type="text" 
             [(ngModel)]="newApiForm.provider" 
-            placeholder="e.g. deepseek, groq, openai, custom-model"
+            placeholder="مثال: deepseek, groq, openai, custom-model"
             class="form-input font-mono" 
           />
         </div>
 
         <div class="field">
-          <label class="form-label">API Base URL / Endpoint (رابط الـ API)</label>
+          <label class="form-label">رابط API الأساسي / نقطة الاتصال</label>
           <input 
             type="text" 
             [(ngModel)]="newApiForm.base_url" 
-            placeholder="e.g. https://api.deepseek.com/v1 or https://api.groq.com/openai/v1"
+            placeholder="مثال: https://api.deepseek.com/v1 أو https://api.groq.com/openai/v1"
             class="form-input font-mono" 
           />
         </div>
 
         <div class="field">
-          <label class="form-label">Model Identifier (اسم الموديل)</label>
+          <label class="form-label">معرّف النموذج</label>
           <input 
             type="text" 
             [(ngModel)]="newApiForm.model" 
-            placeholder="e.g. deepseek-chat, llama-3.3-70b-versatile, gpt-4o"
+            placeholder="مثال: deepseek-chat, llama-3.3-70b-versatile, gpt-4o"
             class="form-input font-mono" 
           />
         </div>
 
         <div class="field">
-          <label class="form-label">API Key / Bearer Token (مفتاح الـ API)</label>
+          <label class="form-label">مفتاح API / رمز Bearer</label>
           <div class="password-wrapper">
             <input 
               [type]="showApiKey() ? 'text' : 'password'" 
               [(ngModel)]="newApiForm.api_key" 
-              placeholder="sk-•••••••• or Bearer token"
+              placeholder="sk-•••••••• أو رمز Bearer"
               class="form-input font-mono" 
             />
             <button type="button" class="toggle-pwd" (click)="showApiKey.update(v => !v)">
@@ -225,11 +225,11 @@ export interface AiConfigDto {
           (clicked)="testModalApi()"
         >
           <app-icon name="sync" [size]="14"></app-icon>
-          <span>Test Connection</span>
+          <span>اختبار الاتصال</span>
         </app-button>
         <div class="footer-right">
-          <app-button variant="outline" size="sm" (clicked)="closeAddModal()">Cancel</app-button>
-          <app-button variant="primary" size="sm" [loading]="isSavingModal()" (clicked)="saveModalApi()">Save & Connect</app-button>
+          <app-button variant="outline" size="sm" (clicked)="closeAddModal()">إلغاء</app-button>
+          <app-button variant="primary" size="sm" [loading]="isSavingModal()" (clicked)="saveModalApi()">حفظ وربط</app-button>
         </div>
       </div>
     </app-modal>
@@ -626,7 +626,7 @@ export class AiCenterFeatureComponent implements OnInit {
 
   testModalApi(): void {
     if (!this.newApiForm.api_key && this.newApiForm.provider !== 'ollama') {
-      this.modalTestResult.set({ success: false, text: 'Please enter an API Key first.' });
+      this.modalTestResult.set({ success: false, text: 'أدخل مفتاح API أولاً.' });
       return;
     }
 
@@ -646,17 +646,17 @@ export class AiCenterFeatureComponent implements OnInit {
           next: (res) => {
             this.isTestingModal.set(false);
             const latency = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
-            this.modalTestResult.set({ success: true, text: `✓ Handshake verified${latency}` });
+            this.modalTestResult.set({ success: true, text: `✓ تم التحقق من الاتصال${latency}` });
           },
           error: (err) => {
             this.isTestingModal.set(false);
-            this.modalTestResult.set({ success: false, text: err.error?.message || 'Handshake failed.' });
+            this.modalTestResult.set({ success: false, text: err.error?.message || 'فشل الاتصال.' });
           }
         });
       },
       error: (err) => {
         this.isTestingModal.set(false);
-        this.modalTestResult.set({ success: false, text: err.error?.message || 'Failed to save config.' });
+        this.modalTestResult.set({ success: false, text: err.error?.message || 'فشل حفظ الإعدادات.' });
       }
     });
   }
@@ -673,27 +673,27 @@ export class AiCenterFeatureComponent implements OnInit {
     }).subscribe({
       next: () => {
         this.isSavingModal.set(false);
-        this.showFeedback(`AI API for ${provider.toUpperCase()} saved successfully!`, 'success');
+        this.showFeedback(`تم حفظ واجهة الذكاء الاصطناعي لـ ${provider.toUpperCase()} بنجاح!`, 'success');
         this.closeAddModal();
         this.loadConfigs();
       },
       error: (err) => {
         this.isSavingModal.set(false);
-        this.showFeedback(err.error?.message || 'Failed to save AI API.', 'error');
+        this.showFeedback(err.error?.message || 'فشل حفظ واجهة الذكاء الاصطناعي.', 'error');
       }
     });
   }
 
   deleteModel(provider: string): void {
-    if (!confirm(`Are you sure you want to remove ${provider.toUpperCase()} API?`)) return;
+    if (!confirm(`هل أنت متأكد أنك تريد إزالة واجهة ${provider.toUpperCase()}؟`)) return;
 
     this.http.delete(`/api/v1/ai/config/${provider}`).subscribe({
       next: () => {
-        this.showFeedback(`AI API for ${provider.toUpperCase()} removed.`, 'success');
+        this.showFeedback(`تمت إزالة واجهة الذكاء الاصطناعي لـ ${provider.toUpperCase()}.`, 'success');
         this.loadConfigs();
       },
       error: (err) => {
-        this.showFeedback(err.error?.message || 'Failed to remove model.', 'error');
+        this.showFeedback(err.error?.message || 'فشلت إزالة النموذج.', 'error');
       }
     });
   }
@@ -711,17 +711,17 @@ export class AiCenterFeatureComponent implements OnInit {
         const latency = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
         this.connectionStatus[provider] = {
           success: true,
-          text: `✓ Connected${latency}`
+          text: `✓ متصل${latency}`
         };
-        this.showFeedback(`Connection verified for ${provider.toUpperCase()}${latency}.`, 'success');
+        this.showFeedback(`تم التحقق من الاتصال بـ ${provider.toUpperCase()}${latency}.`, 'success');
       },
       error: (err) => {
         this.testingProviders.update(p => ({ ...p, [provider]: false }));
         this.connectionStatus[provider] = {
           success: false,
-          text: '✕ Failed'
+          text: '✕ فشل'
         };
-        this.showFeedback(err.error?.message || `Failed to connect to ${provider}.`, 'error');
+        this.showFeedback(err.error?.message || `تعذّر الاتصال بـ ${provider}.`, 'error');
       }
     });
   }

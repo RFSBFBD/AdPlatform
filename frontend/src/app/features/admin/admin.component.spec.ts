@@ -34,7 +34,7 @@ describe('AdminComponent', () => {
     expect(f.nativeElement.textContent).toContain('Nile Ads');
     expect(f.nativeElement.textContent).toContain('Clicked Sign in');
     expect(f.nativeElement.textContent).toContain('(50%)');
-    expect(f.nativeElement.textContent).toContain('switched OFF');
+    expect(f.nativeElement.textContent).toContain('التتبع متوقف');
 
     f.componentInstance.save(agency as any, 'starter', 'active');
     const req = http.expectOne('/api/v1/platform/agencies/7/subscription');
