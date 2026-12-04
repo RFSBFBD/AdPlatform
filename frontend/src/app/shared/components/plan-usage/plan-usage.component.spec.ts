@@ -28,7 +28,7 @@ describe('PlanUsageComponent', () => {
     f.detectChanges();
     const t = f.nativeElement.textContent;
     expect(t).toContain('40');
-    expect(t).toContain('9,000 EGP per year');
+    expect(t).toContain('9,000 EGP في السنة');
     expect(t).toContain('evidence_claims');
     expect(f.nativeElement.querySelector('.err')).toBeNull();
   });
@@ -38,7 +38,7 @@ describe('PlanUsageComponent', () => {
     http.expectOne('/api/v1/billing/usage').flush(usage(0));
     http.expectOne('/api/v1/billing/credit-history?per_page=25').flush({ data: [] });
     f.detectChanges();
-    expect(f.nativeElement.querySelector('.err').textContent).toContain('used up');
+    expect(f.nativeElement.querySelector('.err').textContent).toContain('انتهى رصيد');
   });
 
   it('shows workspace limit reached with the add-on price and says seats are not available', () => {
@@ -48,6 +48,6 @@ describe('PlanUsageComponent', () => {
     const t = f.nativeElement.textContent;
     expect(t).toContain('3 / 3');
     expect(t).toContain('150 EGP');
-    expect(t).toContain('open invitations');
+    expect(t).toContain('الدعوات المفتوحة');
   });
 });

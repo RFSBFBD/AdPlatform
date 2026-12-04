@@ -22,7 +22,7 @@ import { CommonModule } from '@angular/common';
               type="button" 
               class="close-btn" 
               (click)="close.emit()" 
-              aria-label="Close modal"
+              aria-label="إغلاق"
             >
               ✕
             </button>

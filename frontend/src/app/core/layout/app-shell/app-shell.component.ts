@@ -48,7 +48,7 @@ interface NavItem {
         </div>
 
         <nav class="sidebar-nav">
-          <div class="nav-section-title">CORE PLATFORM</div>
+          <div class="nav-section-title">المنصة</div>
           @for (item of visibleNav(); track item.route) {
             <a 
               [routerLink]="item.route" 
@@ -64,10 +64,10 @@ interface NavItem {
             </a>
           }
           @if (authService.isPlatformAdmin()) {
-            <div class="nav-section-title">OWNER</div>
+            <div class="nav-section-title">المالك</div>
             <a routerLink="/admin" routerLinkActive="active" class="nav-link" (click)="closeMobileMenu()">
               <app-icon name="team" [size]="18" class="nav-icon"></app-icon>
-              <span class="nav-label">Owner Admin</span>
+              <span class="nav-label">إدارة المالك</span>
             </a>
           }
         </nav>
@@ -76,15 +76,15 @@ interface NavItem {
           <div class="user-pill">
             <div class="user-avatar">{{ getUserInitials() }}</div>
             <div class="user-details">
-              <span class="user-name">{{ authService.currentUser()?.name || 'User' }}</span>
-              <span class="user-role">{{ getPrimaryRole() | titlecase }}</span>
+              <span class="user-name">{{ authService.currentUser()?.name || 'مستخدم' }}</span>
+              <span class="user-role">{{ roleLabel() }}</span>
             </div>
             <button 
               type="button" 
               class="logout-icon-btn" 
               (click)="authService.logout()" 
-              title="Sign Out"
-              aria-label="Sign Out"
+              title="تسجيل الخروج"
+              aria-label="تسجيل الخروج"
             >
               <app-icon name="logout" [size]="16"></app-icon>
             </button>
@@ -101,7 +101,7 @@ interface NavItem {
               type="button" 
               class="hamburger-btn" 
               (click)="toggleMobileMenu()" 
-              aria-label="Toggle navigation menu"
+              aria-label="فتح أو إغلاق القائمة"
             >
               <app-icon name="menu" [size]="20"></app-icon>
             </button>
@@ -109,9 +109,9 @@ interface NavItem {
           </div>
 
           <div class="topbar-right">
-            <label class="client-switch" aria-label="Client workspace">
+            <label class="client-switch" aria-label="مساحة العميل">
               <select class="client-select" [value]="workspace.selectedId() ?? ''" (change)="onClientChange($any($event.target).value)">
-                <option value="">All clients</option>
+                <option value="">كل العملاء</option>
                 @for (c of workspace.clients(); track c.id) {
                   <option [value]="c.id">{{ c.name }}</option>
                 }
@@ -400,19 +400,19 @@ export class AppShellComponent implements OnInit {
   }
 
   readonly navItems: NavItem[] = [
-    { label: 'Overview Dashboard', route: '/dashboard', icon: 'dashboard' },
-    {label:'Evidence & Diagnostics',route:'/analytics-lab',icon:'dashboard'},
-    { label: 'Operations Research', route: '/operations-research', icon: 'chart', badge: 'OR' },
-    { label: 'Campaigns', route: '/campaigns', icon: 'campaigns' },
-    { label: 'Integrations', route: '/accounts', icon: 'developer' },
-    { label: 'Clients', route: '/clients', icon: 'team' },
-    { label: 'Business Profile', route: '/business-profile', icon: 'team' },
-    { label: 'AI Model APIs', route: '/ai-center', icon: 'ai' },
-    { label: 'Notifications', route: '/notifications', icon: 'campaigns' },
-    { label: 'Reports & Alerts', route: '/reports', icon: 'team' },
-    { label: 'Agency Branding', route: '/branding', icon: 'team' },
-    { label: 'Approvals', route: '/approvals', icon: 'team' },
-    { label: 'Team & Access', route: '/team', icon: 'team' },
+    { label: 'لوحة المتابعة', route: '/dashboard', icon: 'dashboard' },
+    {label:'الأدلة والتشخيص',route:'/analytics-lab',icon:'dashboard'},
+    { label: 'بحوث العمليات', route: '/operations-research', icon: 'chart', badge: 'OR' },
+    { label: 'الحملات', route: '/campaigns', icon: 'campaigns' },
+    { label: 'التكاملات', route: '/accounts', icon: 'developer' },
+    { label: 'العملاء', route: '/clients', icon: 'team' },
+    { label: 'الملف التجاري', route: '/business-profile', icon: 'team' },
+    { label: 'نماذج الذكاء الاصطناعي', route: '/ai-center', icon: 'ai' },
+    { label: 'الإشعارات', route: '/notifications', icon: 'campaigns' },
+    { label: 'التقارير والتنبيهات', route: '/reports', icon: 'team' },
+    { label: 'هوية الوكالة', route: '/branding', icon: 'team' },
+    { label: 'الموافقات', route: '/approvals', icon: 'team' },
+    { label: 'الفريق والصلاحيات', route: '/team', icon: 'team' },
   ];
 
   constructor() {
@@ -441,6 +441,12 @@ export class AppShellComponent implements OnInit {
     const name = this.authService.currentUser()?.name;
     if (!name) return 'U';
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  }
+
+  roleLabel(): string {
+    const r = this.getPrimaryRole();
+    const m: Record<string, string> = { Owner: 'مالك', Admin: 'مدير', Analyst: 'محلل', Viewer: 'مشاهد', Agency: 'وكالة', User: 'مستخدم' };
+    return m[r] ?? r;
   }
 
   getPrimaryRole(): string {

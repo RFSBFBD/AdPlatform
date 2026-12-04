@@ -11,33 +11,33 @@ import { BillingService } from '../../../core/services/billing.service';
     @if (b.usage(); as u) {
       <section class="pu" [attr.data-section]="section">
         <header>
-          <strong>{{ u.label }} plan</strong>
-          <span class="sub">{{ u.billing_interval === 'yearly' ? 'Billed yearly' : 'Billed monthly' }}@if (u.price_egp !== null) { · {{ u.price_egp | number }} EGP{{ u.billing_interval === 'yearly' ? ' per year' : ' per month' }} }</span>
+          <strong>باقة {{ u.label }}</strong>
+          <span class="sub">{{ u.billing_interval === 'yearly' ? 'فوترة سنوية' : 'فوترة شهرية' }}@if (u.price_egp !== null) { · {{ u.price_egp | number }} EGP{{ u.billing_interval === 'yearly' ? ' في السنة' : ' في الشهر' }} }</span>
         </header>
         @if (section === 'credits') {
           <div class="meter" data-test="credits">
             @if (u.ai_credits.unlimited) {
-              <p>AI credits: unlimited (platform owner).</p>
+              <p>رصيد الذكاء الاصطناعي: غير محدود (مالك المنصة).</p>
             } @else {
-              <p><b>{{ u.ai_credits.balance }}</b> of {{ (u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments }} AI credits left this month. Resets {{ u.ai_credits.resets_at | date: 'mediumDate' }}.</p>
+              <p><b>{{ u.ai_credits.balance }}</b> من {{ (u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments }} رصيد ذكاء اصطناعي متبقٍ هذا الشهر. يتجدد في {{ u.ai_credits.resets_at | date: 'mediumDate' }}.</p>
               <div class="bar"><i [style.width.%]="pct(u.ai_credits.used, (u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments)"></i></div>
-              @if ((u.ai_credits.balance ?? 0) <= 0) { <p class="err" role="alert">Monthly credits are used up. AI features are paused until the reset. Suggestions keep working in their deterministic order.</p> }
+              @if ((u.ai_credits.balance ?? 0) <= 0) { <p class="err" role="alert">انتهى رصيد هذا الشهر. ميزات الذكاء الاصطناعي متوقفة حتى التجديد. الاقتراحات تستمر بترتيبها الثابت.</p> }
             }
-            <p class="hint">Each AI call costs 1 credit and is taken before the call. A call that fails is refunded.</p>
+            <p class="hint">كل استدعاء للذكاء الاصطناعي يكلف رصيداً واحداً ويُخصم قبل الاستدعاء. الاستدعاء الذي يفشل يُردّ رصيده.</p>
           </div>
           <table class="hist">
-            <thead><tr><th>When</th><th>What</th><th>Credits</th></tr></thead>
+            <thead><tr><th>الوقت</th><th>العملية</th><th>الرصيد</th></tr></thead>
             <tbody>
               @for (e of b.history(); track e.id) {
                 <tr><td>{{ e.created_at | date: 'short' }}</td><td>{{ e.kind }}{{ e.action ? ' · ' + e.action : '' }}{{ e.note ? ' · ' + e.note : '' }}</td><td [class.neg]="e.delta < 0">{{ e.delta > 0 ? '+' : '' }}{{ e.delta }}</td></tr>
-              } @empty { <tr><td colspan="3">No AI calls yet this account.</td></tr> }
+              } @empty { <tr><td colspan="3">لا توجد استدعاءات ذكاء اصطناعي في هذا الحساب بعد.</td></tr> }
             </tbody>
           </table>
         } @else {
           <ul class="limits" data-test="limits">
-            <li><span>Client workspaces</span><b>{{ u.workspaces.used }} / {{ u.workspaces.limit ?? 'unlimited' }}</b>@if (u.workspaces.limit !== null && u.workspaces.used >= u.workspaces.limit) { <em class="err">limit reached: extra workspace {{ u.extra_workspace_price_egp }} EGP per month</em> }</li>
-            <li><span>Ad platforms</span><b>{{ u.platforms.used }} / {{ u.platforms.limit ?? 'unlimited' }}</b></li>
-            <li><span>Team seats</span><b>{{ u.seats.used ?? 1 }} / {{ u.seats.limit ?? 'unlimited' }}</b><em>you, team members and open invitations</em></li>
+            <li><span>مساحات العملاء</span><b>{{ u.workspaces.used }} / {{ u.workspaces.limit ?? 'غير محدود' }}</b>@if (u.workspaces.limit !== null && u.workspaces.used >= u.workspaces.limit) { <em class="err">وصلت للحد: المساحة الإضافية {{ u.extra_workspace_price_egp }} EGP في الشهر</em> }</li>
+            <li><span>المنصات الإعلانية</span><b>{{ u.platforms.used }} / {{ u.platforms.limit ?? 'غير محدود' }}</b></li>
+            <li><span>مقاعد الفريق</span><b>{{ u.seats.used ?? 1 }} / {{ u.seats.limit ?? 'غير محدود' }}</b><em>أنت وأعضاء الفريق والدعوات المفتوحة</em></li>
           </ul>
         }
       </section>

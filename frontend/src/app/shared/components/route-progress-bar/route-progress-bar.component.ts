@@ -355,7 +355,7 @@ export class RouteProgressBarComponent implements OnInit, OnDestroy {
   readonly isFadingOut = signal<boolean>(false);
   readonly progress = signal<number>(0);
   readonly destinationTitle = signal<string>('Qarrarat');
-  readonly statusMessage = signal<string>('Transitioning workspace...');
+  readonly statusMessage = signal<string>('جارٍ الانتقال...');
 
   ngOnInit(): void {
     this.sub = this.router.events.subscribe(event => {
@@ -379,23 +379,23 @@ export class RouteProgressBarComponent implements OnInit, OnDestroy {
 
     // Context-aware destination title & status
     if (url.includes('operations-research')) {
-      this.destinationTitle.set('Operations Research Optimizer');
-      this.statusMessage.set('Evaluating convex diminishing returns...');
+      this.destinationTitle.set('محسّن بحوث العمليات');
+      this.statusMessage.set('جارٍ تقييم العائد المتناقص...');
     } else if (url.includes('campaigns')) {
-      this.destinationTitle.set('Multi-Channel Campaigns Hub');
-      this.statusMessage.set('Synchronizing campaign telemetry...');
+      this.destinationTitle.set('مركز الحملات متعددة القنوات');
+      this.statusMessage.set('جارٍ مزامنة بيانات الحملات...');
     } else if (url.includes('ai-center')) {
-      this.destinationTitle.set('AI Intelligence & Model Hub');
-      this.statusMessage.set('Connecting active model gateways...');
+      this.destinationTitle.set('مركز الذكاء الاصطناعي والنماذج');
+      this.statusMessage.set('جارٍ ربط بوابات النماذج النشطة...');
     } else if (url.includes('accounts')) {
-      this.destinationTitle.set('Integrations & Connected Accounts');
-      this.statusMessage.set('Checking platform app setup and account connections...');
+      this.destinationTitle.set('التكاملات والحسابات المربوطة');
+      this.statusMessage.set('جارٍ فحص إعداد المنصات وربط الحسابات...');
     } else if (url.includes('team')) {
-      this.destinationTitle.set('Team & Access Management');
-      this.statusMessage.set('Loading role-based permissions...');
+      this.destinationTitle.set('إدارة الفريق والصلاحيات');
+      this.statusMessage.set('جارٍ تحميل الصلاحيات...');
     } else {
-      this.destinationTitle.set('Overview Intelligence Dashboard');
-      this.statusMessage.set('Harmonizing cross-channel metrics...');
+      this.destinationTitle.set('لوحة المتابعة');
+      this.statusMessage.set('جارٍ توحيد مؤشرات القنوات...');
     }
 
     clearInterval(this.timer);
@@ -411,7 +411,7 @@ export class RouteProgressBarComponent implements OnInit, OnDestroy {
 
   private completeLoading(): void {
     this.progress.set(100);
-    this.statusMessage.set('Workspace ready');
+    this.statusMessage.set('جاهز');
     clearInterval(this.timer);
 
     // Provide a noticeable, ultra-smooth premium transition time (min 600ms)
