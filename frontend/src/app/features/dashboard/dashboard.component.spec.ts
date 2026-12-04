@@ -13,7 +13,7 @@ describe('dashboard outcome estimands',()=>{
   const f=setup();f.componentInstance.timeline.set([{date:'2026-11-01',spend:20,clicks:0,conversions:null,roas:null}]);expect(f.componentInstance.chartCurvePath()).not.toBe('');f.componentInstance.selectedMetric.set('clicks');expect(f.componentInstance.chartCurvePath()).not.toBe('');expect(f.componentInstance.formatMetricValue(f.componentInstance.timeline()[0])).toBe('0');
  });
  it('does not rank source ROAS when the portfolio outcome is withheld',()=>{
-  const f=setup();f.componentInstance.outcomeReason.set('Different provider outcomes');f.componentInstance.platforms.set([{provider:'meta',spend:10,impressions:100,clicks:2,conversions:1,roas:4},{provider:'google',spend:10,impressions:100,clicks:2,conversions:1,roas:3}]);expect(f.componentInstance.getBestChannelInsight()).toContain('no cross-provider best-channel verdict');
+  const f=setup();f.componentInstance.outcomeReason.set('Different provider outcomes');f.componentInstance.platforms.set([{provider:'meta',spend:10,impressions:100,clicks:2,conversions:1,roas:4},{provider:'google',spend:10,impressions:100,clicks:2,conversions:1,roas:3}]);expect(f.componentInstance.getBestChannelInsight()).toContain('لا يوجد حكم بأفضل قناة');
  });
  it('keeps native strings separate from converted summary and ignores stale overview responses',()=>{
   const f=setup();const c=f.componentInstance;const http=TestBed.inject(HttpTestingController);
@@ -54,7 +54,7 @@ describe('dashboard outcome estimands',()=>{
   const c=setup().componentInstance;const http=TestBed.inject(HttpTestingController);
   c.freshness.set([{provider:'meta',label:'Meta Ads',account:'x',state:'synced',text:'old',note:''}]);
   c.fetchFreshness();http.expectOne('/api/v1/analytics/data-coverage').flush({message:'x'},{status:500,statusText:'err'});
-  expect(c.freshness()).toEqual([]);expect(c.freshnessError()).toContain('unknown');http.verify();
+  expect(c.freshness()).toEqual([]);expect(c.freshnessError()).toContain('غير معروفة');http.verify();
  });
  it('formats elapsed time without guessing on bad or future timestamps',async()=>{
   const m=await import('../accounts/data-coverage');const now=Date.parse('2026-11-25T12:00:00Z');
@@ -69,11 +69,11 @@ describe('dashboard outcome estimands',()=>{
   const c=setup().componentInstance;const http=TestBed.inject(HttpTestingController);
   c.fetchQuality();
   http.expectOne('/api/v1/analytics/data-quality').flush({success:true,data:{channels:{meta:{score:42.5,level:'low',rubric_version:'1.0',checks:[{id:'completeness',status:'fail',detail:'Only 3 of 30 window days have data'},{id:'currency',status:'pass',detail:'Single currency: EUR.'}]}},portfolio:{score:42.5,level:'low',optimize_allowed:false,threshold:50,gate_reason:'below threshold'},note:'Rubric note'}});
-  const v=c.dq()!;expect(v.portfolioLine).toBe('Portfolio score 42.5/100 (low)');expect(v.gate).toBe('below threshold');
+  const v=c.dq()!;expect(v.portfolioLine).toBe('درجة المحفظة 42.5/100 (low)');expect(v.gate).toBe('below threshold');
   expect(v.channels[0].issues).toEqual(['Only 3 of 30 window days have data']);expect(v.note).toBe('Rubric note');http.verify();
  });
  it('says no score when there is no channel data and no gate text is invented when allowed',()=>{
-  expect(dqView({channels:[],portfolio:{score:null,level:'none',optimize_allowed:false,threshold:50,gate_reason:'No channel data at all.'}})!.portfolioLine).toContain('No quality score');
+  expect(dqView({channels:[],portfolio:{score:null,level:'none',optimize_allowed:false,threshold:50,gate_reason:'No channel data at all.'}})!.portfolioLine).toContain('لا توجد درجة جودة');
   expect(dqView({channels:{},portfolio:{score:90,level:'high',optimize_allowed:true,threshold:50,gate_reason:null}})!.gate).toBeNull();
   expect(dqView(null)).toBeNull();
  });
@@ -81,24 +81,24 @@ describe('dashboard outcome estimands',()=>{
   const c=setup().componentInstance;const http=TestBed.inject(HttpTestingController);
   c.dq.set({portfolioLine:'old',gate:null,note:'',channels:[]});c.fetchQuality();
   http.expectOne('/api/v1/analytics/data-quality').flush({message:'x'},{status:500,statusText:'e'});
-  expect(c.dq()).toBeNull();expect(c.dqError()).toContain('unknown');http.verify();
+  expect(c.dq()).toBeNull();expect(c.dqError()).toContain('غير معروفة');http.verify();
  });
 
  it('shows CPA from the server value and never turns withheld or undefined into zero',()=>{
   const c=setup().componentInstance;
-  c.summary.set({spend:10,conversions:2,cpa:5} as any);expect(c.cpaValue()).toContain('5');expect(c.cpaValue()).not.toBe('Withheld');
+  c.summary.set({spend:10,conversions:2,cpa:5} as any);expect(c.cpaValue()).toContain('5');expect(c.cpaValue()).not.toBe('محجوب');
   c.summary.set({spend:10,conversions:null,cpa:null} as any);c.outcomeReason.set('Different provider outcomes');
-  expect(c.cpaValue()).toBe('Withheld');expect(c.cpaSubtext()).toContain('not comparable');
-  c.outcomeReason.set(null);expect(c.cpaValue()).toBe('Not defined');expect(c.cpaSubtext()).toContain('undefined');
-  c.summary.set({spend:10} as any);expect(c.cpaValue()).toBe('Not defined');
+  expect(c.cpaValue()).toBe('محجوب');expect(c.cpaSubtext()).toContain('غير قابلة للمقارنة');
+  c.outcomeReason.set(null);expect(c.cpaValue()).toBe('غير معرّف');expect(c.cpaSubtext()).toContain('غير معرّفة');
+  c.summary.set({spend:10} as any);expect(c.cpaValue()).toBe('غير معرّف');
  });
 
  it('never shows 0 CPA: zero conversions make CPA undefined even when the server returns 0',()=>{
   const c=setup().componentInstance;
   c.summary.set({spend:0,conversions:0,cpa:0} as any);
-  expect(c.cpaValue()).toBe('Not defined');expect(c.cpaValue()).not.toContain('0 USD');expect(c.cpaSubtext()).toContain('undefined');
+  expect(c.cpaValue()).toBe('غير معرّف');expect(c.cpaValue()).not.toContain('0 USD');expect(c.cpaSubtext()).toContain('غير معرّفة');
   c.summary.set({spend:25,conversions:0,cpa:0} as any);
-  expect(c.cpaValue()).toBe('Not defined');expect(c.cpaSubtext()).toContain('undefined');
+  expect(c.cpaValue()).toBe('غير معرّف');expect(c.cpaSubtext()).toContain('غير معرّفة');
   c.summary.set({spend:25,conversions:5,cpa:5} as any);
   expect(c.cpaValue()).toBe('5 USD');
  });
