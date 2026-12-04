@@ -79,9 +79,10 @@ export class ClientsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   readonly workspace = inject(ClientWorkspaceService);
   private readonly auth = inject(AuthService);
-  readonly isMember = this.auth.isTeamMember();
+  /** Read live, not once at construction: the profile refresh can land after the page is created. */
+  get isMember(): boolean { return this.auth.isTeamMember(); }
   /** Viewers and Analysts cannot create or revoke client links (the server answers 403), so the buttons are not shown. */
-  readonly canManage = this.auth.hasPermission('manage-accounts');
+  get canManage(): boolean { return this.auth.hasPermission('manage-accounts'); }
   readonly connects = signal<Record<number, string>>({});
   readonly accounts = signal<AccountRow[]>([]);
   readonly busy = signal(false);

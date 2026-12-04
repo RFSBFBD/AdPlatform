@@ -147,4 +147,13 @@ class ApprovalFlowTest extends TestCase
         $this->as($o)->deleteJson("/api/v1/clients/{$c->id}/connect-link")->assertOk();
         $this->getJson("/api/v1/connect/$again")->assertStatus(404);
     }
+
+    public function test_login_response_tells_the_app_the_user_is_a_team_member(): void
+    {
+        $o = $this->user('ap-o5@example.test', 'Agency');
+        $this->user('ap-v5@example.test', 'Viewer', $o);
+        $this->defaultHeaders = [];
+        $this->postJson('/api/v1/auth/login', ['email' => 'ap-v5@example.test', 'password' => 'password123'])->assertOk()->assertJsonPath('data.user.is_team_member', true);
+        $this->postJson('/api/v1/auth/login', ['email' => 'ap-o5@example.test', 'password' => 'password123'])->assertOk()->assertJsonPath('data.user.is_team_member', false);
+    }
 }
