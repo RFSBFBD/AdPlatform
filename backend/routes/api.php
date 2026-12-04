@@ -100,6 +100,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/approvals/{id}/submit', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'submit'])->whereNumber('id')->middleware('permission:export-reports');
         Route::post('/approvals/{id}/internal-approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalApprove'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/approvals/{id}/internal-reject', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalReject'])->whereNumber('id')->middleware('permission:manage-accounts');
+        // Budget alerts
+        Route::get('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'showRule'])->whereNumber('id');
+        Route::put('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'saveRule'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::delete('/clients/{id}/alert-rule', [\App\Http\Controllers\Api\V1\AlertController::class, 'deleteRule'])->whereNumber('id')->middleware('permission:manage-accounts');
+        Route::get('/alerts', [\App\Http\Controllers\Api\V1\AlertController::class, 'index']);
+        Route::post('/alerts/evaluate', [\App\Http\Controllers\Api\V1\AlertController::class, 'evaluate'])->middleware('permission:manage-accounts');
+        Route::post('/alerts/{id}/read', [\App\Http\Controllers\Api\V1\AlertController::class, 'markRead'])->whereNumber('id');
         Route::post('/clients/{id}/accounts', [\App\Http\Controllers\Api\V1\ClientController::class, 'assignAccounts'])->whereNumber('id')->middleware('permission:manage-accounts');
 
         // The agency's own team (agency owner only, enforced in the controller)
