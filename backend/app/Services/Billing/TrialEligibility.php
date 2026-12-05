@@ -44,6 +44,30 @@ class TrialEligibility
         return str_contains($host, '.') ? $host : null;
     }
 
+    /**
+     * The address as the trial ledger stores and compares it: lower-case, the
+     * +tag removed everywhere, and dots removed for Gmail, so a+1@gmail.com and
+     * a.b@gmail.com both resolve to the same person.
+     */
+    public static function canonicalEmail(?string $email): string
+    {
+        $email = strtolower(trim((string) $email));
+        if ($email === '' || ! str_contains($email, '@')) {
+            return $email;
+        }
+        [$local, $domain] = explode('@', $email, 2);
+        $plus = strpos($local, '+');
+        if ($plus !== false) {
+            $local = substr($local, 0, $plus);
+        }
+        if (in_array($domain, ['gmail.com', 'googlemail.com'], true)) {
+            $local = str_replace('.', '', $local);
+            $domain = 'gmail.com';
+        }
+
+        return $local . '@' . $domain;
+    }
+
     /** The company email domain, or null for a free mailbox provider. */
     public static function emailDomain(?string $email): ?string
     {
@@ -63,7 +87,7 @@ class TrialEligibility
      */
     public static function check(string $phoneE164, string $email, ?string $website = null): array
     {
-        $email = strtolower(trim($email));
+        $email = self::canonicalEmail($email);
         $emailDomain = self::emailDomain($email);
         $websiteDomain = self::normalizeDomain($website);
 

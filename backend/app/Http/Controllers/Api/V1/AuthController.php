@@ -254,7 +254,9 @@ class AuthController extends Controller
             'name' => $data['name'],
             'email' => $email,
             'password' => Hash::make($data['password']),
-            'status' => $startsTrial ? 'active' : 'pending',
+            // A trial opens the account only after the email address is confirmed:
+            // an unverified address is the cheapest way to farm free trials.
+            'status' => 'pending',
         ]);
         $user->assignRole(Role::findOrCreate('Agency', 'web'));
 
@@ -275,7 +277,7 @@ class AuthController extends Controller
             TrialClaim::create([
                 'user_id' => $user->id,
                 'phone_e164' => $phone,
-                'email' => $email,
+                'email' => TrialEligibility::canonicalEmail($email),
                 'email_domain' => $trial['email_domain'],
                 'website_domain' => $trial['website_domain'],
                 'ip' => $request->ip(),
@@ -300,6 +302,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'plan' => $data['plan'],
             'trial_started' => $startsTrial,
+            'trial_pending_email' => $startsTrial,
             'trial_rejected_reasons' => $trial['reasons'],
         ]);
 
@@ -311,9 +314,10 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => $startsTrial
-                ? "Your {$trialDays}-day trial has started. Sign in with your email and password."
+                ? "Confirm the code we sent to your email and your {$trialDays}-day trial starts right away."
                 : 'Registration received. The account stays pending until the owner activates it after payment on WhatsApp.',
             'trial_started' => $startsTrial,
+            'trial_pending_email' => $startsTrial,
             'trial_ends_at' => $trialEndsAt?->toIso8601String(),
             'trial_days' => $trialDays,
             'trial_rejected' => $wantsTrial && ! $startsTrial,
