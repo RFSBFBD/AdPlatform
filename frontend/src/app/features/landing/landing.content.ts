@@ -134,7 +134,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     choosePlan: 'اختر الخطة', contactPlan: 'تواصل معنا', signUp: 'إنشاء حساب',
     mostChosen: 'الأكثر اختيارًا', allPlans: 'شوف كل الخطط والمقارنة كاملة',
     plans: [
-      { name: 'تجربة', who: '3 أيام تجربة قبل الاشتراك.', gives: ['مساحة عميل واحدة', 'منصتان إعلانيتان', '20 رصيد ذكاء اصطناعي', '5 حسابات إعلانية'] },
+      { name: 'ابدأ مجانًا', who: '3 أيام تجربة قبل الاشتراك.', gives: ['مساحة عميل واحدة', 'منصتان إعلانيتان', '20 رصيد ذكاء اصطناعي', '5 حسابات إعلانية'] },
       { name: 'Starter', who: 'وكالة صغيرة تبدأ مع أول عملائها.', gives: ['3 مساحات عملاء', '3 منصات إعلانية', '100 رصيد ذكاء اصطناعي شهريًا', 'لوحة موحّدة ودليل خلف كل رقم', 'مقعدان للفريق'] },
       { name: 'Agency', who: 'وكالة تدير عدة عملاء وتقدّم لهم تقارير.', gives: ['10 مساحات عملاء', 'المنصات الخمس', '500 رصيد ذكاء اصطناعي شهريًا', 'المُحسِّن الكامل لتوزيع الميزانية', 'رابط تقرير للعميل وملف PDF بهويته', '5 مقاعد للفريق'] },
       { name: 'Pro', who: 'وكالة كبيرة بعملاء وفريق أكبر.', gives: ['30 مساحة عملاء', '1500 رصيد ذكاء اصطناعي شهريًا', 'كل ما في Agency', '15 مقعدًا للفريق'] },
@@ -219,7 +219,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     choosePlan: 'Choose this plan', contactPlan: 'Contact us', signUp: 'Create account',
     mostChosen: 'Most chosen', allPlans: 'See every plan and the full comparison',
     plans: [
-      { name: 'Trial', who: '3 days to try it before subscribing.', gives: ['1 client workspace', '2 ad platforms', '20 AI credits', '5 ad accounts'] },
+      { name: 'Start free', who: '3 days to try it before subscribing.', gives: ['1 client workspace', '2 ad platforms', '20 AI credits', '5 ad accounts'] },
       { name: 'Starter', who: 'A small agency starting with its first clients.', gives: ['3 client workspaces', '3 ad platforms', '100 AI credits per month', 'Unified dashboard and evidence on every number', '2 team seats'] },
       { name: 'Agency', who: 'An agency running several clients and reporting to them.', gives: ['10 client workspaces', 'All five platforms', '500 AI credits per month', 'Full budget optimizer', 'Client report link and PDF with their branding', '5 team seats'] },
       { name: 'Pro', who: 'A larger agency with more clients and a bigger team.', gives: ['30 client workspaces', '1500 AI credits per month', 'Everything in Agency', '15 team seats'] },

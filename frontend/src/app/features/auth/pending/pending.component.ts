@@ -28,7 +28,7 @@ export interface AccountStatus {
 }
 
 const PLAN_NAMES: Record<string, string> = {
-  trial: 'Trial', starter: 'Starter', growth: 'Growth', agency: 'Agency', pro: 'Pro', enterprise: 'Enterprise',
+  trial: 'ابدأ مجانًا', starter: 'Starter', growth: 'Growth', agency: 'Agency', pro: 'Pro', enterprise: 'Enterprise',
 };
 
 /**
