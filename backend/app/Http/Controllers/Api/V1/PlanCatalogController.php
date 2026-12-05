@@ -20,7 +20,7 @@ class PlanCatalogController extends Controller
         $plans = [];
 
         foreach (Plan::catalog() as $key => $row) {
-            if ($key === 'trial' || ! ($row['is_active'] ?? true)) {
+            if (! ($row['is_active'] ?? true)) {
                 continue;
             }
             $price = $row['price_egp'] ?? null;

@@ -51,6 +51,7 @@ const T: Record<Lang, Copy> = {
     ],
     unlimited: 'غير محدود', included: 'متاح',
     who: {
+      trial: 'تجربة 3 أيام: مساحة عميل واحدة ورصيد ذكاء اصطناعي محدود قبل الاشتراك.',
       starter: 'وكالة صغيرة تبدأ مع أول عملائها، تحتاج لوحة واحدة وتقارير واضحة.',
       growth: 'وكالة في مرحلة النمو: عملاء أكثر ومساحات عمل أوسع بنفس البساطة.',
       agency: 'وكالة تدير عدة عملاء وتقدّم لهم تقارير بهوية وكالتها.',
@@ -77,6 +78,7 @@ const T: Record<Lang, Copy> = {
     ],
     unlimited: 'Unlimited', included: 'Included',
     who: {
+      trial: 'A 3-day trial: one client workspace and a small AI credit budget before subscribing.',
       starter: 'A small agency starting with its first clients: one dashboard and clear reports.',
       growth: 'An agency growing: more clients and wider workspaces without extra complexity.',
       agency: 'An agency running several clients and reporting to them under its own brand.',

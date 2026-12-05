@@ -78,6 +78,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
                 <label for="plan" class="form-label">{{ 'auth.plan' | t }}</label>
                 <select id="plan" formControlName="plan" class="form-input">
                   <option value="" disabled>—</option>
+                  <option value="trial">Trial</option>
                   <option value="starter">Starter</option>
                   <option value="growth">Growth</option>
                   <option value="agency">Agency</option>

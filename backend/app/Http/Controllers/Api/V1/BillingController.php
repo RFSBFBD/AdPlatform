@@ -52,7 +52,7 @@ class BillingController extends Controller
     {
         $out = [];
         foreach (config('platform.plans') as $k => $p) {
-            if ($k === 'trial' || $k === 'growth') { continue; }
+            if ($k === 'growth') { continue; }
             $out[] = ['key' => $k] + collect($p)->only(['label', 'price_egp', 'workspaces', 'seats', 'platforms', 'ai_credits'])->all()
                 + ['yearly_price_egp' => $this->limits->price($k, 'yearly')];
         }

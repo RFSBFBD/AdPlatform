@@ -79,7 +79,7 @@ class Plan extends Model
     {
         $keys = [];
         foreach (self::catalog() as $key => $row) {
-            if ($key !== 'trial' && ($row['is_active'] ?? true)) {
+            if ($row['is_active'] ?? true) {
                 $keys[] = $key;
             }
         }
