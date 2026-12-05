@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { isAdminApp } from '../../../core/admin-mode';
 
 @Component({
   selector: 'app-login',
@@ -105,10 +106,12 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
           <span>{{ 'auth.sign_in_with_google' | t }}</span>
         </button>
 
-        <div class="signup-row">
-          <span>{{ 'auth.no_account_yet' | t }}</span>
-          <a routerLink="/register" class="signup-link">{{ 'auth.create_account' | t }}</a>
-        </div>
+        @if (!adminMode) {
+          <div class="signup-row">
+            <span>{{ 'auth.no_account_yet' | t }}</span>
+            <a routerLink="/register" class="signup-link">{{ 'auth.create_account' | t }}</a>
+          </div>
+        }
 
         <div class="login-footer">
           <span class="security-notice">
@@ -314,6 +317,8 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
   `]
 })
 export class LoginComponent {
+  /** The admin console has no self sign-up: hide the create-account link there. */
+  readonly adminMode = isAdminApp();
   private readonly i18n = inject(I18nService);
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
