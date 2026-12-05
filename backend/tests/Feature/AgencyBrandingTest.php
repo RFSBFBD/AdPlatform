@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AgencyBranding;
+use App\Models\AgencySubscription;
 use App\Models\Client;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
@@ -51,6 +52,9 @@ class AgencyBrandingTest extends TestCase
     public function test_client_identity_wins_then_agency_identity_then_nothing_invented(): void
     {
         $o = $this->user('b-o3@example.test', 'Agency');
+        // Hiding the powered-by line is a paid-plan right, so the owner needs a plan
+        // that grants it before the stored value can take effect.
+        AgencySubscription::create(['user_id' => $o->id, 'plan' => 'agency', 'status' => 'active']);
         $c = Client::create(['user_id' => $o->id, 'name' => 'C']);
         $this->assertSame(['agency_name' => null, 'logo_url' => null, 'brand_color' => null, 'show_powered_by' => true], AgencyBranding::forClient($c));
         AgencyBranding::create(['user_id' => $o->id, 'display_name' => 'Nile Ads', 'logo_url' => 'https://x.test/a.png', 'brand_color' => '#112233', 'show_powered_by' => false]);

@@ -50,7 +50,9 @@ class FeatureSuggestionTest extends TestCase
 
         $user = User::factory()->create(['status' => 'active']);
         $this->actingAs($user, 'sanctum');
-        $this->getJson('/api/v1/platform/inbox')->assertForbidden();
+        // Not 403: a client account gets the same answer as a route that does not
+        // exist, so the admin surface cannot be discovered from outside.
+        $this->getJson('/api/v1/platform/inbox')->assertNotFound();
     }
 
     public function test_platform_admin_reads_and_marks_items(): void
@@ -71,17 +73,22 @@ class FeatureSuggestionTest extends TestCase
         $this->assertDatabaseHas('admin_inbox_items', ['id' => $item->id, 'status' => 'read']);
     }
 
-    public function test_password_reset_for_pending_account_flags_the_admin_inbox(): void
+    public function test_password_reset_flags_the_admin_inbox_only_for_an_active_account(): void
     {
         \Illuminate\Support\Facades\Notification::fake();
-        $user = User::factory()->create(['email' => 'pending-flag@example.com', 'status' => 'pending']);
+        $pending = User::factory()->create(['email' => 'pending-flag@example.com', 'status' => 'pending']);
+        $active = User::factory()->create(['email' => 'active-flag@example.com', 'status' => 'active']);
 
-        $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $pending->email])->assertOk();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $active->email])->assertOk();
 
+        // A pending account is still in the sign-up conversation with its owner, so a
+        // reset request there is not something the platform owner has to chase.
+        $this->assertDatabaseMissing('admin_inbox_items', ['email' => 'pending-flag@example.com']);
         $this->assertDatabaseHas('admin_inbox_items', [
             'type' => 'password_reset_request',
-            'email' => 'pending-flag@example.com',
-            'user_id' => $user->id,
+            'email' => 'active-flag@example.com',
+            'user_id' => $active->id,
         ]);
     }
 }

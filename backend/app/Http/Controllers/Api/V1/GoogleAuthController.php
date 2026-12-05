@@ -244,9 +244,11 @@ class GoogleAuthController extends Controller
         $currentPlan = $subscription?->plan;
 
         if ($requestedPlan !== null) {
-            $alreadyChosen = $currentPlan !== null;
+            // Only an activated account is locked. A pending one still has a default
+            // row from sign-up, and locking on that alone meant a Google sign-up could
+            // never take the plan its owner picked on this very form.
             $activated = $user->status === 'active';
-            if ($alreadyChosen || $activated) {
+            if ($activated) {
                 $planLocked = $requestedPlan !== $currentPlan;
                 $requestedPlan = null;
             }

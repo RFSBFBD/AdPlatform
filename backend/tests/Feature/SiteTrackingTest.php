@@ -50,7 +50,7 @@ class SiteTrackingTest extends TestCase
         $agency = User::create(['name' => 'a', 'email' => 'ag@example.com', 'password' => 'Password123!', 'status' => 'active']);
         $agency->assignRole('Admin');
         Sanctum::actingAs($agency);
-        $this->getJson('/api/v1/platform/site-analytics')->assertStatus(403);
+        $this->getJson('/api/v1/platform/site-analytics')->assertStatus(404);
 
         $boss = User::create(['name' => 'b', 'email' => 'boss2@example.com', 'password' => 'Password123!', 'status' => 'active']);
         $boss->assignRole('Owner');

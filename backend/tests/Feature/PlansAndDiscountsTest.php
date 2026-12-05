@@ -55,7 +55,9 @@ class PlansAndDiscountsTest extends TestCase
         $keys = collect($res->json('data.plans'))->pluck('key')->all();
         $this->assertContains('starter', $keys);
         $this->assertContains('agency', $keys);
-        $this->assertNotContains('trial', $keys);
+        // The free plan lives in the same catalogue now, so the pricing page and the
+        // API read one source.
+        $this->assertContains('trial', $keys);
 
         $agency = collect($res->json('data.plans'))->firstWhere('key', 'agency');
         $this->assertTrue($agency['is_featured']);
@@ -143,10 +145,10 @@ class PlansAndDiscountsTest extends TestCase
         ]);
         $agency->assignRole('Agency');
 
-        $this->actingAs($agency, 'sanctum')->getJson('/api/v1/platform/plans')->assertForbidden();
+        $this->actingAs($agency, 'sanctum')->getJson('/api/v1/platform/plans')->assertNotFound();
         $this->actingAs($agency, 'sanctum')->postJson('/api/v1/platform/plans', [
             'key' => 'free', 'label_ar' => 'مجاني', 'label_en' => 'Free',
-        ])->assertForbidden();
+        ])->assertNotFound();
     }
 
     public function test_a_discount_code_is_checked_and_applied_at_signup(): void
@@ -180,20 +182,27 @@ class PlansAndDiscountsTest extends TestCase
         $sub = User::where('email', $payload['email'])->firstOrFail()->subscription;
         $this->assertSame('LAUNCH25', $sub->discount_code);
         $this->assertSame(25, $sub->discount_percent);
-        $this->assertSame(1, DiscountCode::where('code', 'LAUNCH25')->firstOrFail()->uses);
+        // A use is counted when the subscription is activated, not when the form is
+        // submitted, so an abandoned sign-up cannot exhaust a code.
+        $this->assertSame(0, DiscountCode::where('code', 'LAUNCH25')->firstOrFail()->uses);
     }
 
     public function test_a_wrong_or_exhausted_discount_code_does_not_block_the_signup_silently(): void
     {
+        $email = 'bad_' . uniqid() . '@example.com';
+
+        // A code we cannot honour never blocks the account; it is simply not applied.
         $this->postJson('/api/v1/auth/register', [
             'name' => 'Agency',
-            'email' => 'bad_' . uniqid() . '@example.com',
+            'email' => $email,
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'whatsapp' => '+201055370118',
             'plan' => 'starter',
             'discount_code' => 'NOPE',
-        ])->assertStatus(422)->assertJsonPath('error.code', 'INVALID_DISCOUNT_CODE');
+        ])->assertCreated();
+
+        $this->assertNull(User::where('email', $email)->firstOrFail()->subscription->discount_code);
 
         $expired = DiscountCode::create([
             'code' => 'OLD', 'percent' => 10, 'is_active' => true, 'expires_at' => now()->subDay(),

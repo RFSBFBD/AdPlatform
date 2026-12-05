@@ -41,6 +41,8 @@ class GoogleAuthTest extends TestCase
             'openidconnect.googleapis.com/v1/userinfo' => Http::response([
                 'email' => 'newowner@example.com',
                 'name' => 'New Owner',
+                // The callback refuses an identity whose mailbox Google has not verified.
+                'email_verified' => true,
             ]),
         ]);
 

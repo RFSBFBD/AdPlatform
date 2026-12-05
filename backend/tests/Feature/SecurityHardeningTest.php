@@ -34,8 +34,8 @@ class SecurityHardeningTest extends TestCase
         $admin = $this->userWith('Admin');
         $viewer = $this->userWith('Viewer');
 
-        $this->actingAs($admin, 'sanctum')->putJson("/api/v1/users/{$viewer->id}/role", ['role' => 'Owner'])->assertStatus(403);
-        $this->actingAs($admin, 'sanctum')->putJson("/api/v1/users/{$owner->id}/role", ['role' => 'Viewer'])->assertStatus(403);
+        $this->actingAs($admin, 'sanctum')->putJson("/api/v1/users/{$viewer->id}/role", ['role' => 'Owner'])->assertStatus(404);
+        $this->actingAs($admin, 'sanctum')->putJson("/api/v1/users/{$owner->id}/role", ['role' => 'Viewer'])->assertStatus(404);
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/v1/users/{$owner->id}")->assertStatus(403);
         $this->actingAs($admin, 'sanctum')->postJson('/api/v1/users', ['name' => 'X', 'email' => 'x@example.test', 'password' => 'password123', 'role' => 'Owner'])->assertStatus(403);
 
@@ -53,7 +53,7 @@ class SecurityHardeningTest extends TestCase
         // b demotes a: allowed while two Owners exist
         $this->actingAs($b, 'sanctum')->putJson("/api/v1/users/{$a->id}/role", ['role' => 'Admin'])->assertOk();
         // a is now Admin; b is the last Owner and cannot be removed by itself or by a
-        $this->actingAs($a, 'sanctum')->deleteJson("/api/v1/users/{$b->id}")->assertStatus(403);
+        $this->actingAs($a, 'sanctum')->deleteJson("/api/v1/users/{$b->id}")->assertStatus(404);
         $this->assertSame(1, User::role('Owner')->count());
     }
 

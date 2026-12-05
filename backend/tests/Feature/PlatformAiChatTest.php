@@ -74,7 +74,8 @@ class PlatformAiChatTest extends TestCase
         $agency->assignRole('Agency');
         Sanctum::actingAs($agency);
 
-        $this->getJson('/api/v1/platform/ai/status')->assertStatus(403);
-        $this->postJson('/api/v1/platform/ai/chat', ['message' => 'hi'])->assertStatus(403);
+        // The owner surface answers 404 to anyone else.
+        $this->getJson('/api/v1/platform/ai/status')->assertStatus(404);
+        $this->postJson('/api/v1/platform/ai/chat', ['message' => 'hi'])->assertStatus(404);
     }
 }

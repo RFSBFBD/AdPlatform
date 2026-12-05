@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AgencySubscription;
 use App\Models\Client;
 use App\Models\ConnectedAdAccount;
 use App\Models\User;
@@ -35,6 +36,9 @@ class ClientWorkspaceTest extends TestCase
     public function test_create_assign_and_scope_every_account_query_to_the_selected_client(): void
     {
         $u = $this->user('cw-owner@example.com', 'Owner');
+        // Workspaces are a paid-plan allowance; an account without a subscription row
+        // sits on the lowest limits and could not create the second workspace.
+        AgencySubscription::create(['user_id' => $u->id, 'plan' => 'agency', 'status' => 'active']);
         $meta = $this->acct($u, 'meta', 'cw_m1');
         $google = $this->acct($u, 'google', 'cw_g1');
 

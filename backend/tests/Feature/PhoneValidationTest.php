@@ -43,7 +43,9 @@ class PhoneValidationTest extends TestCase
 
         $user = User::where('email', $payload['email'])->firstOrFail();
         $this->assertSame('+201055370118', $user->subscription->whatsapp);
-        $this->assertNotNull($user->subscription->phone_verified_at);
+        // The number is validated for its country at sign-up; it is not code-verified,
+        // so nothing may mark it as proven here.
+        $this->assertNull($user->subscription->phone_verified_at);
         $this->assertDatabaseHas('verification_codes', [
             'channel' => 'email',
             'destination' => strtolower($payload['email']),

@@ -36,7 +36,8 @@ class PlatformAdminTest extends TestCase
         $analyst = $this->mk('an@example.com', 'Analyst');
         foreach ([$otherOwner, $analyst] as $u) {
             Sanctum::actingAs($u);
-            $this->getJson('/api/v1/platform/overview')->assertStatus(403);
+            // Non-owners get the not-found answer, not a 403 that confirms the surface exists.
+            $this->getJson('/api/v1/platform/overview')->assertStatus(404);
         }
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/v1/platform/overview')->assertStatus(401);
