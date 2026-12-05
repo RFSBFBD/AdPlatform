@@ -24,11 +24,13 @@ class PlanLimits
         return 'trial';
     }
 
-    /** The platform owner is never limited. An account with no subscription row was created by the owner by hand (agency sign-ups always get one), so it is not limited either. */
+    /**
+     * Only the platform owner is exempt. An account with no subscription row falls
+     * back to the lowest plan instead: a missing row must never mean "no limits".
+     */
     public function exempt(User $u): bool
     {
-        $u = $u->tenant();
-        return $u->isPlatformAdmin() || $u->subscription === null;
+        return $u->tenant()->isPlatformAdmin();
     }
 
     /** Only Agency, Pro and Enterprise (and the exempt platform owner) may hide the "Powered by Qarrarat" line. */

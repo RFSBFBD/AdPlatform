@@ -35,6 +35,21 @@ class PlatformPlanController extends Controller
     {
         $plan = Plan::findOrFail($id);
         $data = $request->validate($this->rules($plan));
+
+        $newKey = isset($data['key']) ? (string) $data['key'] : $plan->key;
+        if ($newKey !== $plan->key) {
+            $inUse = AgencySubscription::where('plan', $plan->key)->count();
+            if ($inUse > 0) {
+                return response()->json([
+                    'success' => false,
+                    'error' => [
+                        'code' => 'PLAN_KEY_IN_USE',
+                        'message' => "{$inUse} subscription(s) use this plan, so its key cannot change. Edit its label or limits instead.",
+                    ],
+                ], 422);
+            }
+        }
+
         $plan->fill($this->payload($data))->save();
         Plan::flush();
 

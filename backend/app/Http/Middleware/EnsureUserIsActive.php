@@ -39,6 +39,19 @@ class EnsureUserIsActive
             ], 403);
         }
 
+        // A subscription that is canceled, overdue or expired is not access.
+        $subscription = $user?->tenant()?->subscription;
+        if ($user && ! $user->isPlatformAdmin() && $subscription !== null
+            && in_array($subscription->status, ['canceled', 'past_due', 'expired'], true)) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'SUBSCRIPTION_INACTIVE',
+                    'message' => 'This account has no active plan. Choose a plan to continue.',
+                ],
+            ], 403);
+        }
+
         // An active account whose paid period ended loses access right away.
         if ($user && $user->markSubscriptionExpiredIfPastDue()) {
             return response()->json([

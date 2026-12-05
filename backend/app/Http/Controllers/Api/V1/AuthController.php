@@ -287,10 +287,6 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($discount !== null) {
-            $discount->increment('uses');
-        }
-
         // The account code goes to the email address; there is no WhatsApp code.
         try {
             $this->codes->send($email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());

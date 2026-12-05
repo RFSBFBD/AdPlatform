@@ -101,8 +101,19 @@ class GoogleAuthController extends Controller
             return $fail('profile');
         }
 
+        // Google only speaks for the address it verified; anything else is not a login.
+        if (! filter_var($profile->json('email_verified'), FILTER_VALIDATE_BOOLEAN)) {
+            return $fail('email_not_verified');
+        }
+
         $email = strtolower(trim((string) $profile->json('email')));
-        $user = User::where('email', $email)->first();
+        $user = User::whereRaw('lower(email) = ?', [$email])->first();
+
+        // An existing account whose own address was never confirmed is not opened by a
+        // Google sign-in: that would be a way into someone else's password account.
+        if ($user && $user->email_verified_at === null && $user->status !== 'pending') {
+            return $fail('confirm_email_first');
+        }
         $isNew = false;
 
         if (! $user) {
@@ -266,10 +277,6 @@ class GoogleAuthController extends Controller
             'discount_code' => $discountApplies ? $discount?->code : $subscription->discount_code,
             'discount_percent' => $discountApplies ? $discount?->percent : $subscription->discount_percent,
         ])->save();
-
-        if ($discountApplies) {
-            $discount->increment('uses');
-        }
 
         AuditLog::log('auth.profile.completed', $user->id, 'User', (string) $user->id, ['plan' => $plan]);
 

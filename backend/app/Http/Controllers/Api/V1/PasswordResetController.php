@@ -26,7 +26,7 @@ class PasswordResetController extends Controller
             $user->sendPasswordResetNotification(Password::createToken($user));
             AuditLog::log('auth.password_reset.requested', $user->id, 'User', (string) $user->id);
 
-            if ($user->status !== 'active') {
+            if ($user->status === 'active') {
                 \App\Models\AdminInboxItem::create([
                     'type' => \App\Models\AdminInboxItem::TYPE_PASSWORD_RESET_REQUEST,
                     'name' => $user->name,

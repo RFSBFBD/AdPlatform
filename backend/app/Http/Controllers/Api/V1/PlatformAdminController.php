@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
+use App\Models\DiscountCode;
 use App\Models\AuditLog;
 use App\Models\ConnectedAdAccount;
 use App\Models\User;
@@ -51,6 +52,8 @@ class PlatformAdminController extends Controller
                 'whatsapp' => $sub->whatsapp,
                 'max_ad_accounts' => $max,
                 'billing_interval' => $sub->billing_interval,
+                'discount_code' => $sub->discount_code,
+                'discount_percent' => $sub->discount_percent,
                 'extra_workspaces' => (int) $sub->extra_workspaces,
                 'credits' => app(\App\Services\Billing\AiCredits::class)->summary($u),
                 'over_limit' => $max !== null && $accounts > $max,
@@ -119,7 +122,7 @@ class PlatformAdminController extends Controller
     {
         $u = User::findOrFail($id);
         $data = $request->validate([
-            'plan' => ['required', 'string', Rule::in(array_keys(config('platform.plans')))],
+            'plan' => ['required', 'string', Rule::in(\App\Models\Plan::keys())],
             'status' => ['required', 'string', Rule::in(config('platform.statuses'))],
             'trial_ends_at' => 'nullable|date',
             'current_period_end' => 'nullable|date',
@@ -134,6 +137,7 @@ class PlatformAdminController extends Controller
         }
         $old = $u->subscription?->only(['plan', 'status']);
         AgencySubscription::updateOrCreate(['user_id' => $u->id], $data);
+        $this->countDiscountUse($u->fresh('subscription'), $old['status'] ?? null);
         // Activating a subscription re-opens a pending or suspended-for-expiry account.
         if ($data['status'] === 'active' && $u->status !== 'active') {
             $u->status = 'active';
@@ -179,6 +183,21 @@ class PlatformAdminController extends Controller
         return $this->setStatus($request, $id, 'active');
     }
 
+    /**
+     * A discount code is spent when the account it belongs to is activated, once.
+     * The counter is an atomic SQL increment, not a read-modify-write.
+     */
+    private function countDiscountUse(User $u, ?string $previousStatus): void
+    {
+        $sub = $u->subscription;
+        if ($sub === null || $sub->status !== 'active' || $previousStatus === 'active') {
+            return;
+        }
+        if (! empty($sub->discount_code)) {
+            DiscountCode::where('code', $sub->discount_code)->increment('uses');
+        }
+    }
+
     private function setStatus(Request $request, int $id, string $status): JsonResponse
     {
         $u = User::findOrFail($id);
@@ -187,8 +206,21 @@ class PlatformAdminController extends Controller
                 'code' => 'ACTION_NOT_ALLOWED', 'message' => 'The platform owner account cannot be suspended.',
             ]], 403);
         }
+        $previous = $u->subscription?->status;
         $u->forceFill(['status' => $status])->save();
-        if ($status !== 'active') {
+
+        if ($status === 'active') {
+            // Activation is the moment a plan becomes real: an account must never be
+            // active with no subscription row, or it would run with no limits at all.
+            $sub = AgencySubscription::where('user_id', $u->id)->latest('id')->first();
+            if (! $sub) {
+                $sub = new AgencySubscription(['user_id' => $u->id, 'plan' => 'starter', 'billing_interval' => 'monthly']);
+            }
+            $sub->status = 'active';
+            $sub->current_period_end = $sub->current_period_end ?? now()->addMonth();
+            $sub->save();
+            $this->countDiscountUse($u->fresh('subscription'), $previous);
+        } else {
             $u->tokens()->delete();
         }
         AuditLog::log("platform.agency_{$status}", $request->user()->id, 'User', (string) $u->id, []);
