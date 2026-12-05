@@ -37,6 +37,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/landing/privacy.component').then(m => m.PrivacyComponent)
   },
   {
+    path: 'terms',
+    loadComponent: () => import('./features/landing/terms.component').then(m => m.TermsComponent)
+  },
+  {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)

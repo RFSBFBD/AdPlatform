@@ -198,7 +198,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       </section>
       </main>
 
-      <footer class="foot"><span>{{ t().footer }}</span><a routerLink="/privacy">{{ t().privacyLink }}</a></footer>
+      <footer class="foot"><span>{{ t().footer }}</span><a routerLink="/privacy">{{ t().privacyLink }}</a><a routerLink="/terms">{{ t().termsLink }}</a></footer>
 
       @if (askConsent()) {
         <div class="consent" role="dialog" aria-live="polite">

@@ -26,7 +26,7 @@ export interface LandingCopy {
   usageTitle: string; usage: string; plans: PlanText[];
   choosePlan: string; contactPlan: string; signUp: string; mostChosen: string; allPlans: string;
   finalTitle: string; finalSub: string; footer: string;
-  consentText: string; consentYes: string; consentNo: string; privacyLink: string;
+  consentText: string; consentYes: string; consentNo: string; privacyLink: string; termsLink: string;
 }
 
 /** Owner's WhatsApp (given by the owner on 2026-12-02). Empty would hide the demo button. */
@@ -142,7 +142,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalSub: 'تحدث معنا على واتساب لتشاهد المنصة على حساباتك، أو سجّل الدخول وابدأ.',
     footer: 'قرارات. الأرقام مبلَّغ عنها من المنصات وليست أرباحًا.',
     consentText: 'نود أن نعدّ الزيارات والنقرات وعمق التمرير في هذه الصفحة لتحسينها. يُخزَّن لذلك رقم عشوائي في متصفحك. لا نخزّن اسمك ولا بريدك ولا عنوان IP في هذه الإحصائيات. ويمكنك سحب موافقتك في أي وقت.',
-    consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع',
+    consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع', termsLink: 'شروط الاستخدام',
   },
   en: {
     dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'For more information, chat with us on WhatsApp', seeHow: 'See the services',
@@ -226,6 +226,6 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalSub: 'Talk to us on WhatsApp to see it on your own accounts, or sign in and start.',
     footer: 'Qarrarat. Figures are platform-reported, not profit.',
     consentText: 'We would like to count visits, clicks and scroll depth on this page to improve it. This stores a random ID in your browser. We do not store your name, email or IP address in these statistics. You can withdraw any time.',
-    consentYes: 'Allow', consentNo: 'No thanks', privacyLink: 'Privacy and tracking settings',
+    consentYes: 'Allow', consentNo: 'No thanks', privacyLink: 'Privacy and tracking settings', termsLink: 'Terms of use',
   },
 };
