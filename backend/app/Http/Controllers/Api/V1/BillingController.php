@@ -47,16 +47,12 @@ class BillingController extends Controller
         return response()->json(['success' => true, 'data' => $page->items(), 'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
     }
 
-    /** Public: the plan table the landing page shows. */
+    /**
+     * Public: the plan table. Returns exactly what /plans/catalog returns, because both
+     * read the admin-editable plan rows and two shapes of the same table drift apart.
+     */
     public function plans(): JsonResponse
     {
-        $out = [];
-        foreach (config('platform.plans') as $k => $p) {
-            if ($k === 'growth') { continue; }
-            $out[] = ['key' => $k] + collect($p)->only(['label', 'price_egp', 'workspaces', 'seats', 'platforms', 'ai_credits'])->all()
-                + ['yearly_price_egp' => $this->limits->price($k, 'yearly')];
-        }
-
-        return response()->json(['success' => true, 'data' => ['plans' => $out, 'annual_months' => (int) config('platform.annual_months'), 'extra_workspace_price_egp' => (int) config('platform.extra_workspace_price_egp')]]);
+        return app(PlanCatalogController::class)->index();
     }
 }

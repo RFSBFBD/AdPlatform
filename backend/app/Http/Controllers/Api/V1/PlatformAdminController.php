@@ -10,6 +10,7 @@ use App\Models\ConnectedAdAccount;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -31,7 +32,7 @@ class PlatformAdminController extends Controller
     {
         $sub = $u->subscription;
         $plan = $sub?->plan;
-        $cfg = $plan ? config("platform.plans.$plan") : null;
+        $cfg = $plan ? (\App\Models\Plan::catalog()[$plan] ?? config("platform.plans.$plan")) : null;
         $accounts = (int) ($counts[$u->id] ?? 0);
         $max = $cfg['max_ad_accounts'] ?? null;
 
@@ -61,31 +62,62 @@ class PlatformAdminController extends Controller
         ];
     }
 
-    public function overview(): JsonResponse
+    /**
+     * Counters only: the numbers are aggregated in the database so this stays fast
+     * however many agencies exist. The plan breakdown is paginated because the owner
+     * can add plans freely.
+     */
+    public function overview(Request $request): JsonResponse
     {
-        $users = User::with('subscription')->get();
+        $perPage = min(100, max(1, $request->integer('per_page', 25)));
+        $page = max(1, $request->integer('page', 1));
+
         $byStatus = ['none' => 0];
-        foreach (config('platform.statuses') as $s) {
+        foreach ((array) config('platform.statuses') as $s) {
             $byStatus[$s] = 0;
         }
         $byPlan = [];
-        foreach ($users as $u) {
-            $s = $u->subscription?->status ?? 'none';
-            $byStatus[$s] = ($byStatus[$s] ?? 0) + 1;
-            if ($u->subscription) {
-                $byPlan[$u->subscription->plan] = ($byPlan[$u->subscription->plan] ?? 0) + 1;
+
+        $counts = DB::query()
+            ->fromSub(User::query()->select('users.id')->toBase(), 'u')
+            ->leftJoinSub(
+                AgencySubscription::query()
+                    ->selectRaw('distinct on (user_id) user_id, status, plan')
+                    ->orderBy('user_id')
+                    ->orderByDesc('id')
+                    ->toBase(),
+                's',
+                's.user_id',
+                '=',
+                'u.id'
+            )
+            ->selectRaw("coalesce(s.status, 'none') as st, coalesce(s.plan, '') as pl, count(*) as c")
+            ->groupBy('st', 'pl')
+            ->get();
+
+        $agencies = 0;
+        foreach ($counts as $row) {
+            $n = (int) $row->c;
+            $agencies += $n;
+            $byStatus[$row->st] = ($byStatus[$row->st] ?? 0) + $n;
+            if ($row->pl !== '') {
+                $byPlan[$row->pl] = ($byPlan[$row->pl] ?? 0) + $n;
             }
         }
+        arsort($byPlan);
 
         return response()->json(['success' => true, 'data' => [
-            'agencies' => $users->count(),
-            'suspended' => $users->where('status', '!=', 'active')->whereNotNull('status')->count(),
+            'agencies' => $agencies,
+            'suspended' => User::whereNotNull('status')->where('status', '!=', 'active')->count(),
             'by_subscription_status' => $byStatus,
-            'by_plan' => $byPlan,
+            'by_plan' => array_slice($byPlan, ($page - 1) * $perPage, $perPage, true),
             'connected_ad_accounts' => ConnectedAdAccount::withoutGlobalScopes()->count(),
-            'plans' => config('platform.plans'),
+            // The admin reads plan copy from the same rows the customer pages use.
+            'plans' => \App\Models\Plan::catalog(),
             'statuses' => config('platform.statuses'),
             'billing_connected' => false,
+        ], 'meta' => [
+            'by_plan' => ['current_page' => $page, 'per_page' => $perPage, 'total' => count($byPlan), 'last_page' => max(1, (int) ceil(count($byPlan) / $perPage))],
         ]]);
     }
 

@@ -23,7 +23,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
 
       <header class="nav">
         <a class="brand" routerLink="/" aria-label="قرارات Qarrarat">
-          <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
+          <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#C9F26B"/><rect x="34" y="34" width="18" height="64" fill="#171A4A"/><rect x="68" y="58" width="18" height="40" fill="#171A4A"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
           @if (lang() === 'ar') {<svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="wm wm-latin" aria-hidden="true">Qarrarat</span>}
         </a>
         <nav class="links"><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>

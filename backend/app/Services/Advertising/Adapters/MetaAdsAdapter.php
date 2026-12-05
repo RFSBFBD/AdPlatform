@@ -52,7 +52,7 @@ class MetaAdsAdapter implements AdvertisingProviderInterface
         $this->ensureConfigured();
 
         $response = $this->executeHttp(function () use ($code, $redirectUri) {
-            return Http::timeout(30)->connectTimeout(10)
+            return Http::timeout(30)->connectTimeout(10)->withoutRedirecting()
                 ->get("https://graph.facebook.com/{$this->apiVersion}/oauth/access_token", [
                     'client_id' => $this->config->app_id,
                     'client_secret' => $this->config->app_secret,
@@ -70,7 +70,7 @@ class MetaAdsAdapter implements AdvertisingProviderInterface
 
         // Exchange for long-lived user access token (valid ~60 days)
         $longLivedResponse = $this->executeHttp(function () use ($shortLivedToken) {
-            return Http::timeout(30)->connectTimeout(10)
+            return Http::timeout(30)->connectTimeout(10)->withoutRedirecting()
                 ->get("https://graph.facebook.com/{$this->apiVersion}/oauth/access_token", [
                     'grant_type' => 'fb_exchange_token',
                     'client_id' => $this->config->app_id,

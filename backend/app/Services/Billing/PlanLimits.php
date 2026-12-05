@@ -46,21 +46,27 @@ class PlanLimits
         $u = $u->tenant();
         $key = $this->planKey($u);
         $base = (array) config('platform.plans.' . $key, []);
-        $row = \App\Models\Plan::limits($key);
+        $row = \App\Models\Plan::catalog()[$key] ?? null;
 
-        // The database row is the truth for limits the owner can edit; anything it
-        // leaves empty keeps the config value so an old plan never loses a field.
+        // The database row is the truth for everything the owner edits in the admin
+        // panel; anything it leaves empty keeps the config value so an old plan never
+        // loses a field.
         if ($row === null) {
             return $base;
         }
 
         $merged = $base;
         foreach ($row as $field => $value) {
-            if ($value !== null) {
+            if ($value !== null && $value !== '') {
                 $merged[$field] = $value;
             }
         }
-        $merged['label'] = $merged['label'] ?? $key;
+        $merged['label'] = $row['label_en'] ?? $row['label_ar'] ?? ($merged['label'] ?? $key);
+        $merged['label_ar'] = $row['label_ar'] ?? ($merged['label_ar'] ?? $key);
+        $merged['label_en'] = $row['label_en'] ?? ($merged['label_en'] ?? $key);
+        if (array_key_exists('price_egp', $row)) {
+            $merged['price_egp'] = $row['price_egp'];
+        }
 
         return $merged;
     }
@@ -149,8 +155,14 @@ class PlanLimits
     /** Price for the chosen interval: yearly = annual_months x monthly. null when the plan is custom priced. */
     public function price(string $plan, string $interval): ?int
     {
-        $m = config("platform.plans.$plan.price_egp");
+        // The admin-editable plan row wins; config stays the fallback for a plan with no row.
+        $row = \App\Models\Plan::catalog()[$plan] ?? null;
+        $m = $row['price_egp'] ?? config("platform.plans.$plan.price_egp");
+        if ($m === null) {
+            return null;
+        }
+        $m = (int) round((float) $m);
 
-        return $m === null ? null : ($interval === 'yearly' ? $m * (int) config('platform.annual_months') : $m);
+        return $interval === 'yearly' ? $m * (int) config('platform.annual_months') : $m;
     }
 }

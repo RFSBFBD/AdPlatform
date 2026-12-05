@@ -33,7 +33,7 @@ export interface Overview {
   by_subscription_status: Record<string, number>;
   by_plan: Record<string, number>;
   connected_ad_accounts: number;
-  plans: Record<string, { label: string; max_ad_accounts: number | null }>;
+  plans: Record<string, { label_ar?: string; label_en?: string; label?: string; max_ad_accounts?: number | null }>;
   statuses: string[];
   billing_connected: boolean;
 }

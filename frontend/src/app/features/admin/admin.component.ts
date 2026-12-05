@@ -110,7 +110,7 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
           <h3>{{ 'admin.plans_editor' | tEn }}</h3>
           <button type="button" class="btn" (click)="addPlanOpen.set(!addPlanOpen())">{{ 'admin.add_plan' | tEn }}</button>
         </div>
-        <p class="sub">{{ 'admin.plans_editor_hint' | tEn }}</p>
+        <p class="sub">{{ 'admin.plans_editor_hint' | tEn }} {{ 'admin.unlimited_hint' | tEn }}</p>
 
         @if (addPlanOpen()) {
           <div class="rowform">
@@ -135,16 +135,19 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
               </tr>
             </thead>
             <tbody>
+              @if (loadingPlans()) {
+                <tr><td colspan="11" class="loading" aria-live="polite">{{ 'admin.loading' | tEn }}</td></tr>
+              }
               @for (p of plans(); track p.id) {
                 <tr>
                   <td dir="ltr"><b>{{ p.key }}</b></td>
                   <td><input type="text" [(ngModel)]="p.label_ar" /></td>
                   <td><input type="text" [(ngModel)]="p.label_en" dir="ltr" /></td>
                   <td><input type="number" [(ngModel)]="p.price_egp" /></td>
-                  <td><input type="number" [(ngModel)]="p.workspaces" /></td>
-                  <td><input type="number" [(ngModel)]="p.seats" /></td>
-                  <td><input type="number" [(ngModel)]="p.platforms" /></td>
-                  <td><input type="number" [(ngModel)]="p.ai_credits" /></td>
+                  <td class="lim"><input type="number" [(ngModel)]="p.workspaces" [disabled]="p.workspaces === null" /><button type="button" class="inf" [class.on]="p.workspaces === null" [title]="'admin.unlimited' | tEn" [attr.aria-pressed]="p.workspaces === null" (click)="toggleUnlimited(p, 'workspaces')">∞</button></td>
+                  <td class="lim"><input type="number" [(ngModel)]="p.seats" [disabled]="p.seats === null" /><button type="button" class="inf" [class.on]="p.seats === null" [title]="'admin.unlimited' | tEn" [attr.aria-pressed]="p.seats === null" (click)="toggleUnlimited(p, 'seats')">∞</button></td>
+                  <td class="lim"><input type="number" [(ngModel)]="p.platforms" [disabled]="p.platforms === null" /><button type="button" class="inf" [class.on]="p.platforms === null" [title]="'admin.unlimited' | tEn" [attr.aria-pressed]="p.platforms === null" (click)="toggleUnlimited(p, 'platforms')">∞</button></td>
+                  <td class="lim"><input type="number" [(ngModel)]="p.ai_credits" [disabled]="p.ai_credits === null" /><button type="button" class="inf" [class.on]="p.ai_credits === null" [title]="'admin.unlimited' | tEn" [attr.aria-pressed]="p.ai_credits === null" (click)="toggleUnlimited(p, 'ai_credits')">∞</button></td>
                   <td><input type="checkbox" [(ngModel)]="p.is_featured" /></td>
                   <td><input type="checkbox" [(ngModel)]="p.is_active" /></td>
                   <td class="acts">
@@ -299,6 +302,7 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
       </div>
 
       <div class="table">
+        @if (loadingAgencies()) { <div class="loading" aria-live="polite">{{ 'admin.loading' | tEn }}</div> }
         <div class="row hd"><span>{{ 'admin.agency' | tEn }}</span><span>{{ 'admin.plan' | tEn }}</span><span>{{ 'admin.payment_status' | tEn }}</span><span>{{ 'admin.ad_accounts' | tEn }}</span><span>{{ 'admin.period_ends' | tEn }}</span><span>{{ 'admin.access' | tEn }}</span><span></span></div>
         @for (a of agencies(); track a.id) {
           <div class="row item">
@@ -315,7 +319,7 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
             <span>
               <select [ngModel]="a.subscription?.plan ?? ''" (ngModelChange)="save(a, $event, a.subscription?.status ?? 'trial')">
                 <option value="" disabled>{{ 'admin.not_set' | tEn }}</option>
-                @for (p of planKeys(); track p) { <option [value]="p">{{ overview()?.plans?.[p]?.label ?? p }}</option> }
+                @for (p of planKeys(); track p) { <option [value]="p">{{ planLabel(p) }}</option> }
               </select>
             </span>
             <span>
@@ -390,6 +394,13 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
     .grid-table th, .grid-table td { padding: 6px 8px; text-align: start; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
     .grid-table input[type='text'], .grid-table input[type='number'], .grid-table input[type='date'] { width: 100%; max-width: 120px; padding: 4px 6px; border: 1px solid #e4e7ec; border-radius: 6px; font: inherit; }
     .grid-table .acts { display: flex; gap: 6px; }
+    .grid-table .lim { display: flex; align-items: center; gap: 4px; }
+    .grid-table .lim input[type='number'] { max-width: 74px; }
+    .grid-table .inf { border: 1px solid #e4e7ec; background: #fff; border-radius: 6px; width: 26px; height: 26px; line-height: 1; cursor: pointer; font-size: 14px; color: #475467; }
+    .grid-table .inf.on { background: #171A4A; border-color: #171A4A; color: #C9F26B; font-weight: 700; }
+    .loading { padding: 14px 8px; font-size: 12px; color: #667085; }
+    .loading::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border: 2px solid #cbd5e1; border-top-color: #171A4A; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -1px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .grid-table .btn.danger { color: #b42318; }
     .kmsg { font-size: 12px; color: #067647; margin: 8px 0 0; }
     .kmsg.bad { color: #b42318; }
@@ -456,6 +467,9 @@ export class AdminComponent implements OnInit, AfterViewInit {
   readonly trialClaims = signal<TrialClaimRow[]>([]);
   readonly trialMsg = signal('');
   readonly trialBad = signal(false);
+  readonly loadingAgencies = signal(false);
+  readonly loadingPlans = signal(false);
+  readonly loadingTrials = signal(false);
   readonly plans = signal<AdminPlan[]>([]);
   readonly discounts = signal<DiscountRow[]>([]);
   readonly addPlanOpen = signal(false);
@@ -509,7 +523,11 @@ export class AdminComponent implements OnInit, AfterViewInit {
   }
 
   loadTrialClaims(): void {
-    this.api.trialClaims().subscribe({ next: (r) => this.trialClaims.set(r.claims), error: () => undefined });
+    this.loadingTrials.set(true);
+    this.api.trialClaims().subscribe({
+      next: (r) => { this.trialClaims.set(r.claims); this.loadingTrials.set(false); },
+      error: () => this.loadingTrials.set(false),
+    });
   }
 
   grantTrial(c: TrialClaimRow): void {
@@ -529,7 +547,11 @@ export class AdminComponent implements OnInit, AfterViewInit {
   }
 
   loadPlans(): void {
-    this.api.plans().subscribe({ next: (p) => this.plans.set(p), error: () => undefined });
+    this.loadingPlans.set(true);
+    this.api.plans().subscribe({
+      next: (p) => { this.plans.set(p); this.loadingPlans.set(false); },
+      error: () => { this.loadingPlans.set(false); this.error.set(this.i18n.en('admin.could_not_load_the_overview')); },
+    });
   }
 
   loadDiscounts(): void {
@@ -759,12 +781,20 @@ export class AdminComponent implements OnInit, AfterViewInit {
     this.animateIn();
   }
 
+  /** An empty limit means unlimited: the ∞ button clears it, and a number brings it back. */
+  toggleUnlimited(p: AdminPlan, field: 'workspaces' | 'seats' | 'platforms' | 'ai_credits'): void {
+    const back: Record<string, number> = { workspaces: 10, seats: 3, platforms: 5, ai_credits: 250 };
+    (p as unknown as Record<string, number | null>)[field] = (p as unknown as Record<string, number | null>)[field] === null ? back[field] : null;
+  }
+
   planKeys(): string[] {
     return Object.keys(this.overview()?.plans ?? {});
   }
 
   planLabel(key: string | undefined): string {
-    return (key && this.overview()?.plans?.[key]?.label) || key || this.i18n.en('admin.not_set');
+    const row = key ? this.overview()?.plans?.[key] : undefined;
+    const label = row ? (this.i18n.lang() === 'ar' ? row.label_ar : row.label_en) ?? row.label : undefined;
+    return label || key || this.i18n.en('admin.not_set');
   }
 
   whatsLink(whats: string): string {
@@ -886,12 +916,14 @@ export class AdminComponent implements OnInit, AfterViewInit {
   }
 
   load(): void {
+    this.loadingAgencies.set(true);
     this.api.agencies(this.query, this.statusFilter).subscribe({
       next: (a) => {
         this.agencies.set(a);
+        this.loadingAgencies.set(false);
         setTimeout(() => this.animateRows());
       },
-      error: () => this.error.set(this.i18n.en('admin.could_not_load_agencies'))
+      error: () => { this.loadingAgencies.set(false); this.error.set(this.i18n.en('admin.could_not_load_agencies')); }
     });
   }
 

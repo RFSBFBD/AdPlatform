@@ -14,7 +14,12 @@ return [
     |
     */
 
-    'default' => env('MAIL_MAILER', 'log'),
+    // Gmail API over HTTPS is the transport that works on Render, which blocks SMTP
+    // ports. With no Google credentials configured the app falls back to the log
+    // mailer, so a missing setting can never break signup or password reset.
+    'default' => (env('GMAIL_CLIENT_ID') && env('GMAIL_CLIENT_SECRET') && env('GMAIL_REFRESH_TOKEN'))
+        ? ((env('MAIL_MAILER') && env('MAIL_MAILER') !== 'log') ? env('MAIL_MAILER') : 'gmail-api')
+        : env('MAIL_MAILER', 'log'),
 
     /*
     |--------------------------------------------------------------------------
@@ -65,6 +70,14 @@ return [
             'transport' => 'resend',
         ],
 
+        'gmail-api' => [
+            'transport' => 'gmail-api',
+            'client_id' => env('GMAIL_CLIENT_ID'),
+            'client_secret' => env('GMAIL_CLIENT_SECRET'),
+            'refresh_token' => env('GMAIL_REFRESH_TOKEN'),
+            'timeout' => 30,
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
@@ -111,7 +124,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'address' => env('MAIL_FROM', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 

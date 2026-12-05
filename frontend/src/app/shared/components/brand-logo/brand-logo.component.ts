@@ -8,9 +8,9 @@ import { CommonModule } from '@angular/common';
   template: `
     <div class="brand-emblem" [style.width.px]="size" [style.height.px]="size">
       <svg [attr.width]="size" [attr.height]="size" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="120" height="120" rx="24" fill="#E9B44C"/>
-        <rect x="34" y="34" width="18" height="64" fill="#4A0E27"/>
-        <rect x="68" y="58" width="18" height="40" fill="#4A0E27"/>
+        <rect width="120" height="120" rx="24" fill="#C9F26B"/>
+        <rect x="34" y="34" width="18" height="64" fill="#171A4A"/>
+        <rect x="68" y="58" width="18" height="40" fill="#171A4A"/>
         <circle cx="43" cy="21" r="8" fill="#FF7A6B"/>
       </svg>
     </div>
@@ -25,7 +25,7 @@ import { CommonModule } from '@angular/common';
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 4px 12px rgba(74, 14, 39, 0.28));
+      filter: drop-shadow(0 4px 12px rgba(23, 26, 74, 0.28));
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .brand-emblem:hover {

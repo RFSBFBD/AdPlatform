@@ -14,8 +14,10 @@ class EnsurePlatformAdmin
         if (! $user || ! $user->isPlatformAdmin()) {
             return response()->json([
                 'success' => false,
-                'error' => ['code' => 'PLATFORM_ADMIN_ONLY', 'message' => 'Platform owner access only.'],
-            ], 403);
+                // A non-owner gets the same answer as a route that does not exist, so the
+                // admin surface is not discoverable from a client account.
+                'error' => ['code' => 'NOT_FOUND', 'message' => 'Not found.'],
+            ], 404);
         }
 
         return $next($request);
