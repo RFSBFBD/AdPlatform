@@ -30,6 +30,9 @@ class AuthController extends Controller
      */
     public function login(Request $request): JsonResponse
     {
+        // Email is case-insensitive: stored lower-cased, looked up the same way.
+        $request->merge(['email' => strtolower(trim((string) $request->input('email', '')))]);
+
         $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
@@ -48,7 +51,7 @@ class AuthController extends Controller
             ], 429);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::whereRaw('lower(email) = ?', [strtolower(trim((string) $request->email))])->first();
 
         if (! $user) {
             // Spend the same time as a real check so response timing does not reveal which emails exist.
@@ -170,6 +173,10 @@ class AuthController extends Controller
      */
     public function register(Request $request): JsonResponse
     {
+        // Normalise before the unique check, otherwise "A@x.com" slips past the
+        // rule for an existing "a@x.com" and the insert fails with a 500.
+        $request->merge(['email' => strtolower(trim((string) $request->input('email', '')))]);
+
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190|unique:users,email',

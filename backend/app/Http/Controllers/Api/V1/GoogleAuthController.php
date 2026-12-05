@@ -225,13 +225,33 @@ class GoogleAuthController extends Controller
             ], 422);
         }
 
-        $plan = $data['plan'] ?? $subscription?->plan;
+        // The plan is chosen once, by an account that is not activated yet. After
+        // that only the platform owner changes it: a self-service plan edit would
+        // let any signed-in account move itself up a plan for free.
+        $requestedPlan = $data['plan'] ?? null;
+        $planLocked = false;
+        $currentPlan = $subscription?->plan;
+
+        if ($requestedPlan !== null) {
+            $alreadyChosen = $currentPlan !== null;
+            $activated = $user->status === 'active';
+            if ($alreadyChosen || $activated) {
+                $planLocked = $requestedPlan !== $currentPlan;
+                $requestedPlan = null;
+            }
+        }
+
+        $plan = $requestedPlan ?? $currentPlan;
         if ($plan === null || ! in_array((string) $plan, Plan::activeKeys(), true)) {
             return response()->json([
                 'success' => false,
                 'error' => ['code' => 'MISSING_PLAN', 'message' => 'Choose a plan to continue.'],
             ], 422);
         }
+
+        // A discount rides with the plan choice, once. It is never re-applied to a
+        // plan the account already carries, so the counter cannot be inflated.
+        $discountApplies = $requestedPlan !== null && $discount !== null && $subscription?->discount_code !== $discount->code;
 
         $user->forceFill(['name' => $name])->save();
 
@@ -243,11 +263,11 @@ class GoogleAuthController extends Controller
             'whatsapp' => $phone,
             'phone_verified_at' => now(),
             'plan' => $plan,
-            'discount_code' => $discount?->code,
-            'discount_percent' => $discount?->percent,
+            'discount_code' => $discountApplies ? $discount?->code : $subscription->discount_code,
+            'discount_percent' => $discountApplies ? $discount?->percent : $subscription->discount_percent,
         ])->save();
 
-        if ($discount !== null) {
+        if ($discountApplies) {
             $discount->increment('uses');
         }
 
@@ -276,6 +296,11 @@ class GoogleAuthController extends Controller
             'message' => 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.',
             'discount_warning' => $discountWarning,
             'data' => [
+                'plan' => $plan,
+                'plan_locked' => $planLocked,
+                'plan_locked_message' => $planLocked
+                    ? 'The plan is set by the platform owner after the account is activated.'
+                    : null,
                 'email_verified' => $user->email_verified_at !== null,
                 'email_verification' => $emailDelivery,
             ],

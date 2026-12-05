@@ -88,7 +88,8 @@ class VerificationCodeService
             'provider' => $delivery['provider'] ?? null,
             'expires_in' => $ttl * 60,
             'resend_in' => self::RESEND_COOLDOWN_SECONDS,
-            'test_code' => $delivery['test_code'] ?? null,
+            // Never in production: a code that travels in an API response is a public code.
+            'test_code' => app()->environment('production') ? null : ($delivery['test_code'] ?? null),
             'error' => $delivery['error'] ?? null,
         ];
     }
@@ -102,6 +103,17 @@ class VerificationCodeService
     {
         $mailer = (string) config('mail.default', 'log');
         if (! in_array($mailer, ['smtp', 'resend', 'ses', 'postmark', 'mailgun'], true)) {
+            // Production has no mail transport yet: the flow stays closed and the code
+            // never comes back in the response. Outside production the code is returned
+            // so local and test runs can finish the flow.
+            if (app()->environment('production')) {
+                return [
+                    'status' => VerificationCode::STATUS_FAILED,
+                    'provider' => $mailer,
+                    'error' => 'Email delivery is not set up yet, so no code can be sent. Contact the platform owner on WhatsApp.',
+                ];
+            }
+
             return ['status' => VerificationCode::STATUS_TEST, 'provider' => $mailer, 'test_code' => $code];
         }
 

@@ -15,6 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // API clients never get a redirect to an undefined web login route; unauthenticated API calls are a plain 401.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
+        // Render terminates TLS at its proxy and forwards the client address; without
+        // this every request looks like it came from the proxy, so per-IP limits and
+        // the rejected-attempt log would all share one address.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO);
         $middleware->api(prepend: [\App\Http\Middleware\ApiLocale::class]);
         $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
         $middleware->alias([

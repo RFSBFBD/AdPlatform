@@ -28,6 +28,17 @@ class EnsureUserIsActive
             ], 403);
         }
 
+        // A free trial that has run out locks the account right away, even mid-session.
+        if ($user && $user->expireTrialIfPast()) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'TRIAL_EXPIRED',
+                    'message' => 'Your free trial has ended. Choose a plan to continue.',
+                ],
+            ], 403);
+        }
+
         // An active account whose paid period ended loses access right away.
         if ($user && $user->markSubscriptionExpiredIfPastDue()) {
             return response()->json([
