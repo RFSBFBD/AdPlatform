@@ -20,7 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // counter by sending its own X-Forwarded-For.
         $middleware->api(prepend: [\App\Http\Middleware\ApiLocale::class, \App\Http\Middleware\ResolveClientIp::class]);
         $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
+        // Sanctum's ability middleware, aliased here as well: a route that names an
+        // unregistered alias answers 500 instead of checking the token's abilities.
         $middleware->alias([
+            'abilities' => \Laravel\Sanctum\Http\Middleware\CheckAbilities::class,
+            'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
             'client.workspace' => \App\Http\Middleware\ClientWorkspace::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'platform.admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
