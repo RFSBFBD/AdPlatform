@@ -6,9 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
 use App\Models\DiscountCode;
-use App\Models\PhoneVerification;
+use App\Models\VerificationCode;
 use App\Models\Plan;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -185,7 +186,6 @@ class GoogleAuthController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'whatsapp' => ['required', 'string', 'max:32'],
-            'phone_token' => ['required', 'string', 'max:128'],
             'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
             'discount_code' => ['nullable', 'string', 'max:40'],
         ]);
@@ -208,20 +208,13 @@ class GoogleAuthController extends Controller
 
         $user = $request->user();
 
-        // Same rule as the email signup: the WhatsApp number must have been
-        // confirmed with the code we sent to it.
-        $phone = VerificationCodeService::normalizePhone($data['whatsapp']);
+        // Same rule as the email signup: a country code is mandatory and the
+        // number must be valid for that country. No WhatsApp code is sent.
+        $phone = PhoneNumber::normalize($data['whatsapp']);
         if ($phone === null) {
             return response()->json([
                 'success' => false,
                 'error' => ['code' => 'INVALID_PHONE', 'message' => 'Enter the WhatsApp number with its country code, for example +201055370118.'],
-            ], 422);
-        }
-
-        if (! $this->codes->consume(PhoneVerification::CHANNEL_WHATSAPP, $phone, $data['phone_token'])) {
-            return response()->json([
-                'success' => false,
-                'error' => ['code' => 'PHONE_NOT_VERIFIED', 'message' => 'Verify the WhatsApp number with the code we sent before saving the details.'],
             ], 422);
         }
 
@@ -234,7 +227,7 @@ class GoogleAuthController extends Controller
 
         $subscription->forceFill([
             'whatsapp' => $phone,
-            'whatsapp_verified_at' => now(),
+            'phone_verified_at' => now(),
             'plan' => $data['plan'],
             'discount_code' => $discount?->code,
             'discount_percent' => $discount?->percent,
@@ -252,7 +245,6 @@ class GoogleAuthController extends Controller
         if ($user->email_verified_at === null) {
             try {
                 $emailDelivery = $this->codes->send(
-                    PhoneVerification::CHANNEL_EMAIL,
                     (string) $user->email,
                     VerificationCodeService::PURPOSE_SIGNUP,
                     $request->ip()

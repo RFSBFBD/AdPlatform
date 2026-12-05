@@ -6,9 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
 use App\Models\DiscountCode;
-use App\Models\PhoneVerification;
+use App\Models\VerificationCode;
 use App\Models\Plan;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use App\Services\Auth\VerificationCodeService;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\JsonResponse;
@@ -144,7 +145,6 @@ class AuthController extends Controller
             'email' => 'required|email|max:190|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
             'whatsapp' => ['required', 'string', 'max:32'],
-            'phone_token' => ['required', 'string', 'max:128'],
             'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
             'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],
             'discount_code' => ['nullable', 'string', 'max:40'],
@@ -166,20 +166,13 @@ class AuthController extends Controller
             }
         }
 
-        // The number must have been confirmed with the code we sent to it. A
-        // well-formed number on its own is not enough.
-        $phone = VerificationCodeService::normalizePhone($data['whatsapp']);
+        // A country code is mandatory and the number must be valid for that
+        // country. No WhatsApp code is sent: the account code goes to email.
+        $phone = PhoneNumber::normalize($data['whatsapp']);
         if ($phone === null) {
             return response()->json([
                 'success' => false,
                 'error' => ['code' => 'INVALID_PHONE', 'message' => 'Enter the WhatsApp number with its country code, for example +201055370118.'],
-            ], 422);
-        }
-
-        if (! $this->codes->consume(PhoneVerification::CHANNEL_WHATSAPP, $phone, $data['phone_token'])) {
-            return response()->json([
-                'success' => false,
-                'error' => ['code' => 'PHONE_NOT_VERIFIED', 'message' => 'Verify the WhatsApp number with the code we sent before creating the account.'],
             ], 422);
         }
 
@@ -196,7 +189,7 @@ class AuthController extends Controller
             'plan' => $data['plan'],
             'status' => 'pending',
             'whatsapp' => $phone,
-            'whatsapp_verified_at' => now(),
+            'phone_verified_at' => now(),
             'billing_interval' => $data['billing_interval'] ?? 'monthly',
             'discount_code' => $discount?->code,
             'discount_percent' => $discount?->percent,
@@ -204,6 +197,13 @@ class AuthController extends Controller
 
         if ($discount !== null) {
             $discount->increment('uses');
+        }
+
+        // The account code goes to the email address; there is no WhatsApp code.
+        try {
+            $this->codes->send((string) $user->email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());
+        } catch (\Throwable $e) {
+            report($e);
         }
 
         AuditLog::log('auth.register', $user->id, 'User', (string) $user->id, [

@@ -27,7 +27,7 @@ class AccountStatusController extends Controller
                 'plan' => $subscription?->plan,
                 'plan_status' => $subscription?->status,
                 'whatsapp' => $subscription?->whatsapp,
-                'whatsapp_verified' => $subscription?->whatsapp_verified_at !== null,
+                'phone_verified' => $subscription?->phone_verified_at !== null,
                 'email_verified' => $user->email_verified_at !== null,
                 'current_period_end' => $subscription?->current_period_end?->toIso8601String(),
             ],

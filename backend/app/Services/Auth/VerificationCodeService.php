@@ -3,18 +3,16 @@
 namespace App\Services\Auth;
 
 use App\Mail\VerificationCodeMail;
-use App\Models\PhoneVerification;
-use App\Models\WhatsappSetting;
+use App\Models\VerificationCode;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Issues and checks one-time codes for a phone number (WhatsApp) or an email
- * address, and hands out a short-lived token that proves the code was entered.
- * Signup must present that token, so a phone number cannot be claimed by
- * sending a valid-looking number without ever receiving the code.
+ * Issues and checks the account verification code. The code always goes to the
+ * account email address; the phone number is validated as a real number for its
+ * country at signup instead of being code-verified.
  */
 class VerificationCodeService
 {
@@ -25,45 +23,18 @@ class VerificationCodeService
     private const WINDOW_MINUTES = 60;
     private const MAX_ATTEMPTS = 5;
     private const TOKEN_TTL_MINUTES = 30;
+    private const CODE_TTL_MINUTES = 10;
 
-    public function __construct(private readonly WhatsappSender $whatsapp) {}
-
-    /** Normalises a number to E.164 (+ and 8-15 digits). A number without a country code is refused, never guessed. */
-    public static function normalizePhone(string $raw): ?string
+    /** Sends a fresh code. Returns the delivery outcome; throws when the address or the pace is not acceptable. */
+    public function send(string $destination, string $purpose = self::PURPOSE_SIGNUP, ?string $ip = null): array
     {
-        $value = preg_replace('/[^0-9+]/', '', trim($raw)) ?? '';
-        if (str_starts_with($value, '00')) {
-            $value = substr($value, 2);
-        }
-        $digits = ltrim($value, '+');
-        if (! preg_match('/^[1-9][0-9]{7,14}$/', $digits)) {
-            return null;
-        }
-
-        return '+' . $digits;
-    }
-
-    private function normalize(string $channel, string $destination): ?string
-    {
-        return $channel === PhoneVerification::CHANNEL_WHATSAPP
-            ? self::normalizePhone($destination)
-            : (filter_var(trim($destination), FILTER_VALIDATE_EMAIL) ? strtolower(trim($destination)) : null);
-    }
-
-    /** Sends a fresh code. Returns the delivery outcome; throws when the destination or the pace is not acceptable. */
-    public function send(string $channel, string $destination, string $purpose = self::PURPOSE_SIGNUP, ?string $ip = null): array
-    {
-        $target = $this->normalize($channel, $destination);
+        $target = $this->normalizeEmail($destination);
         if ($target === null) {
-            throw ValidationException::withMessages([
-                'destination' => $channel === PhoneVerification::CHANNEL_WHATSAPP
-                    ? 'Enter the WhatsApp number with its country code, for example +201055370118.'
-                    : 'Enter a valid email address.',
-            ]);
+            throw ValidationException::withMessages(['destination' => 'Enter a valid email address.']);
         }
 
-        $recent = PhoneVerification::query()
-            ->where('channel', $channel)
+        $recent = VerificationCode::query()
+            ->where('channel', VerificationCode::CHANNEL_EMAIL)
             ->where('destination', $target)
             ->where('purpose', $purpose)
             ->where('created_at', '>=', now()->subSeconds(self::RESEND_COOLDOWN_SECONDS))
@@ -77,8 +48,8 @@ class VerificationCodeService
             ]);
         }
 
-        $sentRecently = PhoneVerification::query()
-            ->where('channel', $channel)
+        $sentRecently = VerificationCode::query()
+            ->where('channel', VerificationCode::CHANNEL_EMAIL)
             ->where('destination', $target)
             ->where('purpose', $purpose)
             ->where('created_at', '>=', now()->subMinutes(self::WINDOW_MINUTES))
@@ -86,37 +57,32 @@ class VerificationCodeService
 
         if ($sentRecently >= self::MAX_SENDS_PER_WINDOW) {
             throw ValidationException::withMessages([
-                'destination' => 'Too many codes were requested for this destination. Try again in an hour.',
+                'destination' => 'Too many codes were requested for this address. Try again in an hour.',
             ]);
         }
 
-        $settings = WhatsappSetting::current();
-        $ttl = max(5, (int) ($settings->code_ttl_minutes ?: 10));
+        $ttl = self::CODE_TTL_MINUTES;
         $code = (string) random_int(100000, 999999);
 
-        $row = PhoneVerification::create([
-            'channel' => $channel,
+        $row = VerificationCode::create([
+            'channel' => VerificationCode::CHANNEL_EMAIL,
             'destination' => $target,
             'purpose' => $purpose,
             'code_hash' => Hash::make($code),
             'max_attempts' => self::MAX_ATTEMPTS,
             'expires_at' => now()->addMinutes($ttl),
-            'delivery_status' => PhoneVerification::STATUS_PENDING,
+            'delivery_status' => VerificationCode::STATUS_PENDING,
             'ip' => $ip,
         ]);
 
-        $delivery = $channel === PhoneVerification::CHANNEL_EMAIL
-            ? $this->sendEmail($settings->test_mode, $target, $code, $ttl)
-            : $this->whatsapp->send($target, $code, $ttl);
+        $delivery = $this->sendEmail($target, $code, $ttl);
 
         $row->forceFill([
             'provider' => $delivery['provider'] ?? null,
-            'provider_ref' => $delivery['provider_ref'] ?? null,
-            'delivery_status' => $delivery['status'] ?? PhoneVerification::STATUS_FAILED,
+            'delivery_status' => $delivery['status'] ?? VerificationCode::STATUS_FAILED,
         ])->save();
 
         return [
-            'channel' => $channel,
             'destination' => $target,
             'delivery' => $delivery['status'],
             'provider' => $delivery['provider'] ?? null,
@@ -127,10 +93,16 @@ class VerificationCodeService
         ];
     }
 
-    private function sendEmail(bool $testMode, string $to, string $code, int $ttlMinutes): array
+    /**
+     * Mail goes out through the configured mailer. While the app is not set up to
+     * send mail yet (log mailer), the code comes back so the flow still completes
+     * and the admin panel shows it.
+     */
+    private function sendEmail(string $to, string $code, int $ttlMinutes): array
     {
-        if ($testMode) {
-            return ['status' => PhoneVerification::STATUS_TEST, 'provider' => 'mail', 'test_code' => $code];
+        $mailer = (string) config('mail.default', 'log');
+        if (! in_array($mailer, ['smtp', 'resend', 'ses', 'postmark', 'mailgun'], true)) {
+            return ['status' => VerificationCode::STATUS_TEST, 'provider' => $mailer, 'test_code' => $code];
         }
 
         try {
@@ -138,22 +110,22 @@ class VerificationCodeService
         } catch (\Throwable $e) {
             report($e);
 
-            return ['status' => PhoneVerification::STATUS_FAILED, 'provider' => 'mail', 'error' => 'The verification email could not be sent.'];
+            return ['status' => VerificationCode::STATUS_FAILED, 'provider' => $mailer, 'error' => 'The verification email could not be sent.'];
         }
 
-        return ['status' => PhoneVerification::STATUS_SENT, 'provider' => 'mail'];
+        return ['status' => VerificationCode::STATUS_SENT, 'provider' => $mailer];
     }
 
-    /** Checks a code and returns a one-time token that signup must present. */
-    public function verify(string $channel, string $destination, string $code, string $purpose = self::PURPOSE_SIGNUP): array
+    /** Checks a code and returns a one-time token that marks it used. */
+    public function verify(string $destination, string $code, string $purpose = self::PURPOSE_SIGNUP): array
     {
-        $target = $this->normalize($channel, $destination);
+        $target = $this->normalizeEmail($destination);
         if ($target === null) {
-            throw ValidationException::withMessages(['destination' => 'Enter a valid destination.']);
+            throw ValidationException::withMessages(['destination' => 'Enter a valid email address.']);
         }
 
-        $row = PhoneVerification::query()
-            ->where('channel', $channel)
+        $row = VerificationCode::query()
+            ->where('channel', VerificationCode::CHANNEL_EMAIL)
             ->where('destination', $target)
             ->where('purpose', $purpose)
             ->whereNull('verified_at')
@@ -189,15 +161,15 @@ class VerificationCodeService
     }
 
     /** Uses up a verification token. False when it is unknown, expired or already used. */
-    public function consume(string $channel, string $destination, string $token, string $purpose = self::PURPOSE_SIGNUP): bool
+    public function consume(string $destination, string $token, string $purpose = self::PURPOSE_SIGNUP): bool
     {
-        $target = $this->normalize($channel, $destination);
+        $target = $this->normalizeEmail($destination);
         if ($target === null || trim($token) === '') {
             return false;
         }
 
-        $row = PhoneVerification::query()
-            ->where('channel', $channel)
+        $row = VerificationCode::query()
+            ->where('channel', VerificationCode::CHANNEL_EMAIL)
             ->where('destination', $target)
             ->where('purpose', $purpose)
             ->where('token_hash', hash('sha256', trim($token)))
@@ -216,5 +188,12 @@ class VerificationCodeService
         $row->forceFill(['consumed_at' => now()])->save();
 
         return true;
+    }
+
+    private function normalizeEmail(string $value): ?string
+    {
+        $trimmed = strtolower(trim($value));
+
+        return filter_var($trimmed, FILTER_VALIDATE_EMAIL) ? $trimmed : null;
     }
 }

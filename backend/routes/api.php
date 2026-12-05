@@ -96,8 +96,6 @@ Route::prefix('v1')->group(function () {
 
     // Verification codes. The WhatsApp pair is public (a signup has no session yet);
     // the email pair and the status check belong to a signed-in but not yet active account.
-    Route::post('/auth/verification/whatsapp/send', [\App\Http\Controllers\Api\V1\VerificationController::class, 'sendWhatsapp'])->middleware('throttle:6,1');
-    Route::post('/auth/verification/whatsapp/verify', [\App\Http\Controllers\Api\V1\VerificationController::class, 'verifyWhatsapp'])->middleware('throttle:12,1');
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/status', [\App\Http\Controllers\Api\V1\AccountStatusController::class, 'show'])->middleware('throttle:60,1');
         Route::post('/auth/verification/email/send', [\App\Http\Controllers\Api\V1\VerificationController::class, 'sendEmail'])->middleware('throttle:6,1');
@@ -187,9 +185,6 @@ Route::prefix('v1')->group(function () {
             Route::post('/discount-codes', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'store']);
             Route::put('/discount-codes/{id}', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'update'])->whereNumber('id');
             Route::delete('/discount-codes/{id}', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'destroy'])->whereNumber('id');
-            Route::get('/whatsapp-settings', [\App\Http\Controllers\Api\V1\WhatsappSettingsController::class, 'show']);
-            Route::put('/whatsapp-settings', [\App\Http\Controllers\Api\V1\WhatsappSettingsController::class, 'update']);
-            Route::post('/whatsapp-settings/test', [\App\Http\Controllers\Api\V1\WhatsappSettingsController::class, 'test'])->middleware('throttle:10,1');
             Route::get('/inbox', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'index']);
             Route::patch('/inbox/{id}', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'update']);
         });

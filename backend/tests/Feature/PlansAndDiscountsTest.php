@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AgencySubscription;
 use App\Models\DiscountCode;
-use App\Models\PhoneVerification;
+use App\Models\VerificationCode;
 use App\Models\Plan;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
@@ -32,7 +32,7 @@ class PlansAndDiscountsTest extends TestCase
     private function phoneToken(string $phone = '+201055370118'): string
     {
         $token = Str::random(48);
-        PhoneVerification::create([
+        VerificationCode::create([
             'channel' => 'whatsapp',
             'destination' => $phone,
             'purpose' => 'signup',
@@ -97,7 +97,6 @@ class PlansAndDiscountsTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'whatsapp' => '+201055370118',
-            'phone_token' => $this->phoneToken(),
             'plan' => 'scale',
         ];
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
@@ -173,7 +172,6 @@ class PlansAndDiscountsTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'whatsapp' => '+201055370118',
-            'phone_token' => $this->phoneToken(),
             'plan' => 'agency',
             'discount_code' => 'LAUNCH25',
         ];
@@ -193,7 +191,6 @@ class PlansAndDiscountsTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'whatsapp' => '+201055370118',
-            'phone_token' => $this->phoneToken(),
             'plan' => 'starter',
             'discount_code' => 'NOPE',
         ])->assertStatus(422)->assertJsonPath('error.code', 'INVALID_DISCOUNT_CODE');

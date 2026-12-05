@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AgencySubscription;
-use App\Models\PhoneVerification;
+use App\Models\VerificationCode;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -85,7 +85,6 @@ class GoogleAuthTest extends TestCase
                 'name' => 'Owner Name',
                 'whatsapp' => '+201055370118',
                 'plan' => 'agency',
-                'phone_token' => $this->verifiedPhoneToken(),
             ])
             ->assertOk()
             ->assertJson(['success' => true]);
@@ -98,7 +97,7 @@ class GoogleAuthTest extends TestCase
     private function verifiedPhoneToken(string $phone = '+201055370118'): string
     {
         $token = Str::random(48);
-        PhoneVerification::create([
+        VerificationCode::create([
             'channel' => 'whatsapp',
             'destination' => $phone,
             'purpose' => 'signup',

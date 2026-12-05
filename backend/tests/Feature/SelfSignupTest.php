@@ -32,7 +32,6 @@ class SelfSignupTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'whatsapp' => '+201055370118',
-            'phone_token' => $this->phoneToken(),
             'plan' => 'starter',
         ], $overrides);
     }
@@ -41,7 +40,7 @@ class SelfSignupTest extends TestCase
     private function phoneToken(string $phone = '+201055370118'): string
     {
         $token = \Illuminate\Support\Str::random(48);
-        \App\Models\PhoneVerification::create([
+        \App\Models\VerificationCode::create([
             'channel' => 'whatsapp',
             'destination' => $phone,
             'purpose' => 'signup',

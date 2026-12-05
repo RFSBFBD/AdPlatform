@@ -5,18 +5,17 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One row per verification code sent to a phone number or an email address.
- * The code itself is never stored: only a hash. A verified row hands out a
- * one-time token that the signup call must present, so a number cannot be
- * "verified" by skipping the code step.
+ * One row per account verification code. The code always goes to an email
+ * address and is stored only as a hash. A verified row hands out a one-time
+ * token that the flow consumes, so a code cannot be replayed.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('phone_verifications', function (Blueprint $table) {
+        Schema::create('verification_codes', function (Blueprint $table) {
             $table->id();
-            $table->string('channel', 16)->default('whatsapp');
+            $table->string('channel', 16)->default('email');
             $table->string('destination', 190);
             $table->string('purpose', 32)->default('signup');
             $table->string('code_hash', 255)->nullable();
@@ -40,6 +39,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('phone_verifications');
+        Schema::dropIfExists('verification_codes');
     }
 };
