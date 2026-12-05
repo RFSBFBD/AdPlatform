@@ -321,8 +321,8 @@ interface NavItem {
       z-index: 20;
     }
 
-    .client-select { background: var(--surface, #fff); color: inherit; border: 1px solid var(--border, #d0d5dd); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 200px; margin-inline-end: 12px; }
-    .lang-btn { background: transparent; border: 1px solid var(--border, #d0d5dd); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; color: inherit; margin-inline-end: 8px; }
+    .client-select { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 200px; margin-inline-end: 12px; }
+    .lang-btn { background: transparent; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; color: inherit; margin-inline-end: 8px; }
     .topbar-left {
       display: flex;
       align-items: center;
