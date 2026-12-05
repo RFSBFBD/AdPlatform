@@ -21,6 +21,12 @@ class TrialGrant
             $sub = AgencySubscription::where('user_id', $user->id)->latest('id')->first()
                 ?? new AgencySubscription(['user_id' => $user->id]);
 
+            // A paying customer keeps the plan they paid for: a manual trial grant
+            // only fills an empty or non-paying account.
+            if ($sub->exists && $sub->status === 'active' && $sub->plan !== 'trial') {
+                return $sub;
+            }
+
             $sub->plan = 'trial';
             $sub->status = 'trial';
             $sub->trial_ends_at = now()->addDays($days);

@@ -267,7 +267,6 @@ class AuthController extends Controller
             'trial_ends_at' => $trialEndsAt,
             'trial_used' => $startsTrial,
             'whatsapp' => $phone,
-            'phone_verified_at' => now(),
             'billing_interval' => $data['billing_interval'] ?? 'monthly',
             'discount_code' => $discount?->code,
             'discount_percent' => $discount?->percent,

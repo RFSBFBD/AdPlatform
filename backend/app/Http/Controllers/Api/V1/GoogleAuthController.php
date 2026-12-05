@@ -272,7 +272,6 @@ class GoogleAuthController extends Controller
 
         $subscription->forceFill([
             'whatsapp' => $phone,
-            'phone_verified_at' => now(),
             'plan' => $plan,
             'discount_code' => $discountApplies ? $discount?->code : $subscription->discount_code,
             'discount_percent' => $discountApplies ? $discount?->percent : $subscription->discount_percent,
