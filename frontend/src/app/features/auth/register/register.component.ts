@@ -10,7 +10,7 @@ import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/lan
 
 type RegisterCopy = {
   dir: 'ltr' | 'rtl'; title: string; sub: string; name: string; email: string; password: string;
-  confirm: string; whatsapp: string; whatsappHint: string; planLabel: string; perMonth: string; custom: string;
+  confirm: string; whatsapp: string; whatsappHint: string; emailCodeHint: string; goLogin: string; planLabel: string; perMonth: string; custom: string;
   submit: string; haveAccount: string; signIn: string; back: string; switchTo: string;
   successTitle: string; successBody: string; successWhats: string; errRequired: string; errEmail: string;
   errPassword: string; errConfirm: string; errWhats: string; errGeneric: string; errEmailTaken: string; workspaces: string;
@@ -23,7 +23,9 @@ const R_COPY: Record<Lang, RegisterCopy> = {
   ar: {
     dir: 'rtl', title: 'أنشئ حساب وكالتك', sub: 'سجّل واختر خطتك. حسابك يبقى قيد الانتظار حتى نتواصل معك على واتساب ويتم الاشتراك.',
     name: 'اسم الوكالة', email: 'البريد الإلكتروني للعمل', password: 'كلمة المرور', confirm: 'تأكيد كلمة المرور',
-    whatsapp: 'رقم الواتساب', whatsappHint: 'نتواصل معك عليه لتفعيل الحساب. اكتبه بالصيغة الدولية.',
+    whatsapp: 'رقم الواتساب', whatsappHint: 'نتواصل معك عليه لتفعيل الحساب. اكتبه بالصيغة الدولية مع رمز الدولة.',
+    emailCodeHint: 'كود تأكيد الحساب هيتبعت على بريدك الإلكتروني بعد التسجيل.',
+    goLogin: 'ادخل لتأكيد الإيميل',
     planLabel: 'اختر خطتك', perMonth: 'ج.م في الشهر', custom: 'سعر مخصص', submit: 'إرسال الطلب',
     haveAccount: 'عندك حساب بالفعل؟', signIn: 'تسجيل الدخول', back: 'العودة للصفحة الرئيسية', switchTo: 'English',
     successTitle: 'تم استلام طلبك', successBody: 'حسابك الآن قيد الانتظار. سنتواصل معك على واتساب لإتمام الاشتراك وتفعيل الحساب.',
@@ -40,7 +42,9 @@ const R_COPY: Record<Lang, RegisterCopy> = {
   en: {
     dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account stays pending until we reach you on WhatsApp and the subscription is done.',
     name: 'Agency name', email: 'Work email', password: 'Password', confirm: 'Confirm password',
-    whatsapp: 'WhatsApp number', whatsappHint: 'We contact you on it to activate the account. Use the international format.',
+    whatsapp: 'WhatsApp number', whatsappHint: 'We contact you on it to activate the account. Include the country code.',
+    emailCodeHint: 'The account code is sent to your email address after signing up.',
+    goLogin: 'Sign in to confirm your email',
     planLabel: 'Choose your plan', perMonth: 'EGP per month', custom: 'Custom price', submit: 'Send request',
     haveAccount: 'Already have an account?', signIn: 'Sign in', back: 'Back to the landing page', switchTo: 'العربية',
     successTitle: 'Request received', successBody: 'Your account is now pending. We will contact you on WhatsApp to complete the subscription and activate it.',
@@ -73,7 +77,9 @@ const R_COPY: Record<Lang, RegisterCopy> = {
           <section class="card done">
             <h1>{{ t().successTitle }}</h1>
             <p>{{ t().successBody }}</p>
-            <a class="btn primary" [href]="whatsUrl" target="_blank" rel="noopener">{{ t().successWhats }}</a>
+            <p class="sub">{{ t().emailCodeHint }}</p>
+            <a routerLink="/login" class="btn primary">{{ t().goLogin }}</a>
+            <a class="btn" [href]="whatsUrl" target="_blank" rel="noopener">{{ t().successWhats }}</a>
             <a routerLink="/" class="btn">{{ t().back }}</a>
           </section>
         } @else {
@@ -103,32 +109,9 @@ const R_COPY: Record<Lang, RegisterCopy> = {
               <label class="f"><span>{{ t().whatsapp }}</span>
                 <input type="tel" formControlName="whatsapp" autocomplete="tel" dir="ltr" placeholder="+2010..." />
                 <small>{{ t().whatsappHint }}</small>
+                <small>{{ t().emailCodeHint }}</small>
                 @if (invalid('whatsapp')) { <em>{{ t().errWhats }}</em> }
               </label>
-
-              @if (verifiedToken()) {
-                <p class="ok">{{ t().verifiedBadge }}</p>
-              } @else {
-                <div class="otp">
-                  @if (!codeSent()) {
-                    <button type="button" class="btn" [disabled]="codeBusy() || form.controls.whatsapp.invalid" (click)="sendCode()">
-                      {{ codeBusy() ? t().sending : t().sendCode }}
-                    </button>
-                  } @else {
-                    <div class="otprow">
-                      <input type="text" formControlName="code" inputmode="numeric" maxlength="6" dir="ltr" [placeholder]="t().codePlaceholder" />
-                      <button type="button" class="btn primary" [disabled]="verifyBusy() || !form.controls.code.value" (click)="verifyCode()">
-                        {{ verifyBusy() ? t().checking : t().verifyCode }}
-                      </button>
-                    </div>
-                    <button type="button" class="linkbtn" [disabled]="resendLeft() > 0 || codeBusy()" (click)="sendCode()">
-                      {{ resendLeft() > 0 ? (t().resendIn + ' ' + resendLeft() + 's') : t().resend }}
-                    </button>
-                  }
-                  @if (otpError()) { <em>{{ otpError() }}</em> }
-                  @if (devCode()) { <small class="dev">{{ t().testMode }}: <b dir="ltr">{{ devCode() }}</b></small> }
-                </div>
-              }
 
               <fieldset class="plans">
                 <legend>{{ t().planLabel }}</legend>
@@ -154,7 +137,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 <p class="final">{{ t().finalPrice }}: <b>{{ finalPrice() | number }} {{ cur }}</b></p>
               }
 
-              <button type="submit" class="btn primary wide" [disabled]="form.invalid || busy() || !verifiedToken()">{{ t().submit }}</button>
+              <button type="submit" class="btn primary wide" [disabled]="form.invalid || busy()">{{ t().submit }}</button>
             </form>
 
             <button type="button" class="btn wide google" [disabled]="busy()" (click)="signUpWithGoogle()">
@@ -365,7 +348,6 @@ export class RegisterComponent {
 
   onSubmit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    if (!this.verifiedToken()) { this.otpError.set(this.t().verifyFirst); return; }
     if (this.form.controls.password.value !== this.form.controls.confirm.value) {
       this.form.controls.confirm.markAsTouched();
       return;
@@ -375,7 +357,7 @@ export class RegisterComponent {
     const v = this.form.getRawValue();
     this.http.post('/api/v1/auth/register', {
       name: v.name, email: v.email, password: v.password, password_confirmation: v.confirm,
-      whatsapp: v.whatsapp, phone_token: this.verifiedToken(), plan: v.plan,
+      whatsapp: v.whatsapp, plan: v.plan,
       discount_code: v.discount || undefined,
     }).subscribe({
       next: () => { this.busy.set(false); this.done.set(true); },

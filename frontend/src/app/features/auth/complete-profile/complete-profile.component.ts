@@ -66,33 +66,8 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             <div class="form-group">
               <label for="whatsapp" class="form-label">{{ 'auth.whatsapp_number' | t }}</label>
               <input id="whatsapp" type="tel" formControlName="whatsapp" class="form-input" placeholder="+20…" autocomplete="tel" dir="ltr" />
-              <small class="hint">{{ 'auth.verify_whatsapp_hint' | t }}</small>
+              <small class="hint">{{ 'auth.phone_country_hint' | t }}</small>
             </div>
-
-            @if (verifiedToken()) {
-              <p class="ok">{{ 'auth.whatsapp_confirmed' | t }}</p>
-            } @else {
-              <div class="otp">
-                @if (!codeSent()) {
-                  <button type="button" class="mini" [disabled]="codeBusy() || form.controls.whatsapp.invalid" (click)="sendCode()">
-                    {{ codeBusy() ? ('auth.sending' | t) : ('auth.send_code' | t) }}
-                  </button>
-                } @else {
-                  <div class="otprow">
-                    <input type="text" inputmode="numeric" maxlength="6" [value]="code()"
-                           (input)="code.set($any($event.target).value)" class="form-input" dir="ltr" [placeholder]="'auth.code_placeholder' | t" />
-                    <button type="button" class="mini solid" [disabled]="verifyBusy() || !code()" (click)="verifyCode()">
-                      {{ verifyBusy() ? ('auth.checking' | t) : ('auth.confirm_code' | t) }}
-                    </button>
-                  </div>
-                  <button type="button" class="resend" [disabled]="resendLeft() > 0 || codeBusy()" (click)="sendCode()">
-                    {{ resendLeft() > 0 ? ('auth.resend_in' | t) + ' ' + resendLeft() + 's' : ('auth.resend_code' | t) }}
-                  </button>
-                }
-                @if (otpError()) { <span class="otperr">{{ otpError() }}</span> }
-                @if (devCode()) { <small class="dev">{{ 'auth.test_mode_code' | t }}: <b dir="ltr">{{ devCode() }}</b></small> }
-              </div>
-            }
 
             <div class="form-group">
               <label for="plan" class="form-label">{{ 'auth.plan' | t }}</label>
@@ -104,7 +79,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
               </select>
             </div>
             <div class="form-actions">
-              <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid || !verifiedToken()">
+              <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid">
                 <span>{{ 'auth.finish_setup' | t }}</span>
               </app-button>
             </div>
@@ -212,12 +187,11 @@ export class CompleteProfileComponent {
 
   onSubmit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    if (!this.verifiedToken()) { this.otpError.set(this.i18n.t('auth.verify_whatsapp_hint')); return; }
     this.isLoading.set(true);
     this.errorMessage.set(null);
     const { name, whatsapp, plan } = this.form.value;
     this.authService.completeProfile({
-      name: name!, whatsapp: whatsapp!, plan: plan!, phone_token: this.verifiedToken()!,
+      name: name!, whatsapp: whatsapp!, plan: plan!,
     }).subscribe({
       next: (res) => {
         this.isLoading.set(false);

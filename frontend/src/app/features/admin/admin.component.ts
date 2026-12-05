@@ -102,54 +102,6 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
         </div>
       </div>
 
-      <div class="panel wa">
-        <div class="panel-h">
-          <h3>{{ 'admin.verification_sender' | t }}</h3>
-          <span class="pill" [class.due]="waSettings()?.test_mode">{{ (waSettings()?.test_mode ? 'admin.test_mode_on' : 'admin.live') | t }}</span>
-        </div>
-        <p class="sub">{{ 'admin.verification_sender_hint' | t }}</p>
-
-        <div class="waform">
-          <label>{{ 'admin.provider' | t }}
-            <select [(ngModel)]="waProvider">
-              <option value="none">{{ 'admin.provider_none' | t }}</option>
-              <option value="meta">Meta WhatsApp Cloud API</option>
-              <option value="twilio">Twilio WhatsApp</option>
-            </select>
-          </label>
-          <label class="check">
-            <input type="checkbox" [(ngModel)]="waTestMode" />
-            <span>{{ 'admin.test_mode_hint' | t }}</span>
-          </label>
-
-          @if (waProvider === 'meta') {
-            <label>{{ 'admin.meta_phone_number_id' | t }}<input type="text" [(ngModel)]="waMetaPhoneId" dir="ltr" /></label>
-            <label>{{ 'admin.meta_template_name' | t }}<input type="text" [(ngModel)]="waMetaTemplate" dir="ltr" /></label>
-            <label>{{ 'admin.meta_template_lang' | t }}<input type="text" [(ngModel)]="waMetaLang" dir="ltr" /></label>
-            <label>{{ 'admin.meta_access_token' | t }}
-              <input type="password" [(ngModel)]="waMetaToken" dir="ltr" autocomplete="off"
-                     [placeholder]="waSettings()?.meta_access_token_set ? (waSettings()?.meta_access_token_hint ?? '') : ''" />
-            </label>
-          }
-          @if (waProvider === 'twilio') {
-            <label>{{ 'admin.twilio_account_sid' | t }}<input type="text" [(ngModel)]="waTwilioSid" dir="ltr" /></label>
-            <label>{{ 'admin.twilio_auth_token' | t }}
-              <input type="password" [(ngModel)]="waTwilioToken" dir="ltr" autocomplete="off"
-                     [placeholder]="waSettings()?.twilio_auth_token_set ? (waSettings()?.twilio_auth_token_hint ?? '') : ''" />
-            </label>
-            <label>{{ 'admin.twilio_from' | t }}<input type="text" [(ngModel)]="waTwilioFrom" dir="ltr" placeholder="+2010…" /></label>
-          }
-          <label>{{ 'admin.code_ttl_minutes' | t }}<input type="number" min="5" max="30" [(ngModel)]="waTtl" /></label>
-        </div>
-
-        <div class="wabar">
-          <button type="button" class="btn go" [disabled]="waBusy()" (click)="saveWhatsapp()">{{ waBusy() ? ('admin.saving' | t) : ('admin.save' | t) }}</button>
-          <input type="tel" [(ngModel)]="waTestNumber" dir="ltr" [placeholder]="'admin.test_number' | t" />
-          <button type="button" class="btn" [disabled]="waBusy() || !waTestNumber" (click)="testWhatsapp()">{{ 'admin.send_test_message' | t }}</button>
-        </div>
-        @if (waMsg()) { <p class="kmsg" [class.bad]="waBad()">{{ waMsg() }}</p> }
-      </div>
-
       <div class="panel">
         <div class="panel-h">
           <h3>{{ 'admin.plans_editor' | t }}</h3>
