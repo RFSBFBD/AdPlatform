@@ -34,7 +34,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(cloned).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !req.url.includes('/api/v1/auth/login')) {
+      // The verification calls also run from the waiting page, which holds a pending
+      // token and no session; a 401 there must surface as an error, not a sign-out.
+      const keepsSession = req.url.includes('/api/v1/auth/login') || req.url.includes('/api/v1/auth/verification/');
+      if (error.status === 401 && !keepsSession) {
         authService.logout();
       }
       return throwError(() => error);

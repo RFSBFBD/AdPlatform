@@ -155,7 +155,17 @@ class VerificationCodeService
             throw ValidationException::withMessages(['code' => 'Too many wrong attempts. Ask for a new code.']);
         }
 
-        if (! Hash::check(trim($code), (string) $row->code_hash)) {
+        // A hash that is not bcrypt at all makes Hash::check throw instead of
+        // returning false, which turned a wrong code into a 500. A stored hash we
+        // cannot read is a failed check, nothing more.
+        $matches = false;
+        try {
+            $matches = Hash::check(trim($code), (string) $row->code_hash);
+        } catch (\RuntimeException) {
+            $matches = false;
+        }
+
+        if (! $matches) {
             $row->increment('attempts');
             throw ValidationException::withMessages(['code' => 'That code is not correct.']);
         }

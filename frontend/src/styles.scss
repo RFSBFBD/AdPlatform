@@ -236,3 +236,20 @@ app-pending h1, app-pending h2, app-pending h3, app-pending .title { color: #F2F
 app-pending p, app-pending .subtitle { color: #B9BDD6 !important; }
 app-pending a { color: #C9F26B !important; }
 app-pending .alert-error, app-pending .error { background: rgba(255,122,107,.12) !important; color: #FFB4A8 !important; border-color: rgba(255,122,107,.4) !important; }
+/* The fact rows and the code box took their light-theme ink, which painted dark text
+   on the navy card. Every value on this page is now readable on navy. */
+app-pending dt, app-pending .facts dt { color: #9AA0C4 !important; }
+app-pending dd, app-pending .facts dd { color: #F2F3FA !important; font-weight: 600 !important; }
+app-pending .facts > div { border-bottom-color: rgba(242,243,250,.16) !important; }
+app-pending .checks li { color: #B9BDD6 !important; }
+app-pending .checks li.done { color: #F2F3FA !important; }
+app-pending .dot { background: rgba(242,243,250,.22) !important; }
+app-pending .checks li.done .dot { background: #C9F26B !important; }
+app-pending .emailbox, app-pending .planbox { border-color: rgba(242,243,250,.16) !important; background: rgba(242,243,250,.04) !important; }
+app-pending .row input, app-pending select { background: #0E1030 !important; color: #F2F3FA !important; border-color: rgba(242,243,250,.2) !important; }
+app-pending .row input::placeholder { color: #8A90B4 !important; }
+app-pending .resend { color: #B9BDD6 !important; }
+app-pending .resend:hover { color: #C9F26B !important; }
+app-pending .ok { background: rgba(201,242,107,.12) !important; border-color: rgba(201,242,107,.45) !important; color: #E6F7BE !important; }
+app-pending .refresh { color: #8A90B4 !important; }
+app-pending .back { color: #C9F26B !important; }
