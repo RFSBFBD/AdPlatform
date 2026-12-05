@@ -69,7 +69,11 @@
                   "maximumError": "16kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "index": {
+                "input": "src/index.admin.html",
+                "output": "index.html"
+              }
             }
           },
           "defaultConfiguration": "production"
