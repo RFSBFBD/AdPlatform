@@ -61,8 +61,20 @@ export class GoogleCallbackComponent implements OnInit {
       return;
     }
     this.authService.completeGoogleSignIn(code).subscribe({
-      next: (profileComplete) => {
-        this.router.navigate([profileComplete ? '/dashboard' : '/complete-profile']);
+      next: (res) => {
+        if (!res.profileComplete) {
+          this.authService.applySession(res.user, res.token);
+          this.router.navigate(['/complete-profile']);
+          return;
+        }
+        if (res.user.status === 'active') {
+          this.authService.applySession(res.user, res.token);
+          this.router.navigate(['/dashboard']);
+          return;
+        }
+        // Approved? No. The token is kept only for the status page.
+        this.authService.setPendingToken(res.token);
+        this.router.navigate(['/pending']);
       },
       error: () => {
         this.working.set(false);

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { VerificationService, apiErrorMessage } from '../../../core/services/verification.service';
 import { HttpClient } from '@angular/common/http';
 import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
 
@@ -12,6 +13,8 @@ type RegisterCopy = {
   submit: string; haveAccount: string; signIn: string; back: string; switchTo: string;
   successTitle: string; successBody: string; successWhats: string; errRequired: string; errEmail: string;
   errPassword: string; errConfirm: string; errWhats: string; errGeneric: string; errEmailTaken: string; workspaces: string;
+  sendCode: string; sending: string; verifyCode: string; checking: string; codePlaceholder: string;
+  verifiedBadge: string; testMode: string; resend: string; resendIn: string; verifyFirst: string; codeWrong: string;
 };
 
 const R_COPY: Record<Lang, RegisterCopy> = {
@@ -25,6 +28,10 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     successWhats: 'تواصل معنا على واتساب', errRequired: 'هذا الحقل مطلوب.', errEmail: 'اكتب بريدًا إلكترونيًا صحيحًا.',
     errPassword: 'كلمة المرور 8 أحرف على الأقل.', errConfirm: 'كلمتا المرور غير متطابقتين.', errWhats: 'اكتب رقم واتساب صحيحًا.',
     errGeneric: 'تعذّر إرسال الطلب. حاول مرة أخرى.', errEmailTaken: 'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.', workspaces: 'مساحات عملاء',
+    sendCode: 'أرسل كود التحقق', sending: 'جارٍ الإرسال…', verifyCode: 'تأكيد الكود', checking: 'جارٍ التحقق…',
+    codePlaceholder: 'الكود المكوّن من 6 أرقام', verifiedBadge: 'رقم الواتساب مؤكد ✓', testMode: 'وضع اختبار — الكود',
+    resend: 'أرسل كود جديد', resendIn: 'أعد الإرسال بعد', verifyFirst: 'أكد رقم الواتساب بكود التحقق قبل إرسال الطلب.',
+    codeWrong: 'الكود غير صحيح. راجع الرسالة وحاول مرة أخرى.',
   },
   en: {
     dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account stays pending until we reach you on WhatsApp and the subscription is done.',
@@ -36,6 +43,10 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     successWhats: 'Chat with us on WhatsApp', errRequired: 'This field is required.', errEmail: 'Enter a valid email address.',
     errPassword: 'Password must be at least 8 characters.', errConfirm: 'Passwords do not match.', errWhats: 'Enter a valid WhatsApp number.',
     errGeneric: 'Could not send the request. Try again.', errEmailTaken: 'This email is already registered. Try signing in.', workspaces: 'client workspaces',
+    sendCode: 'Send verification code', sending: 'Sending…', verifyCode: 'Confirm code', checking: 'Checking…',
+    codePlaceholder: 'The 6-digit code', verifiedBadge: 'WhatsApp number confirmed ✓', testMode: 'Test mode — code',
+    resend: 'Send a new code', resendIn: 'Resend in', verifyFirst: 'Confirm the WhatsApp number with the code before sending the request.',
+    codeWrong: 'That code is not correct. Check the message and try again.',
   },
 };
 
@@ -89,6 +100,30 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 @if (invalid('whatsapp')) { <em>{{ t().errWhats }}</em> }
               </label>
 
+              @if (verifiedToken()) {
+                <p class="ok">{{ t().verifiedBadge }}</p>
+              } @else {
+                <div class="otp">
+                  @if (!codeSent()) {
+                    <button type="button" class="btn" [disabled]="codeBusy() || form.controls.whatsapp.invalid" (click)="sendCode()">
+                      {{ codeBusy() ? t().sending : t().sendCode }}
+                    </button>
+                  } @else {
+                    <div class="otprow">
+                      <input type="text" formControlName="code" inputmode="numeric" maxlength="6" dir="ltr" [placeholder]="t().codePlaceholder" />
+                      <button type="button" class="btn primary" [disabled]="verifyBusy() || !form.controls.code.value" (click)="verifyCode()">
+                        {{ verifyBusy() ? t().checking : t().verifyCode }}
+                      </button>
+                    </div>
+                    <button type="button" class="linkbtn" [disabled]="resendLeft() > 0 || codeBusy()" (click)="sendCode()">
+                      {{ resendLeft() > 0 ? (t().resendIn + ' ' + resendLeft() + 's') : t().resend }}
+                    </button>
+                  }
+                  @if (otpError()) { <em>{{ otpError() }}</em> }
+                  @if (devCode()) { <small class="dev">{{ t().testMode }}: <b dir="ltr">{{ devCode() }}</b></small> }
+                </div>
+              }
+
               <fieldset class="plans">
                 <legend>{{ t().planLabel }}</legend>
                 @for (p of plans; track p.key; let i = $index) {
@@ -103,7 +138,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 }
               </fieldset>
 
-              <button type="submit" class="btn primary wide" [disabled]="form.invalid || busy()">{{ t().submit }}</button>
+              <button type="submit" class="btn primary wide" [disabled]="form.invalid || busy() || !verifiedToken()">{{ t().submit }}</button>
             </form>
 
             <button type="button" class="btn wide google" [disabled]="busy()" (click)="signUpWithGoogle()">
@@ -152,6 +187,12 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     .google { margin-top: 14px; background: #fff; color: #1f2937; border-color: #fff; border-radius: 99px; font-weight: 700; }
     .google:hover { background: #f3f4f6; }
     .done { text-align: center; display: grid; gap: 14px; justify-items: center; }
+    .ok { color: #7bd88f; font-weight: 700; font-size: 14px; margin: 0; }
+    .otp { display: grid; gap: 8px; em { color: $coral; font-style: normal; font-size: 13px; } }
+    .otprow { display: flex; gap: 8px; input { flex: 1; } }
+    .otp input { background: rgba(246,233,220,.06); border: 1px solid rgba(246,233,220,.3); border-radius: 10px; padding: 10px 12px; color: $cream; font: inherit; letter-spacing: 3px; }
+    .linkbtn { background: none; border: 0; color: $mut; text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; padding: 0; text-align: start; &[disabled] { opacity: .6; cursor: default; } }
+    .dev { color: $gold; font-size: 13px; }
   `]
 })
 export class RegisterComponent {
@@ -159,6 +200,7 @@ export class RegisterComponent {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
+  private readonly verification = inject(VerificationService);
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
@@ -168,6 +210,13 @@ export class RegisterComponent {
   readonly busy = signal(false);
   readonly done = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly codeSent = signal(false);
+  readonly codeBusy = signal(false);
+  readonly verifyBusy = signal(false);
+  readonly verifiedToken = signal<string | null>(null);
+  readonly otpError = signal<string | null>(null);
+  readonly devCode = signal<string | null>(null);
+  readonly resendLeft = signal(0);
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -175,6 +224,7 @@ export class RegisterComponent {
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirm: ['', Validators.required],
     whatsapp: ['', [Validators.required, Validators.pattern(/^\+?[0-9][0-9\s\-]{6,30}$/)]],
+    code: [''],
     plan: ['starter', Validators.required],
   });
 
@@ -209,8 +259,61 @@ export class RegisterComponent {
     return !!c && c.invalid && (c.dirty || c.touched);
   }
 
+  sendCode(): void {
+    const phone = this.form.controls.whatsapp.value.trim();
+    if (!phone) { this.form.controls.whatsapp.markAsTouched(); return; }
+    this.codeBusy.set(true);
+    this.otpError.set(null);
+    this.verification.sendWhatsappCode(phone).subscribe({
+      next: (delivery) => {
+        this.codeBusy.set(false);
+        this.codeSent.set(true);
+        this.devCode.set(delivery.test_code ?? null);
+        this.startResendCountdown(delivery.resend_in ?? 60);
+        if (delivery.delivery === 'manual') {
+          this.otpError.set(this.lang() === 'ar'
+            ? 'الكود اتسجل عند مسؤول المنصة وهو هيبعته لك على واتساب. استنى الرسالة ثم اكتب الكود.'
+            : 'The code was filed for the platform owner, who will send it to you on WhatsApp. Wait for it, then enter it here.');
+        }
+      },
+      error: (err) => {
+        this.codeBusy.set(false);
+        this.otpError.set(apiErrorMessage(err, this.t().errGeneric));
+      },
+    });
+  }
+
+  verifyCode(): void {
+    const phone = this.form.controls.whatsapp.value.trim();
+    const code = (this.form.controls.code.value || '').trim();
+    if (!code) return;
+    this.verifyBusy.set(true);
+    this.otpError.set(null);
+    this.verification.verifyWhatsappCode(phone, code).subscribe({
+      next: (res) => {
+        this.verifyBusy.set(false);
+        this.verifiedToken.set(res.verification_token);
+        this.devCode.set(null);
+      },
+      error: (err) => {
+        this.verifyBusy.set(false);
+        this.otpError.set(apiErrorMessage(err, this.t().codeWrong));
+      },
+    });
+  }
+
+  private startResendCountdown(seconds: number): void {
+    this.resendLeft.set(seconds);
+    const timer = setInterval(() => {
+      const next = this.resendLeft() - 1;
+      this.resendLeft.set(next > 0 ? next : 0);
+      if (next <= 0) clearInterval(timer);
+    }, 1000);
+  }
+
   onSubmit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (!this.verifiedToken()) { this.otpError.set(this.t().verifyFirst); return; }
     if (this.form.controls.password.value !== this.form.controls.confirm.value) {
       this.form.controls.confirm.markAsTouched();
       return;
@@ -220,7 +323,7 @@ export class RegisterComponent {
     const v = this.form.getRawValue();
     this.http.post('/api/v1/auth/register', {
       name: v.name, email: v.email, password: v.password, password_confirmation: v.confirm,
-      whatsapp: v.whatsapp, plan: v.plan,
+      whatsapp: v.whatsapp, phone_token: this.verifiedToken(), plan: v.plan,
     }).subscribe({
       next: () => { this.busy.set(false); this.done.set(true); },
       error: (err) => {

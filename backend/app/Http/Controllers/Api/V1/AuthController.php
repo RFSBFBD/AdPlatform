@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
+use App\Models\PhoneVerification;
 use App\Models\User;
+use App\Services\Auth\VerificationCodeService;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly VerificationCodeService $codes) {}
+
     /**
      * Authenticate user and issue Sanctum token.
      */
@@ -59,12 +63,17 @@ class AuthController extends Controller
         }
 
         if ($user->status === 'pending') {
+            // A limited token so the waiting page can show where the request stands,
+            // without opening the platform to an account the owner has not approved.
+            $statusToken = $user->createToken('account-status', ['account-status'])->plainTextToken;
+
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'ACCOUNT_PENDING',
                     'message' => 'Your account is pending activation. The platform owner will contact you on WhatsApp.',
                 ],
+                'data' => ['status_token' => $statusToken],
             ], 403);
         }
 
@@ -132,10 +141,28 @@ class AuthController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'whatsapp' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s\-]{6,30}$/'],
+            'whatsapp' => ['required', 'string', 'max:32'],
+            'phone_token' => ['required', 'string', 'max:128'],
             'plan' => ['required', 'string', Rule::in(['starter', 'agency', 'pro', 'enterprise'])],
             'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],
         ]);
+
+        // The number must have been confirmed with the code we sent to it. A
+        // well-formed number on its own is not enough.
+        $phone = VerificationCodeService::normalizePhone($data['whatsapp']);
+        if ($phone === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'INVALID_PHONE', 'message' => 'Enter the WhatsApp number with its country code, for example +201055370118.'],
+            ], 422);
+        }
+
+        if (! $this->codes->consume(PhoneVerification::CHANNEL_WHATSAPP, $phone, $data['phone_token'])) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'PHONE_NOT_VERIFIED', 'message' => 'Verify the WhatsApp number with the code we sent before creating the account.'],
+            ], 422);
+        }
 
         $user = User::create([
             'name' => $data['name'],
@@ -149,7 +176,8 @@ class AuthController extends Controller
             'user_id' => $user->id,
             'plan' => $data['plan'],
             'status' => 'pending',
-            'whatsapp' => $data['whatsapp'],
+            'whatsapp' => $phone,
+            'whatsapp_verified_at' => now(),
             'billing_interval' => $data['billing_interval'] ?? 'monthly',
         ]);
 

@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
+use App\Models\PhoneVerification;
 use App\Models\User;
+use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -21,6 +24,8 @@ use Spatie\Permission\Models\Role;
  */
 class GoogleAuthController extends Controller
 {
+    public function __construct(private readonly VerificationCodeService $codes) {}
+
     private function configured(): bool
     {
         return (bool) (config('services.google.client_id') && config('services.google.client_secret'));
@@ -176,26 +181,69 @@ class GoogleAuthController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'whatsapp' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s\-]{6,30}$/'],
-            'plan' => 'required|string|in:starter,agency,pro,enterprise',
+            'whatsapp' => ['required', 'string', 'max:32'],
+            'phone_token' => ['required', 'string', 'max:128'],
+            'plan' => ['required', 'string', 'in:starter,agency,pro,enterprise'],
         ]);
 
         $user = $request->user();
+
+        // Same rule as the email signup: the WhatsApp number must have been
+        // confirmed with the code we sent to it.
+        $phone = VerificationCodeService::normalizePhone($data['whatsapp']);
+        if ($phone === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'INVALID_PHONE', 'message' => 'Enter the WhatsApp number with its country code, for example +201055370118.'],
+            ], 422);
+        }
+
+        if (! $this->codes->consume(PhoneVerification::CHANNEL_WHATSAPP, $phone, $data['phone_token'])) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'PHONE_NOT_VERIFIED', 'message' => 'Verify the WhatsApp number with the code we sent before saving the details.'],
+            ], 422);
+        }
+
         $user->forceFill(['name' => $data['name']])->save();
 
         $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
         if ($subscription) {
             $subscription->forceFill([
-                'whatsapp' => $data['whatsapp'],
+                'whatsapp' => $phone,
+                'whatsapp_verified_at' => now(),
                 'plan' => $data['plan'],
             ])->save();
         }
 
         AuditLog::log('auth.profile.completed', $user->id, 'User', (string) $user->id, ['plan' => $data['plan']]);
 
+        // A Google sign-up only proves the Google account, so the mailbox itself
+        // gets a code before the request reaches the owner for approval.
+        $emailDelivery = null;
+        if ($user->email_verified_at === null) {
+            try {
+                $emailDelivery = $this->codes->send(
+                    PhoneVerification::CHANNEL_EMAIL,
+                    (string) $user->email,
+                    VerificationCodeService::PURPOSE_SIGNUP,
+                    $request->ip()
+                );
+            } catch (ValidationException $e) {
+                $emailDelivery = [
+                    'delivery' => 'failed',
+                    'error' => (string) (collect($e->errors())->flatten()->first() ?? $e->getMessage()),
+                ];
+            }
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Profile saved. The account stays pending until the owner activates it after payment on WhatsApp.',
+            'message' => 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.',
+            'data' => [
+                'email_verified' => $user->email_verified_at !== null,
+                'email_verification' => $emailDelivery,
+            ],
         ]);
     }
 }

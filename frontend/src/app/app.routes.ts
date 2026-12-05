@@ -53,6 +53,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
   },
   {
+    path: 'pending',
+    loadComponent: () => import('./features/auth/pending/pending.component').then(m => m.PendingComponent)
+  },
+  {
     path: 'auth/google',
     loadComponent: () => import('./features/auth/google-callback/google-callback.component').then(m => m.GoogleCallbackComponent)
   },

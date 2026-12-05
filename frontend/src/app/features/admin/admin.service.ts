@@ -72,6 +72,22 @@ export interface AiChatMsg {
   content: string;
 }
 
+export interface WhatsappSettings {
+  provider: 'none' | 'meta' | 'twilio';
+  test_mode: boolean;
+  meta_phone_number_id: string | null;
+  meta_template_name: string | null;
+  meta_template_lang: string | null;
+  meta_access_token_set: boolean;
+  meta_access_token_hint: string | null;
+  twilio_account_sid: string | null;
+  twilio_auth_token_set: boolean;
+  twilio_auth_token_hint: string | null;
+  twilio_from: string | null;
+  code_ttl_minutes: number;
+  updated_at: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly http = inject(HttpClient);
@@ -124,6 +140,21 @@ export class AdminService {
 
   testAiKey(provider: string): Observable<{ message: string; result: { latency_ms?: number } }> {
     return this.http.post<{ message: string; result: { latency_ms?: number } }>(`/api/v1/ai/config/${provider}/test`, {});
+  }
+
+  whatsappSettings(): Observable<WhatsappSettings> {
+    return this.http.get<{ success: boolean; data: WhatsappSettings }>(`${this.base}/whatsapp-settings`).pipe(map((r) => r.data));
+  }
+
+  saveWhatsappSettings(payload: Partial<WhatsappSettings> & { provider: string; test_mode: boolean }): Observable<WhatsappSettings> {
+    return this.http.put<{ success: boolean; data: WhatsappSettings }>(`${this.base}/whatsapp-settings`, payload).pipe(map((r) => r.data));
+  }
+
+  testWhatsapp(whatsapp: string): Observable<{ message: string; data: { delivery: string; test_code?: string | null } }> {
+    return this.http.post<{ message: string; data: { delivery: string; test_code?: string | null } }>(
+      `${this.base}/whatsapp-settings/test`,
+      { whatsapp }
+    );
   }
 
   inbox(status = ''): Observable<{ data: InboxItem[]; new_count: number }> {

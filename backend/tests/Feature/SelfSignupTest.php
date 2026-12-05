@@ -32,8 +32,28 @@ class SelfSignupTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'whatsapp' => '+201055370118',
+            'phone_token' => $this->phoneToken(),
             'plan' => 'starter',
         ], $overrides);
+    }
+
+    /** A verification token as the WhatsApp code step would hand out, so signup tests skip the code round trip. */
+    private function phoneToken(string $phone = '+201055370118'): string
+    {
+        $token = \Illuminate\Support\Str::random(48);
+        \App\Models\PhoneVerification::create([
+            'channel' => 'whatsapp',
+            'destination' => $phone,
+            'purpose' => 'signup',
+            'code_hash' => bcrypt('123456'),
+            'expires_at' => now()->addMinutes(10),
+            'verified_at' => now(),
+            'token_hash' => hash('sha256', $token),
+            'token_expires_at' => now()->addMinutes(30),
+            'delivery_status' => 'test',
+        ]);
+
+        return $token;
     }
 
     public function test_register_creates_pending_user_and_subscription_without_token(): void
