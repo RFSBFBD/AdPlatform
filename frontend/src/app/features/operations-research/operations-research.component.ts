@@ -374,7 +374,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       <!-- Key KPI Cards -->
       @if (data()?.status === 'ok') {
         <div class="typing-legend" role="note" style="font-size:12px;color:#94a3b8;margin:8px 0">
-          <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-right:6px">OBSERVED</span> measured from your platform data (ACTUAL).
+          <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-inline-end:6px">OBSERVED</span> measured from your platform data (ACTUAL).
           <span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">SCENARIO</span> computed under the stated curve; an estimate, not a forecast. Forecast outputs elsewhere use EXPECTED.
         </div>
         <div class="kpi-grid">
@@ -597,7 +597,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                   <td>
                     {{ row.model ? row.model : 'assumed' }}
                     @if (row.extrapolates_beyond_support) {
-                      <span class="lift-pill" style="margin-left:4px" title="The scenario spends outside the observed spend range for this channel; treat with extra caution.">extrapolated</span>
+                      <span class="lift-pill" style="margin-inline-start:4px" title="The scenario spends outside the observed spend range for this channel; treat with extra caution.">extrapolated</span>
                     }
                   </td>
                   <td>{{ row.marginal_roas_current }}x</td>
@@ -762,6 +762,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
     </div>
   `,
   styles: [`
+    :host{display:block;direction:ltr}
+
     .or-page {
       display: flex;
       flex-direction: column;
@@ -1089,7 +1091,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
     .bar-value {
       flex: 0 0 auto;
       min-width: 3.5rem;
-      text-align: right;
+      text-align: end;
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-main);
@@ -1201,7 +1203,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
     .or-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
       font-size: 0.875rem;
 
       th {

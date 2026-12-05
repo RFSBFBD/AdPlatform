@@ -9,8 +9,13 @@ final class MetaDefinitionTransitionGuard {
    if(in_array($row->provider,['google','tiktok','snapchat'],true)&&($row->metadata['account_metadata_source']??null)!==\App\Services\Advertising\AccountMetadataEvidence::VERSION)return 'Account currency/timezone discovery evidence is unverified for this provider history.';
    continue;
   }$d=$row->metadata['metric_definition']??null;if(!$outcomes){if(($row->metadata['normalization_version']??null)!==\App\Services\Advertising\MetricOperand::VERSION||($d['normalization']??null)!=='strict-meta-operands-1'||($d['account_metadata_source']??null)!=='meta-discovery-explicit-1')return 'Typed outcomes do not validate legacy spend or account metadata operands.';continue;}if(is_array($d)&&($d['version']??null)==='meta-pixel-purchase-1'&&($d['normalization']??null)==='strict-meta-operands-1'&&($d['account_metadata_source']??null)==='meta-discovery-explicit-1'&&($d['conversion']??null)==='offsite_conversion.fb_pixel_purchase'&&($d['value']??null)==='offsite_conversion.fb_pixel_purchase'){$new=true;$copy=$d;ksort($copy);$definitions[json_encode($copy,JSON_THROW_ON_ERROR)]=true;}else{$unknown=true;}}
-  if($unknown||($new&&count($definitions)!==1))return 'Legacy, missing or differing Meta outcome definitions cannot support this analysis. Narrow the history or verify and reimport it; no rows were repaired.';
+  if($unknown||($new&&count($definitions)!==1))return $this->metaDefinitionMessage();
   return $outcomes&&$semantics?(new OutcomeSemanticGuard)->problem($rows):null;
+ }
+ private const META_DEFINITIONS_EN = 'Legacy, missing or differing Meta outcome definitions cannot support this analysis. Narrow the history or verify and reimport it; no rows were repaired.';
+ /** Translated when the application is booted; the plain unit tests run this guard without a translator. */
+ private function metaDefinitionMessage(): string {
+  try { return __('ui.guard.meta_definitions'); } catch (\Throwable) { return self::META_DEFINITIONS_EN; }
  }
  public function userProblem(int $userId,string $start,string $end,?string $provider=null,?int $accountId=null,bool $separateAccounts=false,bool $semantics=true,bool $excludeSnapchat=false):?string{
   $q=\App\Models\PerformanceMetric::whereIn('connected_ad_account_id',\App\Models\ConnectedAdAccount::where('user_id',$userId)->select('id'))->when($provider,fn($q)=>$q->where('provider',$provider))->when($excludeSnapchat&&!$provider,fn($q)=>$q->where('provider','!=','snapchat'))->whereBetween('date',[$start,$end]);

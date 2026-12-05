@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService, lazyLabels } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,39 +15,37 @@ interface TeamData {
   seats: { limit: number | null; used: number };
 }
 
-export const ROLE_HELP: Record<string, string> = {
-  Agency: 'Manager: connects accounts, syncs, uses AI, sees reports',
-  Analyst: 'Analyst: sees reports and syncs data',
-  Viewer: 'Viewer: sees reports only',
-};
+export const ROLE_HELP: Record<string, string> = lazyLabels({
+  Agency: 'team.role_help_Agency', Analyst: 'team.role_help_Analyst', Viewer: 'team.role_help_Viewer',
+});
 
 /** The agency's own team: invite people, set their role, and limit them to chosen client workspaces. */
 @Component({
   selector: 'app-team-feature',
   standalone: true,
-  imports: [CommonModule, FormsModule, PlanUsageComponent],
+  imports: [TPipe, CommonModule, FormsModule, PlanUsageComponent],
   template: `
     <section class="team">
       @if (forbidden()) {
-        <p class="hint" role="alert">Only the agency owner can manage the team.</p>
+        <p class="hint" role="alert">{{ 'team.only_the_agency_owner_can' | t }}</p>
       } @else {
-      <p class="hint">Add people to your agency. Each person signs in with their own login and sees only the client workspaces you give them.</p>
+      <p class="hint">{{ 'team.add_people_to_your_agency' | t }}</p>
       @if (data(); as d) {
         <p class="seats" data-test="seats">
-          Seats: {{ d.seats.used }} of {{ d.seats.limit ?? 'unlimited' }} used (you, members and open invitations).
+          {{ 'team.seats_of_used_you_members' | t:{p0: (d.seats.used), p1: (d.seats.limit ?? ('team.unlimited' | t))} }}
         </p>
 
         <form class="add" (ngSubmit)="invite()">
-          <input name="email" type="email" [(ngModel)]="email" placeholder="Email" required maxlength="190" />
-          <input name="name" [(ngModel)]="name" placeholder="Name (optional)" maxlength="150" />
+          <input name="email" type="email" [(ngModel)]="email" [placeholder]="'team.email' | t" required maxlength="190" />
+          <input name="name" [(ngModel)]="name" [placeholder]="'team.name_optional' | t" maxlength="150" />
           <select name="role" [(ngModel)]="role">
             @for (r of d.roles; track r) { <option [value]="r">{{ roleHelp(r) }}</option> }
           </select>
-          <button type="submit" [disabled]="!email.trim() || busy()">Create invitation</button>
+          <button type="submit" [disabled]="!email.trim() || busy()">{{ 'team.create_invitation' | t }}</button>
         </form>
         @if (workspace.clients().length) {
           <fieldset class="clients">
-            <legend>Client workspaces for the new person (none ticked = all clients)</legend>
+            <legend>{{ 'team.client_workspaces_for_the_new' | t }}</legend>
             @for (c of workspace.clients(); track c.id) {
               <label><input type="checkbox" [checked]="picked().includes(c.id)" (change)="toggle(c.id)" /> {{ c.name }}</label>
             }
@@ -54,39 +54,39 @@ export const ROLE_HELP: Record<string, string> = {
         @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
         @if (link()) {
           <p class="ok" data-test="invite-link">
-            Invitation ready. No email is sent: copy this link and send it to {{ lastEmail() }} (valid 7 days, shown once):
+            {{ 'team.invitation_ready_no_email_is' | t:{p0: (lastEmail())} }}
             <code>{{ link() }}</code>
           </p>
         }
 
-        <h3>Team</h3>
-        <div class="row"><strong>{{ d.owner.name }}</strong><span>{{ d.owner.email }} · Owner (you)</span></div>
+        <h3>{{ 'team.team' | t }}</h3>
+        <div class="row"><strong>{{ d.owner.name }}</strong><span>{{ 'team.owner_you' | t:{p0: (d.owner.email)} }}</span></div>
         @for (m of d.members; track m.id) {
           <div class="row" data-test="member">
             <strong>{{ m.name }}</strong>
-            <span>{{ m.email }} · {{ m.status }} · {{ scope(m.client_ids) }}</span>
+            <span>{{ m.email }} · {{ statusName(m.status) }} · {{ scope(m.client_ids) }}</span>
             <select [ngModel]="m.role" (ngModelChange)="setRole(m, $event)" [name]="'role' + m.id" [disabled]="busy()">
-              @for (r of d.roles; track r) { <option [value]="r">{{ r }}</option> }
+              @for (r of d.roles; track r) { <option [value]="r">{{ roleName(r) }}</option> }
             </select>
-            <button type="button" (click)="toggleStatus(m)" [disabled]="busy()">{{ m.status === 'active' ? 'Suspend' : 'Reactivate' }}</button>
-            <button type="button" (click)="remove(m)" [disabled]="busy()">Remove</button>
+            <button type="button" (click)="toggleStatus(m)" [disabled]="busy()">{{ m.status === 'active' ? ('team.suspend' | t) : ('team.reactivate' | t) }}</button>
+            <button type="button" (click)="remove(m)" [disabled]="busy()">{{ 'team.remove' | t }}</button>
           </div>
         } @empty {
-          <p class="hint">No team members yet.</p>
+          <p class="hint">{{ 'team.no_team_members_yet' | t }}</p>
         }
 
         @if (d.invitations.length) {
-          <h3>Waiting invitations</h3>
+          <h3>{{ 'team.waiting_invitations' | t }}</h3>
           @for (i of d.invitations; track i.id) {
             <div class="row" data-test="invitation">
               <strong>{{ i.email }}</strong>
-              <span>{{ i.role }} · {{ scope(i.client_ids) }} · expires {{ i.expires_at | date: 'mediumDate' }}</span>
-              <button type="button" (click)="revoke(i)" [disabled]="busy()">Cancel</button>
+              <span>{{ 'team.expires' | t:{p0: (roleName(i.role)), p1: (scope(i.client_ids)), p2: (i.expires_at | date: 'mediumDate')} }}</span>
+              <button type="button" (click)="revoke(i)" [disabled]="busy()">{{ 'team.cancel' | t }}</button>
             </div>
           }
         }
       } @else if (loading()) {
-        <p class="hint">Loading team...</p>
+        <p class="hint">{{ 'team.loading_team' | t }}</p>
       }
       }
       <app-plan-usage section="limits"></app-plan-usage>
@@ -104,6 +104,7 @@ export const ROLE_HELP: Record<string, string> = {
   `]
 })
 export class TeamFeatureComponent implements OnInit {
+  private readonly i18n = inject(I18nService);
   private readonly http = inject(HttpClient);
   readonly workspace = inject(ClientWorkspaceService);
   readonly data = signal<TeamData | null>(null);
@@ -126,7 +127,7 @@ export class TeamFeatureComponent implements OnInit {
   roleHelp(r: string): string { return ROLE_HELP[r] ?? r; }
 
   scope(ids: number[]): string {
-    if (!ids?.length) return 'all clients';
+    if (!ids?.length) return this.i18n.t('team.all_clients');
     const names = this.workspace.clients().filter(c => ids.includes(c.id)).map(c => c.name);
     return names.length ? names.join(', ') : `${ids.length} client(s)`;
   }
@@ -143,7 +144,7 @@ export class TeamFeatureComponent implements OnInit {
   }
 
   private msg(e: any): string {
-    return e?.error?.error?.message || 'Something went wrong. Try again.';
+    return e?.error?.error?.message || this.i18n.t('team.something_went_wrong_try_again');
   }
 
   invite(): void {
@@ -166,6 +167,9 @@ export class TeamFeatureComponent implements OnInit {
 
   setRole(m: TeamMember, role: string): void { this.act(this.http.put(`/api/v1/team/members/${m.id}`, { role })); }
   toggleStatus(m: TeamMember): void { this.act(this.http.put(`/api/v1/team/members/${m.id}`, { status: m.status === 'active' ? 'suspended' : 'active' })); }
-  remove(m: TeamMember): void { if (confirm(`Remove ${m.name} from your team?`)) this.act(this.http.delete(`/api/v1/team/members/${m.id}`)); }
+  roleName(r: string): string { return (['Agency','Analyst','Viewer'].includes(r) ? this.i18n.t('team.role_' + r) : r); }
+  statusName(s: string): string { return (['active','suspended'].includes(s) ? this.i18n.t('team.status_' + s) : s); }
+
+  remove(m: TeamMember): void { if (confirm(this.i18n.t('team.confirm_remove',{name:m.name}))) this.act(this.http.delete(`/api/v1/team/members/${m.id}`)); }
   revoke(i: TeamInvitation): void { this.act(this.http.delete(`/api/v1/team/invitations/${i.id}`)); }
 }

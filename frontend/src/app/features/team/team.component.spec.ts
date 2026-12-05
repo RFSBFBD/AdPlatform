@@ -32,7 +32,7 @@ describe('TeamFeatureComponent', () => {
 
   it('shows seats, members and waiting invitations', () => {
     const el: HTMLElement = open().nativeElement;
-    expect(el.querySelector('[data-test=seats]')?.textContent).toContain('3 of 5');
+    expect(el.querySelector('[data-test=seats]')?.textContent).toContain('3 من 5');
     expect(el.querySelectorAll('[data-test=member]').length).toBe(1);
     expect(el.querySelectorAll('[data-test=invitation]').length).toBe(1);
   });
@@ -55,6 +55,6 @@ describe('TeamFeatureComponent', () => {
     http.match(r => r.url.endsWith('/api/v1/clients')).forEach(r => r.flush({ success: true, data: { clients: [], unassigned_accounts: 0 } }));
     http.expectOne('/api/v1/team').flush({ success: false }, { status: 403, statusText: 'Forbidden' });
     f.detectChanges();
-    expect(f.nativeElement.textContent).toContain('Only the agency owner');
+    expect(f.nativeElement.textContent).toContain('مالك الوكالة فقط');
   });
 });

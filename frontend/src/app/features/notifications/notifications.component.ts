@@ -4,30 +4,31 @@ import { HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationsService } from '../../core/services/notifications.service';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Latest budget alerts, newest first. */
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TPipe],
   template: `
-    <section class="n" dir="rtl" lang="ar">
-      <h2>الإشعارات</h2>
-      <p class="muted">آخر التنبيهات. تظهر هنا داخل المنصة فقط ولا يتم إرسالها إلى أي مكان آخر. <a routerLink="/reports">فتح التقارير وضبط سقف الميزانية</a></p>
-      @if (canManage) { <button type="button" (click)="check()" [disabled]="busy()">افحص الآن</button> }
+    <section class="n">
+      <h2>{{ 'notif.title' | t }}</h2>
+      <p class="muted">{{ 'notif.intro' | t }} <a routerLink="/reports">{{ 'notif.open_reports' | t }}</a></p>
+      @if (canManage) { <button type="button" (click)="check()" [disabled]="busy()">{{ 'notif.check_now' | t }}</button> }
       @for (n of svc.notices(); track n.id) {
         <div class="al" data-test="notice">
-          <span>{{ n.client }}: التقرير {{ n.frequency === 'monthly' ? 'الشهري' : 'الأسبوعي' }} جاهز. <a [routerLink]="['/reports']" [queryParams]="{ client: n.client_id, days: n.days }" (click)="svc.markSeen(n)">فتح التقرير</a></span>
-          <button type="button" (click)="svc.markSeen(n)">تمت القراءة</button>
+          <span>{{ n.client }}: {{ 'notif.report_ready' | t:{p0: (n.frequency === 'monthly' ? ('notif.freq_monthly' | t) : ('notif.freq_weekly' | t))} }} <a [routerLink]="['/reports']" [queryParams]="{ client: n.client_id, days: n.days }" (click)="svc.markSeen(n)">{{ 'notif.open_report' | t }}</a></span>
+          <button type="button" (click)="svc.markSeen(n)">{{ 'notif.mark_read' | t }}</button>
         </div>
       }
       @for (a of svc.alerts(); track a.id) {
         <div class="al" [class.read]="a.read" data-test="alert">
-          <span>{{ a.client }}: {{ a.kind === 'cap' ? 'وصل الصرف إلى سقف الميزانية' : 'تجاوز الصرف حد التنبيه' }} ({{ a.period }}): <bdi dir="ltr">{{ fmt(a.spend) }} / {{ fmt(a.cap) }} {{ a.currency }}</bdi></span>
-          @if (!a.read) { <button type="button" (click)="svc.markRead(a)">تمت القراءة</button> }
+          <span>{{ a.client }}: {{ a.kind === 'cap' ? ('notif.cap_reached' | t) : ('notif.over_threshold' | t) }} ({{ a.period }}): <bdi dir="ltr">{{ fmt(a.spend) }} / {{ fmt(a.cap) }} {{ a.currency }}</bdi></span>
+          @if (!a.read) { <button type="button" (click)="svc.markRead(a)">{{ 'notif.mark_read' | t }}</button> }
         </div>
       }
-      @if (svc.loaded() && svc.alerts().length === 0 && svc.notices().length === 0) { <p class="muted" data-test="empty">لا توجد تنبيهات.</p> }
+      @if (svc.loaded() && svc.alerts().length === 0 && svc.notices().length === 0) { <p class="muted" data-test="empty">{{ 'notif.empty' | t }}</p> }
     </section>
   `,
   styles: [`

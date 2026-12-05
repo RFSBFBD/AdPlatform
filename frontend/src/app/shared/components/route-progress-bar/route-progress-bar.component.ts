@@ -1,3 +1,4 @@
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
@@ -290,7 +291,7 @@ import { Subscription } from 'rxjs';
       font-weight: 700;
       color: var(--brand-coral);
       width: 38px;
-      text-align: right;
+      text-align: end;
     }
 
     .status-indicator {
@@ -345,6 +346,7 @@ import { Subscription } from 'rxjs';
   `]
 })
 export class RouteProgressBarComponent implements OnInit, OnDestroy {
+  private readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private sub?: Subscription;
   private timer?: any;
@@ -355,7 +357,7 @@ export class RouteProgressBarComponent implements OnInit, OnDestroy {
   readonly isFadingOut = signal<boolean>(false);
   readonly progress = signal<number>(0);
   readonly destinationTitle = signal<string>('Qarrarat');
-  readonly statusMessage = signal<string>('Transitioning workspace...');
+  readonly statusMessage = signal<string>(this.i18n.t('shared.transitioning_workspace'));
 
   ngOnInit(): void {
     this.sub = this.router.events.subscribe(event => {
@@ -379,23 +381,23 @@ export class RouteProgressBarComponent implements OnInit, OnDestroy {
 
     // Context-aware destination title & status
     if (url.includes('operations-research')) {
-      this.destinationTitle.set('Operations Research Optimizer');
-      this.statusMessage.set('Evaluating convex diminishing returns...');
+      this.destinationTitle.set(this.i18n.t('shared.operations_research_optimizer'));
+      this.statusMessage.set(this.i18n.t('shared.evaluating_convex_diminishing_returns'));
     } else if (url.includes('campaigns')) {
-      this.destinationTitle.set('Multi-Channel Campaigns Hub');
-      this.statusMessage.set('Synchronizing campaign telemetry...');
+      this.destinationTitle.set(this.i18n.t('shared.multi_channel_campaigns_hub'));
+      this.statusMessage.set(this.i18n.t('shared.synchronizing_campaign_telemetry'));
     } else if (url.includes('ai-center')) {
-      this.destinationTitle.set('AI Intelligence & Model Hub');
-      this.statusMessage.set('Connecting active model gateways...');
+      this.destinationTitle.set(this.i18n.t('shared.ai_intelligence_model_hub'));
+      this.statusMessage.set(this.i18n.t('shared.connecting_active_model_gateways'));
     } else if (url.includes('accounts')) {
-      this.destinationTitle.set('Integrations & Connected Accounts');
-      this.statusMessage.set('Checking platform app setup and account connections...');
+      this.destinationTitle.set(this.i18n.t('shared.integrations_connected_accounts'));
+      this.statusMessage.set(this.i18n.t('shared.checking_platform_app_setup_and'));
     } else if (url.includes('team')) {
-      this.destinationTitle.set('Team & Access Management');
-      this.statusMessage.set('Loading role-based permissions...');
+      this.destinationTitle.set(this.i18n.t('shared.team_access_management'));
+      this.statusMessage.set(this.i18n.t('shared.loading_role_based_permissions'));
     } else {
-      this.destinationTitle.set('Overview Intelligence Dashboard');
-      this.statusMessage.set('Harmonizing cross-channel metrics...');
+      this.destinationTitle.set(this.i18n.t('shared.overview_intelligence_dashboard'));
+      this.statusMessage.set(this.i18n.t('shared.harmonizing_cross_channel_metrics'));
     }
 
     clearInterval(this.timer);
@@ -411,7 +413,7 @@ export class RouteProgressBarComponent implements OnInit, OnDestroy {
 
   private completeLoading(): void {
     this.progress.set(100);
-    this.statusMessage.set('Workspace ready');
+    this.statusMessage.set(this.i18n.t('shared.workspace_ready'));
     clearInterval(this.timer);
 
     // Provide a noticeable, ultra-smooth premium transition time (min 600ms)

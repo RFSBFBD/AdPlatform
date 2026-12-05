@@ -1,3 +1,5 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,19 +10,19 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 @Component({
   selector: 'app-google-callback',
   standalone: true,
-  imports: [CommonModule, RouterLink, BrandLogoComponent],
+  imports: [TPipe, CommonModule, RouterLink, BrandLogoComponent],
   template: `
     <div class="auth-wrapper">
       <div class="auth-card">
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
           @if (working()) {
-            <h2 class="title">Signing you in with Google…</h2>
-            <p class="subtitle">One moment.</p>
+            <h2 class="title">{{ 'auth.signing_you_in_with_google' | t }}</h2>
+            <p class="subtitle">{{ 'auth.one_moment' | t }}</p>
           } @else {
-            <h2 class="title">Google sign-in did not complete</h2>
+            <h2 class="title">{{ 'auth.google_sign_in_did_not' | t }}</h2>
             <p class="subtitle">{{ errorText() }}</p>
-            <div class="auth-footer"><a routerLink="/login" class="link">Back to sign in</a></div>
+            <div class="auth-footer"><a routerLink="/login" class="link">{{ 'auth.back_to_sign_in' | t }}</a></div>
           }
         </div>
       </div>
@@ -37,6 +39,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
   `]
 })
 export class GoogleCallbackComponent implements OnInit {
+  private readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
@@ -50,10 +53,10 @@ export class GoogleCallbackComponent implements OnInit {
     if (!code) {
       this.working.set(false);
       this.errorText.set(
-        error === 'bad_state' ? 'The sign-in session expired. Please try again.' :
-        error === 'not_configured' ? 'Google sign-in is not set up yet. Use email and password.' :
-        error === 'google_failed' ? 'Google did not confirm your account. Please try again.' :
-        'No sign-in code was provided.'
+        error === 'bad_state' ? this.i18n.t('auth.the_sign_in_session_expired') :
+        error === 'not_configured' ? this.i18n.t('auth.google_sign_in_is_not') :
+        error === 'google_failed' ? this.i18n.t('auth.google_did_not_confirm_your') :
+        this.i18n.t('auth.no_sign_in_code_was')
       );
       return;
     }
@@ -63,7 +66,7 @@ export class GoogleCallbackComponent implements OnInit {
       },
       error: () => {
         this.working.set(false);
-        this.errorText.set('The sign-in code expired or was already used. Please sign in again.');
+        this.errorText.set(this.i18n.t('auth.the_sign_in_code_expired'));
       }
     });
   }

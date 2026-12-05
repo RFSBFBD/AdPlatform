@@ -37,9 +37,9 @@ final class DataQualityEngine
         if ($missing > 0) {
             $d = min($missing * (float) $cfg['missing_day_deduction'], (float) $cfg['missing_day_deduction_cap']);
             $deduct += $d;
-            $checks[] = $this->check('completeness', 'fail', $d, "Only {$days} of {$windowDays} window days have data ({$missing} missing). Delayed conversions and reporting lag can cause recent gaps.");
+            $checks[] = $this->check('completeness', 'fail', $d, __('ui.dq.completeness_fail', ['days' => $days, 'window' => $windowDays, 'missing' => $missing]));
         } else {
-            $checks[] = $this->check('completeness', 'pass', 0, "All {$windowDays} window days have data.");
+            $checks[] = $this->check('completeness', 'pass', 0, __('ui.dq.completeness_pass', ['window' => $windowDays]));
         }
 
         $latest = $facts['latest_date'] ?? null;
@@ -48,50 +48,50 @@ final class DataQualityEngine
         if ($latest === null) {
             $d = (float) $cfg['stale_day_deduction_cap'];
             $deduct += $d;
-            $checks[] = $this->check('freshness', 'fail', $d, 'No dated rows at all.');
+            $checks[] = $this->check('freshness', 'fail', $d, __('ui.dq.no_dated_rows'));
         } elseif ($staleDays > 1) {
             $d = min(($staleDays - 1) * (float) $cfg['stale_day_deduction'], (float) $cfg['stale_day_deduction_cap']);
             $deduct += $d;
-            $checks[] = $this->check('freshness', 'fail', $d, "Latest data day is {$latest} ({$staleDays} days before today). Ad platforms report with a lag; very recent days may still change.");
+            $checks[] = $this->check('freshness', 'fail', $d, __('ui.dq.freshness_fail', ['latest' => $latest, 'days' => $staleDays]));
         } else {
-            $checks[] = $this->check('freshness', 'pass', 0, "Latest data day is {$latest}.");
+            $checks[] = $this->check('freshness', 'pass', 0, __('ui.dq.freshness_pass', ['latest' => $latest]));
         }
 
         $currencies = array_values(array_unique(array_filter((array) ($facts['currencies'] ?? []))));
         if (count($currencies) === 0) {
             $d = (float) $cfg['unknown_currency_deduction'];
             $deduct += $d;
-            $checks[] = $this->check('currency', 'fail', $d, 'Currency is unknown; amounts cannot be interpreted or compared.');
+            $checks[] = $this->check('currency', 'fail', $d, __('ui.dq.currency_unknown'));
         } elseif (count($currencies) > 1) {
             $d = (float) $cfg['mixed_currency_deduction'];
             $deduct += $d;
-            $checks[] = $this->check('currency', 'fail', $d, 'Multiple currencies inside one channel: ' . implode(', ', $currencies) . '.');
+            $checks[] = $this->check('currency', 'fail', $d, __('ui.dq.currency_mixed', ['list' => implode(', ', $currencies)]));
         } else {
-            $checks[] = $this->check('currency', 'pass', 0, 'Single currency: ' . $currencies[0] . '.');
+            $checks[] = $this->check('currency', 'pass', 0, __('ui.dq.currency_pass', ['currency' => $currencies[0]]));
         }
 
         if (!($facts['has_conversion_value'] ?? false)) {
             $d = (float) $cfg['no_conversion_value_deduction'];
             $deduct += $d;
-            $checks[] = $this->check('conversion_value', 'fail', $d, 'No conversion value reported: return-based metrics (ROAS, revenue curves) are impossible for this channel.');
+            $checks[] = $this->check('conversion_value', 'fail', $d, __('ui.dq.no_conversion_value'));
         } else {
-            $checks[] = $this->check('conversion_value', 'pass', 0, 'Conversion value is reported.');
+            $checks[] = $this->check('conversion_value', 'pass', 0, __('ui.dq.conversion_value_pass'));
         }
 
         $dupes = (int) ($facts['duplicate_rows'] ?? 0);
         if ($dupes > 0) {
             $d = (float) $cfg['duplicate_rows_deduction'];
             $deduct += $d;
-            $checks[] = $this->check('duplicates', 'fail', $d, "{$dupes} duplicate rows detected for the same entity/day.");
+            $checks[] = $this->check('duplicates', 'fail', $d, __('ui.dq.duplicates_fail', ['count' => $dupes]));
         } else {
-            $checks[] = $this->check('duplicates', 'pass', 0, 'No duplicate entity/day rows.');
+            $checks[] = $this->check('duplicates', 'pass', 0, __('ui.dq.duplicates_pass'));
         }
 
         $failedSyncs = (int) ($facts['syncs_failed'] ?? 0);
         if ($failedSyncs > 0) {
-            $checks[] = $this->check('sync_health', 'warn', 0, "{$failedSyncs} failed sync run(s) in the window; the last successful sync governs freshness.");
+            $checks[] = $this->check('sync_health', 'warn', 0, __('ui.dq.sync_failed', ['count' => $failedSyncs]));
         } else {
-            $checks[] = $this->check('sync_health', 'pass', 0, 'No failed sync runs in the window.');
+            $checks[] = $this->check('sync_health', 'pass', 0, __('ui.dq.sync_pass'));
         }
 
         $score = max(0.0, 100.0 - $deduct);
@@ -119,7 +119,7 @@ final class DataQualityEngine
                 'level' => 'none',
                 'optimize_allowed' => false,
                 'threshold' => $threshold,
-                'gate_reason' => 'No channel data at all.',
+                'gate_reason' => __('ui.dq.no_channel_data'),
             ];
         }
         // Portfolio score = mean of channel scores (documented aggregation; a weak

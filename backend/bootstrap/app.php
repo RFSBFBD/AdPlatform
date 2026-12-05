@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // API clients never get a redirect to an undefined web login route; unauthenticated API calls are a plain 401.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
+        $middleware->api(prepend: [\App\Http\Middleware\ApiLocale::class]);
         $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
         $middleware->alias([
             'client.workspace' => \App\Http\Middleware\ClientWorkspace::class,

@@ -1,3 +1,5 @@
+import './accounts-dict';
+import { TPipe } from '../../core/i18n/t.pipe';
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PROVIDER_GUIDES, ProviderGuide } from './provider-guides';
@@ -10,20 +12,20 @@ import { PROVIDER_GUIDES, ProviderGuide } from './provider-guides';
 @Component({
   selector: 'app-provider-setup-guide',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TPipe, CommonModule],
   template: `
     @if (guide; as g) {
       <details class="setup-guide" [attr.data-guide]="g.id">
-        <summary>How to connect {{ g.id === 'tiktok' ? 'TikTok' : (g.id | titlecase) }} (official steps)</summary>
-        <p class="guide-state">{{ g.built ? 'Connection code exists in this platform (not yet run against a live provider).' : 'Not built in this platform yet. This only prepares your account.' }}</p>
-        <p><a [href]="g.portalUrl" target="_blank" rel="noopener noreferrer">Open: {{ g.portalLabel }}</a></p>
-        <ol>@for (st of g.steps; track st) { <li>{{ st }}</li> }</ol>
-        <p>Developer app creation and credential setup are for the administrator. Account owners then approve access using Connect in Step 2. Never share App Secrets or tokens in chat.</p>
-        <strong>You need</strong>
-        <ul>@for (n of g.needs; track n) { <li>{{ n }}</li> }</ul>
-        <strong>Limits</strong>
-        <ul>@for (l of g.limits; track l) { <li>{{ l }}</li> }</ul>
-        <div class="guide-links">@for (d of g.docs; track d.url) { <a [href]="d.url" target="_blank" rel="noopener noreferrer">{{ d.label }}</a> }</div>
+        <summary>{{ 'accounts.how_to_connect_official_steps' | t:{p0: (g.id === 'tiktok' ? 'TikTok' : (g.id | titlecase))} }}</summary>
+        <p class="guide-state">{{ g.built ? ('accounts.connection_code_exists_in_this' | t) : ('accounts.not_built_in_this_platform' | t) }}</p>
+        <p><a [href]="g.portalUrl" target="_blank" rel="noopener noreferrer">{{ 'accounts.open' | t:{p0: (g.portalLabel)} }}</a></p>
+        <ol>@for (st of g.steps; track st) { <li>{{ st | t }}</li> }</ol>
+        <p>{{ 'accounts.developer_app_creation_and_credential' | t }}</p>
+        <strong>{{ 'accounts.you_need' | t }}</strong>
+        <ul>@for (n of g.needs; track n) { <li>{{ n | t }}</li> }</ul>
+        <strong>{{ 'accounts.limits' | t }}</strong>
+        <ul>@for (l of g.limits; track l) { <li>{{ l | t }}</li> }</ul>
+        <div class="guide-links">@for (d of g.docs; track d.url) { <a [href]="d.url" target="_blank" rel="noopener noreferrer">{{ d.label | t }}</a> }</div>
       </details>
     }
   `,

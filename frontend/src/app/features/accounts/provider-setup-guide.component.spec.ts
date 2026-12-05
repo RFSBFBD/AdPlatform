@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProviderSetupGuideComponent } from './provider-setup-guide.component';
 import { PROVIDER_GUIDES } from './provider-guides';
@@ -22,11 +23,11 @@ describe('ProviderSetupGuideComponent', () => {
     const portal = el.querySelector('a[href]') as HTMLAnchorElement;
     expect(portal.href).toBe(PROVIDER_GUIDES.meta.portalUrl);
     const text = el.textContent || '';
-    expect(text).toContain('official steps');
-    expect(text).toContain('You need');
-    expect(text).toContain('Limits');
+    expect(text).toContain('الخطوات الرسمية');
+    expect(text).toContain('ما تحتاجه');
+    expect(text).toContain('القيود');
     for (const step of PROVIDER_GUIDES.meta.steps) {
-      expect(text).toContain(step);
+      expect(text).toContain(tr(step));
     }
   });
 

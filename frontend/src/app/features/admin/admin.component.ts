@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,13 +10,13 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TPipe, CommonModule, FormsModule],
   template: `
     <div class="admin" #root>
       <div class="head">
         <div>
-          <h2>Owner Admin</h2>
-          <p class="sub">Every agency on the platform, its plan and subscription status. Billing is not connected: these are labels you set by hand.</p>
+          <h2>{{ 'admin.owner_admin' | t }}</h2>
+          <p class="sub">{{ 'admin.every_agency_on_the_platform' | t }}</p>
         </div>
       </div>
 
@@ -22,29 +24,29 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 
       @if (overview(); as o) {
         <div class="kpis">
-          <div class="kpi"><span class="k">Agencies</span><strong class="n" [attr.data-n]="o.agencies">0</strong></div>
-          <div class="kpi"><span class="k">Active</span><strong class="n" [attr.data-n]="o.by_subscription_status['active'] || 0">0</strong></div>
-          <div class="kpi"><span class="k">On trial</span><strong class="n" [attr.data-n]="o.by_subscription_status['trial'] || 0">0</strong></div>
-          <div class="kpi"><span class="k">No plan set</span><strong class="n" [attr.data-n]="o.by_subscription_status['none'] || 0">0</strong></div>
-          <div class="kpi warn"><span class="k">Pending approvals</span><strong class="n" [attr.data-n]="o.by_subscription_status['pending'] || 0">0</strong></div>
-          <div class="kpi"><span class="k">Ad accounts</span><strong class="n" [attr.data-n]="o.connected_ad_accounts">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.agencies' | t }}</span><strong class="n" [attr.data-n]="o.agencies">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.active' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['active'] || 0">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.on_trial' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['trial'] || 0">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.no_plan_set' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['none'] || 0">0</strong></div>
+          <div class="kpi warn"><span class="k">{{ 'admin.pending_approvals' | t }}</span><strong class="n" [attr.data-n]="o.by_subscription_status['pending'] || 0">0</strong></div>
+          <div class="kpi"><span class="k">{{ 'admin.ad_accounts' | t }}</span><strong class="n" [attr.data-n]="o.connected_ad_accounts">0</strong></div>
         </div>
       }
 
       @if (site(); as st) {
         <div class="panel">
           <div class="panel-h">
-            <h3>Landing page, last {{ st.days }} days</h3>
+            <h3>{{ 'admin.landing_page_last_days' | t:{p0: (st.days)} }}</h3>
             <select [ngModel]="days" (ngModelChange)="setDays($event)">
-              <option [ngValue]="7">7 days</option><option [ngValue]="30">30 days</option><option [ngValue]="90">90 days</option>
+              <option [ngValue]="7">{{ 'admin.7_days' | t }}</option><option [ngValue]="30">{{ 'admin.30_days' | t }}</option><option [ngValue]="90">{{ 'admin.90_days' | t }}</option>
             </select>
           </div>
           @if (!st.tracking_enabled) {
-            <p class="err">Tracking is switched OFF (PLATFORM_TRACKING_ENABLED). The site shows no banner and collects nothing. Numbers below are from earlier data only.</p>
+            <p class="err">{{ 'admin.tracking_is_switched_off_platform' | t }}</p>
           } @else {
-            <p class="sub">Tracking is ON. Events are deleted after {{ st.retention_days }} days.</p>
+            <p class="sub">{{ 'admin.tracking_is_on_events_are' | t:{p0: (st.retention_days)} }}</p>
           }
-          <p class="sub">{{ st.visitors }} visitors, {{ st.page_views }} page views. {{ st.note }}</p>
+          <p class="sub">{{ 'admin.visitors_page_views' | t:{p0: (st.visitors), p1: (st.page_views), p2: (st.note)} }}</p>
           <div class="funnel">
             @for (f of st.funnel; track f.step) {
               <div class="frow">
@@ -62,12 +64,12 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 
       <div class="panel ai">
         <div class="panel-h">
-          <h3>AI assistant</h3>
+          <h3>{{ 'admin.ai_assistant' | t }}</h3>
           <button type="button" class="btn" (click)="aiKeyOpen.set(!aiKeyOpen())">
-            {{ aiStatus()?.configured ? 'API key ✓' : 'Set API key' }}
+            {{ aiStatus()?.configured ? ('admin.api_key' | t) : ('admin.set_api_key' | t) }}
           </button>
         </div>
-        <p class="sub">Ask about agencies, signups and the landing funnel. It reads live admin data through read-only tools and answers in Arabic or English. Your own AI key pays for the calls.</p>
+        <p class="sub">{{ 'admin.ask_about_agencies_signups_and' | t }}</p>
 
         @if (aiKeyOpen()) {
           <div class="keyform">
@@ -76,16 +78,16 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
               <option value="anthropic">Anthropic</option>
               <option value="gemini">Gemini</option>
             </select>
-            <input type="password" placeholder="API key" [(ngModel)]="aiKeyValue" autocomplete="off" />
-            <input type="text" placeholder="Model (optional)" [(ngModel)]="aiKeyModel" />
-            <button type="button" class="btn go" [disabled]="aiKeyBusy() || !aiKeyValue" (click)="saveAiKey()">{{ aiKeyBusy() ? 'Saving…' : 'Save & test' }}</button>
+            <input type="password" [placeholder]="'admin.api_key_2' | t" [(ngModel)]="aiKeyValue" autocomplete="off" />
+            <input type="text" [placeholder]="'admin.model_optional' | t" [(ngModel)]="aiKeyModel" />
+            <button type="button" class="btn go" [disabled]="aiKeyBusy() || !aiKeyValue" (click)="saveAiKey()">{{ aiKeyBusy() ? ('admin.saving' | t) : ('admin.save_test' | t) }}</button>
             @if (aiKeyMsg()) { <span class="kmsg" [class.bad]="aiKeyBad()">{{ aiKeyMsg() }}</span> }
           </div>
-          <p class="sub">The key is stored encrypted on your own account and never shown again.</p>
+          <p class="sub">{{ 'admin.the_key_is_stored_encrypted' | t }}</p>
         }
 
         @if (aiStatus() && !aiStatus()!.configured && !aiKeyOpen()) {
-          <p class="err">No AI key yet. Set one to use the assistant.</p>
+          <p class="err">{{ 'admin.no_ai_key_yet_set' | t }}</p>
         }
 
         <div class="chat">
@@ -95,19 +97,19 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
           @if (chatBusy()) { <div class="msg">…</div> }
         </div>
         <div class="chatbar">
-          <input type="text" placeholder="e.g. كم وكالة قيد الانتظار؟ / which agencies expire this week?" [(ngModel)]="chatInput" (keydown.enter)="sendChat()" />
-          <button type="button" class="btn go" [disabled]="chatBusy() || !chatInput.trim()" (click)="sendChat()">Send</button>
+          <input type="text" [placeholder]="'admin.e_g_which_agencies_expire' | t" [(ngModel)]="chatInput" (keydown.enter)="sendChat()" />
+          <button type="button" class="btn go" [disabled]="chatBusy() || !chatInput.trim()" (click)="sendChat()">{{ 'admin.send' | t }}</button>
         </div>
       </div>
 
       @if (pending().length) {
         <div class="panel pending">
-          <div class="panel-h"><h3>Pending signup requests</h3></div>
-          <p class="sub">New agencies asked for these plans. Contact them on WhatsApp, take payment, then activate with a plan and period. The account opens right away and stops on its own when the period ends.</p>
+          <div class="panel-h"><h3>{{ 'admin.pending_signup_requests' | t }}</h3></div>
+          <p class="sub">{{ 'admin.new_agencies_asked_for_these' | t }}</p>
           @for (a of pending(); track a.id) {
             <div class="prow2">
               <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small></span>
-              <span class="pw2">Plan asked: <b>{{ planLabel(a.subscription?.plan) }}</b></span>
+              <span class="pw2">{{ 'admin.plan_asked' | t }} <b>{{ planLabel(a.subscription?.plan) }}</b></span>
               @if (a.subscription?.whatsapp) {
                 <a class="btn whats" [href]="whatsLink(a.subscription!.whatsapp!)" target="_blank" rel="noopener">WhatsApp {{ a.subscription!.whatsapp }}</a>
               }
@@ -116,10 +118,10 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
                   @for (p of planKeys(); track p) { <option [value]="p">{{ planLabel(p) }}</option> }
                 </select>
                 <select [ngModel]="1" #pMonths>
-                  <option [ngValue]="1">1 month</option><option [ngValue]="2">2 months</option>
-                  <option [ngValue]="3">3 months</option><option [ngValue]="6">6 months</option><option [ngValue]="12">12 months</option>
+                  <option [ngValue]="1">{{ 'admin.1_month' | t }}</option><option [ngValue]="2">{{ 'admin.2_months' | t }}</option>
+                  <option [ngValue]="3">{{ 'admin.3_months' | t }}</option><option [ngValue]="6">{{ 'admin.6_months' | t }}</option><option [ngValue]="12">{{ 'admin.12_months' | t }}</option>
                 </select>
-                <button type="button" class="btn go" (click)="activate(a, pPlan.value, +pMonths.value)">Activate</button>
+                <button type="button" class="btn go" (click)="activate(a, pPlan.value, +pMonths.value)">{{ 'admin.activate' | t }}</button>
               </span>
             </div>
           }
@@ -128,59 +130,59 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
 
       <div class="panel">
         <div class="panel-h">
-          <h3>Inbox @if (inboxNew() > 0) { <em class="pill due">{{ inboxNew() }} new</em> }</h3>
+          <h3>{{ 'admin.inbox' | t }} @if (inboxNew() > 0) { <em class="pill due">{{ 'admin.new' | t:{p0: (inboxNew())} }}</em> }</h3>
           <select [ngModel]="inboxFilter()" (ngModelChange)="inboxFilter.set($event); loadInbox()">
-            <option value="">All</option><option value="new">New</option><option value="read">Read</option><option value="archived">Archived</option>
+            <option value="">{{ 'admin.all' | t }}</option><option value="new">{{ 'admin.new_2' | t }}</option><option value="read">{{ 'admin.read' | t }}</option><option value="archived">{{ 'admin.archived' | t }}</option>
           </select>
         </div>
         @for (it of inboxItems(); track it.id) {
           <div class="prow2 ibox">
-            <span class="pw2"><b>{{ it.type === 'feature_suggestion' ? 'Feature suggestion' : 'Password reset' }}</b><small class="dim">{{ it.created_at | date:'medium' }}</small></span>
-            <span class="pw2">{{ it.name || 'Anonymous' }}<small class="dim">{{ it.email }}</small></span>
+            <span class="pw2"><b>{{ it.type === 'feature_suggestion' ? ('admin.feature_suggestion' | t) : ('admin.password_reset' | t) }}</b><small class="dim">{{ it.created_at | date:'medium' }}</small></span>
+            <span class="pw2">{{ it.name || ('admin.anonymous' | t) }}<small class="dim">{{ it.email }}</small></span>
             <span class="pw2 imsg">{{ it.message }}</span>
             <span class="act">
               <em [class]="'pill ' + (it.status === 'new' ? 'due' : it.status === 'read' ? 'ok' : 'none')">{{ it.status }}</em>
-              @if (it.status === 'new') { <button type="button" class="btn sm" (click)="markInbox(it, 'read')">Mark read</button> }
-              @if (it.status !== 'archived') { <button type="button" class="btn sm" (click)="markInbox(it, 'archived')">Archive</button> }
+              @if (it.status === 'new') { <button type="button" class="btn sm" (click)="markInbox(it, 'read')">{{ 'admin.mark_read' | t }}</button> }
+              @if (it.status !== 'archived') { <button type="button" class="btn sm" (click)="markInbox(it, 'archived')">{{ 'admin.archive' | t }}</button> }
             </span>
           </div>
         } @empty {
-          <div class="empty">Inbox is empty.</div>
+          <div class="empty">{{ 'admin.inbox_is_empty' | t }}</div>
         }
       </div>
 
       <div class="bar">
-        <input type="search" placeholder="Search name or email" [(ngModel)]="query" (ngModelChange)="load()" />
+        <input type="search" [placeholder]="'admin.search_name_or_email' | t" [(ngModel)]="query" (ngModelChange)="load()" />
         <select [(ngModel)]="statusFilter" (ngModelChange)="load()">
-          <option value="">All statuses</option>
-          <option value="none">No plan set</option>
+          <option value="">{{ 'admin.all_statuses' | t }}</option>
+          <option value="none">{{ 'admin.no_plan_set' | t }}</option>
           @for (s of overview()?.statuses ?? []; track s) { <option [value]="s">{{ s }}</option> }
         </select>
       </div>
 
       <div class="table">
-        <div class="row hd"><span>Agency</span><span>Plan</span><span>Payment status</span><span>Ad accounts</span><span>Period ends</span><span>Access</span><span></span></div>
+        <div class="row hd"><span>{{ 'admin.agency' | t }}</span><span>{{ 'admin.plan' | t }}</span><span>{{ 'admin.payment_status' | t }}</span><span>{{ 'admin.ad_accounts' | t }}</span><span>{{ 'admin.period_ends' | t }}</span><span>{{ 'admin.access' | t }}</span><span></span></div>
         @for (a of agencies(); track a.id) {
           <div class="row item">
             <span class="who"><b>{{ a.name }}</b><small>{{ a.email }}</small>
               @if (a.subscription?.credits; as c) {
-                <small class="cr" data-test="credits">AI credits: @if (c.unlimited) { unlimited } @else { {{ c.used }} used, {{ c.balance }} left }</small>
+                <small class="cr" data-test="credits">{{ 'admin.ai_credits' | t }} @if (c.unlimited) { {{ 'admin.unlimited' | t }} } @else { {{ 'admin.used_left' | t:{p0: (c.used), p1: (c.balance)} }} }</small>
                 <span class="cradj">
-                  <input type="number" #crDelta placeholder="+/- credits" aria-label="Credits to add or remove" />
-                  <input type="text" #crNote placeholder="Reason" aria-label="Reason" maxlength="300" />
-                  <button type="button" class="btn sm" (click)="adjustCredits(a, +crDelta.value, crNote.value); crDelta.value=''; crNote.value=''">Adjust</button>
+                  <input type="number" #crDelta [placeholder]="'admin.credits' | t" [attr.aria-label]="'admin.credits_to_add_or_remove' | t" />
+                  <input type="text" #crNote [placeholder]="'admin.reason' | t" [attr.aria-label]="'admin.reason' | t" maxlength="300" />
+                  <button type="button" class="btn sm" (click)="adjustCredits(a, +crDelta.value, crNote.value); crDelta.value=''; crNote.value=''">{{ 'admin.adjust' | t }}</button>
                 </span>
               }
             </span>
             <span>
               <select [ngModel]="a.subscription?.plan ?? ''" (ngModelChange)="save(a, $event, a.subscription?.status ?? 'trial')">
-                <option value="" disabled>Not set</option>
+                <option value="" disabled>{{ 'admin.not_set' | t }}</option>
                 @for (p of planKeys(); track p) { <option [value]="p">{{ overview()?.plans?.[p]?.label ?? p }}</option> }
               </select>
             </span>
             <span>
               <select [ngModel]="a.subscription?.status ?? ''" (ngModelChange)="save(a, a.subscription?.plan ?? 'trial', $event)">
-                <option value="" disabled>Not set</option>
+                <option value="" disabled>{{ 'admin.not_set' | t }}</option>
                 @for (s of overview()?.statuses ?? []; track s) { <option [value]="s">{{ s }}</option> }
               </select>
             </span>
@@ -191,19 +193,19 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
               <em [class]="'pill ' + periodClass(a)">{{ periodLabel(a) }}</em>
               <span class="pset">
                 <select #rowMonths>
-                  <option [ngValue]="1">+1 mo</option><option [ngValue]="2">+2 mo</option>
-                  <option [ngValue]="3">+3 mo</option><option [ngValue]="6">+6 mo</option><option [ngValue]="12">+12 mo</option>
+                  <option [ngValue]="1">{{ 'admin.1_mo' | t }}</option><option [ngValue]="2">{{ 'admin.2_mo' | t }}</option>
+                  <option [ngValue]="3">{{ 'admin.3_mo' | t }}</option><option [ngValue]="6">{{ 'admin.6_mo' | t }}</option><option [ngValue]="12">{{ 'admin.12_mo' | t }}</option>
                 </select>
-                <button type="button" class="btn sm" (click)="setPeriod(a, +rowMonths.value)">Set</button>
+                <button type="button" class="btn sm" (click)="setPeriod(a, +rowMonths.value)">{{ 'admin.set' | t }}</button>
               </span>
             </span>
             <span><em [class]="'pill ' + (a.account_status === 'active' ? 'ok' : 'off')">{{ a.account_status ?? 'active' }}</em></span>
             <span>
-              <button type="button" class="btn" (click)="toggle(a)">{{ a.account_status === 'active' || !a.account_status ? 'Suspend' : 'Reactivate' }}</button>
+              <button type="button" class="btn" (click)="toggle(a)">{{ a.account_status === 'active' || !a.account_status ? ('admin.suspend' | t) : ('admin.reactivate' | t) }}</button>
             </span>
           </div>
         } @empty {
-          <div class="empty">No agencies match.</div>
+          <div class="empty">{{ 'admin.no_agencies_match' | t }}</div>
         }
       </div>
     </div>
@@ -272,6 +274,7 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
   `]
 })
 export class AdminComponent implements OnInit, AfterViewInit {
+  private readonly i18n = inject(I18nService);
   private readonly api = inject(AdminService);
   private readonly host = inject(ElementRef<HTMLElement>);
 
@@ -338,14 +341,14 @@ export class AdminComponent implements OnInit, AfterViewInit {
             this.aiKeyBusy.set(false);
             this.aiKeyBad.set(false);
             const ms = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
-            this.aiKeyMsg.set(`Saved and verified${ms}.`);
+            this.aiKeyMsg.set(this.i18n.t('admin.key_saved',{ms}));
             this.aiKeyValue = '';
             this.loadAiStatus();
           },
           error: (err) => {
             this.aiKeyBusy.set(false);
             this.aiKeyBad.set(true);
-            this.aiKeyMsg.set(err.error?.message || 'Saved, but the provider rejected the key.');
+            this.aiKeyMsg.set(err.error?.message || this.i18n.t('admin.saved_but_the_provider_rejected'));
             this.loadAiStatus();
           },
         });
@@ -353,7 +356,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
       error: (err) => {
         this.aiKeyBusy.set(false);
         this.aiKeyBad.set(true);
-        this.aiKeyMsg.set(err.error?.message || 'Could not save the key.');
+        this.aiKeyMsg.set(err.error?.message || this.i18n.t('admin.could_not_save_the_key'));
       },
     });
   }
@@ -373,8 +376,8 @@ export class AdminComponent implements OnInit, AfterViewInit {
       error: (err) => {
         this.chatBusy.set(false);
         const msg = err.status === 422
-          ? 'No AI key is set yet. Use the API key button above.'
-          : (err.error?.error?.message || 'The assistant could not answer. Try again.');
+          ? this.i18n.t('admin.no_ai_key_is_set')
+          : (err.error?.error?.message || this.i18n.t('admin.the_assistant_could_not_answer'));
         this.chat.update((c) => [...c, { role: 'assistant', content: msg }]);
       },
     });
@@ -389,7 +392,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
   }
 
   planLabel(key: string | undefined): string {
-    return (key && this.overview()?.plans?.[key]?.label) || key || 'Not set';
+    return (key && this.overview()?.plans?.[key]?.label) || key || this.i18n.t('admin.not_set');
   }
 
   whatsLink(whats: string): string {
@@ -402,7 +405,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
     end.setMonth(end.getMonth() + months);
     this.api.updateSubscription(a.id, { plan, status: 'active', current_period_end: end.toISOString() }).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('Could not activate the account.'),
+      error: () => this.error.set(this.i18n.t('admin.could_not_activate_the_account')),
     });
   }
 
@@ -440,7 +443,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
 
   periodLabel(a: Agency): string {
     const end = a.subscription?.current_period_end;
-    if (!end) return 'No period';
+    if (!end) return this.i18n.t('admin.no_period');
     return new Date(end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
@@ -464,7 +467,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
       current_period_end: end.toISOString(),
     }).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('Could not set the period.'),
+      error: () => this.error.set(this.i18n.t('admin.could_not_set_the_period')),
     });
   }
 
@@ -487,7 +490,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
         this.site.set(s);
         setTimeout(() => this.animateFunnel());
       },
-      error: () => this.error.set('Could not load landing page numbers.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_load_landing_page'))
     });
   }
 
@@ -506,7 +509,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
         this.overview.set(o);
         setTimeout(() => this.animateKpis());
       },
-      error: () => this.error.set('Could not load the overview.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_load_the_overview'))
     });
   }
 
@@ -516,7 +519,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
         this.agencies.set(a);
         setTimeout(() => this.animateRows());
       },
-      error: () => this.error.set('Could not load agencies.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_load_agencies'))
     });
   }
 
@@ -527,10 +530,10 @@ export class AdminComponent implements OnInit, AfterViewInit {
 
   adjustCredits(a: Agency, delta: number, note: string): void {
     this.error.set('');
-    if (!delta || !note.trim()) { this.error.set('Enter a credit amount and a reason.'); return; }
+    if (!delta || !note.trim()) { this.error.set(this.i18n.t('admin.enter_a_credit_amount_and')); return; }
     this.api.adjustCredits(a.id, delta, note.trim()).subscribe({
       next: () => this.load(),
-      error: () => this.error.set('Could not adjust the credits.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_adjust_the_credits'))
     });
   }
 
@@ -538,7 +541,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
     this.error.set('');
     this.api.updateSubscription(a.id, { plan, status }).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('Could not save the subscription.')
+      error: () => this.error.set(this.i18n.t('admin.could_not_save_the_subscription'))
     });
   }
 
@@ -547,7 +550,7 @@ export class AdminComponent implements OnInit, AfterViewInit {
     const suspend = a.account_status === 'active' || !a.account_status;
     this.api.setSuspended(a.id, suspend).subscribe({
       next: (u) => this.replace(u),
-      error: () => this.error.set('This account cannot be changed.')
+      error: () => this.error.set(this.i18n.t('admin.this_account_cannot_be_changed'))
     });
   }
 }

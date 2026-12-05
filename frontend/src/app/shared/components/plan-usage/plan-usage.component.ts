@@ -1,3 +1,4 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { BillingService } from '../../../core/services/billing.service';
@@ -6,38 +7,38 @@ import { BillingService } from '../../../core/services/billing.service';
 @Component({
   selector: 'app-plan-usage',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  imports: [TPipe, CommonModule, DatePipe],
   template: `
     @if (b.usage(); as u) {
       <section class="pu" [attr.data-section]="section">
         <header>
-          <strong>{{ u.label }} plan</strong>
-          <span class="sub">{{ u.billing_interval === 'yearly' ? 'Billed yearly' : 'Billed monthly' }}@if (u.price_egp !== null) { · {{ u.price_egp | number }} EGP{{ u.billing_interval === 'yearly' ? ' per year' : ' per month' }} }</span>
+          <strong>{{ 'shared.plan' | t:{p0: (u.label)} }}</strong>
+          <span class="sub">{{ u.billing_interval === 'yearly' ? ('shared.billed_yearly' | t) : ('shared.billed_monthly' | t) }}@if (u.price_egp !== null) { {{ 'shared.egp' | t:{p0: (u.price_egp | number), p1: (u.billing_interval === 'yearly' ? ('shared.per_year' | t) : ('shared.per_month' | t))} }} }</span>
         </header>
         @if (section === 'credits') {
           <div class="meter" data-test="credits">
             @if (u.ai_credits.unlimited) {
-              <p>AI credits: unlimited (platform owner).</p>
+              <p>{{ 'shared.ai_credits_unlimited_platform_owner' | t }}</p>
             } @else {
-              <p><b>{{ u.ai_credits.balance }}</b> of {{ (u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments }} AI credits left this month. Resets {{ u.ai_credits.resets_at | date: 'mediumDate' }}.</p>
+              <p><b>{{ u.ai_credits.balance }}</b> {{ 'shared.of_ai_credits_left_this' | t:{p0: ((u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments), p1: (u.ai_credits.resets_at | date: 'mediumDate')} }}</p>
               <div class="bar"><i [style.width.%]="pct(u.ai_credits.used, (u.ai_credits.allowance ?? 0) + u.ai_credits.adjustments)"></i></div>
-              @if ((u.ai_credits.balance ?? 0) <= 0) { <p class="err" role="alert">Monthly credits are used up. AI features are paused until the reset. Suggestions keep working in their deterministic order.</p> }
+              @if ((u.ai_credits.balance ?? 0) <= 0) { <p class="err" role="alert">{{ 'shared.monthly_credits_are_used_up' | t }}</p> }
             }
-            <p class="hint">Each AI call costs 1 credit and is taken before the call. A call that fails is refunded.</p>
+            <p class="hint">{{ 'shared.each_ai_call_costs_1' | t }}</p>
           </div>
           <table class="hist">
-            <thead><tr><th>When</th><th>What</th><th>Credits</th></tr></thead>
+            <thead><tr><th>{{ 'shared.when' | t }}</th><th>{{ 'shared.what' | t }}</th><th>{{ 'shared.credits' | t }}</th></tr></thead>
             <tbody>
               @for (e of b.history(); track e.id) {
                 <tr><td>{{ e.created_at | date: 'short' }}</td><td>{{ e.kind }}{{ e.action ? ' · ' + e.action : '' }}{{ e.note ? ' · ' + e.note : '' }}</td><td [class.neg]="e.delta < 0">{{ e.delta > 0 ? '+' : '' }}{{ e.delta }}</td></tr>
-              } @empty { <tr><td colspan="3">No AI calls yet this account.</td></tr> }
+              } @empty { <tr><td colspan="3">{{ 'shared.no_ai_calls_yet_this' | t }}</td></tr> }
             </tbody>
           </table>
         } @else {
           <ul class="limits" data-test="limits">
-            <li><span>Client workspaces</span><b>{{ u.workspaces.used }} / {{ u.workspaces.limit ?? 'unlimited' }}</b>@if (u.workspaces.limit !== null && u.workspaces.used >= u.workspaces.limit) { <em class="err">limit reached: extra workspace {{ u.extra_workspace_price_egp }} EGP per month</em> }</li>
-            <li><span>Ad platforms</span><b>{{ u.platforms.used }} / {{ u.platforms.limit ?? 'unlimited' }}</b></li>
-            <li><span>Team seats</span><b>{{ u.seats.used ?? 1 }} / {{ u.seats.limit ?? 'unlimited' }}</b><em>you, team members and open invitations</em></li>
+            <li><span>{{ 'shared.client_workspaces' | t }}</span><b>{{ u.workspaces.used }} / {{ u.workspaces.limit ?? ('shared.unlimited' | t) }}</b>@if (u.workspaces.limit !== null && u.workspaces.used >= u.workspaces.limit) { <em class="err">{{ 'shared.limit_reached_extra_workspace_egp' | t:{p0: (u.extra_workspace_price_egp)} }}</em> }</li>
+            <li><span>{{ 'shared.ad_platforms' | t }}</span><b>{{ u.platforms.used }} / {{ u.platforms.limit ?? ('shared.unlimited' | t) }}</b></li>
+            <li><span>{{ 'shared.team_seats' | t }}</span><b>{{ u.seats.used ?? 1 }} / {{ u.seats.limit ?? ('shared.unlimited' | t) }}</b><em>{{ 'shared.you_team_members_and_open' | t }}</em></li>
           </ul>
         }
       </section>
@@ -53,6 +54,7 @@ import { BillingService } from '../../../core/services/billing.service';
     .limits { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     .limits li { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
     .limits li span { min-width: 150px; }
+    .limits li b { direction: ltr; unicode-bidi: isolate; }
     .hist { width: 100%; font-size: 13px; border-collapse: collapse; }
     .hist th, .hist td { text-align: start; padding: 4px 6px; border-bottom: 1px solid #eef0f4; }
     .neg { color: #b42318; }

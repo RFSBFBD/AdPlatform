@@ -1,3 +1,5 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,14 +11,14 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
   template: `
     <div class="auth-wrapper">
       <div class="auth-card">
         <div class="auth-header">
           <app-brand-logo [size]="52"></app-brand-logo>
-          <h2 class="title">Reset your password</h2>
-          <p class="subtitle">Enter your work email and we will send you a reset link.</p>
+          <h2 class="title">{{ 'auth.reset_your_password' | t }}</h2>
+          <p class="subtitle">{{ 'auth.enter_your_work_email_and' | t }}</p>
         </div>
 
         @if (errorMessage()) {
@@ -28,12 +30,12 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             If that email is registered, a reset link is on its way. The link is valid for 60 minutes.
           </div>
           <div class="auth-footer">
-            <a routerLink="/login" class="link">Back to sign in</a>
+            <a routerLink="/login" class="link">{{ 'auth.back_to_sign_in' | t }}</a>
           </div>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
             <div class="form-group">
-              <label for="email" class="form-label">Work Email</label>
+              <label for="email" class="form-label">{{ 'auth.work_email' | t }}</label>
               <input
                 id="email"
                 type="email"
@@ -45,12 +47,12 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
             </div>
             <div class="form-actions">
               <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid">
-                <span>Send reset link</span>
+                <span>{{ 'auth.send_reset_link' | t }}</span>
               </app-button>
             </div>
           </form>
           <div class="auth-footer">
-            <a routerLink="/login" class="link">Back to sign in</a>
+            <a routerLink="/login" class="link">{{ 'auth.back_to_sign_in' | t }}</a>
           </div>
         }
       </div>
@@ -74,6 +76,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
   `]
 })
 export class ForgotPasswordComponent {
+  private readonly i18n = inject(I18nService);
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
 
@@ -90,7 +93,7 @@ export class ForgotPasswordComponent {
       next: () => { this.isLoading.set(false); this.sent.set(true); },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err?.status === 429 ? 'Too many attempts. Please wait a minute and try again.' : 'Something went wrong. Please try again.');
+        this.errorMessage.set(err?.status === 429 ? this.i18n.t('auth.too_many_attempts_please_wait') : this.i18n.t('auth.something_went_wrong_please_try'));
       }
     });
   }

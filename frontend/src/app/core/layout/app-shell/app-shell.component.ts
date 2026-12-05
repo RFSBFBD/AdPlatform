@@ -7,10 +7,12 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { NotificationPopupComponent } from '../../../shared/components/notification-popup/notification-popup.component';
 import { NotificationsService } from '../../services/notifications.service';
+import { TPipe } from '../../i18n/t.pipe';
+import { I18nService } from '../../i18n/i18n.service';
 import { RouteProgressBarComponent } from '../../../shared/components/route-progress-bar/route-progress-bar.component';
 
 interface NavItem {
-  label: string;
+  key: string;
   route: string;
   icon: string;
   badge?: string;
@@ -25,7 +27,8 @@ interface NavItem {
     BrandLogoComponent, 
     IconComponent, 
     RouteProgressBarComponent,
-    NotificationPopupComponent
+    NotificationPopupComponent,
+    TPipe
   ],
   template: `
     <!-- Top Route Loading Tap Indicator -->
@@ -48,7 +51,7 @@ interface NavItem {
         </div>
 
         <nav class="sidebar-nav">
-          <div class="nav-section-title">CORE PLATFORM</div>
+          <div class="nav-section-title">{{ 'shell.section.core' | t }}</div>
           @for (item of visibleNav(); track item.route) {
             <a 
               [routerLink]="item.route" 
@@ -57,17 +60,17 @@ interface NavItem {
               (click)="closeMobileMenu()"
             >
               <app-icon [name]="item.icon" [size]="18" class="nav-icon"></app-icon>
-              <span class="nav-label">{{ item.label }}</span>
+              <span class="nav-label">{{ item.key | t }}</span>
               @if (item.badge) {
                 <span class="nav-item-badge">{{ item.badge }}</span>
               }
             </a>
           }
           @if (authService.isPlatformAdmin()) {
-            <div class="nav-section-title">OWNER</div>
+            <div class="nav-section-title">{{ 'shell.section.owner' | t }}</div>
             <a routerLink="/admin" routerLinkActive="active" class="nav-link" (click)="closeMobileMenu()">
               <app-icon name="team" [size]="18" class="nav-icon"></app-icon>
-              <span class="nav-label">Owner Admin</span>
+              <span class="nav-label">{{ 'shell.ownerAdmin' | t }}</span>
             </a>
           }
         </nav>
@@ -76,15 +79,15 @@ interface NavItem {
           <div class="user-pill">
             <div class="user-avatar">{{ getUserInitials() }}</div>
             <div class="user-details">
-              <span class="user-name">{{ authService.currentUser()?.name || 'User' }}</span>
-              <span class="user-role">{{ getPrimaryRole() | titlecase }}</span>
+              <span class="user-name">{{ authService.currentUser()?.name || ('shell.user' | t) }}</span>
+              <span class="user-role">{{ roleLabel() }}</span>
             </div>
             <button 
               type="button" 
               class="logout-icon-btn" 
               (click)="authService.logout()" 
-              title="Sign Out"
-              aria-label="Sign Out"
+              [attr.title]="'shell.logout' | t"
+              [attr.aria-label]="'shell.logout' | t"
             >
               <app-icon name="logout" [size]="16"></app-icon>
             </button>
@@ -101,17 +104,18 @@ interface NavItem {
               type="button" 
               class="hamburger-btn" 
               (click)="toggleMobileMenu()" 
-              aria-label="Toggle navigation menu"
+              [attr.aria-label]="'shell.toggleMenu' | t"
             >
               <app-icon name="menu" [size]="20"></app-icon>
             </button>
-            <h1 class="page-title">{{ getPageTitle() }}</h1>
+            <h1 class="page-title">{{ getPageTitleKey() | t }}</h1>
           </div>
 
           <div class="topbar-right">
-            <label class="client-switch" aria-label="Client workspace">
+            <button type="button" class="lang-btn" (click)="i18n.toggle()" [attr.aria-label]="'lang.switch.aria' | t">{{ 'lang.switch' | t }}</button>
+            <label class="client-switch" [attr.aria-label]="'shell.clientWorkspace' | t">
               <select class="client-select" [value]="workspace.selectedId() ?? ''" (change)="onClientChange($any($event.target).value)">
-                <option value="">All clients</option>
+                <option value="">{{ 'shell.allClients' | t }}</option>
                 @for (c of workspace.clients(); track c.id) {
                   <option [value]="c.id">{{ c.name }}</option>
                 }
@@ -140,7 +144,7 @@ interface NavItem {
     .sidebar {
       width: 260px;
       background-color: var(--sidebar-bg);
-      border-right: 1px solid var(--sidebar-border);
+      border-inline-end: 1px solid var(--sidebar-border);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -224,7 +228,7 @@ interface NavItem {
     }
 
     .nav-item-badge {
-      margin-left: auto;
+      margin-inline-start: auto;
       font-size: 0.65rem;
       font-weight: 700;
       background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
@@ -324,6 +328,7 @@ interface NavItem {
     }
 
     .client-select { background: var(--surface, #fff); color: inherit; border: 1px solid var(--border, #d0d5dd); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 200px; margin-inline-end: 12px; }
+    .lang-btn { background: transparent; border: 1px solid var(--border, #d0d5dd); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; color: inherit; margin-inline-end: 8px; }
     .topbar-left {
       display: flex;
       align-items: center;
@@ -355,11 +360,13 @@ interface NavItem {
         position: fixed;
         top: 0;
         bottom: 0;
-        left: 0;
+        inset-inline-start: 0;
         transform: translateX(-100%);
       }
 
-      .mobile-open .sidebar {
+      :host-context([dir=rtl]) .sidebar { transform: translateX(100%); }
+      .mobile-open .sidebar,
+      :host-context([dir=rtl]) .mobile-open .sidebar {
         transform: translateX(0);
       }
 
@@ -385,6 +392,7 @@ export class AppShellComponent implements OnInit {
     this.authService.refreshProfile();
   }
 
+  readonly i18n = inject(I18nService);
   readonly authService = inject(AuthService);
   readonly workspace = inject(ClientWorkspaceService);
   private readonly router = inject(Router);
@@ -400,19 +408,19 @@ export class AppShellComponent implements OnInit {
   }
 
   readonly navItems: NavItem[] = [
-    { label: 'Overview Dashboard', route: '/dashboard', icon: 'dashboard' },
-    {label:'Evidence & Diagnostics',route:'/analytics-lab',icon:'dashboard'},
-    { label: 'Operations Research', route: '/operations-research', icon: 'chart', badge: 'OR' },
-    { label: 'Campaigns', route: '/campaigns', icon: 'campaigns' },
-    { label: 'Integrations', route: '/accounts', icon: 'developer' },
-    { label: 'Clients', route: '/clients', icon: 'team' },
-    { label: 'Business Profile', route: '/business-profile', icon: 'team' },
-    { label: 'AI Model APIs', route: '/ai-center', icon: 'ai' },
-    { label: 'Notifications', route: '/notifications', icon: 'campaigns' },
-    { label: 'Reports & Alerts', route: '/reports', icon: 'team' },
-    { label: 'Agency Branding', route: '/branding', icon: 'team' },
-    { label: 'Approvals', route: '/approvals', icon: 'team' },
-    { label: 'Team & Access', route: '/team', icon: 'team' },
+    { key: 'nav.dashboard', route: '/dashboard', icon: 'dashboard' },
+    {key:'nav.analyticsLab',route:'/analytics-lab',icon:'dashboard'},
+    { key: 'nav.or', route: '/operations-research', icon: 'chart', badge: 'OR' },
+    { key: 'nav.campaigns', route: '/campaigns', icon: 'campaigns' },
+    { key: 'nav.accounts', route: '/accounts', icon: 'developer' },
+    { key: 'nav.clients', route: '/clients', icon: 'team' },
+    { key: 'nav.businessProfile', route: '/business-profile', icon: 'team' },
+    { key: 'nav.ai', route: '/ai-center', icon: 'ai' },
+    { key: 'nav.notifications', route: '/notifications', icon: 'campaigns' },
+    { key: 'nav.reports', route: '/reports', icon: 'team' },
+    { key: 'nav.branding', route: '/branding', icon: 'team' },
+    { key: 'nav.approvals', route: '/approvals', icon: 'team' },
+    { key: 'nav.team', route: '/team', icon: 'team' },
   ];
 
   constructor() {
@@ -431,16 +439,23 @@ export class AppShellComponent implements OnInit {
     this.isMobileMenuOpen.set(false);
   }
 
-  getPageTitle(): string {
+  getPageTitleKey(): string {
     const url = this.router.url;
     const current = this.navItems.find(i => url.startsWith(i.route));
-    return current ? current.label : 'Qarrarat';
+    return current ? current.key : 'shell.brand';
   }
 
   getUserInitials(): string {
     const name = this.authService.currentUser()?.name;
     if (!name) return 'U';
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  }
+
+  roleLabel(): string {
+    const r = this.getPrimaryRole();
+    const k = 'role.' + r;
+    const s = this.i18n.t(k);
+    return s === k ? r : s;
   }
 
   getPrimaryRole(): string {

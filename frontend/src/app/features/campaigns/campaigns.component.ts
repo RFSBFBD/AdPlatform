@@ -1,3 +1,5 @@
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -34,14 +36,14 @@ export interface CampaignListItem {
 @Component({
   selector: 'app-campaigns-feature',
   standalone: true,
-  imports: [CommonModule, FormsModule, EmptyStateComponent, BadgeComponent, ButtonComponent, ModalComponent, IconComponent],
+  imports: [TPipe, CommonModule, FormsModule, EmptyStateComponent, BadgeComponent, ButtonComponent, ModalComponent, IconComponent],
   template: `
     <div class="campaigns-page">
       <!-- Header -->
       <div class="page-header">
         <div>
-          <h2 class="title">Campaigns</h2>
-          <p class="subtitle">Advertising campaigns across Meta (Facebook and Instagram), Google, TikTok and Snapchat. X is available under Integrations only.</p>
+          <h2 class="title">{{ 'campaigns.campaigns' | t }}</h2>
+          <p class="subtitle">{{ 'campaigns.advertising_campaigns_across_meta_facebook' | t }}</p>
         </div>
       </div>
 
@@ -50,18 +52,18 @@ export interface CampaignListItem {
         <div class="search-box">
           <input 
             type="text" 
-            placeholder="Search campaigns by name or external ID..." 
+            [placeholder]="'campaigns.search_campaigns_by_name_or' | t" 
             [(ngModel)]="searchQuery" 
             (keyup.enter)="loadCampaigns()"
             class="form-input input-search" 
           />
-          <app-button variant="primary" size="sm" (clicked)="loadCampaigns()">Search</app-button>
+          <app-button variant="primary" size="sm" (clicked)="loadCampaigns()">{{ 'campaigns.search' | t }}</app-button>
         </div>
 
         <div class="filter-group">
           <!-- Platform Filter -->
           <select [(ngModel)]="selectedProvider" (change)="loadCampaigns()" class="form-input select-filter">
-            <option value="">All Platforms</option>
+            <option value="">{{ 'campaigns.all_platforms' | t }}</option>
             <option value="meta">Meta Ads</option>
             <option value="google">Google Ads</option>
             <option value="tiktok">TikTok Ads</option>
@@ -70,35 +72,35 @@ export interface CampaignListItem {
 
           <!-- Status Filter -->
           <select [(ngModel)]="selectedStatus" (change)="loadCampaigns()" class="form-input select-filter">
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="PAUSED">Paused</option>
+            <option value="">{{ 'campaigns.all_statuses' | t }}</option>
+            <option value="ACTIVE">{{ 'campaigns.active' | t }}</option>
+            <option value="PAUSED">{{ 'campaigns.paused' | t }}</option>
           </select>
         </div>
       </div>
 
       @if (!selectedProvider) {
-        <p class="state-note-inline">All Platforms excludes Snapchat. Its source is spend-only and unverified, so Snapchat campaigns are not available for analysis here.</p>
+        <p class="state-note-inline">{{ 'campaigns.all_platforms_excludes_snapchat_its' | t }}</p>
       }
 
       <!-- Campaign List Table -->
       @if (isLoading()) {
-        <div class="loading-state">Loading campaigns...</div>
+        <div class="loading-state">{{ 'campaigns.loading_campaigns' | t }}</div>
       } @else if (campaigns().length > 0) {
         <div class="table-card">
           <table class="campaigns-table">
             <thead>
               <tr>
-                <th>Campaign</th>
-                <th>Platform</th>
-                <th>Account</th>
-                <th>Status</th>
-                <th>Spend</th>
-                <th>Impressions</th>
-                <th>Clicks</th>
-                <th>Conversions</th>
+                <th>{{ 'campaigns.campaign' | t }}</th>
+                <th>{{ 'campaigns.platform' | t }}</th>
+                <th>{{ 'campaigns.account' | t }}</th>
+                <th>{{ 'campaigns.status' | t }}</th>
+                <th>{{ 'campaigns.spend' | t }}</th>
+                <th>{{ 'campaigns.impressions' | t }}</th>
+                <th>{{ 'campaigns.clicks' | t }}</th>
+                <th>{{ 'campaigns.conversions' | t }}</th>
                 <th>ROAS</th>
-                <th>Action</th>
+                <th>{{ 'campaigns.action' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -107,7 +109,7 @@ export interface CampaignListItem {
                   <td>
                     <div class="campaign-info">
                       <span class="campaign-name">{{ camp.name }}</span>
-                      <span class="campaign-meta">ID: {{ camp.external_campaign_id }} • Obj: {{ camp.objective || 'N/A' }}</span>
+                      <span class="campaign-meta">{{ 'campaigns.id_obj' | t:{p0: (camp.external_campaign_id), p1: (camp.objective || ('campaigns.n_a' | t))} }}</span>
                     </div>
                   </td>
                   <td>
@@ -116,7 +118,7 @@ export interface CampaignListItem {
                       <span>{{ camp.provider | uppercase }}</span>
                     </span>
                   </td>
-                  <td class="account-cell">{{ camp.account_name || 'N/A' }}</td>
+                  <td class="account-cell">{{ camp.account_name || ('campaigns.n_a' | t) }}</td>
                   <td>
                     <app-badge [variant]="camp.status === 'ACTIVE' || camp.status === 'ENABLED' ? 'success' : 'neutral'">
                       {{ camp.status }}
@@ -129,7 +131,7 @@ export interface CampaignListItem {
                   <td class="roas-cell">{{ camp.metrics.roas }}x</td>
                   <td>
                     <app-button variant="ghost" size="sm" (clicked)="$event.stopPropagation(); openDetails(camp)">
-                      Details
+                      {{ 'campaigns.details' | t }}
                     </app-button>
                   </td>
                 </tr>
@@ -139,41 +141,41 @@ export interface CampaignListItem {
         </div>
       } @else if (loadError()) {
         <div class="state-error" role="alert" data-testid="campaigns-error">
-          <strong>Campaigns could not be loaded.</strong>
+          <strong>{{ 'campaigns.campaigns_could_not_be_loaded' | t }}</strong>
           <span>{{ loadError() }}</span>
         </div>
       } @else {
         <app-empty-state
-          title="No Campaigns Found"
-          description="No advertising campaigns match the current filter criteria or have been synchronized yet."
+          [title]="'campaigns.no_campaigns_found' | t"
+          [description]="'campaigns.no_advertising_campaigns_match_the' | t"
         />
       }
 
       <!-- Campaign Drilldown Modal -->
-      <app-modal [isOpen]="isModalOpen()" [title]="selectedCampaign()?.name || 'Campaign Details'" (close)="isModalOpen.set(false)">
+      <app-modal [isOpen]="isModalOpen()" [title]="selectedCampaign()?.name || ('campaigns.campaign_details' | t)" (close)="isModalOpen.set(false)">
         @if (selectedCampaign(); as camp) {
           <div class="drilldown-content">
             <div class="drilldown-summary">
-              <div><strong>Platform:</strong> {{ camp.provider | uppercase }}</div>
-              <div><strong>Account:</strong> {{ camp.account_name }}</div>
-              <div><strong>Status:</strong> {{ camp.status }}</div>
-              <div><strong>Currency:</strong> {{ camp.currency }}</div>
-              <div><strong>Daily Budget:</strong> {{ camp.daily_budget ? (camp.daily_budget | currency:camp.currency) : 'Unset' }}</div>
-              <div><strong>External ID:</strong> <code>{{ camp.external_campaign_id }}</code></div>
+              <div><strong>{{ 'campaigns.platform_2' | t }}</strong> {{ camp.provider | uppercase }}</div>
+              <div><strong>{{ 'campaigns.account_2' | t }}</strong> {{ camp.account_name }}</div>
+              <div><strong>{{ 'campaigns.status_2' | t }}</strong> {{ camp.status }}</div>
+              <div><strong>{{ 'campaigns.currency' | t }}</strong> {{ camp.currency }}</div>
+              <div><strong>{{ 'campaigns.daily_budget' | t }}</strong> {{ camp.daily_budget ? (camp.daily_budget | currency:camp.currency) : ('campaigns.unset' | t) }}</div>
+              <div><strong>{{ 'campaigns.external_id' | t }}</strong> <code>{{ camp.external_campaign_id }}</code></div>
             </div>
 
-            <h4 class="metrics-subheading">Aggregated Performance (Selected Window)</h4>
+            <h4 class="metrics-subheading">{{ 'campaigns.aggregated_performance_selected_window' | t }}</h4>
             <div class="metrics-pill-grid">
               <div class="metric-box">
-                <span class="label">Spend</span>
+                <span class="label">{{ 'campaigns.spend' | t }}</span>
                 <span class="val">{{ camp.metrics.spend | currency:camp.currency:'symbol':'1.2-2' }}</span>
               </div>
               <div class="metric-box">
-                <span class="label">Clicks</span>
+                <span class="label">{{ 'campaigns.clicks' | t }}</span>
                 <span class="val">{{ camp.metrics.clicks | number }}</span>
               </div>
               <div class="metric-box">
-                <span class="label">Conversions</span>
+                <span class="label">{{ 'campaigns.conversions' | t }}</span>
                 <span class="val">{{ camp.metrics.conversions | number }}</span>
               </div>
               <div class="metric-box">
@@ -181,18 +183,18 @@ export interface CampaignListItem {
                 <span class="val">{{ camp.metrics.roas }}x</span>
               </div>
               <div class="metric-box">
-                <span class="label">Avg CPC</span>
+                <span class="label">{{ 'campaigns.avg_cpc' | t }}</span>
                 <span class="val">{{ camp.metrics.cpc | currency:camp.currency:'symbol':'1.2-2' }}</span>
               </div>
               <div class="metric-box">
-                <span class="label">Avg CTR</span>
+                <span class="label">{{ 'campaigns.avg_ctr' | t }}</span>
                 <span class="val">{{ camp.metrics.ctr }}%</span>
               </div>
             </div>
           </div>
         }
         <div footer>
-          <app-button variant="outline" size="sm" (clicked)="isModalOpen.set(false)">Close</app-button>
+          <app-button variant="outline" size="sm" (clicked)="isModalOpen.set(false)">{{ 'campaigns.close' | t }}</app-button>
         </div>
       </app-modal>
     </div>
@@ -285,7 +287,7 @@ export interface CampaignListItem {
     .campaigns-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
       font-size: 0.875rem;
 
       th {
@@ -414,6 +416,7 @@ export interface CampaignListItem {
   `]
 })
 export class CampaignsFeatureComponent implements OnInit {
+  private readonly i18n = inject(I18nService);
   private readonly http = inject(HttpClient);
 
   readonly campaigns = signal<CampaignListItem[]>([]);
@@ -453,7 +456,7 @@ export class CampaignsFeatureComponent implements OnInit {
       error: (err) => {
         this.isLoading.set(false);
         this.campaigns.set([]);
-        this.loadError.set(err?.error?.message || err?.error?.error?.message || 'The server could not return campaigns for this selection.');
+        this.loadError.set(err?.error?.message || err?.error?.error?.message || this.i18n.t('campaigns.the_server_could_not_return'));
       }
     });
   }

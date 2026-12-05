@@ -1,3 +1,5 @@
+import './accounts-dict';
+import { tr } from '../../core/i18n/i18n.service';
 export const OAUTH_PROVIDER_KEY = 'adplatform_oauth_provider';
 export const SUPPORTED_OAUTH_PROVIDERS = ['meta', 'google', 'tiktok', 'snapchat', 'pinterest', 'reddit', 'spotify', 'linkedin', 'microsoft', 'amazon', 'x'] as const;
 export type OAuthProvider = (typeof SUPPORTED_OAUTH_PROVIDERS)[number];
@@ -27,18 +29,18 @@ export function parseOAuthCallback(
   const state = q.get('state');
   const err = q.get('error');
   if (!code && !err && !q.has('oauth_token') && !q.has('denied')) return null;
-  if (q.has('denied')) return {error: 'X authorization was declined.'};
+  if (q.has('denied')) return {error: tr('accounts.x_authorization_was_declined')};
   if (err) return { error: q.get('error_description') || err };
   const provider = storage.getItem(OAUTH_PROVIDER_KEY) as OAuthProvider | null;
   if (!provider || !SUPPORTED_OAUTH_PROVIDERS.includes(provider)) {
-    return { error: 'The sign-in return could not be matched to a connection you started. Start the connection again.' };
+    return { error: tr('accounts.the_sign_in_return_could') };
   }
   if(provider==='x') {
     const oauth1State=state || storage.getItem('adplatform_x_oauth_state');
     const token=q.get('oauth_token'), verifier=q.get('oauth_verifier');
-    if(!token || !verifier || !oauth1State) return {error:'X callback token, verifier and state are required.'};
+    if(!token || !verifier || !oauth1State) return {error:tr('accounts.x_callback_token_verifier_and')};
     return {provider,code:'',state:oauth1State,oauth_token:token,oauth_verifier:verifier};
   }
-  if (!code || !state) return { error: 'The provider return was missing the code or state.' };
+  if (!code || !state) return { error: tr('accounts.the_provider_return_was_missing') };
   return { provider, code, state };
 }

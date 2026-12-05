@@ -40,31 +40,31 @@ describe('ProviderAppConfigComponent', () => {
   it('shows SETUP NEEDED and stays open when the loaded config is incomplete', () => {
     create(createDefaultConfig('meta'));
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('app-badge')?.textContent).toContain('SETUP NEEDED');
+    expect(el.querySelector('app-badge')?.textContent).toContain('الإعداد مطلوب');
     expect((el.querySelector('details') as HTMLDetailsElement).open).toBeTruthy();
   });
 
   it('shows CREDENTIALS SAVED and collapses when the loaded config is complete', () => {
     create(configuredMeta());
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('app-badge')?.textContent).toContain('CREDENTIALS SAVED');
+    expect(el.querySelector('app-badge')?.textContent).toContain('بيانات الاعتماد محفوظة');
     expect((el.querySelector('details') as HTMLDetailsElement).open).toBeFalsy();
   });
 
   it('requires the developer token before calling Google complete', () => {
     const partial: ProviderConfigDto = { ...createDefaultConfig('google'), app_id: 'g-client', has_secret: true, masked_secret: '••••••••wxyz' };
     create(partial);
-    expect(fixture.nativeElement.querySelector('app-badge')?.textContent).toContain('SETUP NEEDED');
+    expect(fixture.nativeElement.querySelector('app-badge')?.textContent).toContain('الإعداد مطلوب');
 
     create({ ...partial, has_developer_token: true, masked_developer_token: '••••••••tokn' });
-    expect(fixture.nativeElement.querySelector('app-badge')?.textContent).toContain('CREDENTIALS SAVED');
+    expect(fixture.nativeElement.querySelector('app-badge')?.textContent).toContain('بيانات الاعتماد محفوظة');
   });
 
   it('reports STATUS UNKNOWN, never SETUP NEEDED, when the config load failed', () => {
     create(createDefaultConfig('tiktok'), 'error');
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('app-badge')?.textContent).toContain('STATUS UNKNOWN');
-    expect(el.querySelector('app-badge')?.textContent).not.toContain('SETUP NEEDED');
+    expect(el.querySelector('app-badge')?.textContent).toContain('الحالة غير معروفة');
+    expect(el.querySelector('app-badge')?.textContent).not.toContain('الإعداد مطلوب');
   });
 
   it('save sends the new secret without overwriting redirect metadata, then stores the masked response', () => {
@@ -124,10 +124,10 @@ describe('ProviderAppConfigComponent', () => {
     expect(el.querySelector('label[for=snapchatAppId]')?.textContent).toContain('Client ID');
     expect(el.querySelector('label[for=snapchatSecret]')?.textContent).toContain('Client Secret');
     expect((el.querySelector('#snapchatAppId') as HTMLInputElement).value).toBe('snap-client');
-    expect(el.textContent).toContain('Redirect URI');
-    expect(el.textContent).toContain('Copy');
+    expect(el.textContent).toContain('عنوان إعادة التوجيه');
+    expect(el.textContent).toContain('نسخ');
     expect(el.textContent).toContain('Save Snapchat App');
-    expect(el.textContent).toContain('Check saved fields');
+    expect(el.textContent).toContain('فحص الحقول المحفوظة');
     component.appIdInput = 'snap-revised';
     component.secretInput = 'fixture-rotated-secret';
     component.save();

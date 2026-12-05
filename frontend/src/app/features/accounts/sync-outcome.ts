@@ -1,3 +1,6 @@
+import './accounts-dict';
+import { TPipe } from '../../core/i18n/t.pipe';
+import { tr, lazyLabels } from '../../core/i18n/i18n.service';
 export type SyncKind = 'completed' | 'failed' | 'queued' | 'pending' | 'unknown';
 
 export interface SyncOutcome {
@@ -14,29 +17,29 @@ export function classifySync(httpStatus: number | null, body: any): SyncOutcome 
     if (run.status === 'completed') {
       const n = Number(run.records_processed);
       if (Number.isFinite(n) && n >= 0) {
-        return { kind: 'completed', records: n, message: `Completed. ${n} records processed.` };
+        return { kind: 'completed', records: n, message: tr('accounts.sync_done',{n}) };
       }
-      return { kind: 'unknown', records: null, message: 'The server said completed but did not report a record count.' };
+      return { kind: 'unknown', records: null, message: tr('accounts.the_server_said_completed_but') };
     }
     if (run.status === 'failed') {
-      return { kind: 'failed', records: null, message: `Failed: ${run.error_message || 'no error message was returned'}` };
+      return { kind: 'failed', records: null, message: tr('accounts.sync_failed_msg',{msg:run.error_message || tr('accounts.no_error_message_was_returned')}) };
     }
     if (run.status === 'pending' || run.status === 'running') {
-      return { kind: 'pending', records: null, message: `Not finished yet (status: ${run.status}). No record count is available.` };
+      return { kind: 'pending', records: null, message: tr('accounts.sync_not_finished',{status:run.status}) };
     }
-    return { kind: 'unknown', records: null, message: `Unrecognised sync status: ${String(run.status)}.` };
+    return { kind: 'unknown', records: null, message: tr('accounts.sync_unknown_status',{status:String(run.status)}) };
   }
   if (httpStatus === 202 || body?.status === 'queued') {
-    return { kind: 'queued', records: null, message: 'Queued. The sync has not run yet and no records were processed.' };
+    return { kind: 'queued', records: null, message: tr('accounts.queued_the_sync_has_not') };
   }
-  return { kind: 'unknown', records: null, message: 'The server did not return a sync result, so success is not claimed.' };
+  return { kind: 'unknown', records: null, message: tr('accounts.the_server_did_not_return_2') };
 }
 
-export const SYNC_PILL: Record<SyncKind | 'running', string> = {
-  running: 'WAITING FOR RESPONSE...',
-  completed: 'SYNC COMPLETED',
-  failed: 'SYNC FAILED',
-  queued: 'QUEUED, NOT RUN YET',
-  pending: 'NOT FINISHED',
-  unknown: 'RESULT UNKNOWN',
-};
+export const SYNC_PILL: Record<SyncKind | 'running', string> = lazyLabels({
+  running: 'accounts.waiting_for_response',
+  completed: 'accounts.sync_completed',
+  failed: 'accounts.sync_failed',
+  queued: 'accounts.queued_not_run_yet',
+  pending: 'accounts.not_finished',
+  unknown: 'accounts.result_unknown',
+});

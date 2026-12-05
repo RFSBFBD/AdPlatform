@@ -1,3 +1,8 @@
+import './accounts-dict';
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { ACCOUNTS_AR, ACCOUNTS_EN } from '../../core/i18n/dict/accounts';
+
 import { SyncProvenance, provenanceLine } from './data-coverage';
 import { parseOAuthCallback, OAUTH_PROVIDER_KEY } from './oauth-callback';
 import { ProviderSetupGuideComponent } from './provider-setup-guide.component';
@@ -41,26 +46,26 @@ export interface SyncRunDto {
 @Component({
   selector: 'app-accounts-feature',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, BadgeComponent, EmptyStateComponent, ModalComponent, IconComponent, DataCoverageComponent, ProviderSetupGuideComponent, ProviderAppConfigComponent],
+  imports: [TPipe, CommonModule, ButtonComponent, BadgeComponent, EmptyStateComponent, ModalComponent, IconComponent, DataCoverageComponent, ProviderSetupGuideComponent, ProviderAppConfigComponent],
   template: `
     <div class="accounts-page">
       <div class="page-header">
         <div>
-          <h2 class="title">Integrations &amp; Connected Accounts</h2>
-          <p class="subtitle">Step 1 stores the developer app credentials (admin only); Step 2 authorizes and selects an ad account. Taboola and Apple use shared client credentials instead of browser OAuth and is admin-only. Every adapter is code/fixture-tested only, not verified against a live advertising account. New providers currently report at account/day scope; each card lists its limits.</p>
+          <h2 class="title">{{ 'accounts.integrations_amp_connected_accounts' | t }}</h2>
+          <p class="subtitle">{{ 'accounts.step_1_stores_the_developer' | t }}</p>
         </div>
       </div>
 
 
-      <!-- Unified integration journey: Step 1 (admin) sets up the platform's developer app, Step 2 connects an ad account -->
+      <!-- رحلة التكامل الموحّدة: الخطوة 1 (للمدير) تضبط تطبيق المطوّر للمنصة، والخطوة 2 تربط حساباً إعلانياً -->
       @if (canManageDevelopers() && devConfigStatus() === 'error') {
         <p class="admin-note">
-          Could not load the platform app setup status, so it is unknown, not necessarily missing. Step 2 stays available.
-          <button type="button" class="retry-btn" (click)="fetchDevConfigs()">Retry</button>
+          {{ 'accounts.could_not_load_the_platform' | t }}
+          <button type="button" class="retry-btn" (click)="fetchDevConfigs()">{{ 'accounts.retry' | t }}</button>
         </p>
       }
       <div class="providers-grid">
-        @for (p of providers; track p.id) {
+        @for (p of providers(); track p.id) {
           <div class="provider-card">
             <div class="provider-header">
               <div class="provider-badge-icon">
@@ -76,11 +81,11 @@ export interface SyncRunDto {
             @if (canManageDevelopers()) {
               <app-provider-app-config [provider]="p.id" [(config)]="devConfigs[p.id]" [configStatus]="devConfigStatus()"></app-provider-app-config>
             } @else {
-              <p class="admin-note">Step 1 (platform app setup) is managed by your administrator. You only connect an ad account in Step 2.</p>
+              <p class="admin-note">{{ 'accounts.step_1_platform_app_setup' | t }}</p>
             }
 
             <div class="card-footer">
-              <span class="connect-step-label">Step 2 · Connect an ad account</span>
+              <span class="connect-step-label">{{ 'accounts.step_2_connect_an_ad' | t }}</span>
               <app-button
                 variant="primary"
                 size="sm"
@@ -89,10 +94,10 @@ export interface SyncRunDto {
                 (clicked)="initiateConnect(p.id)"
               >
                 <app-icon name="plus" [size]="14"></app-icon>
-                <span>Connect {{ p.name }} Account</span>
+                <span>{{ 'accounts.connect_provider_account' | t:{p0: p.name} }}</span>
               </app-button>
               @if (isConnectDisabled(p.id)) {
-                <span class="field-hint">Finish Step 1 first: the provider rejects sign-in until the app credentials are saved.</span>
+                <span class="field-hint">{{ 'accounts.finish_step_1_first_the' | t }}</span>
               }
             </div>
             <app-provider-setup-guide [providerId]="p.id"></app-provider-setup-guide>
@@ -103,7 +108,7 @@ export interface SyncRunDto {
       <!-- Reporting integration: Looker Studio connector (kept from the retired Developer API Hub page) -->
       <div class="section-container">
         <div class="section-header">
-          <h3 class="section-title">Reporting Integration</h3>
+          <h3 class="section-title">{{ 'accounts.reporting_integration' | t }}</h3>
         </div>
         <div class="provider-card looker-highlight">
           <div class="provider-header">
@@ -112,32 +117,32 @@ export interface SyncRunDto {
             </div>
             <div>
               <span class="provider-name">Google Looker Studio Connector</span>
-              <span class="provider-type">Unified metrics from your synced accounts</span>
+              <span class="provider-type">{{ 'accounts.unified_metrics_from_your_synced' | t }}</span>
             </div>
             <app-badge [variant]="lookerTestStatus() === 'connected' ? 'success' : (lookerTestStatus() === 'error' ? 'danger' : 'neutral')">
-              {{ lookerTestStatus() === 'connected' ? 'SCHEMA VERIFIED' : (lookerTestStatus() === 'error' ? 'CHECK FAILED' : 'NOT VERIFIED') }}
+              {{ lookerTestStatus() === 'connected' ? ('accounts.schema_verified' | t) : (lookerTestStatus() === 'error' ? ('accounts.check_failed' | t) : ('accounts.not_verified' | t)) }}
             </app-badge>
           </div>
-          <p class="provider-desc">Serves unified cross-channel performance metrics to Looker Studio dashboards. Data freshness follows the last account sync (sync is manual); press Verify to check the endpoint before relying on it.</p>
+          <p class="provider-desc">{{ 'accounts.serves_unified_cross_channel_performance' | t }}</p>
           <div>
-            <span class="connect-step-label">Connector data endpoint</span>
+            <span class="connect-step-label">{{ 'accounts.connector_data_endpoint' | t }}</span>
             <div class="url-copy-box">
               <input type="text" readonly [value]="lookerEndpointUrl" class="looker-url-input" />
               <app-button variant="outline" size="sm" (clicked)="copyLookerEndpoint()">
                 <app-icon name="copy" [size]="14"></app-icon>
-                <span>{{ copiedLookerUrl() ? 'Copied!' : 'Copy URL' }}</span>
+                <span>{{ copiedLookerUrl() ? ('accounts.copied' | t) : ('accounts.copy_url' | t) }}</span>
               </app-button>
             </div>
-            <span class="field-hint">Use this HTTPS endpoint in a Looker Studio Community Connector or Apps Script. Requires authenticated connector setup. Schema dimensions: date, provider, account_name, campaign_name, currency. Metrics: spend, clicks, impressions, conversions, conversion_value, roas, cpc. Verification checks schema only, not data freshness or completed Looker setup.</span>
+            <span class="field-hint">{{ 'accounts.use_this_https_endpoint_in' | t }}</span>
           </div>
           <div class="card-footer looker-actions">
             <app-button variant="primary" size="sm" [loading]="isTestingLooker()" (clicked)="testLookerEndpoint()">
               <app-icon name="sync" [size]="14"></app-icon>
-              <span>Verify Looker Endpoint</span>
+              <span>{{ 'accounts.verify_looker_endpoint' | t }}</span>
             </app-button>
             <a href="https://lookerstudio.google.com" target="_blank" rel="noopener noreferrer" class="looker-portal-btn">
               <app-icon name="external-link" [size]="14"></app-icon>
-              <span>Open Looker Studio</span>
+              <span>{{ 'accounts.open_looker_studio' | t }}</span>
             </a>
           </div>
         </div>
@@ -148,8 +153,8 @@ export interface SyncRunDto {
       <!-- Connected Accounts List -->
       <div class="section-container">
         <div class="section-header">
-          <h3 class="section-title">Active Connections ({{ accounts().length }})</h3>
-          <button type="button" class="btn-refresh" (click)="fetchAccounts()" title="Refresh list">
+          <h3 class="section-title">{{ 'accounts.active_connections' | t:{p0: (accounts().length)} }}</h3>
+          <button type="button" class="btn-refresh" (click)="fetchAccounts()" [title]="'accounts.refresh_list' | t">
             <app-icon name="sync" [size]="15"></app-icon>
             <span>Refresh</span>
           </button>
@@ -158,22 +163,22 @@ export interface SyncRunDto {
         @if (isLoading()) {
           <div class="loading-state">
             <span class="spinner"></span>
-            <span>Loading connected accounts...</span>
+            <span>{{ 'accounts.loading_connected_accounts' | t }}</span>
           </div>
         } @else if (loadError()) {
-          <div class="loading-state">Could not load connected accounts. Press Refresh to retry.</div>
+          <div class="loading-state">{{ 'accounts.could_not_load_connected_accounts' | t }}</div>
         } @else if (accounts().length > 0) {
           <div class="table-card">
             <table class="accounts-table">
               <thead>
                 <tr>
-                  <th>Platform</th>
-                  <th>Account Name</th>
-                  <th>Account ID</th>
-                  <th>Currency & Timezone</th>
-                  <th>Status</th>
-                  <th>Sync evidence</th>
-                  <th>Actions</th>
+                  <th>{{ 'accounts.platform' | t }}</th>
+                  <th>{{ 'accounts.account_name' | t }}</th>
+                  <th>{{ 'accounts.account_id' | t }}</th>
+                  <th>{{ 'accounts.currency_timezone' | t }}</th>
+                  <th>{{ 'accounts.status' | t }}</th>
+                  <th>{{ 'accounts.sync_evidence' | t }}</th>
+                  <th>{{ 'accounts.actions' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -204,27 +209,27 @@ export interface SyncRunDto {
                           (clicked)="triggerDynamicSync(acc)"
                         >
                           <app-icon name="sync" [size]="14"></app-icon>
-                          <span>{{ ['apple','x'].includes(acc.provider) ? 'Revenue sync unavailable' : (['microsoft','amazon'].includes(acc.provider) ? 'Request async report' : 'Sync Now') }}</span>
+                          <span>{{ ['apple','x'].includes(acc.provider) ? ('accounts.revenue_sync_unavailable' | t) : (['microsoft','amazon'].includes(acc.provider) ? ('accounts.request_async_report' | t) : ('accounts.sync_now' | t)) }}</span>
                         </app-button>
-                        @if (['microsoft','amazon'].includes(acc.provider)) { <app-button variant="outline" size="sm" (clicked)="viewAsyncReport(acc)">Report status</app-button> }
-                        @if (acc.provider === 'x') { <app-button variant="outline" size="sm" (clicked)="viewXDelivery(acc)">7-day delivery</app-button> }
+                        @if (['microsoft','amazon'].includes(acc.provider)) { <app-button variant="outline" size="sm" (clicked)="viewAsyncReport(acc)">{{ 'accounts.report_status' | t }}</app-button> }
+                        @if (acc.provider === 'x') { <app-button variant="outline" size="sm" (clicked)="viewXDelivery(acc)">{{ 'accounts.7_day_delivery' | t }}</app-button> }
                         @if (acc.provider === 'apple') {
-                          <app-button variant="outline" size="sm" (clicked)="viewAppleDelivery(acc)">Delivery report</app-button>
+                          <app-button variant="outline" size="sm" (clicked)="viewAppleDelivery(acc)">{{ 'accounts.delivery_report' | t }}</app-button>
                         }
                         <app-button
                           variant="outline"
                           size="sm"
                           (clicked)="viewHistory(acc)"
                         >
-                          History
+                          {{ 'accounts.history' | t }}
                         </app-button>
                         <button 
                           type="button" 
                           class="disconnect-btn" 
                           (click)="disconnect(acc.id)"
-                          title="Disconnect account"
+                          [title]="'accounts.disconnect_account' | t"
                         >
-                          Disconnect
+                          {{ 'accounts.disconnect' | t }}
                         </button>
                       </div>
                     </td>
@@ -235,31 +240,31 @@ export interface SyncRunDto {
           </div>
         } @else {
           <app-empty-state
-            title="No Accounts Connected"
-            description="Authorize a provider above to discover your advertising accounts and begin syncing real performance data."
+            [title]="'accounts.no_accounts_connected' | t"
+            [description]="'accounts.authorize_a_provider_above_to' | t"
           />
         }
       </div>
 
-      <!-- Dynamic Live Data Ingestion Counter Modal -->
+      <!-- نافذة عدّاد استيراد البيانات -->
       @if (discovered(); as d) {
-        <section class="discovered" aria-label="Accounts found">
-          <h3>Accounts found on {{ d.provider }}</h3>
-          @if (!d.accounts.length) { <p>No ad accounts were returned for this authorization.</p> }
+        <section class="discovered" [attr.aria-label]="'accounts.accounts_found' | t">
+          <h3>{{ 'accounts.accounts_found_on' | t:{p0: (d.provider)} }}</h3>
+          @if (!d.accounts.length) { <p>{{ 'accounts.no_ad_accounts_were_returned' | t }}</p> }
           @for (a of d.accounts; track a.external_account_id) {
             <label style="display:block;margin:6px 0">
               <input type="checkbox" [checked]="selectedIds().includes(a.external_account_id)" (change)="toggleSelected(a.external_account_id)" />
               {{ a.account_name }} ({{ a.external_account_id }}){{ a.currency ? ' - ' + a.currency : '' }}
             </label>
           }
-          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">Connect selected</app-button>
+          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">{{ 'accounts.connect_selected' | t }}</app-button>
         </section>
       }
-      <p class="x-note" style="font-size:13px;opacity:.8">X Ads supports a separate OAuth1 campaign-delivery reader, not purchase revenue or OR sync. Every adapter remains fixture-tested only until verified with an approved live account. Walmart Connect remains blocked on the partner signing and token contract.</p>
+      <p class="x-note" style="font-size:13px;opacity:.8">{{ 'accounts.x_ads_supports_a_separate' | t }}</p>
 
       <app-modal 
         [isOpen]="isSyncModalOpen()" 
-        title="Live Data Ingestion & Synchronization Engine"
+        [title]="'accounts.live_data_ingestion_synchronization_engine' | t"
         (close)="closeSyncModal()"
       >
         <div class="dynamic-sync-modal">
@@ -276,14 +281,14 @@ export interface SyncRunDto {
           <!-- Live Animated Metric Counter Display -->
           <div class="sync-counter-panel">
             <div class="counter-box">
-              <span class="counter-label">RECORDS PROCESSED</span>
+              <span class="counter-label">{{ 'accounts.records_processed' | t }}</span>
               <span class="counter-value">{{ syncKind() === 'completed' ? liveRecordsCount() : '-' }}</span>
-              <span class="counter-sub">{{ syncKind() === 'completed' ? 'Reported by the server' : 'Shown only after a completed run' }}</span>
+              <span class="counter-sub">{{ syncKind() === 'completed' ? ('accounts.reported_by_the_server' | t) : ('accounts.shown_only_after_a_completed' | t) }}</span>
             </div>
             <div class="counter-box">
-              <span class="counter-label">ELAPSED TIME</span>
+              <span class="counter-label">{{ 'accounts.elapsed_time' | t }}</span>
               <span class="counter-value">{{ syncElapsedTime() }}s</span>
-              <span class="counter-sub">Time waiting for the server</span>
+              <span class="counter-sub">{{ 'accounts.time_waiting_for_the_server' | t }}</span>
             </div>
           </div>
 
@@ -311,7 +316,7 @@ export interface SyncRunDto {
             [disabled]="isSyncing()"
             (clicked)="closeSyncModal()"
           >
-            {{ isSyncing() ? 'Waiting for the server...' : 'Close' }}
+            {{ isSyncing() ? ('accounts.waiting_for_the_server' | t) : ('accounts.close' | t) }}
           </app-button>
         </div>
       </app-modal>
@@ -320,26 +325,26 @@ export interface SyncRunDto {
       <app-modal [isOpen]="isModalOpen()" [title]="modalTitle()" (close)="isModalOpen.set(false)">
         <p>{{ modalMessage() }}</p>
         <div footer>
-          <app-button variant="outline" size="sm" (clicked)="isModalOpen.set(false)">Close</app-button>
+          <app-button variant="outline" size="sm" (clicked)="isModalOpen.set(false)">{{ 'accounts.close' | t }}</app-button>
         </div>
       </app-modal>
 
       <!-- Sync History Modal -->
-      <app-modal [isOpen]="isHistoryModalOpen()" [title]="'Sync History: ' + historyAccountName()" (close)="isHistoryModalOpen.set(false)">
+      <app-modal [isOpen]="isHistoryModalOpen()" [title]="('accounts.sync_history' | t) + historyAccountName()" (close)="isHistoryModalOpen.set(false)">
         @if (isLoadingHistory()) {
-          <div class="loading-state">Loading sync audit records...</div>
+          <div class="loading-state">{{ 'accounts.loading_sync_audit_records' | t }}</div>
         } @else if (syncRuns().length === 0) {
-          <app-empty-state title="No Sync Runs Recorded" description="No sync cycles have run yet for this account." />
+          <app-empty-state [title]="'accounts.no_sync_runs_recorded' | t" [description]="'accounts.no_sync_cycles_have_run' | t" />
         } @else {
           <div class="history-table-wrapper">
             <table class="history-table">
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Status</th>
-                  <th>Started</th>
-                  <th>Duration</th>
-                  <th>Records</th>
+                  <th>{{ 'accounts.type' | t }}</th>
+                  <th>{{ 'accounts.status' | t }}</th>
+                  <th>{{ 'accounts.started' | t }}</th>
+                  <th>{{ 'accounts.duration' | t }}</th>
+                  <th>{{ 'accounts.records' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -352,7 +357,7 @@ export interface SyncRunDto {
                       </app-badge>
                     </td>
                     <td>{{ run.started_at | date:'medium' }}</td>
-                    <td>{{ run.completed_at ? (calculateDuration(run.started_at, run.completed_at)) : 'Running...' }}</td>
+                    <td>{{ run.completed_at ? (calculateDuration(run.started_at, run.completed_at)) : ('accounts.running' | t) }}</td>
                     <td>{{ run.records_processed }}</td>
                   </tr>
                 }
@@ -361,7 +366,7 @@ export interface SyncRunDto {
           </div>
         }
         <div footer>
-          <app-button variant="outline" size="sm" (clicked)="isHistoryModalOpen.set(false)">Close</app-button>
+          <app-button variant="outline" size="sm" (clicked)="isHistoryModalOpen.set(false)">{{ 'accounts.close' | t }}</app-button>
         </div>
       </app-modal>
     </div>
@@ -482,7 +487,7 @@ export interface SyncRunDto {
     }
 
     .retry-btn {
-      margin-left: 0.5rem;
+      margin-inline-start: 0.5rem;
       background: none;
       border: none;
       padding: 0;
@@ -494,7 +499,7 @@ export interface SyncRunDto {
     }
 
     .provider-header app-badge {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
 
     .looker-highlight {
@@ -587,7 +592,7 @@ export interface SyncRunDto {
     .accounts-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
     }
 
     .accounts-table th {
@@ -697,7 +702,7 @@ export interface SyncRunDto {
     }
 
     .sync-status-pill {
-      margin-left: auto;
+      margin-inline-start: auto;
       font-size: 0.6875rem;
       font-weight: 700;
       padding: 0.25rem 0.6rem;
@@ -824,7 +829,7 @@ export interface SyncRunDto {
     .history-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
     }
 
     .history-table th {
@@ -848,7 +853,9 @@ export interface SyncRunDto {
   `]
 })
 export class AccountsFeatureComponent implements OnInit, OnDestroy {
-  syncEvidence=(a:ConnectedAccountDto)=>a.sync_provenance?provenanceLine(a.sync_provenance):'Sync audit unavailable';
+  private readonly i18n = inject(I18nService);
+  constructor() { this.i18n.addDict(ACCOUNTS_AR, ACCOUNTS_EN); }
+  syncEvidence=(a:ConnectedAccountDto)=>a.sync_provenance?provenanceLine(a.sync_provenance):this.i18n.t('accounts.sync_audit_unavailable');
 
   private readonly http = inject(HttpClient);
 
@@ -867,7 +874,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   readonly syncProgress = signal<number>(0);
   readonly syncKind = signal<SyncKind | 'running'>('running');
   readonly syncPill = () => SYNC_PILL[this.syncKind()];
-  readonly currentSyncStage = signal<string>('Initiating connection...');
+  readonly currentSyncStage = signal<string>(this.i18n.t('accounts.initiating_connection'));
   readonly syncLogs = signal<{ time: string; message: string }[]>([]);
 
   private syncInterval?: any;
@@ -911,13 +918,13 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     x: createDefaultConfig('x'),
   };
 
-  readonly providers: { id: ProviderId; name: string; type: string; desc: string; iconSize: number }[] = [
-    { id: 'meta', name: 'Meta Ads', type: 'Facebook & Instagram', desc: 'Connect Ad Accounts and Business assets via official Meta Marketing API.', iconSize: 28 },
-    { id: 'google', name: 'Google Ads', type: 'Search, YouTube, Display', desc: 'Connect customer accounts or MCC managers via official Google Ads API.', iconSize: 28 },
-    { id: 'tiktok', name: 'TikTok Ads', type: 'TikTok for Business', desc: 'Connect advertiser accounts via official TikTok Marketing API.', iconSize: 28 },
-    { id: 'snapchat', name: 'Snapchat Ads', type: 'Snap Marketing API', desc: 'Connect Snap ad accounts through the official Snap Marketing API. Daily account-level spend, swipes and purchase value (Snap Pixel only).', iconSize: 22 },
-    { id:'x', name:'X Ads', type:'OAuth1 · campaign delivery only', desc:'Fixture-tested, not live. Approved Ads API access and consumer credentials required. Signed OAuth1 user flow; seven completed local days, BILLING/ENGAGEMENT on X only. No purchase revenue import, async history or off-platform placement.', iconSize:22 },
-  ];
+  readonly providers = computed((): { id: ProviderId; name: string; type: string; desc: string; iconSize: number }[] => { this.i18n.lang(); return [
+    { id: 'meta', name: 'Meta Ads', type: this.i18n.t('accounts.facebook_instagram'), desc: this.i18n.t('accounts.connect_ad_accounts_and_business'), iconSize: 28 },
+    { id: 'google', name: 'Google Ads', type: this.i18n.t('accounts.search_youtube_display'), desc: this.i18n.t('accounts.connect_customer_accounts_or_mcc'), iconSize: 28 },
+    { id: 'tiktok', name: 'TikTok Ads', type: 'TikTok for Business', desc: this.i18n.t('accounts.connect_advertiser_accounts_via_official'), iconSize: 28 },
+    { id: 'snapchat', name: 'Snapchat Ads', type: 'Snap Marketing API', desc: this.i18n.t('accounts.connect_snap_ad_accounts_through'), iconSize: 22 },
+    { id:'x', name:'X Ads', type:this.i18n.t('accounts.oauth1_campaign_delivery_only'), desc:this.i18n.t('accounts.fixture_tested_not_live_approved'), iconSize:22 },
+  ]; });
 
   // Looker Studio connector (kept from the retired Developer API Hub page)
   readonly lookerTestStatus = signal<'untested' | 'connected' | 'error'>('untested');
@@ -963,7 +970,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       setTimeout(() => this.copiedLookerUrl.set(false), 3000);
     } catch {
       this.copiedLookerUrl.set(false);
-      this.showModal('Copy not available', 'Select and copy the endpoint address from the field.');
+      this.showModal(this.i18n.t('accounts.copy_not_available'), this.i18n.t('accounts.select_and_copy_the_endpoint'));
     }
   }
 
@@ -996,7 +1003,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     if (!parsed) return;
     window.history.replaceState({}, '', window.location.pathname);
     if ('error' in parsed) {
-      this.showModal('Connection not completed', parsed.error);
+      this.showModal(this.i18n.t('accounts.connection_not_completed'), parsed.error);
       return;
     }
     const redirectUri = window.location.origin + '/accounts';
@@ -1013,13 +1020,13 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
           this.discovered.set({ provider: res.data.provider, accounts: res.data.accounts });
           this.selectedIds.set([]);
         } else {
-          this.showModal('Connection not completed', 'The server did not return any accounts.');
+          this.showModal(this.i18n.t('accounts.connection_not_completed'), this.i18n.t('accounts.the_server_did_not_return'));
         }
       },
       error: (err) => {
         window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
         window.localStorage.removeItem('adplatform_x_oauth_state');
-        this.showModal('Connection not completed', err.error?.error?.message || 'The authorization could not be completed.');
+        this.showModal(this.i18n.t('accounts.connection_not_completed'), err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be'));
       }
     });
   }
@@ -1042,7 +1049,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.isConnecting.set(false);
-        this.showModal('Connect accounts', err.error?.error?.message || 'Connecting the selected accounts failed.');
+        this.showModal(this.i18n.t('accounts.connect_accounts'), err.error?.error?.message || this.i18n.t('accounts.connecting_the_selected_accounts_failed'));
       }
     });
   }
@@ -1073,14 +1080,14 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   }
 
   viewXDelivery(acc: ConnectedAccountDto): void {
-    if(!acc.timezone){this.showModal('X timezone missing','Reconnect with verified account-local timezone.');return;}
+    if(!acc.timezone){this.showModal(this.i18n.t('accounts.x_timezone_missing'),this.i18n.t('accounts.reconnect_with_verified_account_local'));return;}
     const parts=new Intl.DateTimeFormat('en-CA',{timeZone:acc.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
     const get=(key:string)=>parts.find(p=>p.type===key)?.value;
     const end=new Date(`${get('year')}-${get('month')}-${get('day')}T00:00:00Z`);end.setUTCDate(end.getUTCDate()-1);
     const start=new Date(end);start.setUTCDate(start.getUTCDate()-6);
     this.http.get<any>(`/api/v1/ad-accounts/${acc.id}/x-delivery-report`,{params:{start_date:start.toISOString().slice(0,10),end_date:end.toISOString().slice(0,10)}}).subscribe({
-      next:r=>{const rows=r.data?.rows??[];this.showModal('X ACTUAL campaign delivery, not revenue',rows.length?rows.map((x:any)=>`${x.date} (${x.timezone}), ${x.campaign_id}: ${x.spend} ${x.currency}, ${x.impressions} impressions, ${x.aggregate_clicks} aggregate clicks. Revenue unavailable. Spend can restate.`).join('\n'):'No rows. Empty data does not verify permission or measured zero.');},
-      error:e=>this.showModal('X delivery unavailable',e.error?.message||'Check approved Ads access, local date range, funding currencies and rate limits.')
+      next:r=>{const rows=r.data?.rows??[];this.showModal(this.i18n.t('accounts.x_actual_campaign_delivery_not'),rows.length?rows.map((x:any)=>this.i18n.t('accounts.x_row',{date:x.date,tz:x.timezone,campaign:x.campaign_id,spend:x.spend,currency:x.currency,impressions:x.impressions,clicks:x.aggregate_clicks})).join('\n'):this.i18n.t('accounts.no_rows_empty_data_does'));},
+      error:e=>this.showModal(this.i18n.t('accounts.x_delivery_unavailable'),e.error?.message||this.i18n.t('accounts.check_approved_ads_access_local'))
     });
   }
 
@@ -1091,11 +1098,11 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     this.http.get<any>(`/api/v1/ad-accounts/${acc.id}/apple-delivery-report`, { params: {start_date, end_date} }).subscribe({
       next: r => {
         const rows = r.data?.rows ?? [];
-        this.modalTitle.set(`Apple delivery: ${start_date} to ${end_date} (UTC)`);
-        this.modalMessage.set(rows.length ? rows.map((x: any) => `${x.date}, campaign ${x.campaign_id}: ${x.spend} ${x.currency}, ${x.impressions} impressions, ${x.taps} taps, ${x.installs} installs. Revenue unavailable.`).join('\n') : 'No report rows. Empty results do not confirm live reporting permission.');
+        this.modalTitle.set(this.i18n.t('accounts.apple_delivery_title',{start:start_date,end:end_date}));
+        this.modalMessage.set(rows.length ? rows.map((x: any) => this.i18n.t('accounts.apple_row',{date:x.date,campaign:x.campaign_id,spend:x.spend,currency:x.currency,impressions:x.impressions,taps:x.taps,installs:x.installs})).join('\n') : this.i18n.t('accounts.no_report_rows_empty_results'));
         this.isModalOpen.set(true);
       },
-      error: e => { this.modalTitle.set('Apple delivery unavailable'); this.modalMessage.set(e.error?.message || 'Report failed. Check access, JWT expiry and report permissions.'); this.isModalOpen.set(true); }
+      error: e => { this.modalTitle.set(this.i18n.t('accounts.apple_delivery_unavailable')); this.modalMessage.set(e.error?.message || this.i18n.t('accounts.report_failed_check_access_jwt')); this.isModalOpen.set(true); }
     });
   }
 
@@ -1104,7 +1111,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     if (provider === 'taboola' || provider === 'apple') {
       this.http.post<{success: boolean; data: {provider: string; accounts: any[]}}>(`/api/v1/integrations/${provider}/credential-discovery`, {}).subscribe({
         next: res => { this.connectingProvider.set(null); this.discovered.set(res.data); this.selectedIds.set([]); },
-        error: err => { this.connectingProvider.set(null); this.modalTitle.set(provider.toUpperCase() + ' account discovery'); this.modalMessage.set(err.error?.message || 'Discovery failed. Administrator credentials and API access are required.'); this.isModalOpen.set(true); }
+        error: err => { this.connectingProvider.set(null); this.modalTitle.set(provider.toUpperCase() + this.i18n.t('accounts.account_discovery')); this.modalMessage.set(err.error?.message || this.i18n.t('accounts.discovery_failed_administrator_credentials_and')); this.isModalOpen.set(true); }
       });
       return;
     }
@@ -1123,8 +1130,8 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.connectingProvider.set(null);
-        const errorMsg = err.error?.error?.message || `Failed to initiate OAuth for ${provider}. Please verify developer credentials in Developer API Hub.`;
-        this.modalTitle.set(`Connect ${provider.toUpperCase()}`);
+        const errorMsg = err.error?.error?.message || this.i18n.t('accounts.oauth_start_failed',{provider});
+        this.modalTitle.set(this.i18n.t('accounts.connect_title',{provider:provider.toUpperCase()}));
         this.modalMessage.set(errorMsg);
         this.isModalOpen.set(true);
       }
@@ -1134,20 +1141,20 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   readonly microsoftReportIds: Record<number, number> = {};
   submitAsyncReport(account: ConnectedAccountDto): void {
     const tz=account.timezone;
-    if (!tz) { this.modalTitle.set('Profile timezone missing');this.modalMessage.set('Reconnect with a verified reporting timezone.');this.isModalOpen.set(true);return; }
+    if (!tz) { this.modalTitle.set(this.i18n.t('accounts.profile_timezone_missing'));this.modalMessage.set(this.i18n.t('accounts.reconnect_with_a_verified_reporting'));this.isModalOpen.set(true);return; }
     const localDay = new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const end=new Date(localDay+'T00:00:00Z');end.setUTCDate(end.getUTCDate()-1);
     const start=new Date(end);start.setUTCDate(start.getUTCDate()-29);
     this.http.post<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports`,{start_date:start.toISOString().slice(0,10),end_date:end.toISOString().slice(0,10)}).subscribe({
-      next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set('Report submitted, not imported');this.modalMessage.set('A durable server worker polls with delay. Use Report status to inspect completion. Submission is not a sync success.');this.isModalOpen.set(true);},
-      error:e=>{this.modalTitle.set('Report unavailable');this.modalMessage.set(e.error?.message || 'Check queue, date policy, timezone and provider setup.');this.isModalOpen.set(true);}
+      next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set(this.i18n.t('accounts.report_submitted_not_imported'));this.modalMessage.set(this.i18n.t('accounts.a_durable_server_worker_polls'));this.isModalOpen.set(true);},
+      error:e=>{this.modalTitle.set(this.i18n.t('accounts.report_unavailable'));this.modalMessage.set(e.error?.message || this.i18n.t('accounts.check_queue_date_policy_timezone'));this.isModalOpen.set(true);}
     });
   }
   submitMicrosoftReport(account: ConnectedAccountDto): void {this.submitAsyncReport(account);}
   viewMicrosoftReport(account: ConnectedAccountDto): void {this.viewAsyncReport(account);}
   viewAsyncReport(account: ConnectedAccountDto): void {
     const id=this.microsoftReportIds[account.id] || 'latest';
-    this.http.get<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports/${id}`).subscribe({next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set('Report status');this.modalMessage.set(`State: ${r.data.state}. Imported: ${r.data.imported}. ${r.data.error || ''}`);this.isModalOpen.set(true);this.fetchAccounts();},error:()=>{this.modalTitle.set('Report status unavailable');this.modalMessage.set('No accessible report found.');this.isModalOpen.set(true);}});
+    this.http.get<any>(`/api/v1/ad-accounts/${account.id}/${account.provider}-reports/${id}`).subscribe({next:r=>{this.microsoftReportIds[account.id]=r.data.report_job_id;this.modalTitle.set(this.i18n.t('accounts.report_status'));this.modalMessage.set(this.i18n.t('accounts.report_state',{state:r.data.state,imported:r.data.imported,error:r.data.error||''}));this.isModalOpen.set(true);this.fetchAccounts();},error:()=>{this.modalTitle.set(this.i18n.t('accounts.report_status_unavailable'));this.modalMessage.set(this.i18n.t('accounts.no_accessible_report_found'));this.isModalOpen.set(true);}});
   }
 
   triggerDynamicSync(account: ConnectedAccountDto): void {
@@ -1159,8 +1166,8 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     this.syncKind.set('running');
     this.liveRecordsCount.set(0);
     this.syncProgress.set(0);
-    this.currentSyncStage.set('Waiting for the server to answer. Nothing is shown until it does.');
-    this.syncLogs.set([{ time: this.nowTime(), message: `Sync requested for ${account.provider.toUpperCase()} account ${account.account_name}.` }]);
+    this.currentSyncStage.set(this.i18n.t('accounts.waiting_for_the_server_to'));
+    this.syncLogs.set([{ time: this.nowTime(), message: this.i18n.t('accounts.sync_requested',{provider:account.provider.toUpperCase(),name:account.account_name}) }]);
 
     this.syncTimerStart = Date.now();
     clearInterval(this.syncInterval);
@@ -1186,8 +1193,8 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
         finish(o.kind, o.message, o.records);
       },
       error: (err) => {
-        const msg = err?.error?.error?.message || err?.error?.message || 'The sync request failed.';
-        finish('failed', `Failed: ${msg}`, null);
+        const msg = err?.error?.error?.message || err?.error?.message || this.i18n.t('accounts.the_sync_request_failed');
+        finish('failed', this.i18n.t('accounts.failed_msg',{msg}), null);
       }
     });
   }
@@ -1229,7 +1236,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   }
 
   disconnect(id: number): void {
-    if (confirm('Are you sure you want to disconnect this advertising account?')) {
+    if (confirm(this.i18n.t('accounts.are_you_sure_you_want'))) {
       this.http.delete(`/api/v1/ad-accounts/${id}`).subscribe({
         next: () => this.fetchAccounts(),
       });
