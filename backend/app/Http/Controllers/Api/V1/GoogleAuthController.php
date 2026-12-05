@@ -293,7 +293,9 @@ class GoogleAuthController extends Controller
         $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
         $gaps = [];
 
-        if (trim((string) $user->name) === '') {
+        if ($subscription === null || trim((string) $user->name) === '') {
+            // A Google sign-up carries the person's name, not the agency name, and
+            // it has no subscription row yet: both have to be collected here.
             $gaps[] = 'name';
         }
         if ($subscription === null || trim((string) $subscription->whatsapp) === '') {

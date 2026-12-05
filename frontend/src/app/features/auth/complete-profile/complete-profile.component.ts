@@ -61,7 +61,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
             @if (needs('name')) {
               <div class="form-group">
-                <label for="name" class="form-label">{{ 'auth.your_name' | t }}</label>
+                <label for="name" class="form-label">{{ 'branding.agency_name' | t }}</label>
                 <input id="name" type="text" formControlName="name" class="form-input" autocomplete="name" />
               </div>
             }
