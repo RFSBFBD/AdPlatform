@@ -8,9 +8,9 @@ import { CommonModule } from '@angular/common';
   template: `
     <div class="brand-emblem" [style.width.px]="size" [style.height.px]="size">
       <svg [attr.width]="size" [attr.height]="size" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="120" height="120" rx="24" fill="#C9F26B"/>
-        <rect x="34" y="34" width="18" height="64" fill="#171A4A"/>
-        <rect x="68" y="58" width="18" height="40" fill="#171A4A"/>
+        <rect width="120" height="120" rx="24" fill="#E9B44C"/>
+        <rect x="34" y="34" width="18" height="64" fill="#4A0E27"/>
+        <rect x="68" y="58" width="18" height="40" fill="#4A0E27"/>
         <circle cx="43" cy="21" r="8" fill="#FF7A6B"/>
       </svg>
     </div>
