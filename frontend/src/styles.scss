@@ -207,3 +207,24 @@ select {
 :root { --font-ar: 'Readex Pro', 'Space Grotesk', system-ui, sans-serif; --font-en: 'Space Grotesk', 'Readex Pro', system-ui, sans-serif; }
 html[lang='ar'] body, body[lang='ar'], [lang='ar'] { font-family: var(--font-ar); }
 html[lang='en'] body, body[lang='en'], [lang='en'] { font-family: var(--font-en); }
+
+/* Auth screens carry the brand too: navy ground, dark card, lime action.
+   Register and the waiting page are already dark; the login, reset, forgot and
+   complete-profile screens used the old light card, so they are re-inked here. */
+.login-wrapper, .auth-wrapper { background: #0E1030 !important; }
+.login-card, .auth-card {
+  background: #171A4A !important; color: #F2F3FA !important;
+  border: 1px solid rgba(242,243,250,.14) !important;
+  box-shadow: 0 30px 70px rgba(0,0,0,.45) !important;
+}
+.login-card .title, .login-card h1, .login-card h2, .login-card .form-label,
+.auth-card .title, .auth-card h1, .auth-card h2, .auth-card .form-label, .auth-card label { color: #F2F3FA !important; }
+.login-card .subtitle, .auth-card .subtitle, .auth-card p { color: #B9BDD6 !important; }
+.login-card input, .login-card .form-input, .auth-card input, .auth-card .form-input {
+  background: #0E1030 !important; color: #F2F3FA !important; border-color: rgba(242,243,250,.24) !important;
+}
+.login-card input:focus, .auth-card input:focus { border-color: #C9F26B !important; box-shadow: 0 0 0 3px rgba(201,242,107,.16) !important; }
+.login-card button[type=submit], .auth-card button[type=submit],
+.login-card .btn-primary, .auth-card .btn-primary { background: #C9F26B !important; color: #0E1030 !important; border-color: #C9F26B !important; }
+.login-card a, .auth-card a { color: #C9F26B !important; }
+.login-card .alert-error, .auth-card .alert-error { background: rgba(255,122,107,.12) !important; color: #FFB4A8 !important; border-color: rgba(255,122,107,.4) !important; }

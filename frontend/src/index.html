@@ -14,8 +14,9 @@
   <style>
     /* Boot screen: visible until Angular replaces <app-root>'s content. No JS, no images, no layout work. */
     .q-boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0E1030;color:#F2F3FA;font-family:'Readex Pro',system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
-    .q-boot-mark{font-size:clamp(30px,7vw,46px);font-weight:800;line-height:1.1;letter-spacing:.01em}
-    .q-boot-ring{width:36px;height:36px;border-radius:50%;border:3px solid rgba(242,243,250,.22);border-top-color:#F2F3FA;animation:q-boot-spin .8s linear infinite}
+    .q-boot-mark{font-size:clamp(30px,7vw,46px);font-weight:800;line-height:1.1;letter-spacing:.01em;color:#F2F3FA}
+    .q-boot-mark i{font-style:normal;color:#C9F26B}
+    .q-boot-ring{width:38px;height:38px;border-radius:50%;border:3px solid rgba(201,242,107,.20);border-top-color:#C9F26B;animation:q-boot-spin .8s linear infinite}
     .q-boot-text{font-family:'Readex Pro',system-ui,sans-serif;font-size:14px;opacity:.82;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
     @keyframes q-boot-spin{to{transform:rotate(360deg)}}
     @media (prefers-reduced-motion:reduce){.q-boot-ring{animation-duration:2.4s}}
@@ -25,7 +26,7 @@
 <body>
   <app-root>
     <div class="q-boot" role="status" aria-live="polite">
-      <div class="q-boot-mark">قرارات</div>
+      <div class="q-boot-mark">قرارات<i>.</i></div>
       <div class="q-boot-ring" aria-hidden="true"></div>
       <div class="q-boot-text"><span lang="ar">جارٍ التحميل…</span><span lang="en">Loading…</span></div>
     </div>

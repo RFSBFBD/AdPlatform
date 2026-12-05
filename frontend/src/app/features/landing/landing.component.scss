@@ -186,3 +186,41 @@ section { scroll-margin-top: 96px; }
   .block h2::after, .story-head h2::after, .final h2::after { transition: none; transform: scaleX(1); }
   .in .bento > *, .in .grid4 > *, .in .plan-grid > *, .in .scenes > * { animation: none; }
 }
+
+// CSS motion layer: only when the film cannot play, so the hero is never still.
+.hero-bg.film-failed {
+  .film { display: none; }
+  &::before { content: ''; position: absolute; inset: -12%;
+    background:
+      radial-gradient(38% 40% at 28% 42%, rgba(201,242,107,.34), transparent 70%),
+      radial-gradient(34% 38% at 74% 58%, rgba(201,242,107,.22), transparent 72%),
+      linear-gradient(115deg, rgba(14,16,48,1), rgba(23,26,74,1) 55%, rgba(14,16,48,1));
+    animation: filmDrift 16s ease-in-out infinite alternate; }
+}
+@keyframes filmDrift { from { transform: translate3d(-3%, -2%, 0) scale(1.06); } to { transform: translate3d(3%, 2%, 0) scale(1.14); } }
+
+// Hover on every surface that reacts: lift, glow, colour, and a small move in the icon.
+a, button, .btn, .card, .bento > *, .grid4 > *, .plan-grid > *, .plogo, .scene, .chap { transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s, border-color .28s, color .2s, background .2s; }
+.links a { position: relative; }
+.links a::after { content: ''; position: absolute; inset-inline-start: 0; bottom: -6px; height: 2px; width: 100%; background: $gold; transform: scaleX(0); transform-origin: left center; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+[dir='rtl'] .links a::after { transform-origin: right center; }
+.links a:hover::after { transform: scaleX(1); }
+.bento > *:hover, .grid4 > *:hover { border-color: rgba(201,242,107,.5); box-shadow: 0 18px 44px rgba(0,0,0,.32); }
+.bento > *:hover .ic, .grid4 > *:hover .ic { transform: translateY(-2px) scale(1.08); }
+.ic { transition: transform .3s; }
+.btn:hover .ic { transform: translateX(3px); }
+.plan-grid > *:hover { transform: translateY(-6px); border-color: rgba(201,242,107,.55); box-shadow: 0 22px 48px rgba(0,0,0,.34); }
+.scene { overflow: hidden; border-radius: 16px; }
+.scene img { transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .4s; }
+.scene:hover img { transform: scale(1.04); filter: saturate(1.08); }
+.chap:hover .num { transform: scale(1.08); box-shadow: 0 10px 24px rgba(201,242,107,.28); }
+.chap .num { transition: transform .3s, box-shadow .3s; }
+// A hairline that draws in between sections as each one arrives.
+.block { position: relative; }
+.block::before { content: ''; position: absolute; inset-inline: 5vw; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,242,107,.38), transparent); opacity: 0; transition: opacity .9s ease .15s; }
+.block.in::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg.film-failed::before { animation: none; }
+  a, button, .btn, .card, .bento > *, .grid4 > *, .plan-grid > *, .plogo, .scene, .chap, .ic, .scene img, .chap .num { transition: none; }
+  .links a::after { transition: none; }
+}

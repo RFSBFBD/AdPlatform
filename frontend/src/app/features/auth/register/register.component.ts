@@ -171,7 +171,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 <p class="final">{{ t().finalPrice }}: <b>{{ finalPrice() | number }} {{ cur }}</b></p>
               }
 
-              <button type="submit" class="btn primary wide" [disabled]="form.invalid || busy()">{{ t().submit }}</button>
+              <button type="submit" class="btn primary wide" [disabled]="busy()">{{ t().submit }}</button>
             </form>
 
             <button type="button" class="btn wide google" [disabled]="busy()" (click)="signUpWithGoogle()">

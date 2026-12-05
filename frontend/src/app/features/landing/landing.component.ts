@@ -36,8 +36,8 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
           <video class="film" muted loop playsinline autoplay preload="auto" [attr.poster]="t().filmPoster" [attr.aria-label]="t().filmAlt" width="1600" height="900">
-            <source [attr.data-src]="t().filmWebm" type="video/webm">
             <source [attr.data-src]="t().filmSrc" type="video/mp4">
+            <source [attr.data-src]="t().filmWebm" type="video/webm">
           </video>
           <div class="hero-shade"></div>
         </div>
@@ -238,7 +238,17 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       v.querySelectorAll('source[data-src]').forEach((s) => { s.setAttribute('src', s.getAttribute('data-src') ?? ''); });
       v.load();
     }
+    // Never leave the hero still: if the film cannot play (iOS Low Power Mode, Data
+    // Saver, a blocked media request), the CSS motion layer takes over instead.
+    const still = () => this.host.nativeElement.querySelector('.hero-bg')?.classList.add('film-failed');
+    v.addEventListener('error', still, { once: true });
+    v.querySelectorAll('source').forEach((s) => s.addEventListener('error', still, { once: true }));
     v.play().catch(() => undefined);
+    // A rejected play() is usually a gesture or power-mode rule: retry on the first
+    // real interaction, and if the film is still not running, show the CSS motion.
+    const retry = () => { v.play().catch(() => undefined); };
+    ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((e) => w.addEventListener(e, retry, { once: true, passive: true }));
+    w.setTimeout(() => { if (v.paused || v.readyState < 2) { still(); } }, 3000);
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { v.play().catch(() => undefined); } else { v.pause(); }
     }, { threshold: 0.25 });

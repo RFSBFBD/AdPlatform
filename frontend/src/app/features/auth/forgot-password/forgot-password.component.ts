@@ -46,7 +46,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
               />
             </div>
             <div class="form-actions">
-              <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid">
+              <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" >
                 <span>{{ 'auth.send_reset_link' | t }}</span>
               </app-button>
             </div>
