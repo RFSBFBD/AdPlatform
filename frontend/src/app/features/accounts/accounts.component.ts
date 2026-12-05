@@ -1,5 +1,7 @@
 import { TPipe } from '../../core/i18n/t.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { ACCOUNTS_AR, ACCOUNTS_EN } from '../../core/i18n/dict/accounts';
+
 import { SyncProvenance, provenanceLine } from './data-coverage';
 import { parseOAuthCallback, OAUTH_PROVIDER_KEY } from './oauth-callback';
 import { ProviderSetupGuideComponent } from './provider-setup-guide.component';
@@ -851,6 +853,7 @@ export interface SyncRunDto {
 })
 export class AccountsFeatureComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(I18nService);
+  constructor() { this.i18n.addDict(ACCOUNTS_AR, ACCOUNTS_EN); }
   syncEvidence=(a:ConnectedAccountDto)=>a.sync_provenance?provenanceLine(a.sync_provenance):this.i18n.t('accounts.sync_audit_unavailable');
 
   private readonly http = inject(HttpClient);

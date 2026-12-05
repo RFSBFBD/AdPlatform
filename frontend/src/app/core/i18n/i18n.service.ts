@@ -33,8 +33,13 @@ export class I18nService {
 
   toggle(): void { this.setLang(this.lang() === 'ar' ? 'en' : 'ar'); }
 
-  /** Look up a key. A missing key falls back to the other language, then to the key itself. */
-  t(key: string, params?: Record<string, unknown>): string {
+  /** Merge a feature dictionary that ships with a lazy-loaded page, so the initial bundle keeps only the shell strings. */
+  addDict(ar: Record<string, string>, en: Record<string, string>): void {
+    Object.assign(DICT_AR, ar);
+    Object.assign(DICT_EN, en);
+  }
+
+  /** Look up a key. A missing key falls back to the other language, then to the key itself. */  t(key: string, params?: Record<string, unknown>): string {
     const l = this.lang();
     const primary = l === 'ar' ? DICT_AR : DICT_EN;
     const other = l === 'ar' ? DICT_EN : DICT_AR;

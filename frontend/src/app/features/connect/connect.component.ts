@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 interface ConnectInfo { client: string; agency: string | null; branding?: { agency_name: string | null; logo_url: string | null; brand_color: string | null; show_powered_by: boolean }; expires_at: string; connect_available: boolean; }
 
@@ -9,30 +10,30 @@ interface ConnectInfo { client: string; agency: string | null; branding?: { agen
 @Component({
   selector: 'app-connect',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TPipe],
   template: `
-    <main class="box" dir="rtl" lang="ar">
-      @if (state() === 'loading') { <p>جاري التحميل...</p> }
-      @if (state() === 'missing') { <h1>الرابط غير صالح</h1><p data-test="missing">هذا الرابط غير صالح أو تم استبداله. اطلب من الوكالة رابطاً جديداً.</p> }
-      @if (state() === 'expired') { <h1>انتهت صلاحية الرابط</h1><p data-test="expired">هذا الرابط انتهت مدته. اطلب من الوكالة رابطاً جديداً وسيصلك في دقيقة.</p> }
+    <main class="box">
+      @if (state() === 'loading') { <p>{{ 'connect.loading' | t }}</p> }
+      @if (state() === 'missing') { <h1>{{ 'connect.invalid_title' | t }}</h1><p data-test="missing">{{ 'connect.invalid_body' | t }}</p> }
+      @if (state() === 'expired') { <h1>{{ 'connect.expired_title' | t }}</h1><p data-test="expired">{{ 'connect.expired_body' | t }}</p> }
       @if (state() === 'ready' && info(); as i) {
         @if (i.branding?.logo_url) { <img class="logo" [src]="i.branding?.logo_url" alt="" data-test="logo" /> }
-        <h1 [style.color]="i.branding?.brand_color || null">ربط حساباتك الإعلانية</h1>
-        <p>مرحباً <bdi>{{ i.client }}</bdi>. <bdi>{{ i.branding?.agency_name || i.agency || 'وكالتك' }}</bdi> تطلب منك ربط حساباتك الإعلانية بمنصة قرارات حتى تتمكن من عرض أرقام حملاتك وإعداد تقاريرك.</p>
-        <h2>الخطوات</h2>
+        <h1 [style.color]="i.branding?.brand_color || null">{{ 'connect.heading' | t }}</h1>
+        <p>{{ 'connect.welcome' | t:{p0: i.client, p1: (i.branding?.agency_name || i.agency || ('connect.your_agency' | t))} }}</p>
+        <h2>{{ 'connect.steps_title' | t }}</h2>
         <ol>
-          <li>سجّل الدخول إلى فيسبوك بالحساب الذي يدير صفحتك وحسابك الإعلاني.</li>
-          <li>اضغط زر "ربط" واختر الصفحات والحسابات الإعلانية التي توافق عليها فقط.</li>
-          <li>تأكد من الصلاحيات المعروضة ثم وافق. ينتهي دورك هنا.</li>
+          <li>{{ 'connect.step1' | t }}</li>
+          <li>{{ 'connect.step2' | t }}</li>
+          <li>{{ 'connect.step3' | t }}</li>
         </ol>
-        <h2>ما يمكن للوكالة فعله وما لا يمكنها</h2>
+        <h2>{{ 'connect.rights_title' | t }}</h2>
         <ul>
-          <li>تقرأ الوكالة أرقام الإعلانات فقط لتقدم لك التقارير.</li>
-          <li>لا نطلب كلمة مرور حسابك أبداً ولا نراها.</li>
-          <li>تستطيع إلغاء الربط في أي وقت من إعدادات فيسبوك.</li>
+          <li>{{ 'connect.right1' | t }}</li>
+          <li>{{ 'connect.right2' | t }}</li>
+          <li>{{ 'connect.right3' | t }}</li>
         </ul>
-        <p class="soon" data-test="soon">زر الربط المباشر بفيسبوك وإنستغرام قيد الإعداد. ستخبرك الوكالة عندما يصبح جاهزاً، ولا حاجة لأي إجراء الآن.</p>
-        <p class="small">هذا الرابط صالح حتى <bdi dir="ltr">{{ i.expires_at.slice(0, 10) }}</bdi>.</p>
+        <p class="soon" data-test="soon">{{ 'connect.soon' | t }}</p>
+        <p class="small">{{ 'connect.valid_until' | t }} <bdi dir="ltr">{{ i.expires_at.slice(0, 10) }}</bdi>.</p>
       }
     </main>
   `,
