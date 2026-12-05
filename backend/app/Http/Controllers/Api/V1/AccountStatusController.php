@@ -15,6 +15,26 @@ class AccountStatusController extends Controller
 {
     public function show(Request $request): JsonResponse
     {
+        try {
+            return $this->payload($request);
+        } catch (\Throwable $e) {
+            // The waiting page must never show a bare server error: report the shape
+            // of the failure so it can be fixed, and keep the page readable.
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'STATUS_UNAVAILABLE',
+                    'message' => 'We could not read your account status just now. Try again in a moment.',
+                    'debug' => app()->environment('production') ? null : class_basename($e) . ': ' . $e->getMessage(),
+                ],
+            ], 200);
+        }
+    }
+
+    private function payload(Request $request): JsonResponse
+    {
         $user = $request->user();
         $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
 

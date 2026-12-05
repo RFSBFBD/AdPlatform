@@ -228,3 +228,11 @@ html[lang='en'] body, body[lang='en'], [lang='en'] { font-family: var(--font-en)
 .login-card .btn-primary, .auth-card .btn-primary { background: #C9F26B !important; color: #0E1030 !important; border-color: #C9F26B !important; }
 .login-card a, .auth-card a { color: #C9F26B !important; }
 .login-card .alert-error, .auth-card .alert-error { background: rgba(255,122,107,.12) !important; color: #FFB4A8 !important; border-color: rgba(255,122,107,.4) !important; }
+
+/* The waiting page carries the brand too. */
+app-pending, app-pending .page, app-pending .wrapper, app-pending .shell { background: #0E1030 !important; }
+app-pending .card { background: #171A4A !important; color: #F2F3FA !important; border: 1px solid rgba(242,243,250,.14) !important; box-shadow: 0 30px 70px rgba(0,0,0,.45) !important; }
+app-pending h1, app-pending h2, app-pending h3, app-pending .title { color: #F2F3FA !important; }
+app-pending p, app-pending .subtitle { color: #B9BDD6 !important; }
+app-pending a { color: #C9F26B !important; }
+app-pending .alert-error, app-pending .error { background: rgba(255,122,107,.12) !important; color: #FFB4A8 !important; border-color: rgba(255,122,107,.4) !important; }
