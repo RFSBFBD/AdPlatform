@@ -40,7 +40,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         </div>
         <div class="hero-text">
           <span class="eyebrow rv">{{ t().eyebrow }}</span>
-          <h1 class="split" [attr.aria-label]="t().heroTitle">@for (w of words(); track $index) {<span class="w" aria-hidden="true"><i>{{ w }}</i></span>}</h1>
+          <h1 class="split" [attr.aria-label]="t().heroTitle">@for (w of words(); track $index) {<span class="w" aria-hidden="true"><i>{{ w }}</i></span>{{ ' ' }}}</h1>
           <p class="tagline rv">{{ t().heroTag }}</p>
           <p class="sub rv">{{ t().heroSub }}</p>
           <div class="cta rv">
