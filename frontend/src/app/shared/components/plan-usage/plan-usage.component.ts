@@ -54,6 +54,7 @@ import { BillingService } from '../../../core/services/billing.service';
     .limits { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     .limits li { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
     .limits li span { min-width: 150px; }
+    .limits li b { direction: ltr; unicode-bidi: isolate; }
     .hist { width: 100%; font-size: 13px; border-collapse: collapse; }
     .hist th, .hist td { text-align: start; padding: 4px 6px; border-bottom: 1px solid #eef0f4; }
     .neg { color: #b42318; }

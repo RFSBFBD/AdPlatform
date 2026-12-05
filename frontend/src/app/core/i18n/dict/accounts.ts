@@ -1,4 +1,5 @@
 export const ACCOUNTS_AR: Record<string, string> = {
+  "accounts.connect_provider_account": "ربط حساب {p0}",
   "accounts.integrations_amp_connected_accounts": "التكاملات والحسابات المتصلة",
   "accounts.step_1_stores_the_developer": "الخطوة 1 تحفظ بيانات اعتماد تطبيق المطوّر (للمدير فقط)، والخطوة 2 تمنح الصلاحية وتختار حساباً إعلانياً. Taboola وApple تستخدمان بيانات اعتماد عميل مشتركة بدل OAuth من المتصفح وهما للمدير فقط. كل موصّل مُختبَر بالكود والبيانات التجريبية فقط ولم يُتحقق منه على حساب إعلاني حي. المنصات الجديدة تعرض حالياً على مستوى الحساب/اليوم، وكل بطاقة تذكر حدودها.",
   "accounts.could_not_load_the_platform": "تعذّر تحميل حالة إعداد تطبيق المنصة، فحالتها غير معروفة وليست بالضرورة ناقصة. الخطوة 2 تبقى متاحة.",
@@ -280,7 +281,8 @@ export const ACCOUNTS_AR: Record<string, string> = {
   "accounts.last_sync_at": "آخر مزامنة {at} UTC",
 };
 export const ACCOUNTS_EN: Record<string, string> = {
-  "accounts.integrations_amp_connected_accounts": "Integrations &amp; Connected Accounts",
+  "accounts.connect_provider_account": "Connect {p0} Account",
+  "accounts.integrations_amp_connected_accounts": "Integrations & Connected Accounts",
   "accounts.step_1_stores_the_developer": "Step 1 stores the developer app credentials (admin only); Step 2 authorizes and selects an ad account. Taboola and Apple use shared client credentials instead of browser OAuth and is admin-only. Every adapter is code/fixture-tested only, not verified against a live advertising account. New providers currently report at account/day scope; each card lists its limits.",
   "accounts.could_not_load_the_platform": "Could not load the platform app setup status, so it is unknown, not necessarily missing. Step 2 stays available.",
   "accounts.retry": "Retry",

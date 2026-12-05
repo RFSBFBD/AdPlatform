@@ -91,7 +91,7 @@ export interface SyncRunDto {
                 (clicked)="initiateConnect(p.id)"
               >
                 <app-icon name="plus" [size]="14"></app-icon>
-                <span>Connect {{ p.name }} Account</span>
+                <span>{{ 'accounts.connect_provider_account' | t:{p0: p.name} }}</span>
               </app-button>
               @if (isConnectDisabled(p.id)) {
                 <span class="field-hint">{{ 'accounts.finish_step_1_first_the' | t }}</span>

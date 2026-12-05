@@ -38,7 +38,7 @@ class ApiMessages
 
             return $data;
         }
-        if (is_string($data) && in_array($key, ['message', 'reason', 'note', 'detail', 'hint', 'error_message'], true)) {
+        if (is_string($data) && in_array($key, ['message', 'reason', 'note', 'detail', 'hint', 'error_message', 'limits'], true)) {
             return self::translate($data);
         }
 
@@ -134,6 +134,7 @@ class ApiMessages
             'Custom allocation exceeds the stated period budget.' => 'التوزيع المخصص يتجاوز ميزانية الفترة المحددة.',
             'Minimum allocations exceed the cap.' => 'الحدود الدنيا للتوزيع تتجاوز السقف.',
             'Entity limits conflict.' => 'حدود الكيانات متعارضة.',
+            'Exact native operands only. Legacy source precision may already be lost. Original snapshots describe returned rows, not complete inventory or final billing. No unique outcomes or source truth is established.' => 'معاملات أصلية فقط. قد تكون دقة المصدر القديم فُقدت بالفعل. اللقطات الأصلية تصف الصفوف المُعادة، وليست الجرد الكامل ولا الفاتورة النهائية. ولا تُثبت نتائج فريدة ولا حقيقة المصدر.',
             'The unperturbed optimization has no feasible solution.' => 'التحسين الأصلي بلا حل ممكن.',
             'Finite positive chart range required.' => 'مطلوب نطاق رسم موجب ومحدود.',
             'Zero variance; EWMA not applicable.' => 'التباين صفر، لا ينطبق EWMA.',
