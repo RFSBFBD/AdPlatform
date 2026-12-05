@@ -4,7 +4,7 @@ export const MISC_AR: Record<string, string> = {
   "branding.intro": "تظهر هذه الهوية لعملائك في رابط التقرير وصفحة ربط الحسابات والتقرير المطبوع. إن كان للعميل لون أو شعار خاص فهو الأولى.",
   "branding.agency_name": "اسم الوكالة",
   "branding.logo_url": "رابط الشعار (https)",
-  "branding.primary_color": "اللون الأساسي (مثال #0f766e)",
+  "branding.primary_color": "اللون الأساسي (مثال 0f766e)",
   "branding.show_powered": "إظهار «Powered by Qarrarat» في صفحات العميل",
   "branding.powered_locked": "هذا السطر يظهر دائماً في باقتك الحالية. إخفاؤه متاح في باقات Agency وPro وEnterprise.",
   "branding.save": "حفظ الهوية",
