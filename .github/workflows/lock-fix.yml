@@ -1,6 +1,9 @@
 name: lock-fix
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/lock-trigger'
 permissions:
   contents: write
 jobs:
