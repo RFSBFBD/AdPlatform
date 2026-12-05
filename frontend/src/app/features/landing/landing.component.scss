@@ -31,8 +31,10 @@ section[id] { scroll-margin-top: 84px; }
   .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,16,48,.84) 0%, rgba(14,16,48,.62) 45%, rgba(14,16,48,.9) 100%); } }
 .hero-text { position: relative; z-index: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 120px 5vw 96px; }
 .eyebrow { display: inline-block; font-size: 14px; padding: 6px 16px; border-radius: 99px; border: 1.5px solid $gold; color: $gold; }
-h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; margin: 20px 0 6px;
-  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: .06em; margin-inline-end: .24em; i { display: inline-block; font-style: normal; } }
+h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.45; font-weight: 800; margin: 20px 0 6px;
+  /* Arabic ascenders and descenders are taller than the Latin ones, so the word mask needs
+     room above and below or Readex Pro gets clipped at both ends. */
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: .22em; margin-block: -.22em; margin-inline-end: .24em; i { display: inline-block; font-style: normal; } }
   .w:nth-child(n+4) i { color: $gold; } }
 .page[lang="en"] h1 { line-height: 1.05; }
 .tagline { font-family: 'Readex Pro', sans-serif; font-weight: 800; font-size: clamp(20px, 2.2vw, 28px); color: $coral; margin: 0 0 8px; }
