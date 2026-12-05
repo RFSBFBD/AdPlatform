@@ -105,6 +105,11 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
           <span>{{ 'auth.sign_in_with_google' | t }}</span>
         </button>
 
+        <div class="signup-row">
+          <span>{{ 'auth.no_account_yet' | t }}</span>
+          <a routerLink="/register" class="signup-link">{{ 'auth.create_account' | t }}</a>
+        </div>
+
         <div class="login-footer">
           <span class="security-notice">
             <app-icon name="key" [size]="13"></app-icon>
@@ -266,6 +271,30 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 
     .google-btn:hover {
       background: var(--bg-app);
+    }
+
+    .signup-row {
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.875rem;
+      color: var(--text-subtle);
+    }
+
+    .signup-link {
+      font-weight: 600;
+      color: var(--accent, #4f46e5);
+      text-decoration: none;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      padding: 0.35rem 0.8rem;
+    }
+
+    .signup-link:hover {
+      background: rgba(79, 70, 229, 0.08);
     }
 
     .login-footer {
