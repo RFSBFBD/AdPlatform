@@ -35,6 +35,7 @@ export class AuthService {
   private readonly tokenKey = 'ad_platform_auth_token';
   private readonly userKey = 'ad_platform_auth_user';
   private readonly pendingTokenKey = 'ad_platform_pending_token';
+  private readonly profileGapKey = 'ad_platform_profile_gaps';
 
   readonly currentUser = signal<UserProfile | null>(this.loadStoredUser());
   readonly token = signal<string | null>(this.loadStoredToken());
@@ -81,19 +82,40 @@ export class AuthService {
    * The caller decides what to do with it: an approved account goes straight to
    * the dashboard, a new one finishes its details, a pending one waits.
    */
-  completeGoogleSignIn(code: string): Observable<{ user: UserProfile; token: string; profileComplete: boolean }> {
+  completeGoogleSignIn(code: string): Observable<{ user: UserProfile; token: string; profileComplete: boolean; missing: string[] }> {
     return this.http
-      .post<{ success: boolean; data: { user: UserProfile; token: string; profile_complete: boolean } }>(
+      .post<{ success: boolean; data: { user: UserProfile; token: string; profile_complete: boolean; missing?: string[] } }>(
         '/api/v1/auth/google/exchange',
         { code }
       )
       .pipe(
-        map((res) => ({
-          user: res.data.user,
-          token: res.data.token,
-          profileComplete: !!res.data.profile_complete,
-        }))
+        map((res) => {
+          const missing = res.data.missing ?? [];
+          this.setProfileGaps(missing);
+          return {
+            user: res.data.user,
+            token: res.data.token,
+            profileComplete: !!res.data.profile_complete,
+            missing,
+          };
+        })
       );
+  }
+
+  /** Which details the complete-profile step still has to collect. */
+  setProfileGaps(gaps: string[]): void {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(this.profileGapKey, JSON.stringify(gaps));
+  }
+
+  getProfileGaps(): string[] {
+    if (typeof sessionStorage === 'undefined') return [];
+    try {
+      const raw = sessionStorage.getItem(this.profileGapKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.map((g) => String(g)) : [];
+    } catch {
+      return [];
+    }
   }
 
   /** Stores a session that came from an exchange, so a page can decide the route before committing to it. */
@@ -101,7 +123,7 @@ export class AuthService {
     this.setSession(user, token);
   }
 
-  completeProfile(payload: { name: string; whatsapp: string; plan: string; discount_code?: string }): Observable<{
+  completeProfile(payload: { name?: string; whatsapp?: string; plan?: string; discount_code?: string }): Observable<{
     success: boolean;
     data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number } | null };
   }> {

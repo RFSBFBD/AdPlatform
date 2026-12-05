@@ -114,11 +114,8 @@ class GoogleAuthController extends Controller
                 'status' => 'pending',
             ]);
             $user->assignRole(Role::findOrCreate('Agency', 'web'));
-            AgencySubscription::create([
-                'user_id' => $user->id,
-                'plan' => 'starter',
-                'status' => 'pending',
-            ]);
+            // No subscription row yet: the plan and the WhatsApp number are what
+            // the complete-profile step has to collect before the owner reviews it.
             AuditLog::log('auth.google.register', $user->id, 'User', (string) $user->id, ['email' => $email]);
         } else {
             AuditLog::log('auth.google.login', $user->id, 'User', (string) $user->id);
@@ -157,12 +154,14 @@ class GoogleAuthController extends Controller
         }
 
         $token = $user->createToken('google-signin')->plainTextToken;
+        $gaps = $this->profileGaps($user);
 
         return response()->json([
             'success' => true,
             'data' => [
                 'token' => $token,
-                'profile_complete' => ! $payload['is_new'],
+                'profile_complete' => $gaps === [],
+                'missing' => $gaps,
                 'user' => [
                     'id' => $user->id,
                     'uuid' => $user->uuid,
@@ -183,34 +182,42 @@ class GoogleAuthController extends Controller
      */
     public function completeProfile(Request $request): JsonResponse
     {
+        $user = $request->user();
+
+        // Only the details the account is still missing have to arrive: an account
+        // that already has a plan keeps it, and the form only shows the gaps.
         $data = $request->validate([
-            'name' => 'required|string|max:120',
-            'whatsapp' => ['required', 'string', 'max:32'],
-            'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
+            'name' => 'nullable|string|max:120',
+            'whatsapp' => ['nullable', 'string', 'max:32'],
+            'plan' => ['nullable', 'string', Rule::in(Plan::activeKeys())],
             'discount_code' => ['nullable', 'string', 'max:40'],
         ]);
 
+        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
+
         $discount = null;
+        $discountWarning = null;
         if (! empty($data['discount_code'])) {
             $discount = DiscountCode::findUsable($data['discount_code']);
             if ($discount === null) {
+                // A wrong code never blocks the account: it is saved without a discount.
                 $known = DiscountCode::where('code', DiscountCode::normalize((string) $data['discount_code']))->first();
-
-                return response()->json([
-                    'success' => false,
-                    'error' => [
-                        'code' => 'INVALID_DISCOUNT_CODE',
-                        'message' => $known?->rejectionReason() ?? 'This discount code does not exist.',
-                    ],
-                ], 422);
+                $discountWarning = $known?->rejectionReason() ?? 'This discount code does not exist.';
             }
         }
 
-        $user = $request->user();
+        $name = trim((string) ($data['name'] ?? $user->name));
+        if ($name === '') {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'MISSING_NAME', 'message' => 'Enter the agency name.'],
+            ], 422);
+        }
 
         // Same rule as the email signup: a country code is mandatory and the
         // number must be valid for that country. No WhatsApp code is sent.
-        $phone = PhoneNumber::normalize($data['whatsapp']);
+        $rawPhone = $data['whatsapp'] ?? $subscription?->whatsapp;
+        $phone = $rawPhone === null ? null : PhoneNumber::normalize((string) $rawPhone);
         if ($phone === null) {
             return response()->json([
                 'success' => false,
@@ -218,17 +225,24 @@ class GoogleAuthController extends Controller
             ], 422);
         }
 
-        $user->forceFill(['name' => $data['name']])->save();
+        $plan = $data['plan'] ?? $subscription?->plan;
+        if ($plan === null || ! in_array((string) $plan, Plan::activeKeys(), true)) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'MISSING_PLAN', 'message' => 'Choose a plan to continue.'],
+            ], 422);
+        }
 
-        // A Google sign-up may reach this point without a subscription row, so
-        // create the one the owner will review instead of dropping the details.
-        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first()
-            ?? new AgencySubscription(['user_id' => $user->id, 'status' => 'pending']);
+        $user->forceFill(['name' => $name])->save();
+
+        // A Google sign-up reaches this point without a subscription row, so the
+        // owner gets one to review instead of the details being dropped.
+        $subscription ??= new AgencySubscription(['user_id' => $user->id, 'status' => 'pending']);
 
         $subscription->forceFill([
             'whatsapp' => $phone,
             'phone_verified_at' => now(),
-            'plan' => $data['plan'],
+            'plan' => $plan,
             'discount_code' => $discount?->code,
             'discount_percent' => $discount?->percent,
         ])->save();
@@ -237,7 +251,7 @@ class GoogleAuthController extends Controller
             $discount->increment('uses');
         }
 
-        AuditLog::log('auth.profile.completed', $user->id, 'User', (string) $user->id, ['plan' => $data['plan']]);
+        AuditLog::log('auth.profile.completed', $user->id, 'User', (string) $user->id, ['plan' => $plan]);
 
         // A Google sign-up only proves the Google account, so the mailbox itself
         // gets a code before the request reaches the owner for approval.
@@ -260,10 +274,35 @@ class GoogleAuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.',
+            'discount_warning' => $discountWarning,
             'data' => [
                 'email_verified' => $user->email_verified_at !== null,
                 'email_verification' => $emailDelivery,
             ],
         ]);
+    }
+
+    /**
+     * What a Google account still owes before it can go to the owner for approval:
+     * the agency name, the WhatsApp number and the plan. Empty means complete.
+     *
+     * @return array<int, string>
+     */
+    private function profileGaps(User $user): array
+    {
+        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
+        $gaps = [];
+
+        if (trim((string) $user->name) === '') {
+            $gaps[] = 'name';
+        }
+        if ($subscription === null || trim((string) $subscription->whatsapp) === '') {
+            $gaps[] = 'whatsapp';
+        }
+        if ($subscription === null || ! in_array((string) $subscription->plan, Plan::activeKeys(), true)) {
+            $gaps[] = 'plan';
+        }
+
+        return $gaps;
     }
 }

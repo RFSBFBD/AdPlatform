@@ -59,25 +59,32 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
           </button>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
-            <div class="form-group">
-              <label for="name" class="form-label">{{ 'auth.your_name' | t }}</label>
-              <input id="name" type="text" formControlName="name" class="form-input" autocomplete="name" />
-            </div>
-            <div class="form-group">
-              <label for="whatsapp" class="form-label">{{ 'auth.whatsapp_number' | t }}</label>
-              <input id="whatsapp" type="tel" formControlName="whatsapp" class="form-input" placeholder="+20…" autocomplete="tel" dir="ltr" />
-              <small class="hint">{{ 'auth.phone_country_hint' | t }}</small>
-            </div>
+            @if (needs('name')) {
+              <div class="form-group">
+                <label for="name" class="form-label">{{ 'auth.your_name' | t }}</label>
+                <input id="name" type="text" formControlName="name" class="form-input" autocomplete="name" />
+              </div>
+            }
+            @if (needs('whatsapp')) {
+              <div class="form-group">
+                <label for="whatsapp" class="form-label">{{ 'auth.whatsapp_number' | t }}</label>
+                <input id="whatsapp" type="tel" formControlName="whatsapp" class="form-input" placeholder="+20…" autocomplete="tel" dir="ltr" />
+                <small class="hint">{{ 'auth.phone_country_hint' | t }}</small>
+              </div>
+            }
 
-            <div class="form-group">
-              <label for="plan" class="form-label">{{ 'auth.plan' | t }}</label>
-              <select id="plan" formControlName="plan" class="form-input">
-                <option value="starter">Starter</option>
-                <option value="growth">Growth</option>
-                <option value="agency">Agency</option>
-                <option value="pro">Pro</option>
-              </select>
-            </div>
+            @if (needs('plan')) {
+              <div class="form-group">
+                <label for="plan" class="form-label">{{ 'auth.plan' | t }}</label>
+                <select id="plan" formControlName="plan" class="form-input">
+                  <option value="" disabled>—</option>
+                  <option value="starter">Starter</option>
+                  <option value="growth">Growth</option>
+                  <option value="agency">Agency</option>
+                  <option value="pro">Pro</option>
+                </select>
+              </div>
+            }
             <div class="form-actions">
               <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="isLoading()" [disabled]="form.invalid">
                 <span>{{ 'auth.finish_setup' | t }}</span>
@@ -122,10 +129,17 @@ export class CompleteProfileComponent {
   private readonly verification = inject(VerificationService);
 
   readonly form = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    whatsapp: ['', [Validators.required, Validators.pattern(/^\+?[0-9][0-9 -]{6,30}$/)]],
-    plan: ['starter', Validators.required]
+    name: [''],
+    whatsapp: [''],
+    plan: ['']
   });
+
+  /** Only the details the account is still missing are shown, and only those are sent. */
+  readonly gaps = signal<Array<'name' | 'whatsapp' | 'plan'>>(['name', 'whatsapp', 'plan']);
+
+  needs(field: 'name' | 'whatsapp' | 'plan'): boolean {
+    return this.gaps().includes(field);
+  }
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly stage = signal<'form' | 'email' | 'waiting'>('form');
@@ -141,7 +155,26 @@ export class CompleteProfileComponent {
     // No session after a Google sign-in means there is nothing to complete.
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login']);
+      return;
     }
+
+    // The exchange tells us which fields the account is missing. Without that
+    // list (for example after a reload) every field is asked for once.
+    const stored = this.authService.getProfileGaps();
+    const known = ['name', 'whatsapp', 'plan'] as const;
+    const gaps = known.filter((field) => stored.includes(field));
+    this.gaps.set(gaps.length > 0 ? [...gaps] : [...known]);
+
+    if (this.needs('name')) {
+      this.form.controls.name.setValidators([Validators.required, Validators.minLength(2)]);
+    }
+    if (this.needs('whatsapp')) {
+      this.form.controls.whatsapp.setValidators([Validators.required, Validators.pattern(/^\+?[0-9][0-9 -]{6,30}$/)]);
+    }
+    if (this.needs('plan')) {
+      this.form.controls.plan.setValidators([Validators.required]);
+    }
+    this.form.updateValueAndValidity();
   }
 
 
@@ -150,10 +183,12 @@ export class CompleteProfileComponent {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.isLoading.set(true);
     this.errorMessage.set(null);
-    const { name, whatsapp, plan } = this.form.value;
-    this.authService.completeProfile({
-      name: name!, whatsapp: whatsapp!, plan: plan!,
-    }).subscribe({
+    const { name, whatsapp, plan } = this.form.getRawValue();
+    const payload: { name?: string; whatsapp?: string; plan?: string } = {};
+    if (this.needs('name')) payload.name = (name ?? '').trim();
+    if (this.needs('whatsapp')) payload.whatsapp = (whatsapp ?? '').trim();
+    if (this.needs('plan')) payload.plan = plan ?? '';
+    this.authService.completeProfile(payload).subscribe({
       next: (res) => {
         this.isLoading.set(false);
         const verification = res?.data?.email_verification;
