@@ -18,27 +18,27 @@ class SuggestionBuilder
             $name = self::LABEL[$p['provider']] ?? $p['provider'];
             $pv = $p['provider'];
             if ($p['status'] === 'not_connected') {
-                $out[] = $this->item('data', $pv, 'info', "Connect $name to include it", "$name has no connected account, so it has no data and is not part of any analysis.", [['pulled_data', "$pv.status", 'not_connected']]);
+                $out[] = $this->item('data', $pv, 'info', __('ui.suggest.connect', ['name' => $name]), __('ui.suggest.connect_body', ['name' => $name]), [['pulled_data', "$pv.status", 'not_connected']]);
                 continue;
             }
             foreach ($p['accounts'] as $a) {
                 if (($a['last_sync_status'] ?? null) === 'failed') {
-                    $out[] = $this->item('data', $pv, 'attention', "Fix the failed sync for $name", 'The last sync of ' . ($a['name'] ?? 'this account') . ' failed. Reconnect or retry before relying on its numbers.', [['pulled_data', "$pv.accounts.last_sync_error", (string) ($a['last_sync_error'] ?? '')]]);
+                    $out[] = $this->item('data', $pv, 'attention', __('ui.suggest.fix_sync', ['name' => $name]), __('ui.suggest.fix_sync_body', ['account' => $a['name'] ?? 'this account']), [['pulled_data', "$pv.accounts.last_sync_error", (string) ($a['last_sync_error'] ?? '')]]);
                 }
             }
             if ($p['status'] === 'connected_no_data') {
-                $out[] = $this->item('data', $pv, 'attention', "No report rows pulled for $name", "$name is connected but no report rows exist in the period, so nothing can be said about its performance.", [['pulled_data', "$pv.status", 'connected_no_data']]);
+                $out[] = $this->item('data', $pv, 'attention', __('ui.suggest.no_rows', ['name' => $name]), __('ui.suggest.no_rows_body', ['name' => $name]), [['pulled_data', "$pv.status", 'connected_no_data']]);
             } elseif (empty($p['has_conversion_value'])) {
-                $out[] = $this->item('data', $pv, 'attention', "$name has no purchase value", "Without purchase value, $name cannot be scored for return and is left out of the OR model. Check that purchase tracking is set up for it.", [['pulled_data', "$pv.has_conversion_value", 'false']]);
+                $out[] = $this->item('data', $pv, 'attention', __('ui.suggest.no_purchase_value', ['name' => $name]), __('ui.suggest.no_purchase_value_body', ['name' => $name]), [['pulled_data', "$pv.has_conversion_value", 'false']]);
             }
             if ($pv === 'snapchat' && $p['status'] === 'data_available') {
-                $out[] = $this->item('data', $pv, 'info', 'Read Snapchat numbers with its limits', 'The implemented bare Snapchat account endpoint supports spend inspection only. Stored delivery and purchase rows are not a supported analytical source; no budget recommendation is available.', [['pulled_data', 'snapchat.has_campaign_level_rows', $p['has_campaign_level_rows'] ? 'true' : 'false']]);
+                $out[] = $this->item('data', $pv, 'info', __('ui.suggest.snapchat_limits'), __('ui.suggest.snapchat_limits_body'), [['pulled_data', 'snapchat.has_campaign_level_rows', $p['has_campaign_level_rows'] ? 'true' : 'false']]);
             }
         }
 
         $status = $or['status'] ?? 'insufficient_data';
         if ($status !== 'ok') {
-            $out[] = $this->item('or', null, 'info', 'No budget scenario was produced', (string) ($or['status_message'] ?? 'The OR engine produced no allocation.') . ' No budget suggestion is made without it.', [['or_result', 'status', (string) $status]]);
+            $out[] = $this->item('or', null, 'info', __('ui.suggest.no_scenario'), __('ui.suggest.no_scenario_body', ['message' => (string) ($or['status_message'] ?? __('ui.suggest.or_no_allocation'))]), [['or_result', 'status', (string) $status]]);
             return $out;
         }
 
@@ -47,16 +47,15 @@ class SuggestionBuilder
             $name = $al['display_name'] ?? $ch;
             $act = $al['action'] ?? null;
             if ($act === 'SCALE_UP' || $act === 'SCALE_DOWN') {
-                $dir = $act === 'SCALE_UP' ? 'Consider raising' : 'Consider holding back';
-                $out[] = $this->item('budget', $ch, 'scenario', "$dir $name spend (scenario)",
-                    sprintf('Under the assumed response curve, the OR scenario puts %s at %s versus %s in its same-total-spend baseline (marginal ROAS %sx now, %sx at the scenario). This is an assumption-based scenario, not a prediction.',
-                        $name, $al['optimal_spend'], $al['baseline_spend_same_budget'], $al['marginal_roas_current'], $al['marginal_roas_optimal']),
+                $title = __($act === 'SCALE_UP' ? 'ui.suggest.raise' : 'ui.suggest.hold_back', ['name' => $name]);
+                $out[] = $this->item('budget', $ch, 'scenario', $title,
+                    __('ui.suggest.scenario_body', ['name' => $name, 'optimal' => $al['optimal_spend'], 'baseline' => $al['baseline_spend_same_budget'], 'currentx' => $al['marginal_roas_current'], 'optimal_roasx' => $al['marginal_roas_optimal']]),
                     [['or_result', "channel_allocations.$ch.optimal_spend", (string) $al['optimal_spend']], ['or_result', "channel_allocations.$ch.baseline_spend_same_budget", (string) $al['baseline_spend_same_budget']], ['or_result', "channel_allocations.$ch.marginal_roas_current", (string) $al['marginal_roas_current']]]);
             }
         }
         foreach ($or['warnings'] ?? [] as $w) {
             if (stripos((string) $w, 'excluded') !== false) {
-                $out[] = $this->item('budget', null, 'attention', 'A channel was left out of the OR scenario', (string) $w, [['or_result', 'warnings', 'excluded channel']]);
+                $out[] = $this->item('budget', null, 'attention', __('ui.suggest.excluded'), (string) $w, [['or_result', 'warnings', 'excluded channel']]);
             }
         }
         return $out;

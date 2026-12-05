@@ -762,6 +762,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
     </div>
   `,
   styles: [`
+    :host{display:block;direction:ltr}
+
     .or-page {
       display: flex;
       flex-direction: column;
