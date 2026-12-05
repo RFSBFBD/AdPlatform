@@ -224,13 +224,14 @@ interface NavItem {
     .nav-item-badge {
       margin-inline-start: auto;
       font-size: 0.65rem;
-      font-weight: 700;
+      font-weight: 800;
       background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
-      color: #ffffff;
+      /* White on lime read as a smudged "0R"; navy ink and wider tracking make the label legible. */
+      color: #0E1030;
       padding: 0.15rem 0.45rem;
       border-radius: var(--radius-full);
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.08em;
     }
 
     .sidebar-footer {

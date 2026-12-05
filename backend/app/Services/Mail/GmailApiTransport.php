@@ -36,7 +36,7 @@ class GmailApiTransport implements TransportInterface
     {
         $envelope ??= Envelope::create($message);
 
-        if ($message instanceof Message && $this->from !== null && ! $message->getHeaders()->has('From')) {
+        if ($message instanceof Message && $this->from !== null && trim($this->from) !== '' && ! $message->getHeaders()->has('From')) {
             $message->getHeaders()->addMailboxHeader('From', $this->from);
         }
 
