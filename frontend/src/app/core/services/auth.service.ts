@@ -101,7 +101,7 @@ export class AuthService {
     this.setSession(user, token);
   }
 
-  completeProfile(payload: { name: string; whatsapp: string; plan: string; phone_token: string }): Observable<{
+  completeProfile(payload: { name: string; whatsapp: string; plan: string; discount_code?: string }): Observable<{
     success: boolean;
     data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number } | null };
   }> {
