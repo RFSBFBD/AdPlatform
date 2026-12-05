@@ -4,7 +4,7 @@ import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { gsap } from 'gsap';
-import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAnalytics, WhatsappSettings } from './admin.service';
+import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, InboxItem, Overview, SiteAnalytics, WhatsappSettings } from './admin.service';
 
 /** Owner admin panel: all agencies, their plan and subscription status. Labels only, no billing. */
 @Component({
@@ -150,6 +150,106 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
         @if (waMsg()) { <p class="kmsg" [class.bad]="waBad()">{{ waMsg() }}</p> }
       </div>
 
+      <div class="panel">
+        <div class="panel-h">
+          <h3>{{ 'admin.plans_editor' | t }}</h3>
+          <button type="button" class="btn" (click)="addPlanOpen.set(!addPlanOpen())">{{ 'admin.add_plan' | t }}</button>
+        </div>
+        <p class="sub">{{ 'admin.plans_editor_hint' | t }}</p>
+
+        @if (addPlanOpen()) {
+          <div class="rowform">
+            <input type="text" placeholder="key" [(ngModel)]="newPlan.key" dir="ltr" />
+            <input type="text" [placeholder]="'admin.label_ar' | t" [(ngModel)]="newPlan.label_ar" />
+            <input type="text" [placeholder]="'admin.label_en' | t" [(ngModel)]="newPlan.label_en" dir="ltr" />
+            <input type="number" [placeholder]="'admin.price' | t" [(ngModel)]="newPlan.price_egp" />
+            <button type="button" class="btn go" [disabled]="!newPlan.key || !newPlan.label_ar || !newPlan.label_en" (click)="createPlan()">{{ 'admin.create' | t }}</button>
+          </div>
+        }
+
+        @if (planMsg()) { <p class="kmsg" [class.bad]="planBad()">{{ planMsg() }}</p> }
+
+        <div class="table">
+          <table class="grid-table">
+            <thead>
+              <tr>
+                <th>{{ 'admin.key' | t }}</th><th>{{ 'admin.label_ar' | t }}</th><th>{{ 'admin.label_en' | t }}</th>
+                <th>{{ 'admin.price' | t }}</th><th>{{ 'admin.workspaces' | t }}</th><th>{{ 'admin.seats' | t }}</th>
+                <th>{{ 'admin.platforms' | t }}</th><th>{{ 'admin.credits' | t }}</th>
+                <th>{{ 'admin.featured' | t }}</th><th>{{ 'admin.active' | t }}</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of plans(); track p.id) {
+                <tr>
+                  <td dir="ltr"><b>{{ p.key }}</b></td>
+                  <td><input type="text" [(ngModel)]="p.label_ar" /></td>
+                  <td><input type="text" [(ngModel)]="p.label_en" dir="ltr" /></td>
+                  <td><input type="number" [(ngModel)]="p.price_egp" /></td>
+                  <td><input type="number" [(ngModel)]="p.workspaces" /></td>
+                  <td><input type="number" [(ngModel)]="p.seats" /></td>
+                  <td><input type="number" [(ngModel)]="p.platforms" /></td>
+                  <td><input type="number" [(ngModel)]="p.ai_credits" /></td>
+                  <td><input type="checkbox" [(ngModel)]="p.is_featured" /></td>
+                  <td><input type="checkbox" [(ngModel)]="p.is_active" /></td>
+                  <td class="acts">
+                    <button type="button" class="btn" (click)="savePlan(p)">{{ 'admin.save' | t }}</button>
+                    <button type="button" class="btn danger" (click)="deletePlan(p)">✕</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h3>{{ 'admin.discounts_editor' | t }}</h3>
+          <button type="button" class="btn" (click)="addDiscountOpen.set(!addDiscountOpen())">{{ 'admin.add_discount' | t }}</button>
+        </div>
+        <p class="sub">{{ 'admin.discounts_editor_hint' | t }}</p>
+
+        @if (addDiscountOpen()) {
+          <div class="rowform">
+            <input type="text" [placeholder]="'admin.code' | t" [(ngModel)]="newDiscount.code" dir="ltr" />
+            <input type="number" [placeholder]="'admin.percent' | t" [(ngModel)]="newDiscount.percent" />
+            <input type="number" [placeholder]="'admin.max_uses' | t" [(ngModel)]="newDiscount.max_uses" />
+            <input type="date" [(ngModel)]="newDiscount.expires_at" />
+            <button type="button" class="btn go" [disabled]="!newDiscount.code || !newDiscount.percent" (click)="createDiscount()">{{ 'admin.create' | t }}</button>
+          </div>
+        }
+
+        @if (discountMsg()) { <p class="kmsg" [class.bad]="discountBad()">{{ discountMsg() }}</p> }
+
+        <div class="table">
+          <table class="grid-table">
+            <thead>
+              <tr>
+                <th>{{ 'admin.code' | t }}</th><th>{{ 'admin.percent' | t }}</th><th>{{ 'admin.expires' | t }}</th>
+                <th>{{ 'admin.max_uses' | t }}</th><th>{{ 'admin.uses' | t }}</th><th>{{ 'admin.active' | t }}</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of discounts(); track d.id) {
+                <tr>
+                  <td dir="ltr"><b>{{ d.code }}</b></td>
+                  <td><input type="number" [(ngModel)]="d.percent" /></td>
+                  <td><input type="date" [ngModel]="dateOnly(d.expires_at)" (ngModelChange)="d.expires_at = $event" /></td>
+                  <td><input type="number" [(ngModel)]="d.max_uses" /></td>
+                  <td>{{ d.uses }}</td>
+                  <td><input type="checkbox" [(ngModel)]="d.is_active" /></td>
+                  <td class="acts">
+                    <button type="button" class="btn" (click)="saveDiscount(d)">{{ 'admin.save' | t }}</button>
+                    <button type="button" class="btn danger" (click)="deleteDiscount(d)">✕</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       @if (pending().length) {
         <div class="panel pending">
           <div class="panel-h"><h3>{{ 'admin.pending_signup_requests' | t }}</h3></div>
@@ -292,6 +392,13 @@ import { Agency, AdminService, AiChatMsg, AiStatus, InboxItem, Overview, SiteAna
     .waform input, .waform select { padding: 8px 10px; border: 1px solid #e4e7ec; border-radius: 8px; font: inherit; }
     .wabar { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     .wabar input { padding: 8px 10px; border: 1px solid #e4e7ec; border-radius: 8px; font: inherit; }
+    .rowform { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rowform input { padding: 7px 9px; border: 1px solid #e4e7ec; border-radius: 8px; font: inherit; max-width: 180px; }
+    .grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .grid-table th, .grid-table td { padding: 6px 8px; text-align: start; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
+    .grid-table input[type='text'], .grid-table input[type='number'], .grid-table input[type='date'] { width: 100%; max-width: 120px; padding: 4px 6px; border: 1px solid #e4e7ec; border-radius: 6px; font: inherit; }
+    .grid-table .acts { display: flex; gap: 6px; }
+    .grid-table .btn.danger { color: #b42318; }
     .kmsg { font-size: 12px; color: #067647; margin: 8px 0 0; }
     .kmsg.bad { color: #b42318; }
     .table { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; overflow-x: auto; }
@@ -347,6 +454,17 @@ export class AdminComponent implements OnInit, AfterViewInit {
   readonly inboxNew = signal(0);
   readonly inboxFilter = signal('');
 
+  readonly plans = signal<AdminPlan[]>([]);
+  readonly discounts = signal<DiscountRow[]>([]);
+  readonly addPlanOpen = signal(false);
+  readonly addDiscountOpen = signal(false);
+  readonly planMsg = signal('');
+  readonly planBad = signal(false);
+  readonly discountMsg = signal('');
+  readonly discountBad = signal(false);
+  newPlan: Partial<AdminPlan> = { key: '', label_ar: '', label_en: '', price_egp: null };
+  newDiscount: Partial<DiscountRow> = { code: '', percent: 10, max_uses: null, expires_at: null };
+
   readonly waSettings = signal<WhatsappSettings | null>(null);
   readonly waBusy = signal(false);
   readonly waMsg = signal('');
@@ -383,6 +501,98 @@ export class AdminComponent implements OnInit, AfterViewInit {
     this.loadAiStatus();
     this.loadInbox();
     this.loadWhatsapp();
+    this.loadPlans();
+    this.loadDiscounts();
+  }
+
+  loadPlans(): void {
+    this.api.plans().subscribe({ next: (p) => this.plans.set(p), error: () => undefined });
+  }
+
+  loadDiscounts(): void {
+    this.api.discounts().subscribe({ next: (d) => this.discounts.set(d), error: () => undefined });
+  }
+
+  createPlan(): void {
+    this.planMsg.set('');
+    this.api.createPlan(this.newPlan).subscribe({
+      next: () => {
+        this.addPlanOpen.set(false);
+        this.newPlan = { key: '', label_ar: '', label_en: '', price_egp: null };
+        this.planBad.set(false);
+        this.planMsg.set(this.i18n.t('admin.plan_saved'));
+        this.loadPlans();
+      },
+      error: (err) => {
+        this.planBad.set(true);
+        this.planMsg.set(err?.error?.error?.message || this.i18n.t('admin.could_not_save'));
+      },
+    });
+  }
+
+  savePlan(p: AdminPlan): void {
+    this.planMsg.set('');
+    this.api.updatePlan(p.id, p).subscribe({
+      next: () => { this.planBad.set(false); this.planMsg.set(this.i18n.t('admin.plan_saved')); this.loadPlans(); },
+      error: (err) => {
+        this.planBad.set(true);
+        this.planMsg.set(err?.error?.error?.message || this.i18n.t('admin.could_not_save'));
+      },
+    });
+  }
+
+  deletePlan(p: AdminPlan): void {
+    this.planMsg.set('');
+    this.api.deletePlan(p.id).subscribe({
+      next: () => { this.planBad.set(false); this.planMsg.set(this.i18n.t('admin.plan_saved')); this.loadPlans(); },
+      error: (err) => {
+        this.planBad.set(true);
+        this.planMsg.set(err?.error?.error?.message || this.i18n.t('admin.could_not_save'));
+      },
+    });
+  }
+
+  createDiscount(): void {
+    this.discountMsg.set('');
+    this.api.createDiscount(this.newDiscount).subscribe({
+      next: () => {
+        this.addDiscountOpen.set(false);
+        this.newDiscount = { code: '', percent: 10, max_uses: null, expires_at: null };
+        this.discountBad.set(false);
+        this.discountMsg.set(this.i18n.t('admin.discount_saved'));
+        this.loadDiscounts();
+      },
+      error: (err) => {
+        this.discountBad.set(true);
+        this.discountMsg.set(err?.error?.error?.message || this.i18n.t('admin.could_not_save'));
+      },
+    });
+  }
+
+  saveDiscount(d: DiscountRow): void {
+    this.discountMsg.set('');
+    this.api.updateDiscount(d.id, d).subscribe({
+      next: () => { this.discountBad.set(false); this.discountMsg.set(this.i18n.t('admin.discount_saved')); this.loadDiscounts(); },
+      error: (err) => {
+        this.discountBad.set(true);
+        this.discountMsg.set(err?.error?.error?.message || this.i18n.t('admin.could_not_save'));
+      },
+    });
+  }
+
+  deleteDiscount(d: DiscountRow): void {
+    this.discountMsg.set('');
+    this.api.deleteDiscount(d.id).subscribe({
+      next: () => { this.discountBad.set(false); this.discountMsg.set(this.i18n.t('admin.discount_saved')); this.loadDiscounts(); },
+      error: (err) => {
+        this.discountBad.set(true);
+        this.discountMsg.set(err?.error?.error?.message || this.i18n.t('admin.could_not_save'));
+      },
+    });
+  }
+
+  dateOnly(value: string | null): string {
+    return value ? value.slice(0, 10) : '';
   }
 
   loadWhatsapp(): void {

@@ -70,6 +70,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/portal/{token}/approvals/{id}/request-changes', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalRequestChanges'])->whereNumber('id')->middleware('throttle:20,1');
     Route::get('/connect/{token}', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'show'])->middleware('throttle:60,1');
     Route::get('/plans', [\App\Http\Controllers\Api\V1\BillingController::class, 'plans']);
+    Route::get('/plans/catalog', [\App\Http\Controllers\Api\V1\PlanCatalogController::class, 'index']);
+    Route::get('/plans/discount/{code}', [\App\Http\Controllers\Api\V1\PlanCatalogController::class, 'discount'])->middleware('throttle:30,1');
     Route::post('/suggestions', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'store'])->middleware('throttle:5,1');
 
     // 2. Authentication Endpoints (Public)
@@ -177,6 +179,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
             Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);
             Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:20,1');
+            Route::get('/plans', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'index']);
+            Route::post('/plans', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'store']);
+            Route::put('/plans/{id}', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'update'])->whereNumber('id');
+            Route::delete('/plans/{id}', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'destroy'])->whereNumber('id');
+            Route::get('/discount-codes', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'index']);
+            Route::post('/discount-codes', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'store']);
+            Route::put('/discount-codes/{id}', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'update'])->whereNumber('id');
+            Route::delete('/discount-codes/{id}', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'destroy'])->whereNumber('id');
             Route::get('/whatsapp-settings', [\App\Http\Controllers\Api\V1\WhatsappSettingsController::class, 'show']);
             Route::put('/whatsapp-settings', [\App\Http\Controllers\Api\V1\WhatsappSettingsController::class, 'update']);
             Route::post('/whatsapp-settings/test', [\App\Http\Controllers\Api\V1\WhatsappSettingsController::class, 'test'])->middleware('throttle:10,1');

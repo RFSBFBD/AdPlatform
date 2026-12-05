@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
+use App\Models\DiscountCode;
 use App\Models\PhoneVerification;
+use App\Models\Plan;
 use App\Models\User;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 
@@ -183,8 +186,25 @@ class GoogleAuthController extends Controller
             'name' => 'required|string|max:120',
             'whatsapp' => ['required', 'string', 'max:32'],
             'phone_token' => ['required', 'string', 'max:128'],
-            'plan' => ['required', 'string', 'in:starter,agency,pro,enterprise'],
+            'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
+            'discount_code' => ['nullable', 'string', 'max:40'],
         ]);
+
+        $discount = null;
+        if (! empty($data['discount_code'])) {
+            $discount = DiscountCode::findUsable($data['discount_code']);
+            if ($discount === null) {
+                $known = DiscountCode::where('code', DiscountCode::normalize((string) $data['discount_code']))->first();
+
+                return response()->json([
+                    'success' => false,
+                    'error' => [
+                        'code' => 'INVALID_DISCOUNT_CODE',
+                        'message' => $known?->rejectionReason() ?? 'This discount code does not exist.',
+                    ],
+                ], 422);
+            }
+        }
 
         $user = $request->user();
 
@@ -207,13 +227,21 @@ class GoogleAuthController extends Controller
 
         $user->forceFill(['name' => $data['name']])->save();
 
-        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
-        if ($subscription) {
-            $subscription->forceFill([
-                'whatsapp' => $phone,
-                'whatsapp_verified_at' => now(),
-                'plan' => $data['plan'],
-            ])->save();
+        // A Google sign-up may reach this point without a subscription row, so
+        // create the one the owner will review instead of dropping the details.
+        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first()
+            ?? new AgencySubscription(['user_id' => $user->id, 'status' => 'pending']);
+
+        $subscription->forceFill([
+            'whatsapp' => $phone,
+            'whatsapp_verified_at' => now(),
+            'plan' => $data['plan'],
+            'discount_code' => $discount?->code,
+            'discount_percent' => $discount?->percent,
+        ])->save();
+
+        if ($discount !== null) {
+            $discount->increment('uses');
         }
 
         AuditLog::log('auth.profile.completed', $user->id, 'User', (string) $user->id, ['plan' => $data['plan']]);

@@ -80,18 +80,20 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
 .bars { display: grid; gap: 16px; > div { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 10px; color: $mut; font: 700 14px Syne, sans-serif; }
   u { display: block; height: 16px; width: var(--w); border-radius: 4px; background: $gold; } > div:nth-child(2) u { background: $cream; } > div:nth-child(3) u { background: $coral; } > div:nth-child(4) u { background: $mut; } }
 
-.plans { .draft { display: inline-block; background: $coral; color: $bg; font-weight: 800; padding: 6px 16px; border-radius: 6px; margin: 0 0 18px; font-size: 14px; } }
+.plans { scroll-margin-top: 96px; h2 { margin-top: 0; } .draft { display: inline-block; background: $coral; color: $bg; font-weight: 800; padding: 6px 16px; border-radius: 6px; margin: 0 0 18px; font-size: 14px; } }
 .toggle { display: flex; align-items: center; gap: 0; margin-bottom: 26px; flex-wrap: wrap;
   button { background: transparent; border: 2px solid $cream; color: $cream; padding: 10px 26px; font: 800 16px Kufam, Almarai; cursor: pointer; &:first-child { border-start-start-radius: 99px; border-end-start-radius: 99px; } &:nth-child(2) { border-start-end-radius: 99px; border-end-end-radius: 99px; border-inline-start: 0; } &.on { background: $cream; color: $bg; } }
   em { font-style: normal; color: $gold; margin-inline-start: 14px; font-weight: 700; } }
-.plan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
-.plan { background: $deep; border: 2px solid rgba(246,233,220,.2); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; h3 { font-size: 28px; margin: 0; }
+.plan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; padding-top: 14px; }
+.plan { position: relative; background: $deep; border: 2px solid rgba(246,233,220,.2); border-radius: 10px; padding: 26px 24px 24px; display: flex; flex-direction: column; h3 { font-size: 28px; margin: 0; }
   .who { color: $mut; font-size: 14px; min-height: 48px; margin: 6px 0 14px; } .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; b { font-size: 40px; line-height: 1.1; } .cu { font-size: 22px; } .cur { font-weight: 800; } small { color: $mut; font-size: 13px; } }
   .pw { margin: 6px 0 0; font-size: 13px; color: $gold; font-weight: 700; min-height: 22px; }
-  ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; li { display: flex; gap: 10px; font-size: 15px; .ic { color: $gold; margin-top: 4px; width: 18px; height: 18px; } &.soon { color: $mut; .ic { color: $coral; } em { flex: none; align-self: flex-start; white-space: nowrap; font-style: normal; font-size: 11px; background: $coral; color: $bg; padding: 1px 8px; border-radius: 99px; font-weight: 800; } } } }
+  ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; flex: 1 1 auto; align-content: start; li { display: flex; gap: 10px; font-size: 15px; .ic { color: $gold; margin-top: 4px; width: 18px; height: 18px; } &.soon { color: $mut; .ic { color: $coral; } em { flex: none; align-self: flex-start; white-space: nowrap; font-style: normal; font-size: 11px; background: $coral; color: $bg; padding: 1px 8px; border-radius: 99px; font-weight: 800; } } } }
   &.feat { background: $cream; color: $bg; border-color: $gold; border-width: 3px; box-shadow: 0 0 0 3px rgba(201,162,39,.35), 0 14px 38px rgba(0,0,0,.45); .who, .price small { color: #5b2a3f; } .pw { color: #8a3a1c; } ul li .ic { color: #8a5a00; } } }
 .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; .scene { margin: 0; img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 24px 50px rgba(0,0,0,.4); } figcaption { margin-top: 12px; } h3 { margin: 0 0 6px; } p { color: $mut; margin: 0; } } }
 .plan-cta { margin-top: auto; justify-content: center; text-align: center; }
+.badge-feat { position: absolute; top: -14px; inset-inline-start: 18px; background: $gold; color: $bg; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 99px; }
+.allplans { text-align: center; margin-top: 24px; a { color: $gold; font-weight: 800; text-decoration: underline; } }
 .usage { margin-top: 26px; color: $mut; max-width: 900px; b { color: $cream; } }
 
 .final { text-align: center; margin: 120px 5vw 0; padding: 80px 5vw; border-radius: 10px; background: $gold; color: $bg;

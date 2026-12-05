@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { VerificationService, apiErrorMessage } from '../../../core/services/verification.service';
+import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
 
@@ -15,6 +16,7 @@ type RegisterCopy = {
   errPassword: string; errConfirm: string; errWhats: string; errGeneric: string; errEmailTaken: string; workspaces: string;
   sendCode: string; sending: string; verifyCode: string; checking: string; codePlaceholder: string;
   verifiedBadge: string; testMode: string; resend: string; resendIn: string; verifyFirst: string; codeWrong: string;
+  discountLabel: string; discountPlaceholder: string; discountApplied: string; finalPrice: string; allPlans: string;
 };
 
 const R_COPY: Record<Lang, RegisterCopy> = {
@@ -32,6 +34,8 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     codePlaceholder: 'الكود المكوّن من 6 أرقام', verifiedBadge: 'رقم الواتساب مؤكد ✓', testMode: 'وضع اختبار — الكود',
     resend: 'أرسل كود جديد', resendIn: 'أعد الإرسال بعد', verifyFirst: 'أكد رقم الواتساب بكود التحقق قبل إرسال الطلب.',
     codeWrong: 'الكود غير صحيح. راجع الرسالة وحاول مرة أخرى.',
+    discountLabel: 'كود خصم (اختياري)', discountPlaceholder: 'اكتب الكود', discountApplied: 'الخصم مطبّق',
+    finalPrice: 'السعر بعد الخصم', allPlans: 'شوف كل الخطط والمقارنة',
   },
   en: {
     dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account stays pending until we reach you on WhatsApp and the subscription is done.',
@@ -47,6 +51,8 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     codePlaceholder: 'The 6-digit code', verifiedBadge: 'WhatsApp number confirmed ✓', testMode: 'Test mode — code',
     resend: 'Send a new code', resendIn: 'Resend in', verifyFirst: 'Confirm the WhatsApp number with the code before sending the request.',
     codeWrong: 'That code is not correct. Check the message and try again.',
+    discountLabel: 'Discount code (optional)', discountPlaceholder: 'Enter the code', discountApplied: 'Discount applied',
+    finalPrice: 'Price after discount', allPlans: 'See every plan and the comparison',
   },
 };
 
@@ -137,6 +143,16 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                   </label>
                 }
               </fieldset>
+              <a class="allplans" routerLink="/plans">{{ t().allPlans }}</a>
+
+              <label class="f"><span>{{ t().discountLabel }}</span>
+                <input type="text" formControlName="discount" dir="ltr" [placeholder]="t().discountPlaceholder" (blur)="checkDiscount()" />
+                @if (discountPercent()) { <small class="discok">✓ {{ t().discountApplied }} (-{{ discountPercent() }}%)</small> }
+                @if (discountMsg()) { <em>{{ discountMsg() }}</em> }
+              </label>
+              @if (finalPrice() !== null) {
+                <p class="final">{{ t().finalPrice }}: <b>{{ finalPrice() | number }} {{ cur }}</b></p>
+              }
 
               <button type="submit" class="btn primary wide" [disabled]="form.invalid || busy() || !verifiedToken()">{{ t().submit }}</button>
             </form>
@@ -193,6 +209,9 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     .otp input { background: rgba(246,233,220,.06); border: 1px solid rgba(246,233,220,.3); border-radius: 10px; padding: 10px 12px; color: $cream; font: inherit; letter-spacing: 3px; }
     .linkbtn { background: none; border: 0; color: $mut; text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; padding: 0; text-align: start; &[disabled] { opacity: .6; cursor: default; } }
     .dev { color: $gold; font-size: 13px; }
+    .discok { color: #7bd88f; font-weight: 700; }
+    .final { margin: 0; font-size: 14px; color: $mut; b { color: $gold; font-size: 18px; } }
+    .allplans { color: $gold; font-size: 13px; text-decoration: underline; }
   `]
 })
 export class RegisterComponent {
@@ -201,6 +220,7 @@ export class RegisterComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly verification = inject(VerificationService);
+  private readonly plansService = inject(PlansService);
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
@@ -217,6 +237,9 @@ export class RegisterComponent {
   readonly otpError = signal<string | null>(null);
   readonly devCode = signal<string | null>(null);
   readonly resendLeft = signal(0);
+  readonly discountPercent = signal<number | null>(null);
+  readonly discountMsg = signal<string | null>(null);
+  readonly cur = CURRENCY[this.lang()];
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -225,10 +248,12 @@ export class RegisterComponent {
     confirm: ['', Validators.required],
     whatsapp: ['', [Validators.required, Validators.pattern(/^\+?[0-9][0-9\s\-]{6,30}$/)]],
     code: [''],
+    discount: [''],
     plan: ['starter', Validators.required],
   });
 
   constructor() {
+    this.plansService.load();
     const plan = this.route.snapshot.queryParamMap.get('plan');
     if (plan && PLANS.some((p) => p.key === plan)) {
       this.form.controls.plan.setValue(plan);
@@ -257,6 +282,33 @@ export class RegisterComponent {
     const c = this.form.get(field);
     if (field === 'confirm' && c?.touched && this.form.controls.password.value !== c.value) return true;
     return !!c && c.invalid && (c.dirty || c.touched);
+  }
+
+  /** The chosen plan's price from the catalogue, with the discount applied when a code checks out. */
+  readonly finalPrice = computed(() => {
+    const percent = this.discountPercent();
+    const rows = this.plansService.catalog();
+    const plan = rows?.find((r) => r.key === this.form.controls.plan.value);
+    const price = plan?.price_egp ?? null;
+    if (price === null || percent === null) return null;
+    return Math.round(price * (100 - percent)) / 100;
+  });
+
+  checkDiscount(): void {
+    const code = (this.form.controls.discount.value || '').trim();
+    this.discountPercent.set(null);
+    this.discountMsg.set(null);
+    if (!code) return;
+    this.plansService.checkDiscount(code, this.form.controls.plan.value).subscribe({
+      next: (res) => {
+        if (res.valid) {
+          this.discountPercent.set(res.percent);
+        } else {
+          this.discountMsg.set(res.reason || this.t().errGeneric);
+        }
+      },
+      error: () => this.discountMsg.set(this.t().errGeneric),
+    });
   }
 
   sendCode(): void {
@@ -324,6 +376,7 @@ export class RegisterComponent {
     this.http.post('/api/v1/auth/register', {
       name: v.name, email: v.email, password: v.password, password_confirmation: v.confirm,
       whatsapp: v.whatsapp, phone_token: this.verifiedToken(), plan: v.plan,
+      discount_code: v.discount || undefined,
     }).subscribe({
       next: () => { this.busy.set(false); this.done.set(true); },
       error: (err) => {

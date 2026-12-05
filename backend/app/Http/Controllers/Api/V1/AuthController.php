@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
+use App\Models\DiscountCode;
 use App\Models\PhoneVerification;
+use App\Models\Plan;
 use App\Models\User;
 use App\Services\Auth\VerificationCodeService;
 use Spatie\Permission\Models\Role;
@@ -143,9 +145,26 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'whatsapp' => ['required', 'string', 'max:32'],
             'phone_token' => ['required', 'string', 'max:128'],
-            'plan' => ['required', 'string', Rule::in(['starter', 'agency', 'pro', 'enterprise'])],
+            'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
             'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],
+            'discount_code' => ['nullable', 'string', 'max:40'],
         ]);
+
+        $discount = null;
+        if (! empty($data['discount_code'])) {
+            $discount = DiscountCode::findUsable($data['discount_code']);
+            if ($discount === null) {
+                $known = DiscountCode::where('code', DiscountCode::normalize((string) $data['discount_code']))->first();
+
+                return response()->json([
+                    'success' => false,
+                    'error' => [
+                        'code' => 'INVALID_DISCOUNT_CODE',
+                        'message' => $known?->rejectionReason() ?? 'This discount code does not exist.',
+                    ],
+                ], 422);
+            }
+        }
 
         // The number must have been confirmed with the code we sent to it. A
         // well-formed number on its own is not enough.
@@ -179,7 +198,13 @@ class AuthController extends Controller
             'whatsapp' => $phone,
             'whatsapp_verified_at' => now(),
             'billing_interval' => $data['billing_interval'] ?? 'monthly',
+            'discount_code' => $discount?->code,
+            'discount_percent' => $discount?->percent,
         ]);
+
+        if ($discount !== null) {
+            $discount->increment('uses');
+        }
 
         AuditLog::log('auth.register', $user->id, 'User', (string) $user->id, [
             'email' => $user->email,

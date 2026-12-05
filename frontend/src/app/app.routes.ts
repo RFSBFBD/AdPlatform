@@ -29,6 +29,10 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'plans',
+    loadComponent: () => import('./features/plans/plans.component').then(m => m.PlansComponent)
+  },
+  {
     path: 'privacy',
     loadComponent: () => import('./features/landing/privacy.component').then(m => m.PrivacyComponent)
   },

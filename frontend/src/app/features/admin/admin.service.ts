@@ -72,15 +72,47 @@ export interface AiChatMsg {
   content: string;
 }
 
+export interface AdminPlan {
+  id: number;
+  key: string;
+  label_ar: string;
+  label_en: string;
+  price_egp: number | null;
+  workspaces: number | null;
+  seats: number | null;
+  platforms: number | null;
+  ai_credits: number | null;
+  max_ad_accounts: number | null;
+  features_ar: string[];
+  features_en: string[];
+  is_featured: boolean;
+  is_active: boolean;
+  hide_powered_by: boolean;
+  sort_order: number;
+}
+
+export interface DiscountRow {
+  id: number;
+  code: string;
+  percent: number;
+  is_active: boolean;
+  expires_at: string | null;
+  max_uses: number | null;
+  uses: number;
+  note: string | null;
+}
+
 export interface WhatsappSettings {
   provider: 'none' | 'meta' | 'twilio';
   test_mode: boolean;
   meta_phone_number_id: string | null;
   meta_template_name: string | null;
   meta_template_lang: string | null;
+  meta_access_token?: string | null;
   meta_access_token_set: boolean;
   meta_access_token_hint: string | null;
   twilio_account_sid: string | null;
+  twilio_auth_token?: string | null;
   twilio_auth_token_set: boolean;
   twilio_auth_token_hint: string | null;
   twilio_from: string | null;
@@ -140,6 +172,38 @@ export class AdminService {
 
   testAiKey(provider: string): Observable<{ message: string; result: { latency_ms?: number } }> {
     return this.http.post<{ message: string; result: { latency_ms?: number } }>(`/api/v1/ai/config/${provider}/test`, {});
+  }
+
+  plans(): Observable<AdminPlan[]> {
+    return this.http.get<{ success: boolean; data: AdminPlan[] }>(`${this.base}/plans`).pipe(map((r) => r.data));
+  }
+
+  createPlan(payload: Partial<AdminPlan>): Observable<AdminPlan> {
+    return this.http.post<{ success: boolean; data: AdminPlan }>(`${this.base}/plans`, payload).pipe(map((r) => r.data));
+  }
+
+  updatePlan(id: number, payload: Partial<AdminPlan>): Observable<AdminPlan> {
+    return this.http.put<{ success: boolean; data: AdminPlan }>(`${this.base}/plans/${id}`, payload).pipe(map((r) => r.data));
+  }
+
+  deletePlan(id: number): Observable<unknown> {
+    return this.http.delete(`${this.base}/plans/${id}`);
+  }
+
+  discounts(): Observable<DiscountRow[]> {
+    return this.http.get<{ success: boolean; data: DiscountRow[] }>(`${this.base}/discount-codes`).pipe(map((r) => r.data));
+  }
+
+  createDiscount(payload: Partial<DiscountRow>): Observable<DiscountRow> {
+    return this.http.post<{ success: boolean; data: DiscountRow }>(`${this.base}/discount-codes`, payload).pipe(map((r) => r.data));
+  }
+
+  updateDiscount(id: number, payload: Partial<DiscountRow>): Observable<DiscountRow> {
+    return this.http.put<{ success: boolean; data: DiscountRow }>(`${this.base}/discount-codes/${id}`, payload).pipe(map((r) => r.data));
+  }
+
+  deleteDiscount(id: number): Observable<unknown> {
+    return this.http.delete(`${this.base}/discount-codes/${id}`);
   }
 
   whatsappSettings(): Observable<WhatsappSettings> {
