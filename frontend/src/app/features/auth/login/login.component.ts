@@ -380,7 +380,9 @@ export class LoginComponent {
       error: (err) => {
         this.isLoading.set(false);
         const code = err.error?.error?.code;
-        if (code === 'ACCOUNT_PENDING' && err.data?.status_token) {
+        // The admin console mounts no waiting page, so it must say why instead of
+        // bouncing the owner back to a login form with no message.
+        if (code === 'ACCOUNT_PENDING' && err.data?.status_token && !isAdminApp()) {
           this.authService.setPendingToken(err.data.status_token);
           this.router.navigate(['/pending']);
           return;
