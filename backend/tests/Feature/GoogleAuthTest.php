@@ -60,7 +60,9 @@ class GoogleAuthTest extends TestCase
         $exchangeCode = $redirectQuery['code'];
 
         $this->assertDatabaseHas('users', ['email' => 'newowner@example.com', 'status' => 'pending']);
-        $this->assertDatabaseHas('agency_subscriptions', ['plan' => 'starter', 'status' => 'pending']);
+        // The callback only proves the Google identity. The subscription row, and with
+        // it the plan the owner picks, is written when the profile form is completed.
+        $this->assertDatabaseMissing('agency_subscriptions', ['user_id' => \App\Models\User::where('email', 'newowner@example.com')->value('id')]);
 
         $exchange = $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode]);
         $exchange->assertOk()
