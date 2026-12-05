@@ -113,7 +113,7 @@ export const ADMIN_EN: Record<string, string> = {
   "admin.save_test": "Save & test",
   "admin.the_key_is_stored_encrypted": "The key is stored encrypted on your own account and never shown again.",
   "admin.no_ai_key_yet_set": "No AI key yet. Set one to use the assistant.",
-  "admin.e_g_which_agencies_expire": "e.g. كم وكالة قيد الانتظار؟ / which agencies expire this week?",
+  "admin.e_g_which_agencies_expire": "e.g. which agencies expire this week?",
   "admin.send": "Send",
   "admin.pending_signup_requests": "Pending signup requests",
   "admin.new_agencies_asked_for_these": "New agencies asked for these plans. Contact them on WhatsApp, take payment, then activate with a plan and period. The account opens right away and stops on its own when the period ends.",
