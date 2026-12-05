@@ -36,7 +36,9 @@ FROM base AS runtime
 COPY --from=dependencies --chown=www-data:www-data /app /app
 COPY --chown=www-data:www-data Caddyfile /etc/frankenphp/Caddyfile
 
-RUN chown -R www-data:www-data /config/caddy /data/caddy
+# Render drops file capabilities, so the binary must not carry any (exec fails with EPERM).
+RUN setcap -r /usr/local/bin/frankenphp || true \
+    && chown -R www-data:www-data /config/caddy /data/caddy
 
 # Shared state lives in Postgres (database cache/session). Jobs run inline: the
 # manual "Sync now" button calls /api/v1/ad-accounts/{id}/sync with sync_now=true.
