@@ -10,3 +10,12 @@ export class TPipe implements PipeTransform {
     return this.i18n.t(key, params);
   }
 }
+
+/** {{ 'admin.plans' | tEn }}: English only, for technical/admin screens that stay English whatever the UI language. */
+@Pipe({ name: 'tEn', standalone: true, pure: false })
+export class TEnPipe implements PipeTransform {
+  private readonly i18n = inject(I18nService);
+  transform(key: string, params?: Record<string, unknown>): string {
+    return this.i18n.en(key, params);
+  }
+}

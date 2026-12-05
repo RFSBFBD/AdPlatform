@@ -56,7 +56,7 @@ const PLAN_NAMES: Record<string, string> = {
 
           <ul class="checks">
             <li [class.done]="st.phone_verified">
-              <span class="dot"></span>{{ st.phone_verified ? ('pending.phone_verified' | t) : ('pending.whatsapp_not_verified' | t) }}
+              <span class="dot"></span>{{ st.phone_verified ? ('pending.phone_verified' | t) : ('pending.phone_not_verified' | t) }}
             </li>
             <li [class.done]="st.email_verified">
               <span class="dot"></span>{{ st.email_verified ? ('pending.email_verified' | t) : ('pending.email_not_verified' | t) }}
