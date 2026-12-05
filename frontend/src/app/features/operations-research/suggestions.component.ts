@@ -23,9 +23,9 @@ export interface SuggestionMode {
 }
 
 export const MODE_LABEL: Record<SuggestionMode['result'], string> = {
-  deterministic: 'الوضع: قواعد فقط (بلا ذكاء اصطناعي)',
-  deterministic_fallback: 'الوضع: قواعد فقط. طُلب الذكاء الاصطناعي ولم يُستخدم',
-  ai_ordered: 'الوضع: الذكاء الاصطناعي رتّب القائمة فقط واختار ملاحظة ثابتة لكل بند. كل الصياغة والأرقام من القواعد',
+  deterministic: 'Mode: rules only (no AI used)',
+  deterministic_fallback: 'Mode: rules only. AI was requested but not used',
+  ai_ordered: 'Mode: AI only ordered the list and picked a fixed note per item. All wording and numbers come from the rules',
 };
 
 /**
@@ -37,32 +37,32 @@ export const MODE_LABEL: Record<SuggestionMode['result'], string> = {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="sug" role="region" aria-label="الاقتراحات">
-      <strong>الاقتراحات (للقراءة فقط)</strong>
-      <p class="sug-note">مبنية فقط على البيانات المسحوبة ونتيجة بحوث العمليات أعلاه، في نفس لقطة الخادم. لا يُطبَّق شيء على أي حملة أو ميزانية.</p>
-      <p class="sug-mode" data-testid="sug-mode">{{ modeText() }}. اللقطة {{ snapshotId }}</p>
+    <div class="sug" role="region" aria-label="Suggestions">
+      <strong>Suggestions (read-only)</strong>
+      <p class="sug-note">Built only from the pulled data and the OR result above, in the same server snapshot. Nothing is applied to any campaign or budget.</p>
+      <p class="sug-mode" data-testid="sug-mode">{{ modeText() }}. Snapshot {{ snapshotId }}</p>
       @if (state() === 'idle') {
-        <button type="button" class="sug-ai" (click)="explainWithAi()">ترتيب بالذكاء الاصطناعي</button>
-        <span class="sug-note">يرسل عناوين الاقتراحات فقط (بلا مفاتيح ولا معرّفات حسابات ولا مبالغ) إلى مزوّد الذكاء الاصطناعي الذي ضبطته. يستطيع فقط إعادة ترتيب القائمة واختيار ملاحظة ثابتة. لا يكتب نصاً ولا يغيّر أرقاماً. اختياري.</span>
+        <button type="button" class="sug-ai" (click)="explainWithAi()">Order with AI</button>
+        <span class="sug-note">Sends only the suggestion titles (no keys, no account IDs, no amounts) to the AI provider you configured. The AI can only reorder the list and choose a fixed note. It cannot write text or change numbers. Optional.</span>
       } @else if (state() === 'loading') {
-        <p class="sug-note">جارٍ طلب ترتيب القائمة من الذكاء الاصطناعي...</p>
+        <p class="sug-note">Asking AI to order the list...</p>
       } @else if (state() === 'changed') {
-        <p class="sug-error" data-testid="sug-changed">تغيّرت البيانات أو النتيجة منذ هذه (مثلاً وصلت مزامنة). لم يُستخدم الذكاء الاصطناعي. أعد الحل للحصول على نتيجة جديدة.</p>
+        <p class="sug-error" data-testid="sug-changed">The data or the result changed since this one (for example a sync arrived). AI was not used. Solve again for a fresh result.</p>
       } @else if (state() === 'error') {
-        <p class="sug-error">فشل ترتيب الذكاء الاصطناعي. القائمة المبنية على القواعد أدناه كما هي.</p>
+        <p class="sug-error">AI ordering failed. The rule-based list below is unchanged.</p>
       }
       @if (shown().length === 0) {
-        <p class="sug-note">لا اقتراحات: البيانات المسحوبة ونتيجة بحوث العمليات لا تثير شيئاً.</p>
+        <p class="sug-note">No suggestions: the pulled data and the OR result raise nothing.</p>
       } @else {
         @for (s of shown(); track s.title) {
           <div class="sug-item" [attr.data-severity]="s.severity">
-            <div class="sug-title">{{ s.title }} <span class="sug-tag">{{ s.severity === 'scenario' ? 'سيناريو، منحنى مفترض' : s.severity }}</span></div>
+            <div class="sug-title">{{ s.title }} <span class="sug-tag">{{ s.severity === 'scenario' ? 'scenario, assumed curve' : s.severity }}</span></div>
             <div>{{ s.text }}</div>
             @if (s.ai_note) { <div class="sug-ai-text"><span class="sug-tag">Fixed note, AI-selected</span> {{ s.ai_note }}</div> }
             <details>
-              <summary>الدليل</summary>
+              <summary>Evidence</summary>
               @for (e of s.evidence; track e.field) {
-                <div class="sug-ev">{{ e.source === 'or_result' ? 'نتيجة بحوث العمليات' : 'البيانات المسحوبة' }}: {{ e.field }} = {{ e.value }}</div>
+                <div class="sug-ev">{{ e.source === 'or_result' ? 'OR result' : 'Pulled data' }}: {{ e.field }} = {{ e.value }}</div>
               }
             </details>
           </div>

@@ -18,7 +18,7 @@ describe('SuggestionsComponent (one snapshot)', () => {
     const { c, http } = setup();
     http.expectNone(() => true);
     expect(c.shown().map(s => s.title)).toEqual(['A', 'B']);
-    expect(c.modeText()).toContain('قواعد فقط (بلا ذكاء اصطناعي)');
+    expect(c.modeText()).toContain('rules only (no AI used)');
   });
   it('AI request carries the snapshot id and applies only a matching answer', () => {
     const { c, http } = setup();
@@ -26,7 +26,7 @@ describe('SuggestionsComponent (one snapshot)', () => {
     const r = http.expectOne('/api/v1/analytics/suggestions?budget=100&ai=1&snapshot_id=snap1');
     r.flush({ success: true, data: { suggestions: [{ ...sug('B'), ai_rank: 1 }, { ...sug('A'), ai_rank: 2 }], mode: { requested: true, result: 'ai_ordered', reason: null, snapshot_id: 'snap1' }, grounding: { snapshot_id: 'snap1' } } });
     expect(c.shown()[0].title).toBe('B');
-    expect(c.modeText()).toContain('رتّب القائمة فقط');
+    expect(c.modeText()).toContain('only ordered the list');
   });
   it('an answer for a different snapshot is not shown', () => {
     const { c, http } = setup();

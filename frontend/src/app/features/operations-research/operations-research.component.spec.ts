@@ -68,7 +68,7 @@ describe('OperationsResearchComponent honesty', () => {
     c.setLimit('meta', 'min', 500);
     c.setLimit('meta', 'max', 100);
     f.detectChanges();
-    expect(c.validationErrors().join(' ')).toContain('meta: الحد الأدنى أكبر من الأقصى');
+    expect(c.validationErrors().join(' ')).toContain('meta: min is above max');
     expect((f.nativeElement as HTMLElement).querySelector('.or-validation')).not.toBeNull();
     c.solveOptimization();
     http.expectNone((r) => r.url.startsWith('/api/v1/analytics/operations-research'));
@@ -98,11 +98,11 @@ describe('OperationsResearchComponent honesty', () => {
     flushFirst(http);
     const c = f.componentInstance as any;
     c.mode.set('exact'); c.minRoas.set(1.2);
-    expect(c.validationErrors().join(' ')).toContain('يُستخدم فقط مع وضع الميزانية');
+    expect(c.validationErrors().join(' ')).toContain('used only with budget mode');
     c.solveOptimization();
     http.expectNone((r) => r.url.startsWith('/api/v1/analytics/operations-research'));
     c.mode.set('at_most'); c.minRoas.set(null);
-    expect(c.validationErrors().join(' ')).toContain('يحتاج أدنى ROAS حدي');
+    expect(c.validationErrors().join(' ')).toContain('needs a minimum marginal ROAS');
   });
 
   it('hides the old result as soon as any input changes, even an invalid one', () => {
@@ -117,7 +117,7 @@ describe('OperationsResearchComponent honesty', () => {
     (f.componentInstance as any).setLimit('meta', 'min', -5);
     f.detectChanges();
     expect(el.querySelector('.or-status')).toBeNull();
-    expect(el.querySelector('.or-stale')?.textContent).toContain('تغيّرت المدخلات');
+    expect(el.querySelector('.or-stale')?.textContent).toContain('Inputs changed');
   });
 
   it('shows no_allocation clearly and not as a success', () => {
@@ -128,7 +128,7 @@ describe('OperationsResearchComponent honesty', () => {
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
     expect(el.querySelector('.kpi-grid')).toBeNull();
-    expect(el.querySelector('.or-status')?.textContent).toContain('لا توزيع');
+    expect(el.querySelector('.or-status')?.textContent).toContain('No allocation');
   });
 
   it('keeps budget bar amounts readable outside the bar track', () => {
@@ -173,7 +173,7 @@ describe('OperationsResearchComponent honesty', () => {
     const c = f.componentInstance as any;
     c.targetBudget.set(1000); c.horizon.set('per_30_days'); c.limitsHorizon.set('per_30_days');
     c.setLimit('meta', 'min', 5000);
-    expect(c.validationErrors().join(' ')).toContain('meta: الحد الأدنى يتجاوز الميزانية');
+    expect(c.validationErrors().join(' ')).toContain('meta: minimum exceeds the budget');
   });
 });
 
@@ -235,12 +235,12 @@ describe('OperationsResearchComponent strengthened OR surface', () => {
     const el: HTMLElement = f.nativeElement;
     const rec = el.querySelector('.struct-recs [data-rec-id="abc123"]');
     expect(rec).not.toBeNull();
-    expect(rec!.textContent).toContain('محاكاة فقط');
-    expect(rec!.textContent).toContain('خط أساس مزيج نفس الميزانية 1,200');
-    expect(rec!.textContent).toContain('إنفاق السيناريو 1,387.2');
-    expect(rec!.textContent).toContain('التغيّر مقابل خط أساس نفس الميزانية 15.6%');
-    expect(rec!.textContent).toContain('التغيّر مقابل الإنفاق الفعلي -13.3%');
-    expect(rec!.textContent).toContain('الثقة: غير متاحة');
+    expect(rec!.textContent).toContain('Simulation only');
+    expect(rec!.textContent).toContain('Same-budget mix baseline 1,200');
+    expect(rec!.textContent).toContain('Scenario spend 1,387.2');
+    expect(rec!.textContent).toContain('change vs same-budget baseline 15.6%');
+    expect(rec!.textContent).toContain('Change vs ACTUAL spend -13.3%');
+    expect(rec!.textContent).toContain('Confidence: not available');
     expect(rec!.textContent).toContain('No calibrated confidence for allocation shifts.');
   });
 
@@ -269,7 +269,7 @@ describe('OperationsResearchComponent strengthened OR surface', () => {
     const el: HTMLElement = f.nativeElement;
     const panel = el.querySelector('.sens-panel');
     expect(panel).not.toBeNull();
-    expect(panel!.textContent).toContain('الاستقرار: stable');
+    expect(panel!.textContent).toContain('Stability: stable');
     expect(panel!.textContent).toContain('Not a probability');
   });
 
@@ -289,10 +289,10 @@ describe('OperationsResearchComponent strengthened OR surface', () => {
     });
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
-    expect(el.querySelector('.or-status')?.textContent).toContain('جودة البيانات أقل من أن تسمح بالتحسين');
+    expect(el.querySelector('.or-status')?.textContent).toContain('Data quality too low to optimize');
     const dq = el.querySelector('.dq-panel');
     expect(dq).not.toBeNull();
-    expect(dq!.textContent).toContain('التحسين متوقف');
+    expect(dq!.textContent).toContain('Optimization is blocked');
     expect(dq!.textContent).toContain('Only 10 of 30 window days have data.');
     expect(el.querySelector('.kpi-grid')).toBeNull();
   });
@@ -303,7 +303,7 @@ describe('OperationsResearchComponent strengthened OR surface', () => {
     f.detectChanges();
     const footer = (f.nativeElement as HTMLElement).querySelector('.repro-footer');
     expect(footer).not.toBeNull();
-    expect(footer!.textContent).toContain('التشغيل #42');
+    expect(footer!.textContent).toContain('Run #42');
     expect(footer!.textContent).toContain('a7939d83b157');
   });
 
@@ -313,7 +313,7 @@ describe('OperationsResearchComponent strengthened OR surface', () => {
     f.detectChanges();
     const legend = (f.nativeElement as HTMLElement).querySelector('.typing-legend');
     expect(legend).not.toBeNull();
-    expect(legend!.textContent).toContain('مرصود');
-    expect(legend!.textContent).toContain('سيناريو');
+    expect(legend!.textContent).toContain('OBSERVED');
+    expect(legend!.textContent).toContain('SCENARIO');
   });
 });
