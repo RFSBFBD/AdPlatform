@@ -7,11 +7,13 @@ use App\Mail\VerificationCodeMail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 /**
- * Temporary, platform-admin-only read-out of the mail path: what Google answers
- * when the refresh token is exchanged, and what the message bytes look like.
- * It returns status codes and error identifiers only, never a credential.
+ * Temporary, platform-admin-only read-out of the mail path. It reports what
+ * Google answers for the refresh token and for a send attempt: status codes and
+ * error identifiers only, never a credential.
  */
 class MailDiagnosticsController extends Controller
 {
@@ -28,16 +30,9 @@ class MailDiagnosticsController extends Controller
             'grant_type' => 'refresh_token',
         ]);
 
-        $mailable = new VerificationCodeMail('123456', 10);
-        $message = $mailable->build();
-        $raw = $message->toString();
-        $headers = [];
-        foreach ($message->getHeaders()->all() as $header) {
-            $headers[] = $header->getName();
-        }
-
-        return response()->json([
+        $out = [
             'mailer' => (string) config('mail.default'),
+            'from' => (string) config('mail.from.address'),
             'token' => [
                 'status' => $token->status(),
                 'error' => $token->json('error'),
@@ -45,14 +40,19 @@ class MailDiagnosticsController extends Controller
                 'has_access_token' => is_string($token->json('access_token')) && $token->json('access_token') !== '',
                 'scopes' => $token->json('scope'),
             ],
-            'message' => [
-                'headers' => $headers,
-                'crlf_headers' => str_contains($raw, "\r\n"),
-                'bare_lf_headers' => preg_match("/(?<!\r)\n/", $raw) === 1,
-                'from' => $message->getHeaders()->get('From')?->getBodyAsString(),
-                'base64url_only' => ! preg_match('#[+/=]#', rtrim(strtr(base64_encode($raw), '+/', '-_'), '=')),
-                'raw_length' => strlen($raw),
-            ],
-        ]);
+        ];
+
+        try {
+            Mail::mailer('gmail-api')->to('nobody@example.invalid')->send(new VerificationCodeMail('000000', 1));
+            $out['send'] = ['ok' => true];
+        } catch (\Throwable $e) {
+            $out['send'] = [
+                'ok' => false,
+                'class' => class_basename($e),
+                'message' => Str::limit($e->getMessage(), 400),
+            ];
+        }
+
+        return response()->json($out);
     }
 }

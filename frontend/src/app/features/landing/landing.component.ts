@@ -35,7 +35,10 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <main>
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <video class="film" muted loop playsinline autoplay preload="auto" [attr.poster]="t().filmPoster" [attr.data-src]="t().filmSrc" [attr.aria-label]="t().filmAlt" width="1280" height="720"></video>
+          <video class="film" muted loop playsinline autoplay preload="auto" [attr.poster]="t().filmPoster" [attr.aria-label]="t().filmAlt" width="1600" height="900">
+            <source [attr.data-src]="t().filmWebm" type="video/webm">
+            <source [attr.data-src]="t().filmSrc" type="video/mp4">
+          </video>
           <div class="hero-shade"></div>
         </div>
         <div class="hero-text">
@@ -231,7 +234,10 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!v || w.matchMedia('(prefers-reduced-motion: reduce)').matches || c?.saveData || /^(slow-2g|2g|3g)$/.test(c?.effectiveType ?? '') || typeof IntersectionObserver === 'undefined') return;
     v.muted = true; v.defaultMuted = true;
     // The hero film is the section background: start it right away and autoplay while visible.
-    if (!v.src) { v.src = v.dataset['src'] ?? ''; }
+    if (!v.querySelector('source[src]')) {
+      v.querySelectorAll('source[data-src]').forEach((s) => { s.setAttribute('src', s.getAttribute('data-src') ?? ''); });
+      v.load();
+    }
     v.play().catch(() => undefined);
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { v.play().catch(() => undefined); } else { v.pause(); }

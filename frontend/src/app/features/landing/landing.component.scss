@@ -1,4 +1,8 @@
 :host { display: block; }
+:host ::ng-deep html, :host ::ng-deep body { scrollbar-color: #2A2E5E #0E1030; scrollbar-width: thin; background: #0E1030; }
+:host ::ng-deep ::-webkit-scrollbar { width: 10px; height: 10px; }
+:host ::ng-deep ::-webkit-scrollbar-track { background: #0E1030; }
+:host ::ng-deep ::-webkit-scrollbar-thumb { background: #2A2E5E; border-radius: 6px; }
 $bg: #171A4A; $deep: #0E1030; $cream: #F2F3FA; $gold: #C9F26B; $coral: #ff7a6b; $mut: #B9BDD6;
 .page { position: relative; background: $bg; color: $cream; min-height: 100vh; overflow-x: clip; line-height: 1.75;
   font-family: 'Readex Pro', 'Segoe UI', Tahoma, system-ui, sans-serif; }
@@ -27,21 +31,36 @@ section[id] { scroll-margin-top: 84px; }
 // The film is the hero's full-bleed background, graded to the brand palette, and the
 // copy sits on it in a scrim. Every line of the copy is its own grid row, so the
 // eyebrow, headline, tagline, description and buttons each hold their place.
-.hero { position: relative; display: grid; align-content: center; overflow: clip; min-height: min(86vh, 780px); }
-.hero-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden;
-  .film { display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+// The film is the hero's own background: it fills the section edge to edge, and the
+// scrim is only as heavy as the copy needs, so the motion stays visible.
+.hero { position: relative; display: grid; align-content: center; overflow: clip; min-height: min(92vh, 860px); }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden;
+  .film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
   .hero-shade { position: absolute; inset: 0;
     background:
-      radial-gradient(120% 90% at 78% 12%, rgba(201,242,107,.10), transparent 60%),
-      linear-gradient(180deg, rgba(14,16,48,.90) 0%, rgba(14,16,48,.74) 42%, rgba(14,16,48,.95) 100%); } }
+      radial-gradient(90% 70% at 78% 10%, rgba(201,242,107,.16), transparent 62%),
+      radial-gradient(62% 58% at 40% 64%, rgba(14,16,48,.74), transparent 72%),
+      linear-gradient(90deg, rgba(14,16,48,.78) 0%, rgba(14,16,48,.30) 58%, rgba(14,16,48,.18) 100%),
+      linear-gradient(180deg, rgba(14,16,48,.58) 0%, rgba(14,16,48,.24) 46%, rgba(14,16,48,.78) 100%); } }
+// The copy is spread over the section's width instead of stacked in one column:
+// the eyebrow and headline hold the full width, then the red line and the buttons
+// take the first column while the description and the note take the second.
 .hero-text { position: relative; z-index: 1; width: 100%; max-width: 1280px; margin: 0 auto;
-  padding: 128px 5vw 104px; display: grid; gap: 18px; justify-items: start; }
-.hero-text h1 { max-width: 18ch; }
-.hero-text .sub { max-width: 56ch; }
+  padding: 120px 5vw 96px; display: grid; grid-template-columns: 1.05fr .95fr;
+  gap: 26px 64px; align-items: start; justify-items: start; }
+.hero-text .eyebrow { grid-column: 1 / -1; }
+.hero-text h1 { grid-column: 1 / -1; max-width: 22ch; margin: 0; }
+.hero-text .tagline { grid-column: 1; margin: 6px 0 0; }
+.hero-text .sub { grid-column: 2; max-width: 46ch; margin: 6px 0 0; }
+.hero-text .cta { grid-column: 1; margin-top: 10px; }
+.hero-text .hero-note { grid-column: 2; margin: 0; align-self: end; }
 @media (max-width: 900px) {
-  .hero { min-height: auto; }
-  .hero-text { padding: 72px 5vw 56px; gap: 14px; }
+  .hero { min-height: 88vh; }
+  .hero-text { grid-template-columns: 1fr; padding: 88px 5vw 64px; gap: 16px; }
+  .hero-text .eyebrow, .hero-text h1, .hero-text .tagline, .hero-text .sub, .hero-text .cta, .hero-text .hero-note { grid-column: 1; }
   .hero-text h1 { max-width: none; }
+  .hero .cta { flex-wrap: wrap; width: 100%; }
+  .hero .cta .btn { max-width: 100%; white-space: normal; text-align: center; }
 }
 .eyebrow { display: inline-block; font-size: 14px; padding: 6px 16px; border-radius: 99px; border: 1.5px solid $gold; color: $gold; }
 h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.45; font-weight: 800; margin: 20px 0 6px;
