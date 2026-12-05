@@ -102,7 +102,9 @@ class VerificationCodeService
     private function sendEmail(string $to, string $code, int $ttlMinutes): array
     {
         $mailer = (string) config('mail.default', 'log');
-        if (! in_array($mailer, ['smtp', 'resend', 'ses', 'postmark', 'mailgun'], true)) {
+        // Any mailer that actually leaves the app counts, including the Gmail API
+        // transport used on Render. Only the local log/array mailers keep the flow closed.
+        if (in_array($mailer, ['log', 'array', ''], true)) {
             // Production has no mail transport yet: the flow stays closed and the code
             // never comes back in the response. Outside production the code is returned
             // so local and test runs can finish the flow.
