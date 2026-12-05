@@ -1,3 +1,4 @@
+import './accounts-dict';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ACCOUNTS_AR, ACCOUNTS_EN } from '../../core/i18n/dict/accounts';

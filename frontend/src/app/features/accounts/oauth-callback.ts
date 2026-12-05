@@ -1,3 +1,4 @@
+import './accounts-dict';
 import { tr } from '../../core/i18n/i18n.service';
 export const OAUTH_PROVIDER_KEY = 'adplatform_oauth_provider';
 export const SUPPORTED_OAUTH_PROVIDERS = ['meta', 'google', 'tiktok', 'snapchat', 'pinterest', 'reddit', 'spotify', 'linkedin', 'microsoft', 'amazon', 'x'] as const;

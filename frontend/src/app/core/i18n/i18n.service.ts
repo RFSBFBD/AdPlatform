@@ -1,5 +1,6 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { DICT_AR, DICT_EN } from './dict';
+import { EXTRA_AR, EXTRA_EN, registerDict } from './registry';
 
 export type Lang = 'ar' | 'en';
 
@@ -35,15 +36,17 @@ export class I18nService {
 
   /** Merge a feature dictionary that ships with a lazy-loaded page, so the initial bundle keeps only the shell strings. */
   addDict(ar: Record<string, string>, en: Record<string, string>): void {
-    Object.assign(DICT_AR, ar);
-    Object.assign(DICT_EN, en);
+    registerDict(ar, en);
   }
 
-  /** Look up a key. A missing key falls back to the other language, then to the key itself. */  t(key: string, params?: Record<string, unknown>): string {
+  /** Look up a key. A missing key falls back to the other language, then to the key itself. */
+  t(key: string, params?: Record<string, unknown>): string {
     const l = this.lang();
     const primary = l === 'ar' ? DICT_AR : DICT_EN;
     const other = l === 'ar' ? DICT_EN : DICT_AR;
-    let s = primary[key] ?? other[key] ?? key;
+    const extra = l === 'ar' ? EXTRA_AR : EXTRA_EN;
+    const extraOther = l === 'ar' ? EXTRA_EN : EXTRA_AR;
+    let s = primary[key] ?? extra[key] ?? other[key] ?? extraOther[key] ?? key;
     if (params) for (const [k, v] of Object.entries(params)) s = s.split('{' + k + '}').join(String(v));
     return s;
   }

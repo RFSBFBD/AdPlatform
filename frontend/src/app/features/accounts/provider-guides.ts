@@ -1,3 +1,4 @@
+import './accounts-dict';
 /**
  * Per-platform connection guides. Every link below was read on the official site on 2026-11-22 and re-verified live on 2026-12-02.
  * `built` says whether this codebase has a working adapter (code only, never run against a live provider).

@@ -1,3 +1,4 @@
+import './accounts-dict';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { tr, lazyLabels } from '../../core/i18n/i18n.service';
 export type SyncKind = 'completed' | 'failed' | 'queued' | 'pending' | 'unknown';

@@ -1,3 +1,4 @@
+import './accounts-dict';
 import { I18nService, tr, lazyLabels } from '../../core/i18n/i18n.service';
 export interface SyncProvenance { stored_rows:number; row_provenance:string; last_attempt_status:string|null; last_successful_sync_at:string|null; legacy_sync_timestamp:string|null; success_basis:string; }
 export function provenanceLine(p:SyncProvenance):string {

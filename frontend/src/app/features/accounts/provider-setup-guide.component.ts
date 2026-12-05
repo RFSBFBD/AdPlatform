@@ -1,3 +1,4 @@
+import './accounts-dict';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
