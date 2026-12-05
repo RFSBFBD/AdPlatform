@@ -253,3 +253,66 @@ app-pending .resend:hover { color: #C9F26B !important; }
 app-pending .ok { background: rgba(201,242,107,.12) !important; border-color: rgba(201,242,107,.45) !important; color: #E6F7BE !important; }
 app-pending .refresh { color: #8A90B4 !important; }
 app-pending .back { color: #C9F26B !important; }
+
+/* --------------------------------------------------------------------------
+   Brand surfaces for the signed-in app. The landing and the auth screens are
+   navy with lime actions; the app behind the login still painted the old light
+   grey, so the two halves of the product did not look like one brand. The token
+   values are re-pointed here rather than per component, so every screen that
+   reads a token follows.
+   -------------------------------------------------------------------------- */
+:root, [data-theme="light"] {
+  color-scheme: dark;
+  --bg-app: #0E1030;
+  --bg-surface: #171A4A;
+  --bg-subtle: #12163C;
+  --bg-hover: rgba(242, 243, 250, 0.08);
+  --border-subtle: rgba(242, 243, 250, 0.14);
+  --border-strong: rgba(242, 243, 250, 0.26);
+
+  --text-main: #F2F3FA;
+  --text-muted: #B9BDD6;
+  --text-subtle: #8A90B4;
+
+  --primary: #C9F26B;
+  --primary-hover: #D9F794;
+  --primary-active: #B7E44E;
+  --primary-light: rgba(201, 242, 107, 0.14);
+  --primary-text: #0E1030;
+  --primary-ring: rgba(201, 242, 107, 0.32);
+  --accent: #C9F26B;
+
+  --success: #7BD88F;
+  --success-bg: rgba(123, 216, 143, 0.14);
+  --success-text: #C6F2CF;
+  --warning: #F2C14E;
+  --warning-bg: rgba(242, 193, 78, 0.14);
+  --warning-text: #FAE3AC;
+  --danger: #FF8A7A;
+  --danger-bg: rgba(255, 138, 122, 0.14);
+  --danger-text: #FFC2B8;
+  --info: #7FD3F2;
+  --info-bg: rgba(127, 211, 242, 0.14);
+  --info-text: #C2EAF8;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 24px rgba(201, 242, 107, 0.18);
+
+  --sidebar-bg: #12163C;
+  --sidebar-border: rgba(242, 243, 250, 0.10);
+  --header-bg: rgba(14, 16, 48, 0.88);
+
+  --input-bg: #0E1030;
+  --input-border: rgba(242, 243, 250, 0.20);
+  --input-text: #F2F3FA;
+  --input-placeholder: #8A90B4;
+}
+
+/* Charts and tables on dark surfaces need the ink to follow the tokens. */
+body { background: var(--bg-app); color: var(--text-main); }
+
+/* Native selects kept their white plate on the dark app; the ink and the plate follow the tokens now. */
+select, option { background-color: var(--bg-surface); color: var(--text-main); border-color: var(--border-subtle); }
+select:focus { outline: 2px solid var(--primary-ring); outline-offset: 1px; }

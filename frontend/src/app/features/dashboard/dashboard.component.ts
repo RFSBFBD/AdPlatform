@@ -168,11 +168,11 @@ export interface TimelineItem {
         <app-stat-card
           [title]="'dashboard.total_clicks' | t"
           [value]="(summary().clicks | number) || '0'"
-          [subtext]="'CTR: ' + summary().ctr + '% • CPC: ' + summary().cpc + ' ' + reportingCurrency()"
+          [subtext]="'CTR: ' + (summary().ctr | number:'1.1-2') + '% • CPC: ' + (summary().cpc | number:'1.2-2') + ' ' + reportingCurrency()"
         />
         <app-stat-card
           [title]="'dashboard.blended_roas' | t"
-          [value]="summary().roas === null ? ('dashboard.withheld' | t) : summary().roas + 'x'"
+          [value]="summary().roas === null ? ('dashboard.withheld' | t) : ((summary().roas | number:'1.2-2') + 'x')"
           [subtext]="summary().roas === null ? ('dashboard.outcome_definitions_are_not_comparable' | t) : ('dashboard.provider_attributed_value_spend_not' | t)"
         />
         <app-stat-card
