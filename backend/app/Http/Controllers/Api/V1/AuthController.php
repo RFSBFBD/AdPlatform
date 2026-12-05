@@ -151,18 +151,14 @@ class AuthController extends Controller
         ]);
 
         $discount = null;
+        $discountWarning = null;
         if (! empty($data['discount_code'])) {
             $discount = DiscountCode::findUsable($data['discount_code']);
             if ($discount === null) {
+                // A wrong code never blocks the sign-up: the account is created
+                // without a discount and the caller gets the reason back.
                 $known = DiscountCode::where('code', DiscountCode::normalize((string) $data['discount_code']))->first();
-
-                return response()->json([
-                    'success' => false,
-                    'error' => [
-                        'code' => 'INVALID_DISCOUNT_CODE',
-                        'message' => $known?->rejectionReason() ?? 'This discount code does not exist.',
-                    ],
-                ], 422);
+                $discountWarning = $known?->rejectionReason() ?? 'This discount code does not exist.';
             }
         }
 
@@ -214,6 +210,9 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Registration received. The account stays pending until the owner activates it after payment on WhatsApp.',
+            'discount_code' => $discount?->code,
+            'discount_percent' => $discount?->percent,
+            'discount_warning' => $discountWarning,
         ], 201);
     }
 
