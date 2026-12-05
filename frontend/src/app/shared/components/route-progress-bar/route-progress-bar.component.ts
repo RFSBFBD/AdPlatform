@@ -291,7 +291,7 @@ import { Subscription } from 'rxjs';
       font-weight: 700;
       color: var(--brand-coral);
       width: 38px;
-      text-align: right;
+      text-align: end;
     }
 
     .status-indicator {

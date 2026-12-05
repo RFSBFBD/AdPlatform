@@ -227,12 +227,12 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
       box-sizing: border-box;
     }
     .form-input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
-    .secure-tag { font-size: 0.7rem; color: var(--success); font-weight: 600; margin-left: 0.4rem; }
+    .secure-tag { font-size: 0.7rem; color: var(--success); font-weight: 600; margin-inline-start: 0.4rem; }
     .password-wrapper { position: relative; display: flex; align-items: center; }
-    .password-wrapper .form-input { padding-right: 2.5rem; }
+    .password-wrapper .form-input { padding-inline-end: 2.5rem; }
     .toggle-pwd {
       position: absolute;
-      right: 0.75rem;
+      inset-inline-end: 0.75rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;

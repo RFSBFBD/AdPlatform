@@ -538,12 +538,12 @@ export interface TimelineItem {
     }
 
     .decision-card.highlight {
-      border-left: 4px solid var(--success);
+      border-inline-start: 4px solid var(--success);
       background: linear-gradient(90deg, rgba(16, 185, 129, 0.05) 0%, var(--bg-surface) 100%);
     }
 
     .decision-card.warning {
-      border-left: 4px solid var(--warning);
+      border-inline-start: 4px solid var(--warning);
       background: linear-gradient(90deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-surface) 100%);
     }
 
@@ -783,11 +783,11 @@ export interface TimelineItem {
     .state-error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
     .freshness { padding:12px 16px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-size:0.875rem; background:#f8fafc; color:#334155; }
     .freshness h3 { margin:0 0 8px; font-size:0.95rem; }
-    .freshness ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px; overflow-wrap:anywhere; }
+    .freshness ul { margin:0; padding-inline-start:18px; display:flex; flex-direction:column; gap:4px; overflow-wrap:anywhere; }
     .freshness-note { color:#64748b; }
     .quality-card { padding:12px 16px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-size:0.875rem; background:#f8fafc; color:#334155; }
     .quality-card h3 { margin:0 0 8px; font-size:0.95rem; }
-    .quality-card ul { margin:0 0 8px; padding-left:18px; display:flex; flex-direction:column; gap:6px; overflow-wrap:anywhere; }
+    .quality-card ul { margin:0 0 8px; padding-inline-start:18px; display:flex; flex-direction:column; gap:6px; overflow-wrap:anywhere; }
     .quality-card .dq-line { margin:0 0 6px; }
     .quality-card .dq-gate { margin:0 0 8px; padding:8px 12px; border:1px solid #f59e0b; background:#fffbeb; border-radius:8px; color:#92400e; }
     .quality-card .freshness-note { color:#64748b; margin:0; }
@@ -824,7 +824,7 @@ export interface TimelineItem {
     .or-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-left: 3px solid var(--primary);
+      border-inline-start: 3px solid var(--primary);
       border-radius: var(--radius-md);
       padding: 1.25rem 1.5rem;
       margin-bottom: 1.5rem;
@@ -840,7 +840,7 @@ export interface TimelineItem {
     .or-card-sub { font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.15rem; }
 
     .or-card-link {
-      margin-left: auto;
+      margin-inline-start: auto;
       white-space: nowrap;
       font-size: 0.8125rem;
       font-weight: 700;

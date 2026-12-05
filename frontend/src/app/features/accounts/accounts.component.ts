@@ -487,7 +487,7 @@ export interface SyncRunDto {
     }
 
     .retry-btn {
-      margin-left: 0.5rem;
+      margin-inline-start: 0.5rem;
       background: none;
       border: none;
       padding: 0;
@@ -499,7 +499,7 @@ export interface SyncRunDto {
     }
 
     .provider-header app-badge {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
 
     .looker-highlight {
@@ -592,7 +592,7 @@ export interface SyncRunDto {
     .accounts-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
     }
 
     .accounts-table th {
@@ -702,7 +702,7 @@ export interface SyncRunDto {
     }
 
     .sync-status-pill {
-      margin-left: auto;
+      margin-inline-start: auto;
       font-size: 0.6875rem;
       font-weight: 700;
       padding: 0.25rem 0.6rem;
@@ -829,7 +829,7 @@ export interface SyncRunDto {
     .history-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
     }
 
     .history-table th {

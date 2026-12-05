@@ -351,7 +351,7 @@ export interface AiConfigDto {
     .models-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
       font-size: 0.875rem;
     }
 
@@ -500,13 +500,13 @@ export interface AiConfigDto {
     }
 
     .password-wrapper .form-input {
-      padding-right: 2.5rem;
+      padding-inline-end: 2.5rem;
       width: 100%;
     }
 
     .toggle-pwd {
       position: absolute;
-      right: 0.75rem;
+      inset-inline-end: 0.75rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;

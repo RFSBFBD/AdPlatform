@@ -189,12 +189,12 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
     }
 
     .password-input {
-      padding-right: 2.5rem;
+      padding-inline-end: 2.5rem;
     }
 
     .pwd-toggle {
       position: absolute;
-      right: 0.75rem;
+      inset-inline-end: 0.75rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;

@@ -287,7 +287,7 @@ export interface CampaignListItem {
     .campaigns-table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
       font-size: 0.875rem;
 
       th {
