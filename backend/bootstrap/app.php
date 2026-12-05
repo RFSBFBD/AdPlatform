@@ -18,8 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // The client address is resolved by ResolveClientIp, which trusts Cloudflare's
         // hop only. A blanket trustProxies('*') let any caller open a fresh rate-limit
         // counter by sending its own X-Forwarded-For.
-        $middleware->prepend(\App\Http\Middleware\ResolveClientIp::class);
-        $middleware->api(prepend: [\App\Http\Middleware\ApiLocale::class]);
+        $middleware->api(prepend: [\App\Http\Middleware\ApiLocale::class, \App\Http\Middleware\ResolveClientIp::class]);
         $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
         $middleware->alias([
             'client.workspace' => \App\Http\Middleware\ClientWorkspace::class,
