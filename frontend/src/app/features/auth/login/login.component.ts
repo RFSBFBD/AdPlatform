@@ -17,6 +17,7 @@ import { isAdminApp } from '../../../core/admin-mode';
   template: `
     <div class="login-wrapper">
       <div class="login-card">
+        <button type="button" class="login-lang" (click)="toggleLang()">{{ 'lang.switch' | t }}</button>
         <div class="login-header">
           <app-brand-logo [size]="52"></app-brand-logo>
           <h2 class="title">{{ 'auth.sign_in_to_qarrarat' | t }}</h2>
@@ -123,6 +124,8 @@ import { isAdminApp } from '../../../core/admin-mode';
     </div>
   `,
   styles: [`
+    .login-lang { position: absolute; inset-inline-end: 14px; top: 12px; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 0.76rem; cursor: pointer; }
+    .login-lang:hover { color: var(--primary); border-color: var(--primary); }
     .login-wrapper {
       min-height: 100vh;
       display: flex;
@@ -320,6 +323,11 @@ export class LoginComponent {
   /** The admin console has no self sign-up: hide the create-account link there. */
   readonly adminMode = isAdminApp();
   private readonly i18n = inject(I18nService);
+
+  /** The sign-in screen had no way to switch language; every other auth screen has one. */
+  toggleLang(): void {
+    this.i18n.toggle();
+  }
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
