@@ -1,0 +1,27 @@
+name: lock-fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/auth-verification-flow
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+      - name: Regenerate the lock file for libphonenumber
+        working-directory: backend
+        run: composer update giggsey/libphonenumber-for-php --no-interaction --no-progress --no-scripts
+      - name: Commit the lock file
+        run: |
+          git config user.name "instinct-lock"
+          git config user.email "lock@instinct.local"
+          git add backend/composer.lock backend/composer.json
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "chore(deps): regenerate composer.lock for libphonenumber"
+          git push origin HEAD:feature/auth-verification-flow
