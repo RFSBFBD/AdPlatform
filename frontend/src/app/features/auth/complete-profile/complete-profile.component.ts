@@ -130,12 +130,7 @@ export class CompleteProfileComponent {
   readonly errorMessage = signal<string | null>(null);
   readonly stage = signal<'form' | 'email' | 'waiting'>('form');
 
-  readonly codeSent = signal(false);
   readonly code = signal('');
-  readonly codeBusy = signal(false);
-  readonly verifyBusy = signal(false);
-  readonly otpError = signal<string | null>(null);
-  readonly verifiedToken = signal<string | null>(null);
   readonly devCode = signal<string | null>(null);
   readonly resendLeft = signal(0);
 
@@ -149,41 +144,7 @@ export class CompleteProfileComponent {
     }
   }
 
-  sendCode(): void {
-    const phone = (this.form.controls.whatsapp.value || '').trim();
-    if (!phone) { this.form.controls.whatsapp.markAsTouched(); return; }
-    this.codeBusy.set(true);
-    this.otpError.set(null);
-    this.verification.sendWhatsappCode(phone).subscribe({
-      next: (delivery) => {
-        this.codeBusy.set(false);
-        this.codeSent.set(true);
-        this.devCode.set(delivery.test_code ?? null);
-        this.startCountdown(delivery.resend_in ?? 60);
-      },
-      error: (err) => {
-        this.codeBusy.set(false);
-        this.otpError.set(apiErrorMessage(err, this.i18n.t('auth.could_not_save_your_details')));
-      },
-    });
-  }
 
-  verifyCode(): void {
-    const phone = (this.form.controls.whatsapp.value || '').trim();
-    this.verifyBusy.set(true);
-    this.otpError.set(null);
-    this.verification.verifyWhatsappCode(phone, this.code()).subscribe({
-      next: (res) => {
-        this.verifyBusy.set(false);
-        this.verifiedToken.set(res.verification_token);
-        this.devCode.set(null);
-      },
-      error: (err) => {
-        this.verifyBusy.set(false);
-        this.otpError.set(apiErrorMessage(err, this.i18n.t('auth.code_not_correct')));
-      },
-    });
-  }
 
   onSubmit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }

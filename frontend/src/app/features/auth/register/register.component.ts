@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-import { VerificationService, apiErrorMessage } from '../../../core/services/verification.service';
 import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
@@ -202,7 +201,6 @@ export class RegisterComponent {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
-  private readonly verification = inject(VerificationService);
   private readonly plansService = inject(PlansService);
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
@@ -213,13 +211,6 @@ export class RegisterComponent {
   readonly busy = signal(false);
   readonly done = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly codeSent = signal(false);
-  readonly codeBusy = signal(false);
-  readonly verifyBusy = signal(false);
-  readonly verifiedToken = signal<string | null>(null);
-  readonly otpError = signal<string | null>(null);
-  readonly devCode = signal<string | null>(null);
-  readonly resendLeft = signal(0);
   readonly discountPercent = signal<number | null>(null);
   readonly discountMsg = signal<string | null>(null);
   readonly cur = CURRENCY[this.lang()];
@@ -230,7 +221,6 @@ export class RegisterComponent {
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirm: ['', Validators.required],
     whatsapp: ['', [Validators.required, Validators.pattern(/^\+?[0-9][0-9\s\-]{6,30}$/)]],
-    code: [''],
     discount: [''],
     plan: ['starter', Validators.required],
   });
@@ -294,57 +284,8 @@ export class RegisterComponent {
     });
   }
 
-  sendCode(): void {
-    const phone = this.form.controls.whatsapp.value.trim();
-    if (!phone) { this.form.controls.whatsapp.markAsTouched(); return; }
-    this.codeBusy.set(true);
-    this.otpError.set(null);
-    this.verification.sendWhatsappCode(phone).subscribe({
-      next: (delivery) => {
-        this.codeBusy.set(false);
-        this.codeSent.set(true);
-        this.devCode.set(delivery.test_code ?? null);
-        this.startResendCountdown(delivery.resend_in ?? 60);
-        if (delivery.delivery === 'manual') {
-          this.otpError.set(this.lang() === 'ar'
-            ? 'الكود اتسجل عند مسؤول المنصة وهو هيبعته لك على واتساب. استنى الرسالة ثم اكتب الكود.'
-            : 'The code was filed for the platform owner, who will send it to you on WhatsApp. Wait for it, then enter it here.');
-        }
-      },
-      error: (err) => {
-        this.codeBusy.set(false);
-        this.otpError.set(apiErrorMessage(err, this.t().errGeneric));
-      },
-    });
-  }
 
-  verifyCode(): void {
-    const phone = this.form.controls.whatsapp.value.trim();
-    const code = (this.form.controls.code.value || '').trim();
-    if (!code) return;
-    this.verifyBusy.set(true);
-    this.otpError.set(null);
-    this.verification.verifyWhatsappCode(phone, code).subscribe({
-      next: (res) => {
-        this.verifyBusy.set(false);
-        this.verifiedToken.set(res.verification_token);
-        this.devCode.set(null);
-      },
-      error: (err) => {
-        this.verifyBusy.set(false);
-        this.otpError.set(apiErrorMessage(err, this.t().codeWrong));
-      },
-    });
-  }
 
-  private startResendCountdown(seconds: number): void {
-    this.resendLeft.set(seconds);
-    const timer = setInterval(() => {
-      const next = this.resendLeft() - 1;
-      this.resendLeft.set(next > 0 ? next : 0);
-      if (next <= 0) clearInterval(timer);
-    }, 1000);
-  }
 
   onSubmit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
