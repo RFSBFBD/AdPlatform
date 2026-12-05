@@ -3,6 +3,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { timeout } from 'rxjs/operators';
 import { FormsModule } from '@angular/forms';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
@@ -85,7 +86,10 @@ export interface CampaignListItem {
 
       <!-- Campaign List Table -->
       @if (isLoading()) {
-        <div class="loading-state">{{ 'campaigns.loading_campaigns' | t }}</div>
+        <div class="loading-state">
+          {{ 'campaigns.loading_campaigns' | t }}
+          @if (slowLoading()) { <p class="slow-note">{{ 'campaigns.server_waking' | t }}</p> }
+        </div>
       } @else if (campaigns().length > 0) {
         <div class="table-card">
           <table class="campaigns-table">
@@ -366,6 +370,7 @@ export interface CampaignListItem {
       text-align: center;
       color: var(--text-muted);
     }
+    .slow-note { margin: 10px 0 0; font-size: 0.82rem; color: var(--text-subtle); }
 
     .drilldown-content {
       display: flex;
@@ -429,6 +434,10 @@ export class CampaignsFeatureComponent implements OnInit {
   selectedProvider = '';
   selectedStatus = '';
 
+  /** True while the first answer is taking long enough that the wait needs a reason on screen. */
+  readonly slowLoading = signal(false);
+  private slowTimer?: ReturnType<typeof setTimeout>;
+
   ngOnInit(): void {
     this.loadCampaigns();
   }
@@ -436,6 +445,11 @@ export class CampaignsFeatureComponent implements OnInit {
   loadCampaigns(): void {
     this.isLoading.set(true);
     this.loadError.set(null);
+    this.slowLoading.set(false);
+    if (this.slowTimer) clearTimeout(this.slowTimer);
+    // The free Render instance sleeps; a first answer can take ~20s. Say so instead
+    // of leaving a silent spinner, and stop waiting instead of loading forever.
+    this.slowTimer = setTimeout(() => this.slowLoading.set(true), 6000);
 
     let url = `/api/v1/analytics/campaigns?per_page=50`;
     if (this.searchQuery.trim()) {
@@ -448,15 +462,23 @@ export class CampaignsFeatureComponent implements OnInit {
       url += `&status=${this.selectedStatus}`;
     }
 
-    this.http.get<{ data: CampaignListItem[] }>(url).subscribe({
+    this.http.get<{ data: CampaignListItem[] }>(url).pipe(timeout(30000)).subscribe({
       next: (res) => {
+        if (this.slowTimer) clearTimeout(this.slowTimer);
+        this.slowLoading.set(false);
         this.isLoading.set(false);
         this.campaigns.set(res.data || []);
       },
       error: (err) => {
+        if (this.slowTimer) clearTimeout(this.slowTimer);
+        this.slowLoading.set(false);
         this.isLoading.set(false);
         this.campaigns.set([]);
-        this.loadError.set(err?.error?.message || err?.error?.error?.message || this.i18n.t('campaigns.the_server_could_not_return'));
+        this.loadError.set(
+          err?.name === 'TimeoutError'
+            ? this.i18n.t('campaigns.server_took_too_long')
+            : (err?.error?.message || err?.error?.error?.message || this.i18n.t('campaigns.the_server_could_not_return')),
+        );
       }
     });
   }
