@@ -19,17 +19,25 @@ section[id] { scroll-margin-top: 84px; }
 .spacer { flex: 1; }
 .lang { background: none; border: 0; color: $mut; cursor: pointer; font: inherit; padding: 8px; &:hover { color: $cream; } }
 .btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 99px; border: 2px solid rgba(242,243,250,.4); background: transparent; color: $cream; font-weight: 800; cursor: pointer; font-size: 16px; transition: transform .15s, background .2s, border-color .2s;
-  &:hover { border-color: $cream; transform: translateY(-2px); } &.ghost { border-color: transparent; } &.primary { background: $gold; color: $bg; border-color: $gold; } }
+  &:hover { border-color: $cream; transform: translateY(-2px); } &.ghost { border-color: transparent; } &.primary { background: $gold; color: $deep; border-color: $gold; &:hover { color: $deep; background: #D6F78F; border-color: #D6F78F; } } }
 .ic { display: inline-flex; width: 20px; height: 20px; flex: none; svg { width: 100%; height: 100%; } &.big { width: 50px; height: 50px; padding: 11px; border-radius: 14px; background: $bg; color: $bg; margin-bottom: 14px; } }
 :host ::ng-deep .ic .ac { stroke: #c0392b; }
 .note { font-size: 12px; color: $mut; margin: 12px 0 0; }
 
-// The hero film fills the whole section as its background; the headline and
-// CTAs sit on top of it with a scrim for readable contrast in both languages.
-.hero { position: relative; display: block; overflow: clip; }
-.hero-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; .film { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,16,48,.93) 0%, rgba(14,16,48,.82) 45%, rgba(14,16,48,.95) 100%); } }
-.hero-text { position: relative; z-index: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 120px 5vw 96px; }
+// Two columns: the headline, tagline and buttons get clear space of their own,
+// and the product film sits in a card beside them. Nothing overlaps the copy.
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); align-items: center;
+  gap: 36px; max-width: 1280px; margin: 0 auto; padding: 88px 5vw 64px; }
+.hero-bg { position: relative; z-index: 0; order: 2; overflow: hidden; border-radius: 22px; aspect-ratio: 16 / 10;
+  background: #0E1030; box-shadow: 0 24px 60px rgba(0,0,0,.35);
+  .film { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,16,48,.05), rgba(14,16,48,.28)); } }
+.hero-text { position: relative; z-index: 1; order: 1; padding: 0; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 56px 5vw 40px; }
+  .hero-text { order: 1; }
+  .hero-bg { order: 2; aspect-ratio: 16 / 10; }
+}
 .eyebrow { display: inline-block; font-size: 14px; padding: 6px 16px; border-radius: 99px; border: 1.5px solid $gold; color: $gold; }
 h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.45; font-weight: 800; margin: 20px 0 6px;
   /* Arabic ascenders and descenders are taller than the Latin ones, so the word mask needs
