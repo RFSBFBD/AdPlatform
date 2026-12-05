@@ -50,6 +50,7 @@ export const SHOW_PLANS = true;
 export const PLANS = [
   { key: 'trial', monthly: 0, workspaces: 1, seats: 1, platforms: 2, credits: 20, featured: false },
   { key: 'starter', monthly: 900, workspaces: 3, seats: 2, platforms: 3, credits: 100, featured: false },
+  { key: 'growth', monthly: 1500, workspaces: 5, seats: 3, platforms: 5, credits: 250, featured: false },
   { key: 'agency', monthly: 2500, workspaces: 10, seats: 5, platforms: 5, credits: 500, featured: true },
   { key: 'pro', monthly: 5500, workspaces: 30, seats: 15, platforms: 5, credits: 1500, featured: false },
   { key: 'enterprise', monthly: null as number | null, workspaces: null as number | null, seats: null as number | null, platforms: 5, credits: 5000, featured: false },
