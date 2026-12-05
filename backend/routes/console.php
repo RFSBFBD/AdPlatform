@@ -21,3 +21,7 @@ Schedule::command('site-events:prune')->daily();
 Schedule::command('alerts:evaluate')->hourly()->withoutOverlapping(30);
 
 Schedule::command('trials:expire')->hourly()->withoutOverlapping(30);
+
+// The Gmail API refresh token can be revoked at any time; a dead token stops every
+// verification code and password reset, so it is checked on a schedule.
+Schedule::command('mail:check-token')->hourly()->withoutOverlapping(30);

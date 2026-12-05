@@ -47,6 +47,10 @@ class GmailApiTransport implements TransportInterface
             ->post(self::SEND_URL, ['raw' => $this->encode($message->toString())]);
 
         if ($response->failed()) {
+            if (in_array($response->status(), [401, 403], true)) {
+                app(\App\Services\Mail\MailHealthGuard::class)->recordFailure('send rejected: HTTP '.$response->status());
+            }
+
             throw new RuntimeException('Gmail API send failed: HTTP ' . $response->status() . ' ' . $response->body());
         }
 
@@ -73,8 +77,13 @@ class GmailApiTransport implements TransportInterface
 
             $token = $res->json('access_token');
             if ($res->failed() || ! is_string($token) || $token === '') {
+                $error = (string) ($res->json('error') ?? 'unknown_error');
+                app(\App\Services\Mail\MailHealthGuard::class)->recordFailure('token refresh failed: HTTP '.$res->status().' '.$error);
+
                 throw new RuntimeException('Gmail API token refresh failed: HTTP ' . $res->status() . ' ' . $res->body());
             }
+
+            app(\App\Services\Mail\MailHealthGuard::class)->recordRecovery();
 
             return $token;
         });

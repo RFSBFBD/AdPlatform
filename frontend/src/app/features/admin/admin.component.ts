@@ -278,7 +278,7 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
         </div>
         @for (it of inboxItems(); track it.id) {
           <div class="prow2 ibox">
-            <span class="pw2"><b>{{ it.type === 'feature_suggestion' ? ('admin.feature_suggestion' | tEn) : ('admin.password_reset' | tEn) }}</b><small class="dim">{{ it.created_at | date:'medium' }}</small></span>
+            <span class="pw2"><b>{{ it.type === 'feature_suggestion' ? ('admin.feature_suggestion' | tEn) : it.type === 'mail_transport' ? ('admin.mail_transport' | tEn) : ('admin.password_reset' | tEn) }}</b><small class="dim">{{ it.created_at | date:'medium' }}</small></span>
             <span class="pw2">{{ it.name || ('admin.anonymous' | tEn) }}<small class="dim">{{ it.email }}</small></span>
             <span class="pw2 imsg">{{ it.message }}</span>
             <span class="act">

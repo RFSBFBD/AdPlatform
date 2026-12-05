@@ -274,7 +274,7 @@ export class AdminService {
 
 export interface InboxItem {
   id: number;
-  type: 'feature_suggestion' | 'password_reset_request';
+  type: 'feature_suggestion' | 'password_reset_request' | 'mail_transport';
   name: string | null;
   email: string | null;
   message: string;
