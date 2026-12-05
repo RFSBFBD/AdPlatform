@@ -209,8 +209,11 @@ const T: Record<Lang, Copy> = {
     ul li { display: flex; gap: 8px; align-items: flex-start; color: #efe1d6; }
     .tick { color: #e9b44c; font-weight: 800; }
     .cta { margin-top: 16px; }
-    .btn { display: block; text-align: center; border: 1px solid rgba(246,233,220,.4); border-radius: 99px; padding: 11px 18px; color: #f6e9dc; text-decoration: none; font-weight: 700; font-size: 14px; }
+    .btn { display: block; text-align: center; border: 1px solid rgba(246,233,220,.4); border-radius: 99px; padding: 11px 18px; color: #f6e9dc; text-decoration: none; font-weight: 700; font-size: 14px; transition: background .2s, border-color .2s, color .2s; }
+    .btn:hover { background: rgba(246,233,220,.12); border-color: #f6e9dc; }
     .btn.solid { background: #e9b44c; border-color: #e9b44c; color: #2a0817; }
+    .btn.solid:hover { background: #f2c463; border-color: #f2c463; color: #2a0817; }
+    .card.feat .btn.solid { box-shadow: 0 0 0 3px rgba(233,180,76,.22); }
     .compare, .faq { margin-top: 64px; }
     .compare h2, .faq h2 { font-size: 22px; margin: 0 0 16px; }
     .tablewrap { overflow-x: auto; border: 1px solid rgba(246,233,220,.18); border-radius: 14px; }
