@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class Plan extends Model
 {
+    public const TRIAL_KEY = 'trial';
     public const CACHE_KEY = 'platform.plans.catalog';
     public const CACHE_SECONDS = 60;
 

@@ -98,6 +98,7 @@ Route::prefix('v1')->group(function () {
     // the email pair and the status check belong to a signed-in but not yet active account.
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/status', [\App\Http\Controllers\Api\V1\AccountStatusController::class, 'show'])->middleware('throttle:60,1');
+        Route::post('/auth/plan-request', [AuthController::class, 'requestPlan'])->middleware('throttle:20,1');
         Route::post('/auth/verification/email/send', [\App\Http\Controllers\Api\V1\VerificationController::class, 'sendEmail'])->middleware('throttle:6,1');
         Route::post('/auth/verification/email/verify', [\App\Http\Controllers\Api\V1\VerificationController::class, 'verifyEmail'])->middleware('throttle:12,1');
     });
@@ -185,6 +186,9 @@ Route::prefix('v1')->group(function () {
             Route::post('/discount-codes', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'store']);
             Route::put('/discount-codes/{id}', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'update'])->whereNumber('id');
             Route::delete('/discount-codes/{id}', [\App\Http\Controllers\Api\V1\PlatformDiscountController::class, 'destroy'])->whereNumber('id');
+            Route::get('/trial-claims', [\App\Http\Controllers\Api\V1\TrialClaimController::class, 'index']);
+            Route::post('/trial-claims/{id}/grant', [\App\Http\Controllers\Api\V1\TrialClaimController::class, 'grant'])->whereNumber('id');
+            Route::post('/agencies/{id}/grant-trial', [\App\Http\Controllers\Api\V1\TrialClaimController::class, 'grantToAgency'])->whereNumber('id');
             Route::get('/inbox', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'index']);
             Route::patch('/inbox/{id}', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'update']);
         });

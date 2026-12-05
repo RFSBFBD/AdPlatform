@@ -8,7 +8,9 @@ use App\Models\AuditLog;
 use App\Models\DiscountCode;
 use App\Models\VerificationCode;
 use App\Models\Plan;
+use App\Models\TrialClaim;
 use App\Models\User;
+use App\Services\Billing\TrialEligibility;
 use App\Support\PhoneNumber;
 use App\Services\Auth\VerificationCodeService;
 use Spatie\Permission\Models\Role;
@@ -63,6 +65,34 @@ class AuthController extends Controller
                     'message' => 'The provided credentials do not match our records.',
                 ],
             ], 401);
+        }
+
+        if ($user->expireTrialIfPast()) {
+            // The trial ran out: the account locks and the owner picks a paid plan,
+            // which the platform owner approves.
+            $statusToken = $user->createToken('account-status', ['account-status'])->plainTextToken;
+
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'TRIAL_EXPIRED',
+                    'message' => 'Your free trial has ended. Choose a plan to continue.',
+                ],
+                'data' => ['status_token' => $statusToken, 'trial_expired' => true],
+            ], 403);
+        }
+
+        if ($user->trialExpired()) {
+            $statusToken = $user->createToken('account-status', ['account-status'])->plainTextToken;
+
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'TRIAL_EXPIRED',
+                    'message' => 'Your free trial has ended. Choose a plan to continue.',
+                ],
+                'data' => ['status_token' => $statusToken, 'trial_expired' => true],
+            ], 403);
         }
 
         if ($user->status === 'pending') {
@@ -148,7 +178,11 @@ class AuthController extends Controller
             'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
             'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],
             'discount_code' => ['nullable', 'string', 'max:40'],
+            'website' => ['nullable', 'string', 'max:190'],
         ]);
+
+        $email = strtolower(trim($data['email']));
+        $website = isset($data['website']) ? trim((string) $data['website']) : '';
 
         $discount = null;
         $discountWarning = null;
@@ -172,18 +206,57 @@ class AuthController extends Controller
             ], 422);
         }
 
+        // Sign-ups from one address are limited; a refused attempt is kept so the
+        // owner can see it in the admin panel instead of guessing why it stopped.
+        $ipKey = 'register:ip:' . ($request->ip() ?? '127.0.0.1');
+        if (RateLimiter::tooManyAttempts($ipKey, 5)) {
+            $seconds = RateLimiter::availableIn($ipKey);
+            TrialClaim::create([
+                'phone_e164' => $phone,
+                'email' => $email,
+                'email_domain' => TrialEligibility::emailDomain($email),
+                'website_domain' => TrialEligibility::normalizeDomain($website),
+                'ip' => $request->ip(),
+                'outcome' => TrialClaim::OUTCOME_REJECTED,
+                'reason' => TrialClaim::REASON_RATE_LIMITED,
+                'reason_detail' => 'Blocked at sign-up by the per-IP rate limit.',
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'RATE_LIMIT_EXCEEDED',
+                    'message' => "Too many sign-up attempts. Please try again in {$seconds} seconds.",
+                ],
+            ], 429);
+        }
+        RateLimiter::hit($ipKey, 3600);
+
+        // The free trial starts immediately when the company has not had one.
+        // A company that already used a trial can still open an account; it just
+        // does not get a second trial, and the owner approves the paid plan.
+        $wantsTrial = $data['plan'] === Plan::TRIAL_KEY;
+        $trial = $wantsTrial
+            ? TrialEligibility::check($phone, $email, $website !== '' ? $website : null)
+            : ['eligible' => false, 'reasons' => [], 'email_domain' => null, 'website_domain' => null];
+        $startsTrial = $wantsTrial && $trial['eligible'];
+        $trialDays = max(1, (int) config('platform.trial_days', 3));
+        $trialEndsAt = $startsTrial ? now()->addDays($trialDays) : null;
+
         $user = User::create([
             'name' => $data['name'],
-            'email' => strtolower(trim($data['email'])),
+            'email' => $email,
             'password' => Hash::make($data['password']),
-            'status' => 'pending',
+            'status' => $startsTrial ? 'active' : 'pending',
         ]);
         $user->assignRole(Role::findOrCreate('Agency', 'web'));
 
         AgencySubscription::create([
             'user_id' => $user->id,
             'plan' => $data['plan'],
-            'status' => 'pending',
+            'status' => $startsTrial ? 'trial' : 'pending',
+            'trial_ends_at' => $trialEndsAt,
+            'trial_used' => $startsTrial,
             'whatsapp' => $phone,
             'phone_verified_at' => now(),
             'billing_interval' => $data['billing_interval'] ?? 'monthly',
@@ -191,13 +264,27 @@ class AuthController extends Controller
             'discount_percent' => $discount?->percent,
         ]);
 
+        if ($wantsTrial) {
+            TrialClaim::create([
+                'user_id' => $user->id,
+                'phone_e164' => $phone,
+                'email' => $email,
+                'email_domain' => $trial['email_domain'],
+                'website_domain' => $trial['website_domain'],
+                'ip' => $request->ip(),
+                'outcome' => $startsTrial ? TrialClaim::OUTCOME_GRANTED : TrialClaim::OUTCOME_REJECTED,
+                'reason' => $trial['reasons'][0] ?? null,
+                'reason_detail' => $trial['reasons'] === [] ? null : implode(',', $trial['reasons']),
+            ]);
+        }
+
         if ($discount !== null) {
             $discount->increment('uses');
         }
 
         // The account code goes to the email address; there is no WhatsApp code.
         try {
-            $this->codes->send((string) $user->email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());
+            $this->codes->send($email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());
         } catch (\Throwable $e) {
             report($e);
         }
@@ -205,15 +292,61 @@ class AuthController extends Controller
         AuditLog::log('auth.register', $user->id, 'User', (string) $user->id, [
             'email' => $user->email,
             'plan' => $data['plan'],
+            'trial_started' => $startsTrial,
+            'trial_rejected_reasons' => $trial['reasons'],
         ]);
+
+        $trialReasons = array_map(
+            fn (string $r) => TrialClaim::reasonLabel($r, 'en'),
+            $trial['reasons']
+        );
 
         return response()->json([
             'success' => true,
-            'message' => 'Registration received. The account stays pending until the owner activates it after payment on WhatsApp.',
+            'message' => $startsTrial
+                ? "Your {$trialDays}-day trial has started. Sign in with your email and password."
+                : 'Registration received. The account stays pending until the owner activates it after payment on WhatsApp.',
+            'trial_started' => $startsTrial,
+            'trial_ends_at' => $trialEndsAt?->toIso8601String(),
+            'trial_days' => $trialDays,
+            'trial_rejected' => $wantsTrial && ! $startsTrial,
+            'trial_reasons' => $trialReasons,
             'discount_code' => $discount?->code,
             'discount_percent' => $discount?->percent,
             'discount_warning' => $discountWarning,
         ], 201);
+    }
+
+    /**
+     * A pending account, or one whose trial ran out, picks the plan it wants to buy.
+     * The account stays pending: the platform owner approves the paid plan.
+     */
+    public function requestPlan(Request $request): JsonResponse
+    {
+        $paidKeys = array_values(array_diff(Plan::activeKeys(), [Plan::TRIAL_KEY]));
+        $data = $request->validate(['plan' => ['required', 'string', Rule::in($paidKeys)]]);
+
+        $user = $request->user();
+        $sub = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
+        if (! $sub) {
+            return response()->json(['success' => false, 'error' => ['code' => 'NO_SUBSCRIPTION', 'message' => 'This account has no plan request to update.']], 404);
+        }
+        if (! in_array($sub->status, ['pending', 'expired'], true)) {
+            return response()->json(['success' => false, 'error' => ['code' => 'PLAN_NOT_CHANGEABLE', 'message' => 'This account already has an active plan.']], 422);
+        }
+
+        $sub->plan = $data['plan'];
+        $sub->status = 'pending';
+        $sub->notes = trim((string) $sub->notes . "\nPlan requested: {$data['plan']} on " . now()->toDateTimeString());
+        $sub->save();
+
+        AuditLog::log('auth.plan_requested', $user->id, 'User', (string) $user->id, ['plan' => $data['plan']]);
+
+        return response()->json(['success' => true, 'data' => [
+            'plan' => $sub->plan,
+            'plan_status' => $sub->status,
+            'message' => 'Plan request received. The platform owner will activate it after payment on WhatsApp.',
+        ]]);
     }
 
     /**

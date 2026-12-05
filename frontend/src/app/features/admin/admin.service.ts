@@ -120,6 +120,32 @@ export interface WhatsappSettings {
   updated_at: string | null;
 }
 
+export interface TrialClaimRow {
+  id: number;
+  user_id: number | null;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  email_domain: string | null;
+  website_domain: string | null;
+  ip: string | null;
+  outcome: string;
+  reason: string | null;
+  reason_ar: string | null;
+  reason_en: string | null;
+  granted_manually: boolean;
+  account_status: string | null;
+  plan: string | null;
+  plan_status: string | null;
+  created_at: string | null;
+}
+
+export interface TrialClaimsResult {
+  claims: TrialClaimRow[];
+  counts: { rejected: number; granted: number };
+  trial_days: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly http = inject(HttpClient);
@@ -172,6 +198,20 @@ export class AdminService {
 
   testAiKey(provider: string): Observable<{ message: string; result: { latency_ms?: number } }> {
     return this.http.post<{ message: string; result: { latency_ms?: number } }>(`/api/v1/ai/config/${provider}/test`, {});
+  }
+
+  trialClaims(outcome = 'rejected'): Observable<TrialClaimsResult> {
+    return this.http
+      .get<{ success: boolean; data: TrialClaimsResult }>(`${this.base}/trial-claims`, { params: { outcome } })
+      .pipe(map((r) => r.data));
+  }
+
+  grantTrialClaim(id: number): Observable<{ user_id: number; plan: string; plan_status: string; trial_ends_at: string | null }> {
+    return this.http
+      .post<{ success: boolean; data: { user_id: number; plan: string; plan_status: string; trial_ends_at: string | null } }>(
+        `${this.base}/trial-claims/${id}/grant`, {},
+      )
+      .pipe(map((r) => r.data));
   }
 
   plans(): Observable<AdminPlan[]> {

@@ -117,6 +117,53 @@ class User extends Authenticatable
      * the user's tokens. Platform admins and users without a subscription are
      * never affected. Returns true when the subscription was just expired.
      */
+    /** True when the account's free trial ran out and it is waiting for a paid plan. */
+    public function trialExpired(): bool
+    {
+        if ($this->isPlatformAdmin()) {
+            return false;
+        }
+        $sub = $this->tenant()->subscription;
+
+        return $sub !== null
+            && $sub->plan === Plan::TRIAL_KEY
+            && $sub->status === 'expired';
+    }
+
+    /**
+     * Locks an account whose free trial has run out: the subscription goes to
+     * "expired" and the account waits for a paid plan the platform owner approves.
+     */
+    public function expireTrialIfPast(): bool
+    {
+        if ($this->isPlatformAdmin()) {
+            return false;
+        }
+        $sub = $this->tenant()->subscription;
+        if (! $sub || $sub->status !== 'trial' || ! $sub->trial_ends_at) {
+            return false;
+        }
+        if ($sub->trial_ends_at->isFuture()) {
+            return false;
+        }
+
+        $sub->status = 'expired';
+        $sub->save();
+
+        if (! $this->isMember()) {
+            $this->status = 'pending';
+            $this->save();
+        }
+        $this->tokens()->delete();
+
+        AuditLog::log('platform.trial_expired', $this->id, 'User', (string) $this->id, [
+            'plan' => $sub->plan,
+            'trial_ends_at' => $sub->trial_ends_at->toIso8601String(),
+        ]);
+
+        return true;
+    }
+
     public function markSubscriptionExpiredIfPastDue(): bool
     {
         if ($this->isPlatformAdmin()) {

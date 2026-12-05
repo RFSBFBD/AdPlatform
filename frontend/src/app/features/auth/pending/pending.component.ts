@@ -1,6 +1,6 @@
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
@@ -9,6 +9,7 @@ import { VerificationService, apiErrorMessage } from '../../../core/services/ver
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { DEMO_CONTACT_URL } from '../../landing/landing.content';
+import { PlansService } from '../../../core/services/plans.service';
 
 export interface AccountStatus {
   name: string;
@@ -20,6 +21,10 @@ export interface AccountStatus {
   phone_verified: boolean;
   email_verified: boolean;
   current_period_end: string | null;
+  trial_ends_at: string | null;
+  trial_used: boolean;
+  trial_days: number;
+  can_request_plan: boolean;
 }
 
 const PLAN_NAMES: Record<string, string> = {
@@ -65,6 +70,23 @@ const PLAN_NAMES: Record<string, string> = {
               <span class="dot"></span>{{ st.status === 'active' ? ('pending.approved' | t) : ('pending.waiting_owner' | t) }}
             </li>
           </ul>
+
+          @if (st.can_request_plan) {
+            <div class="planbox">
+              <h2>{{ (st.plan_status === 'expired' ? 'pending.trial_expired_title' : 'pending.choose_plan') | t }}</h2>
+              <p class="sub">{{ 'pending.trial_expired_subtitle' | t }}</p>
+              @if (st.trial_ends_at && st.plan_status === 'expired') { <p class="sub" dir="ltr">{{ st.trial_ends_at | date: 'mediumDate' }}</p> }
+              <div class="row">
+                <select [value]="chosenPlan()" (change)="chosenPlan.set($any($event.target).value)">
+                  @for (p of paidPlans(); track p.key) { <option [value]="p.key">{{ planLabel(p) }}</option> }
+                </select>
+                <app-button variant="primary" [loading]="busy()" [disabled]="!chosenPlan()" (click)="requestPlan()">
+                  <span>{{ 'pending.send_plan_request' | t }}</span>
+                </app-button>
+              </div>
+              @if (planMsg()) { <div class="ok">{{ planMsg() }}</div> }
+            </div>
+          }
 
           @if (st.status === 'active') {
             <div class="ok">{{ 'pending.approved_body' | t }}</div>
@@ -120,6 +142,9 @@ const PLAN_NAMES: Record<string, string> = {
     .dev { color: var(--accent, #4f46e5); font-size: 0.78rem; }
     .whats { display: block; text-align: center; background: #25d366; color: #06301b; font-weight: 700; border-radius: var(--radius-md); padding: 0.65rem 1rem; text-decoration: none; font-size: 0.88rem; }
     .refresh { text-align: center; font-size: 0.76rem; color: var(--text-subtle); margin: 0; }
+    .planbox { display: grid; gap: 0.55rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.9rem; }
+    .planbox h2 { font-size: 0.98rem; font-weight: 700; margin: 0; color: var(--text-main); }
+    .planbox select { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-app); color: var(--text-main); font: inherit; }
     .back { text-align: center; font-size: 0.82rem; color: var(--accent, #4f46e5); text-decoration: none; }
   `]
 })
@@ -129,6 +154,7 @@ export class PendingComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly verification = inject(VerificationService);
   private readonly router = inject(Router);
+  private readonly plansService = inject(PlansService);
 
   readonly status = signal<AccountStatus | null>(null);
   readonly error = signal<string | null>(null);
@@ -136,10 +162,16 @@ export class PendingComponent implements OnInit, OnDestroy {
   readonly busy = signal(false);
   readonly devCode = signal<string | null>(null);
   readonly contactUrl = DEMO_CONTACT_URL;
+  readonly chosenPlan = signal<string>('');
+  readonly planMsg = signal<string | null>(null);
+
+  /** Paid plans only: the free trial is never the answer to "choose a plan". */
+  readonly paidPlans = computed(() => (this.plansService.catalog() ?? []).filter((p) => p.key !== 'trial'));
 
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
+    this.plansService.load();
     this.load();
     this.timer = setInterval(() => this.load(), 20000);
   }
@@ -152,6 +184,26 @@ export class PendingComponent implements OnInit, OnDestroy {
     const st = this.status();
     if (!st) return 'pending.title';
     return st.status === 'active' ? 'pending.title_approved' : 'pending.title';
+  }
+
+  planLabel(p: { key: string; label_ar: string; label_en: string }): string {
+    return this.i18n.lang() === 'ar' ? (p.label_ar || p.key) : (p.label_en || p.key);
+  }
+
+  /** Sends the chosen paid plan; the account stays pending until the owner approves it. */
+  requestPlan(): void {
+    const plan = this.chosenPlan();
+    if (!plan) return;
+    const token = this.token();
+    if (!token) { this.error.set(this.i18n.t('pending.no_session')); return; }
+    this.busy.set(true);
+    this.planMsg.set(null);
+    this.http
+      .post<{ success: boolean }>('/api/v1/auth/plan-request', { plan }, { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) })
+      .subscribe({
+        next: () => { this.busy.set(false); this.planMsg.set(this.i18n.t('pending.plan_requested')); this.load(); },
+        error: (err) => { this.busy.set(false); this.error.set(apiErrorMessage(err, this.i18n.t('pending.plan_request_failed'))); },
+      });
   }
 
   planName(plan: string | null): string {
@@ -173,7 +225,14 @@ export class PendingComponent implements OnInit, OnDestroy {
         headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
       })
       .subscribe({
-        next: (res) => { this.status.set(res.data); this.error.set(null); },
+        next: (res) => {
+        this.status.set(res.data);
+        this.error.set(null);
+        if (!this.chosenPlan()) {
+          const first = this.paidPlans()[0]?.key ?? '';
+          if (first) this.chosenPlan.set(first);
+        }
+      },
         error: (err) => this.error.set(apiErrorMessage(err, this.i18n.t('pending.cannot_read_status'))),
       });
   }

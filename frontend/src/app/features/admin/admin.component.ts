@@ -6,7 +6,7 @@ import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { gsap } from 'gsap';
-import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, InboxItem, Overview, SiteAnalytics, WhatsappSettings } from './admin.service';
+import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, InboxItem, Overview, SiteAnalytics, TrialClaimRow, WhatsappSettings } from './admin.service';
 
 /** Owner admin panel: all agencies, their plan and subscription status. Labels only, no billing. */
 @Component({
@@ -152,6 +152,41 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
                     <button type="button" class="btn danger" (click)="deletePlan(p)">✕</button>
                   </td>
                 </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h3>طلبات التجربة المرفوضة · Rejected trial requests</h3>
+          <button type="button" class="btn" (click)="loadTrialClaims()">تحديث · Refresh</button>
+        </div>
+        <p class="sub">الحسابات اللي طلبت التجربة المجانية واترفضت وسبب الرفض. تقدر تمنحها تجربة يدويًا. · Accounts refused the free trial, with the reason. Grant the trial by hand when the rule got it wrong.</p>
+        @if (trialMsg()) { <p class="kmsg" [class.bad]="trialBad()">{{ trialMsg() }}</p> }
+        <div class="table">
+          <table class="grid-table">
+            <thead>
+              <tr>
+                <th>الحساب · Account</th><th>الإيميل · Email</th><th>الرقم · Phone</th>
+                <th>الدومين · Domain</th><th>السبب · Reason</th><th>IP</th><th>التاريخ · Date</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of trialClaims(); track c.id) {
+                <tr>
+                  <td>{{ c.name || '—' }}</td>
+                  <td dir="ltr">{{ c.email || '—' }}</td>
+                  <td dir="ltr">{{ c.phone || '—' }}</td>
+                  <td dir="ltr">{{ c.website_domain || c.email_domain || '—' }}</td>
+                  <td>{{ c.reason_ar || c.reason || '—' }}</td>
+                  <td dir="ltr">{{ c.ip || '—' }}</td>
+                  <td dir="ltr">{{ c.created_at | date: 'short' }}</td>
+                  <td class="acts"><button type="button" class="btn go" (click)="grantTrial(c)">امنح تجربة · Grant</button></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="8" class="empty">مفيش طلبات مرفوضة · No rejected requests</td></tr>
               }
             </tbody>
           </table>
@@ -418,6 +453,9 @@ export class AdminComponent implements OnInit, AfterViewInit {
   readonly inboxNew = signal(0);
   readonly inboxFilter = signal('');
 
+  readonly trialClaims = signal<TrialClaimRow[]>([]);
+  readonly trialMsg = signal('');
+  readonly trialBad = signal(false);
   readonly plans = signal<AdminPlan[]>([]);
   readonly discounts = signal<DiscountRow[]>([]);
   readonly addPlanOpen = signal(false);
@@ -467,6 +505,27 @@ export class AdminComponent implements OnInit, AfterViewInit {
     this.loadWhatsapp();
     this.loadPlans();
     this.loadDiscounts();
+    this.loadTrialClaims();
+  }
+
+  loadTrialClaims(): void {
+    this.api.trialClaims().subscribe({ next: (r) => this.trialClaims.set(r.claims), error: () => undefined });
+  }
+
+  grantTrial(c: TrialClaimRow): void {
+    this.trialMsg.set('');
+    this.api.grantTrialClaim(c.id).subscribe({
+      next: () => {
+        this.trialBad.set(false);
+        this.trialMsg.set('تم منح التجربة · Trial granted');
+        this.loadTrialClaims();
+        this.load();
+      },
+      error: () => {
+        this.trialBad.set(true);
+        this.trialMsg.set('تعذّر منح التجربة · Could not grant the trial');
+      },
+    });
   }
 
   loadPlans(): void {

@@ -19,3 +19,5 @@ Schedule::command('site-events:prune')->daily();
 
 // Budget alerts (month-to-date spend against each client's monthly cap)
 Schedule::command('alerts:evaluate')->hourly()->withoutOverlapping(30);
+
+Schedule::command('trials:expire')->hourly()->withoutOverlapping(30);

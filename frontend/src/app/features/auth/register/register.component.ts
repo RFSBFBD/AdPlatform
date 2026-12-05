@@ -16,6 +16,8 @@ type RegisterCopy = {
   sendCode: string; sending: string; verifyCode: string; checking: string; codePlaceholder: string;
   verifiedBadge: string; testMode: string; resend: string; resendIn: string; verifyFirst: string; codeWrong: string;
   discountLabel: string; discountPlaceholder: string; discountApplied: string; finalPrice: string; allPlans: string;
+  websiteLabel: string; websiteHint: string; trialNote: string; trialStartedTitle: string; trialStartedBody: string;
+  trialRejectedTitle: string; trialRejectedBody: string; trialEnds: string; choosePlan: string; startTrial: string;
 };
 
 const R_COPY: Record<Lang, RegisterCopy> = {
@@ -37,6 +39,11 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     codeWrong: 'الكود غير صحيح. راجع الرسالة وحاول مرة أخرى.',
     discountLabel: 'كود خصم (اختياري)', discountPlaceholder: 'اكتب الكود', discountApplied: 'الخصم مطبّق',
     finalPrice: 'السعر بعد الخصم', allPlans: 'شوف كل الخطط والمقارنة',
+    websiteLabel: 'موقع الشركة (اختياري)', websiteHint: 'اكتب الدومين، مثال: agency.com — بيمنع تكرار التجربة المجانية لنفس الشركة.',
+    trialNote: 'التجربة المجانية 3 أيام وتبدأ فورًا من غير موافقة. بعدها تختار خطة مدفوعة.',
+    trialStartedTitle: 'التجربة بدأت', trialStartedBody: 'حسابك شغّال الآن لمدة 3 أيام. سجّل الدخول وابدأ.',
+    trialRejectedTitle: 'التجربة المجانية غير متاحة لهذا الحساب', trialRejectedBody: 'الشركة دي استخدمت تجربة قبل كده. سجّلنا طلبك، واختر خطة مدفوعة أو كلّمنا على واتساب.',
+    trialEnds: 'تنتهي التجربة', choosePlan: 'اختر خطة مدفوعة', startTrial: 'التجربة المجانية — 3 أيام',
   },
   en: {
     dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account stays pending until we reach you on WhatsApp and the subscription is done.',
@@ -56,6 +63,11 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     codeWrong: 'That code is not correct. Check the message and try again.',
     discountLabel: 'Discount code (optional)', discountPlaceholder: 'Enter the code', discountApplied: 'Discount applied',
     finalPrice: 'Price after discount', allPlans: 'See every plan and the comparison',
+    websiteLabel: 'Company website (optional)', websiteHint: 'Enter the domain, e.g. agency.com. It stops a second free trial for the same company.',
+    trialNote: 'The free trial is 3 days and starts right away, no approval needed. After it ends you pick a paid plan.',
+    trialStartedTitle: 'Your trial has started', trialStartedBody: 'Your account works for the next 3 days. Sign in and start.',
+    trialRejectedTitle: 'The free trial is not available for this account', trialRejectedBody: 'This company already used a trial. Your request is saved: pick a paid plan or talk to us on WhatsApp.',
+    trialEnds: 'Trial ends', choosePlan: 'Choose a paid plan', startTrial: 'Free trial — 3 days',
   },
 };
 
@@ -74,12 +86,27 @@ const R_COPY: Record<Lang, RegisterCopy> = {
       <main class="wrap">
         @if (done()) {
           <section class="card done">
-            <h1>{{ t().successTitle }}</h1>
-            <p>{{ t().successBody }}</p>
-            <p class="sub">{{ t().emailCodeHint }}</p>
-            <a routerLink="/login" class="btn primary">{{ t().goLogin }}</a>
-            <a class="btn" [href]="whatsUrl" target="_blank" rel="noopener">{{ t().successWhats }}</a>
-            <a routerLink="/" class="btn">{{ t().back }}</a>
+            @if (result().trialStarted) {
+              <h1>{{ t().trialStartedTitle }}</h1>
+              <p>{{ t().trialStartedBody }}</p>
+              @if (result().trialEndsAt) { <p class="sub">{{ t().trialEnds }}: {{ result().trialEndsAt | date: 'mediumDate' }}</p> }
+              <a routerLink="/login" class="btn primary">{{ t().goLogin }}</a>
+              <a routerLink="/plans" class="btn">{{ t().allPlans }}</a>
+            } @else if (result().trialRejected) {
+              <h1>{{ t().trialRejectedTitle }}</h1>
+              <p>{{ t().trialRejectedBody }}</p>
+              @if (result().reasons.length) { <p class="sub">{{ result().reasons.join(' · ') }}</p> }
+              <a routerLink="/plans" class="btn primary">{{ t().choosePlan }}</a>
+              <a class="btn" [href]="whatsUrl" target="_blank" rel="noopener">{{ t().successWhats }}</a>
+              <a routerLink="/login" class="btn">{{ t().goLogin }}</a>
+            } @else {
+              <h1>{{ t().successTitle }}</h1>
+              <p>{{ t().successBody }}</p>
+              <p class="sub">{{ t().emailCodeHint }}</p>
+              <a routerLink="/login" class="btn primary">{{ t().goLogin }}</a>
+              <a class="btn" [href]="whatsUrl" target="_blank" rel="noopener">{{ t().successWhats }}</a>
+              <a routerLink="/" class="btn">{{ t().back }}</a>
+            }
           </section>
         } @else {
           <section class="card">
@@ -111,6 +138,10 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 <small>{{ t().emailCodeHint }}</small>
                 @if (invalid('whatsapp')) { <em>{{ t().errWhats }}</em> }
               </label>
+              <label class="f"><span>{{ t().websiteLabel }}</span>
+                <input type="text" formControlName="website" dir="ltr" placeholder="agency.com" autocomplete="url" />
+                <small>{{ t().websiteHint }}</small>
+              </label>
 
               <fieldset class="plans">
                 <legend>{{ t().planLabel }}</legend>
@@ -125,6 +156,9 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                   </label>
                 }
               </fieldset>
+              @if (form.controls.plan.value === 'trial') {
+                <p class="trialnote">{{ t().trialNote }}</p>
+              }
               <a class="allplans" routerLink="/plans">{{ t().allPlans }}</a>
 
               <label class="f"><span>{{ t().discountLabel }}</span>
@@ -194,6 +228,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     .discok { color: #7bd88f; font-weight: 700; }
     .final { margin: 0; font-size: 14px; color: $mut; b { color: $gold; font-size: 18px; } }
     .allplans { color: $gold; font-size: 13px; text-decoration: underline; }
+    .trialnote { margin: 0; font-size: 13px; color: $gold; background: rgba(233,180,76,.1); border: 1px solid rgba(233,180,76,.4); border-radius: 10px; padding: 8px 12px; }
   `]
 })
 export class RegisterComponent {
@@ -210,6 +245,9 @@ export class RegisterComponent {
   readonly whatsUrl = DEMO_CONTACT_URL;
   readonly busy = signal(false);
   readonly done = signal(false);
+  readonly result = signal<{ trialStarted: boolean; trialRejected: boolean; trialEndsAt: string | null; reasons: string[] }>(
+    { trialStarted: false, trialRejected: false, trialEndsAt: null, reasons: [] },
+  );
   readonly errorMessage = signal<string | null>(null);
   readonly discountPercent = signal<number | null>(null);
   readonly discountMsg = signal<string | null>(null);
@@ -222,6 +260,7 @@ export class RegisterComponent {
     confirm: ['', Validators.required],
     whatsapp: ['', [Validators.required, Validators.pattern(/^\+?[0-9][0-9\s\-]{6,30}$/)]],
     discount: [''],
+    website: [''],
     plan: ['starter', Validators.required],
   });
 
@@ -299,9 +338,19 @@ export class RegisterComponent {
     this.http.post('/api/v1/auth/register', {
       name: v.name, email: v.email, password: v.password, password_confirmation: v.confirm,
       whatsapp: v.whatsapp, plan: v.plan,
+      website: v.website || undefined,
       discount_code: v.discount || undefined,
     }).subscribe({
-      next: () => { this.busy.set(false); this.done.set(true); },
+      next: (res: any) => {
+        this.busy.set(false);
+        this.result.set({
+          trialStarted: !!res?.trial_started,
+          trialRejected: !!res?.trial_rejected,
+          trialEndsAt: res?.trial_ends_at ?? null,
+          reasons: Array.isArray(res?.trial_reasons) ? res.trial_reasons : [],
+        });
+        this.done.set(true);
+      },
       error: (err) => {
         this.busy.set(false);
         const emailTaken = err?.status === 422 && !!err?.error?.errors?.email;

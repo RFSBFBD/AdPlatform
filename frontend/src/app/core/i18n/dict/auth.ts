@@ -93,6 +93,12 @@ export const AUTH_AR: Record<string, string> = {
   "pending.no_session": "مفيش جلسة مرتبطة بالصفحة دي. سجّل الدخول عشان تشوف حالة حسابك.",
   "pending.cannot_read_status": "تعذّر قراءة حالة الحساب. حاول تحديث الصفحة.",
   "pending.code_not_correct": "الكود غير صحيح أو انتهى.",
+  "pending.trial_expired_title": "التجربة المجانية خلصت",
+  "pending.trial_expired_subtitle": "اختار الخطة اللي تحب تكمل بيها، ومسؤول المنصة هيفعّل الحساب بعد الدفع على واتساب.",
+  "pending.choose_plan": "اختار خطتك",
+  "pending.send_plan_request": "أرسل طلب الخطة",
+  "pending.plan_requested": "استلمنا طلبك. هنتواصل معك على واتساب لتفعيل الخطة.",
+  "pending.plan_request_failed": "تعذّر إرسال طلب الخطة. حاول مرة أخرى.",
 };
 export const AUTH_EN: Record<string, string> = {
   "auth.almost_done": "Almost done",
@@ -189,4 +195,10 @@ export const AUTH_EN: Record<string, string> = {
   "pending.no_session": "This page has no session. Sign in to see your account status.",
   "pending.cannot_read_status": "Could not read the account status. Try refreshing the page.",
   "pending.code_not_correct": "That code is wrong or has expired.",
+  "pending.trial_expired_title": "Your free trial has ended",
+  "pending.trial_expired_subtitle": "Pick the plan you want to continue with. The platform owner activates the account after payment on WhatsApp.",
+  "pending.choose_plan": "Choose your plan",
+  "pending.send_plan_request": "Send the plan request",
+  "pending.plan_requested": "We received your request. We will contact you on WhatsApp to activate the plan.",
+  "pending.plan_request_failed": "Could not send the plan request. Try again.",
 };

@@ -30,6 +30,11 @@ class AccountStatusController extends Controller
                 'phone_verified' => $subscription?->phone_verified_at !== null,
                 'email_verified' => $user->email_verified_at !== null,
                 'current_period_end' => $subscription?->current_period_end?->toIso8601String(),
+                'trial_ends_at' => $subscription?->trial_ends_at?->toIso8601String(),
+                'trial_used' => (bool) ($subscription?->trial_used ?? false),
+                'trial_days' => max(1, (int) config('platform.trial_days', 3)),
+                // Pending, or a trial that ran out: the page asks which plan to buy.
+                'can_request_plan' => $subscription !== null && in_array($subscription->status, ['pending', 'expired'], true),
             ],
         ]);
     }
