@@ -371,6 +371,15 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       });
       gsap.from('.eng-card .bars u', { scaleX: 0, transformOrigin: 'inline-start center', duration: 1.2, ease: 'power3.out', stagger: .1, scrollTrigger: { trigger: '.eng-card', start: 'top 80%', once: true } });
 
+      // Each band of the page arrives as one beat: the section rises in, its heading
+      // rule draws across, and its cards stagger up behind it.
+      q('.block, .story, .final').forEach((sec) => {
+        gsap.from(sec, {
+          y: 48, opacity: 0, duration: .9, ease: 'power3.out',
+          scrollTrigger: { trigger: sec, start: 'top 88%', once: true, onEnter: () => sec.classList.add('in') },
+        });
+      });
+
       q('.chap').forEach((el) => {
         gsap.from(el, { opacity: .25, y: 24, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
       });
