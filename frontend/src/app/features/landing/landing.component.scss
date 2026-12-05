@@ -28,7 +28,7 @@ section[id] { scroll-margin-top: 84px; }
 // CTAs sit on top of it with a scrim for readable contrast in both languages.
 .hero { position: relative; display: block; overflow: clip; }
 .hero-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; .film { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,16,48,.84) 0%, rgba(14,16,48,.62) 45%, rgba(14,16,48,.9) 100%); } }
+  .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,16,48,.93) 0%, rgba(14,16,48,.82) 45%, rgba(14,16,48,.95) 100%); } }
 .hero-text { position: relative; z-index: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 120px 5vw 96px; }
 .eyebrow { display: inline-block; font-size: 14px; padding: 6px 16px; border-radius: 99px; border: 1.5px solid $gold; color: $gold; }
 h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.45; font-weight: 800; margin: 20px 0 6px;
