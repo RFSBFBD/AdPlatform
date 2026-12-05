@@ -20,7 +20,9 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
 class GmailApiTransport implements TransportInterface
 {
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-    private const SEND_URL = 'https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send';
+    // The plain send endpoint takes the RFC 822 message as base64url in JSON. The
+    // /upload variant only accepts multipart bodies and rejects a JSON payload.
+    private const SEND_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 
     public function __construct(
         private readonly string $clientId,
