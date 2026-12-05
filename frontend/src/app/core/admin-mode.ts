@@ -9,5 +9,5 @@ export function isAdminApp(): boolean {
   const w = window as unknown as { __QARRARAT_ADMIN__?: boolean; location?: Location };
   if (w.__QARRARAT_ADMIN__ === true) return true;
   const host = (w.location?.hostname ?? '').toLowerCase();
-  return host === 'admin' || host.startsWith('admin.');
+  return host === 'admin' || host.startsWith('admin.') || host.startsWith('admin-');
 }
