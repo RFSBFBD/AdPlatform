@@ -66,13 +66,7 @@ interface NavItem {
               }
             </a>
           }
-          @if (authService.isPlatformAdmin()) {
-            <div class="nav-section-title">{{ 'shell.section.owner' | t }}</div>
-            <a routerLink="/admin" routerLinkActive="active" class="nav-link" (click)="closeMobileMenu()">
-              <app-icon name="team" [size]="18" class="nav-icon"></app-icon>
-              <span class="nav-label">{{ 'shell.ownerAdmin' | t }}</span>
-            </a>
-          }
+          <!-- The owner console lives on its own app (qarrarat-admin), never inside the client sidebar. -->
         </nav>
 
         <div class="sidebar-footer">

@@ -17,7 +17,7 @@ type RegisterCopy = {
   verifiedBadge: string; testMode: string; resend: string; resendIn: string; verifyFirst: string; codeWrong: string;
   discountLabel: string; discountPlaceholder: string; discountApplied: string; finalPrice: string; allPlans: string;
   websiteLabel: string; websiteHint: string; trialNote: string; trialStartedTitle: string; trialStartedBody: string;
-  trialRejectedTitle: string; trialRejectedBody: string; trialEnds: string; choosePlan: string; startTrial: string;
+  trialRejectedTitle: string; trialRejectedBody: string; trialEnds: string; choosePlan: string; startTrial: string; trialBadge: string;
 };
 
 const R_COPY: Record<Lang, RegisterCopy> = {
@@ -43,7 +43,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     trialNote: 'التجربة المجانية 3 أيام وتبدأ فورًا من غير موافقة. بعدها تختار خطة مدفوعة.',
     trialStartedTitle: 'خطوة واحدة والتجربة تبدأ', trialStartedBody: 'أكد كود التحقق اللي بعتناه على بريدك، والتجربة 3 أيام تبدأ من لحظة التأكيد.',
     trialRejectedTitle: 'التجربة المجانية غير متاحة لهذا الحساب', trialRejectedBody: 'الشركة دي استخدمت تجربة قبل كده. سجّلنا طلبك، واختر خطة مدفوعة أو كلّمنا على واتساب.',
-    trialEnds: 'تنتهي التجربة', choosePlan: 'اختر خطة مدفوعة', startTrial: 'التجربة المجانية — 3 أيام',
+    trialEnds: 'تنتهي التجربة', choosePlan: 'اختر خطة مدفوعة', startTrial: 'التجربة المجانية — 3 أيام', trialBadge: '3 أيام مجانًا',
   },
   en: {
     dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account stays pending until we reach you on WhatsApp and the subscription is done.',
@@ -67,7 +67,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     trialNote: 'The free trial is 3 days and starts right away, no approval needed. After it ends you pick a paid plan.',
     trialStartedTitle: 'One step and your trial starts', trialStartedBody: 'Confirm the code we sent to your email; the 3-day trial starts the moment you confirm.',
     trialRejectedTitle: 'The free trial is not available for this account', trialRejectedBody: 'This company already used a trial. Your request is saved: pick a paid plan or talk to us on WhatsApp.',
-    trialEnds: 'Trial ends', choosePlan: 'Choose a paid plan', startTrial: 'Free trial — 3 days',
+    trialEnds: 'Trial ends', choosePlan: 'Choose a paid plan', startTrial: 'Free trial — 3 days', trialBadge: '3 days free',
   },
 };
 
@@ -133,7 +133,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 @if (invalid('confirm')) { <em>{{ t().errConfirm }}</em> }
               </label>
               <label class="f"><span>{{ t().whatsapp }}</span>
-                <input type="tel" formControlName="whatsapp" autocomplete="tel" dir="ltr" placeholder="+2010..." />
+                <input type="tel" formControlName="whatsapp" autocomplete="tel" dir="ltr" placeholder="+20 100 000 0000" />
                 <small>{{ t().whatsappHint }}</small>
                 <small>{{ t().emailCodeHint }}</small>
                 @if (invalid('whatsapp')) { <em>{{ t().errWhats }}</em> }
@@ -152,7 +152,8 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                     <span class="price">
                       @if (p.monthly !== null) { {{ p.monthly | number }} {{ t().perMonth }} } @else { {{ t().custom }} }
                     </span>
-                    @if (p.workspaces !== null) { <span class="ws">{{ p.workspaces }} {{ t().workspaces }}</span> }
+                    @if (p.workspaces !== null) { <span class="ws">{{ wsLabel(p.workspaces) }}</span> }
+                    @if (p.key === 'trial') { <span class="ws trialws">{{ t().trialBadge }}</span> }
                   </label>
                 }
               </fieldset>
@@ -288,6 +289,13 @@ export class RegisterComponent {
     const next: Lang = this.lang() === 'ar' ? 'en' : 'ar';
     localStorage.setItem('q-lang', next);
     this.lang.set(next);
+  }
+
+  /** "1 client workspace", not "1 مساحات عملاء": the count and the noun agree. */
+  wsLabel(n: number | null): string {
+    if (n === null) return '';
+    if (this.lang() === 'ar') return n === 1 ? 'مساحة عميل واحدة' : `${n} مساحات عملاء`;
+    return n === 1 ? '1 client workspace' : `${n} client workspaces`;
   }
 
   invalid(field: 'name' | 'email' | 'password' | 'confirm' | 'whatsapp'): boolean {
