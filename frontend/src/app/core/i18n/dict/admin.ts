@@ -128,11 +128,11 @@ export const ADMIN_AR: Record<string, string> = {
   "admin.max_uses": "حد الاستخدام",
   "admin.uses": "استُخدم",
   "admin.plan_saved": "تم حفظ الخطة.",
-  "admin.sign_out": "Sign out",
   "admin.discount_saved": "تم حفظ كود الخصم.",
   "admin.could_not_save": "تعذّر الحفظ. راجع البيانات وحاول مرة أخرى.",
 };
 export const ADMIN_EN: Record<string, string> = {
+  "admin.sign_out": "Sign out",
   "admin.owner_admin": "Owner Admin",
   "admin.every_agency_on_the_platform": "Every agency on the platform, its plan and subscription status. Billing is not connected: these are labels you set by hand.",
   "admin.agencies": "Agencies",

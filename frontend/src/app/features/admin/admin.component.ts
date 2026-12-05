@@ -1,5 +1,5 @@
 import { Router } from '@angular/router';
-import { TEnPipe, TPipe } from '../../core/i18n/t.pipe';
+import { TEnPipe } from '../../core/i18n/t.pipe';
 import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
@@ -12,7 +12,7 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [TPipe, TEnPipe, CommonModule, FormsModule],
+  imports: [TEnPipe, CommonModule, FormsModule],
   template: `
     <div class="admin" #root>
       <div class="head">
