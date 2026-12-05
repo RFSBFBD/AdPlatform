@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { SiteTrackerService, TrackTarget } from './site-tracker.service';
+import { PlanRow, PlansService } from '../../core/services/plans.service';
 import { BrandLoaderService } from '../../shared/brand-loader/brand-loader.service';
 import { ANNUAL_MONTHS, COPY, CURRENCY, DEMO_CONTACT_URL, EXTRA_WORKSPACE, Lang, PLANS, PLATFORM_NAMES, PLATFORM_STRIP, SHOW_PLANS } from './landing.content';
 import { LP_ICONS } from './lp-icons';
@@ -144,8 +145,9 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         <div class="plan-grid">
           @for (p of planList(); track p.key; let i = $index) {
             <article class="plan rv" [class.feat]="p.featured">
-              <h3>{{ t().plans[i].name }}</h3>
-              <p class="who">{{ t().plans[i].who }}</p>
+              @if (p.featured) { <span class="badge-feat">{{ t().mostChosen }}</span> }
+              <h3>{{ p.name }}</h3>
+              <p class="who">{{ p.who }}</p>
               <div class="price">
                 @if (p.amount !== null) {
                   <b>{{ p.amount | number }}</b><span class="cur">{{ cur() }}</span><small>{{ yearly() ? t().perYear : t().perMonth }}</small>
@@ -153,10 +155,10 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
               </div>
               @if (p.perWs !== null) { <p class="pw">≈ {{ p.perWs | number:'1.0-0' }} {{ cur() }} {{ t().perWorkspace }}</p> }
               <ul>
-                @for (g of t().plans[i].gives; track $index) { <li><span class="ic" [innerHTML]="icon('check')"></span>{{ g }}</li> }
-                @for (g of t().plans[i].soon ?? []; track $index) { <li class="soon"><span class="ic" [innerHTML]="icon('clock')"></span>{{ g }} <em>{{ t().soonLabel }}</em></li> }
+                @for (g of p.gives; track $index) { <li><span class="ic" [innerHTML]="icon('check')"></span>{{ g }}</li> }
+                @for (g of p.soon; track $index) { <li class="soon"><span class="ic" [innerHTML]="icon('clock')"></span>{{ g }} <em>{{ t().soonLabel }}</em></li> }
               </ul>
-              @if (p.key === 'enterprise') {
+              @if (p.contactOnly) {
                 <a class="btn plan-cta" [href]="demoUrl" target="_blank" rel="noopener">{{ t().contactPlan }}</a>
               } @else {
                 <a class="btn plan-cta" [routerLink]="['/register']" [queryParams]="{ plan: p.key }">{{ t().choosePlan }}</a>
@@ -164,6 +166,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
             </article>
           }
         </div>
+        <p class="allplans rv"><a [routerLink]="['/plans']">{{ t().allPlans }}</a></p>
         <p class="usage rv"><b>{{ t().usageTitle }}</b> {{ t().usage }} · {{ extra | number }} {{ cur() }} / {{ t().extraWs }}</p>
       </section>
       }
@@ -195,7 +198,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       </section>
       </main>
 
-      <footer class="foot"><span>{{ t().footer }}</span><a routerLink="/privacy">{{ t().privacyLink }}</a></footer>
+      <footer class="foot"><span>{{ t().footer }}</span><a routerLink="/privacy">{{ t().privacyLink }}</a><a routerLink="/terms">{{ t().termsLink }}</a></footer>
 
       @if (askConsent()) {
         <div class="consent" role="dialog" aria-live="polite">
@@ -264,11 +267,53 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly wmBox = WORDMARK_VIEWBOX;
 
   readonly yearly = signal(false);
-  readonly planList = computed(() => PLANS.map((p) => {
-    const amount = p.monthly === null ? null : (this.yearly() ? p.monthly * ANNUAL_MONTHS : p.monthly);
-    const perWs = p.monthly !== null && p.workspaces ? p.monthly / p.workspaces : null;
-    return { key: p.key, featured: p.featured, amount, perWs };
-  }));
+  private readonly plansService = inject(PlansService);
+
+  /** The catalogue the owner edits; the shipped four are the fallback when the API is unreachable. */
+  private catalogRows(): PlanRow[] {
+    const catalog = this.plansService.catalog();
+    if (catalog && catalog.length) return catalog;
+    return PLANS.map((p) => ({
+      key: p.key,
+      label_ar: p.key,
+      label_en: p.key,
+      price_egp: p.monthly,
+      yearly_price_egp: p.monthly === null ? null : p.monthly * ANNUAL_MONTHS,
+      workspaces: p.workspaces,
+      seats: p.seats,
+      platforms: p.platforms,
+      ai_credits: p.credits,
+      max_ad_accounts: null,
+      features_ar: [],
+      features_en: [],
+      is_featured: p.featured,
+    }));
+  }
+
+  readonly planList = computed(() => {
+    const lang = this.lang();
+    const copy = this.t().plans;
+    const rows = this.catalogRows();
+    const cards = rows.map((r, i) => {
+      const shipped = PLANS.findIndex((p) => p.key === r.key);
+      const text = shipped >= 0 ? copy[shipped] : undefined;
+      const amount = this.yearly() ? r.yearly_price_egp : r.price_egp;
+      const features = lang === 'ar' ? r.features_ar : r.features_en;
+      return {
+        key: r.key,
+        featured: r.is_featured,
+        amount,
+        perWs: r.price_egp !== null && r.workspaces ? r.price_egp / r.workspaces : null,
+        name: text?.name ?? (lang === 'ar' ? r.label_ar : r.label_en),
+        who: text?.who ?? '',
+        gives: text?.gives ?? features,
+        soon: text?.soon ?? [],
+        contactOnly: r.price_egp === null,
+      };
+    });
+    // A plan the owner adds that the shipped copy does not know about still gets a card.
+    return cards;
+  });
 
   private readonly cache = new Map<string, SafeHtml>();
   private readonly plogoCache = new Map<string, SafeHtml>();
@@ -286,6 +331,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.plansService.load();
     this.tracker.setLang(this.lang());
     // Tracking is off unless the server enables it: then there is no banner and nothing is sent.
     this.tracker.isEnabled().then((on) => {

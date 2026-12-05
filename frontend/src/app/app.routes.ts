@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
+import { isAdminApp } from './core/admin-mode';
 import { AppShellComponent } from './core/layout/app-shell/app-shell.component';
 import { authGuard, guestGuard, platformAdminGuard, visitorMatch } from './core/guards/auth.guard';
 
-export const routes: Routes = [
+const customerRoutes: Routes = [
   {
     path: 'portal/:token',
     loadComponent: () => import('./features/portal/portal.component').then(m => m.PortalComponent)
@@ -29,8 +30,16 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'plans',
+    loadComponent: () => import('./features/plans/plans.component').then(m => m.PlansComponent)
+  },
+  {
     path: 'privacy',
     loadComponent: () => import('./features/landing/privacy.component').then(m => m.PrivacyComponent)
+  },
+  {
+    path: 'terms',
+    loadComponent: () => import('./features/landing/terms.component').then(m => m.TermsComponent)
   },
   {
     path: 'register',
@@ -51,6 +60,10 @@ export const routes: Routes = [
     path: 'reset-password',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
+  },
+  {
+    path: 'pending',
+    loadComponent: () => import('./features/auth/pending/pending.component').then(m => m.PendingComponent)
   },
   {
     path: 'auth/google',
@@ -137,3 +150,21 @@ export const routes: Routes = [
     redirectTo: 'dashboard'
   }
 ];
+
+/** Standalone admin console: sign-in and the platform admin page only, nothing customer facing. */
+const adminRoutes: Routes = [
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'admin' },
+  { path: '**', redirectTo: 'admin' }
+];
+
+export const routes: Routes = isAdminApp() ? adminRoutes : customerRoutes;

@@ -5,7 +5,12 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
+use App\Models\DiscountCode;
+use App\Models\VerificationCode;
+use App\Models\Plan;
 use App\Models\User;
+use App\Support\PhoneNumber;
+use App\Services\Auth\VerificationCodeService;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly VerificationCodeService $codes) {}
+
     /**
      * Authenticate user and issue Sanctum token.
      */
@@ -59,12 +66,17 @@ class AuthController extends Controller
         }
 
         if ($user->status === 'pending') {
+            // A limited token so the waiting page can show where the request stands,
+            // without opening the platform to an account the owner has not approved.
+            $statusToken = $user->createToken('account-status', ['account-status'])->plainTextToken;
+
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'ACCOUNT_PENDING',
                     'message' => 'Your account is pending activation. The platform owner will contact you on WhatsApp.',
                 ],
+                'data' => ['status_token' => $statusToken],
             ], 403);
         }
 
@@ -132,10 +144,37 @@ class AuthController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'whatsapp' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s\-]{6,30}$/'],
-            'plan' => ['required', 'string', Rule::in(['starter', 'agency', 'pro', 'enterprise'])],
+            'whatsapp' => ['required', 'string', 'max:32'],
+            'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
             'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],
+            'discount_code' => ['nullable', 'string', 'max:40'],
         ]);
+
+        $discount = null;
+        if (! empty($data['discount_code'])) {
+            $discount = DiscountCode::findUsable($data['discount_code']);
+            if ($discount === null) {
+                $known = DiscountCode::where('code', DiscountCode::normalize((string) $data['discount_code']))->first();
+
+                return response()->json([
+                    'success' => false,
+                    'error' => [
+                        'code' => 'INVALID_DISCOUNT_CODE',
+                        'message' => $known?->rejectionReason() ?? 'This discount code does not exist.',
+                    ],
+                ], 422);
+            }
+        }
+
+        // A country code is mandatory and the number must be valid for that
+        // country. No WhatsApp code is sent: the account code goes to email.
+        $phone = PhoneNumber::normalize($data['whatsapp']);
+        if ($phone === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'INVALID_PHONE', 'message' => 'Enter the WhatsApp number with its country code, for example +201055370118.'],
+            ], 422);
+        }
 
         $user = User::create([
             'name' => $data['name'],
@@ -149,9 +188,23 @@ class AuthController extends Controller
             'user_id' => $user->id,
             'plan' => $data['plan'],
             'status' => 'pending',
-            'whatsapp' => $data['whatsapp'],
+            'whatsapp' => $phone,
+            'phone_verified_at' => now(),
             'billing_interval' => $data['billing_interval'] ?? 'monthly',
+            'discount_code' => $discount?->code,
+            'discount_percent' => $discount?->percent,
         ]);
+
+        if ($discount !== null) {
+            $discount->increment('uses');
+        }
+
+        // The account code goes to the email address; there is no WhatsApp code.
+        try {
+            $this->codes->send((string) $user->email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         AuditLog::log('auth.register', $user->id, 'User', (string) $user->id, [
             'email' => $user->email,

@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\AgencySubscription;
+use App\Models\VerificationCode;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class GoogleAuthTest extends TestCase
@@ -90,5 +92,23 @@ class GoogleAuthTest extends TestCase
         $this->assertSame('Owner Name', $user->fresh()->name);
         $this->assertSame('agency', AgencySubscription::where('user_id', $user->id)->first()->plan);
         $this->assertSame('+201055370118', AgencySubscription::where('user_id', $user->id)->first()->whatsapp);
+    }
+
+    private function verifiedPhoneToken(string $phone = '+201055370118'): string
+    {
+        $token = Str::random(48);
+        VerificationCode::create([
+            'channel' => 'whatsapp',
+            'destination' => $phone,
+            'purpose' => 'signup',
+            'code_hash' => bcrypt('123456'),
+            'expires_at' => now()->addMinutes(10),
+            'verified_at' => now(),
+            'token_hash' => hash('sha256', $token),
+            'token_expires_at' => now()->addMinutes(30),
+            'delivery_status' => 'test',
+        ]);
+
+        return $token;
     }
 }

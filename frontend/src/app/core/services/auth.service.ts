@@ -34,6 +34,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly tokenKey = 'ad_platform_auth_token';
   private readonly userKey = 'ad_platform_auth_user';
+  private readonly pendingTokenKey = 'ad_platform_pending_token';
 
   readonly currentUser = signal<UserProfile | null>(this.loadStoredUser());
   readonly token = signal<string | null>(this.loadStoredToken());
@@ -75,23 +76,53 @@ export class AuthService {
     return this.http.post<{ success: boolean }>('/api/v1/auth/reset-password', payload);
   }
 
-  /** Exchanges the one-time code from the Google callback for a session. Returns profile_complete. */
-  completeGoogleSignIn(code: string): Observable<boolean> {
+  /**
+   * Exchanges the one-time code from the Google callback for a session token.
+   * The caller decides what to do with it: an approved account goes straight to
+   * the dashboard, a new one finishes its details, a pending one waits.
+   */
+  completeGoogleSignIn(code: string): Observable<{ user: UserProfile; token: string; profileComplete: boolean }> {
     return this.http
       .post<{ success: boolean; data: { user: UserProfile; token: string; profile_complete: boolean } }>(
         '/api/v1/auth/google/exchange',
         { code }
       )
       .pipe(
-        tap((res) => {
-          if (res?.success && res.data?.token) this.setSession(res.data.user, res.data.token);
-        }),
-        map((res) => !!res.data?.profile_complete)
+        map((res) => ({
+          user: res.data.user,
+          token: res.data.token,
+          profileComplete: !!res.data.profile_complete,
+        }))
       );
   }
 
-  completeProfile(payload: { name: string; whatsapp: string; plan: string }): Observable<{ success: boolean }> {
-    return this.http.post<{ success: boolean }>('/api/v1/auth/complete-profile', payload);
+  /** Stores a session that came from an exchange, so a page can decide the route before committing to it. */
+  applySession(user: UserProfile, token: string): void {
+    this.setSession(user, token);
+  }
+
+  completeProfile(payload: { name: string; whatsapp: string; plan: string; discount_code?: string }): Observable<{
+    success: boolean;
+    data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number } | null };
+  }> {
+    return this.http.post<{
+      success: boolean;
+      data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number } | null };
+    }>('/api/v1/auth/complete-profile', payload);
+  }
+
+  /** A limited token for an account that is still pending: enough to read its status, nothing else. */
+  setPendingToken(token: string): void {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(this.pendingTokenKey, token);
+  }
+
+  readPendingToken(): string | null {
+    if (typeof sessionStorage !== 'undefined') return sessionStorage.getItem(this.pendingTokenKey);
+    return null;
+  }
+
+  clearPendingToken(): void {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(this.pendingTokenKey);
   }
 
   /** Starts an explicit, clearly labelled demo session. Disabled unless ALLOW_PREVIEW_SESSION is true. */
@@ -113,7 +144,7 @@ export class AuthService {
   }
 
   /** Turns transport/backend failures into an honest error, never a fake session. */
-  toLoginError(err: any, _email?: string): { status: number; error: { error: { message: string } } } {
+  toLoginError(err: any, _email?: string): { status: number; error: { error: { code?: string; message: string } }; data?: { status_token?: string } } {
     const status: number = err?.status ?? 0;
     const apiMessage = err?.error?.error?.message;
     let message: string;
@@ -126,7 +157,7 @@ export class AuthService {
     } else {
       message = 'The authentication service is unavailable (the API did not respond correctly). You are not signed in.';
     }
-    return { status, error: { error: { message } } };
+    return { status, error: { error: { code: err?.error?.error?.code, message } }, data: err?.error?.data };
   }
 
   logout(): void {

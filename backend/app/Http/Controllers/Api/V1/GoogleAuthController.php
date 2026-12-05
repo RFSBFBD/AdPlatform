@@ -5,13 +5,20 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
 use App\Models\AuditLog;
+use App\Models\DiscountCode;
+use App\Models\VerificationCode;
+use App\Models\Plan;
 use App\Models\User;
+use App\Support\PhoneNumber;
+use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -21,6 +28,8 @@ use Spatie\Permission\Models\Role;
  */
 class GoogleAuthController extends Controller
 {
+    public function __construct(private readonly VerificationCodeService $codes) {}
+
     private function configured(): bool
     {
         return (bool) (config('services.google.client_id') && config('services.google.client_secret'));
@@ -176,26 +185,85 @@ class GoogleAuthController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'whatsapp' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s\-]{6,30}$/'],
-            'plan' => 'required|string|in:starter,agency,pro,enterprise',
+            'whatsapp' => ['required', 'string', 'max:32'],
+            'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
+            'discount_code' => ['nullable', 'string', 'max:40'],
         ]);
 
+        $discount = null;
+        if (! empty($data['discount_code'])) {
+            $discount = DiscountCode::findUsable($data['discount_code']);
+            if ($discount === null) {
+                $known = DiscountCode::where('code', DiscountCode::normalize((string) $data['discount_code']))->first();
+
+                return response()->json([
+                    'success' => false,
+                    'error' => [
+                        'code' => 'INVALID_DISCOUNT_CODE',
+                        'message' => $known?->rejectionReason() ?? 'This discount code does not exist.',
+                    ],
+                ], 422);
+            }
+        }
+
         $user = $request->user();
+
+        // Same rule as the email signup: a country code is mandatory and the
+        // number must be valid for that country. No WhatsApp code is sent.
+        $phone = PhoneNumber::normalize($data['whatsapp']);
+        if ($phone === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'INVALID_PHONE', 'message' => 'Enter the WhatsApp number with its country code, for example +201055370118.'],
+            ], 422);
+        }
+
         $user->forceFill(['name' => $data['name']])->save();
 
-        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
-        if ($subscription) {
-            $subscription->forceFill([
-                'whatsapp' => $data['whatsapp'],
-                'plan' => $data['plan'],
-            ])->save();
+        // A Google sign-up may reach this point without a subscription row, so
+        // create the one the owner will review instead of dropping the details.
+        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first()
+            ?? new AgencySubscription(['user_id' => $user->id, 'status' => 'pending']);
+
+        $subscription->forceFill([
+            'whatsapp' => $phone,
+            'phone_verified_at' => now(),
+            'plan' => $data['plan'],
+            'discount_code' => $discount?->code,
+            'discount_percent' => $discount?->percent,
+        ])->save();
+
+        if ($discount !== null) {
+            $discount->increment('uses');
         }
 
         AuditLog::log('auth.profile.completed', $user->id, 'User', (string) $user->id, ['plan' => $data['plan']]);
 
+        // A Google sign-up only proves the Google account, so the mailbox itself
+        // gets a code before the request reaches the owner for approval.
+        $emailDelivery = null;
+        if ($user->email_verified_at === null) {
+            try {
+                $emailDelivery = $this->codes->send(
+                    (string) $user->email,
+                    VerificationCodeService::PURPOSE_SIGNUP,
+                    $request->ip()
+                );
+            } catch (ValidationException $e) {
+                $emailDelivery = [
+                    'delivery' => 'failed',
+                    'error' => (string) (collect($e->errors())->flatten()->first() ?? $e->getMessage()),
+                ];
+            }
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Profile saved. The account stays pending until the owner activates it after payment on WhatsApp.',
+            'message' => 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.',
+            'data' => [
+                'email_verified' => $user->email_verified_at !== null,
+                'email_verification' => $emailDelivery,
+            ],
         ]);
     }
 }

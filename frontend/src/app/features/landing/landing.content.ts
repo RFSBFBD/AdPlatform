@@ -24,9 +24,9 @@ export interface LandingCopy {
   monthly: string; yearly: string; perMonth: string; perYear: string; yearlyHint: string;
   perWorkspace: string; from: string; custom: string; soonLabel: string; extraWs: string;
   usageTitle: string; usage: string; plans: PlanText[];
-  choosePlan: string; contactPlan: string; signUp: string;
+  choosePlan: string; contactPlan: string; signUp: string; mostChosen: string; allPlans: string;
   finalTitle: string; finalSub: string; footer: string;
-  consentText: string; consentYes: string; consentNo: string; privacyLink: string;
+  consentText: string; consentYes: string; consentNo: string; privacyLink: string; termsLink: string;
 }
 
 /** Owner's WhatsApp (given by the owner on 2026-12-02). Empty would hide the demo button. */
@@ -131,6 +131,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     usageTitle: 'كم تستفيد من كل خطة؟',
     usage: 'القيمة تُقاس بعدد العملاء الذين تديرهم من مكان واحد. كلما زاد العدد انخفضت تكلفة المساحة الواحدة.',
     choosePlan: 'اختر الخطة', contactPlan: 'تواصل معنا', signUp: 'إنشاء حساب',
+    mostChosen: 'الأكثر اختيارًا', allPlans: 'شوف كل الخطط والمقارنة كاملة',
     plans: [
       { name: 'Starter', who: 'وكالة صغيرة تبدأ مع أول عملائها.', gives: ['3 مساحات عملاء', '3 منصات إعلانية', '100 رصيد ذكاء اصطناعي شهريًا', 'لوحة موحّدة ودليل خلف كل رقم', 'مقعدان للفريق'] },
       { name: 'Agency', who: 'وكالة تدير عدة عملاء وتقدّم لهم تقارير.', gives: ['10 مساحات عملاء', 'المنصات الخمس', '500 رصيد ذكاء اصطناعي شهريًا', 'المُحسِّن الكامل لتوزيع الميزانية', 'رابط تقرير للعميل وملف PDF بهويته', '5 مقاعد للفريق'] },
@@ -141,7 +142,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalSub: 'تحدث معنا على واتساب لتشاهد المنصة على حساباتك، أو سجّل الدخول وابدأ.',
     footer: 'قرارات. الأرقام مبلَّغ عنها من المنصات وليست أرباحًا.',
     consentText: 'نود أن نعدّ الزيارات والنقرات وعمق التمرير في هذه الصفحة لتحسينها. يُخزَّن لذلك رقم عشوائي في متصفحك. لا نخزّن اسمك ولا بريدك ولا عنوان IP في هذه الإحصائيات. ويمكنك سحب موافقتك في أي وقت.',
-    consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع',
+    consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع', termsLink: 'شروط الاستخدام',
   },
   en: {
     dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'For more information, chat with us on WhatsApp', seeHow: 'See the services',
@@ -214,6 +215,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     usageTitle: 'How much do you get from each plan?',
     usage: 'Value is measured in how many clients you run from one place. The more you manage, the lower the cost of each workspace.',
     choosePlan: 'Choose this plan', contactPlan: 'Contact us', signUp: 'Create account',
+    mostChosen: 'Most chosen', allPlans: 'See every plan and the full comparison',
     plans: [
       { name: 'Starter', who: 'A small agency starting with its first clients.', gives: ['3 client workspaces', '3 ad platforms', '100 AI credits per month', 'Unified dashboard and evidence on every number', '2 team seats'] },
       { name: 'Agency', who: 'An agency running several clients and reporting to them.', gives: ['10 client workspaces', 'All five platforms', '500 AI credits per month', 'Full budget optimizer', 'Client report link and PDF with their branding', '5 team seats'] },
@@ -224,6 +226,6 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalSub: 'Talk to us on WhatsApp to see it on your own accounts, or sign in and start.',
     footer: 'Qarrarat. Figures are platform-reported, not profit.',
     consentText: 'We would like to count visits, clicks and scroll depth on this page to improve it. This stores a random ID in your browser. We do not store your name, email or IP address in these statistics. You can withdraw any time.',
-    consentYes: 'Allow', consentNo: 'No thanks', privacyLink: 'Privacy and tracking settings',
+    consentYes: 'Allow', consentNo: 'No thanks', privacyLink: 'Privacy and tracking settings', termsLink: 'Terms of use',
   },
 };

@@ -16,7 +16,12 @@ class PlanLimits
         $u = $u->tenant();
         $plan = $u->subscription?->plan ?? 'trial';
 
-        return config("platform.plans.$plan") ? $plan : 'trial';
+        // A plan row edited in the admin panel wins; config stays as the fallback.
+        if (\App\Models\Plan::limits($plan) !== null || config("platform.plans.$plan")) {
+            return $plan;
+        }
+
+        return 'trial';
     }
 
     /** The platform owner is never limited. An account with no subscription row was created by the owner by hand (agency sign-ups always get one), so it is not limited either. */
@@ -37,7 +42,25 @@ class PlanLimits
     public function config(User $u): array
     {
         $u = $u->tenant();
-        return config('platform.plans.'.$this->planKey($u));
+        $key = $this->planKey($u);
+        $base = (array) config('platform.plans.' . $key, []);
+        $row = \App\Models\Plan::limits($key);
+
+        // The database row is the truth for limits the owner can edit; anything it
+        // leaves empty keeps the config value so an old plan never loses a field.
+        if ($row === null) {
+            return $base;
+        }
+
+        $merged = $base;
+        foreach ($row as $field => $value) {
+            if ($value !== null) {
+                $merged[$field] = $value;
+            }
+        }
+        $merged['label'] = $merged['label'] ?? $key;
+
+        return $merged;
     }
 
     /** @return int|null null = unlimited */
