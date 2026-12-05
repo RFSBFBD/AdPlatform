@@ -1,4 +1,6 @@
+import { Router } from '@angular/router';
 import { TEnPipe, TPipe } from '../../core/i18n/t.pipe';
+import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -18,6 +20,7 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
           <h2>{{ 'admin.owner_admin' | tEn }}</h2>
           <p class="sub">{{ 'admin.every_agency_on_the_platform' | tEn }}</p>
         </div>
+        <button type="button" class="signout" (click)="signOut()">{{ 'admin.sign_out' | tEn }}</button>
       </div>
 
       @if (error()) { <div class="err">{{ error() }}</div> }
@@ -311,6 +314,8 @@ import { AdminPlan, Agency, AdminService, AiChatMsg, AiStatus, DiscountRow, Inbo
     </div>
   `,
   styles: [`
+    .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .signout { border: 1px solid #d0d5dd; background: #fff; color: #101828; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
     .admin { display: grid; gap: 20px; }
     h2 { margin: 0 0 4px; }
     .sub { margin: 0; color: #667085; max-width: 70ch; }
@@ -392,6 +397,13 @@ export class AdminComponent implements OnInit, AfterViewInit {
   private readonly i18n = inject(I18nService);
   private readonly api = inject(AdminService);
   private readonly host = inject(ElementRef<HTMLElement>);
+  signOut(): void {
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
+
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly overview = signal<Overview | null>(null);
   readonly agencies = signal<Agency[]>([]);

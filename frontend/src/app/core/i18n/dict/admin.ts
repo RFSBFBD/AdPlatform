@@ -12,6 +12,7 @@ export const ADMIN_AR: Record<string, string> = {
   "admin.30_days": "30 يوماً",
   "admin.90_days": "90 يوماً",
   "admin.tracking_is_switched_off_platform": "التتبع متوقف (PLATFORM_TRACKING_ENABLED). الموقع لا يعرض شريطاً ولا يجمع شيئاً. الأرقام أدناه من بيانات سابقة فقط.",
+  "admin.sign_out": "تسجيل الخروج",
   "admin.tracking_is_on_events_are": "التتبع يعمل. تُحذف الأحداث بعد {p0} يوماً.",
   "admin.visitors_page_views": "{p0} زائر، {p1} مشاهدة صفحة. {p2}",
   "admin.ai_assistant": "مساعد الذكاء الاصطناعي",
@@ -127,6 +128,7 @@ export const ADMIN_AR: Record<string, string> = {
   "admin.max_uses": "حد الاستخدام",
   "admin.uses": "استُخدم",
   "admin.plan_saved": "تم حفظ الخطة.",
+  "admin.sign_out": "Sign out",
   "admin.discount_saved": "تم حفظ كود الخصم.",
   "admin.could_not_save": "تعذّر الحفظ. راجع البيانات وحاول مرة أخرى.",
 };

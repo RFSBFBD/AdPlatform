@@ -53,6 +53,23 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "admin": {
+              "browser": "src/main.admin.ts",
+              "outputPath": "dist/admin",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12kB",
+                  "maximumError": "16kB"
+                }
+              ],
+              "outputHashing": "all"
             }
           },
           "defaultConfiguration": "production"
