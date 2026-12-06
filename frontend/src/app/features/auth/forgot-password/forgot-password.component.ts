@@ -7,12 +7,14 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
+import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent],
   template: `
+    <app-landing-header [lang]=\"lang()\" (toggleLang)=\"toggleLang()\"></app-landing-header>
     <div class="auth-wrapper">
       <div class="auth-card">
         <div class="auth-header">
@@ -59,7 +61,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
     </div>
   `,
   styles: [`
-    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background-color: var(--bg-app); }
+    .auth-wrapper { min-height: calc(100vh - 65px); display: flex; align-items: center; justify-content: center; padding: 1.5rem; background-color: var(--bg-app); }
     .auth-card { background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 2.5rem 2.25rem; width: 100%; max-width: 440px; box-shadow: var(--shadow-lg); }
     .auth-header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.85rem; margin-bottom: 2rem; }
     .title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.02em; }
@@ -91,6 +93,9 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 })
 export class ForgotPasswordComponent {
   private readonly i18n = inject(I18nService);
+  readonly lang = this.i18n.lang;
+
+  toggleLang(): void { this.i18n.toggle(); }
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
 

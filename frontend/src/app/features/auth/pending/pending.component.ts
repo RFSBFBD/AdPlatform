@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { VerificationService, apiErrorMessage } from '../../../core/services/verification.service';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
+import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 import { DEMO_CONTACT_URL } from '../../landing/landing.content';
 import { PlansService } from '../../../core/services/plans.service';
 
@@ -39,8 +40,9 @@ const PLAN_NAMES: Record<string, string> = {
 @Component({
   selector: 'app-pending',
   standalone: true,
-  imports: [TPipe, CommonModule, RouterLink, ButtonComponent, BrandLogoComponent],
+  imports: [TPipe, CommonModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent],
   template: `
+    <app-landing-header [lang]=\"lang()\" (toggleLang)=\"toggleLang()\"></app-landing-header>
     <div class="wrap">
       <div class="card">
         <div class="head">
@@ -119,7 +121,7 @@ const PLAN_NAMES: Record<string, string> = {
     </div>
   `,
   styles: [`
-    .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: var(--bg-app); }
+    .wrap { min-height: calc(100vh - 65px); display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: var(--bg-app); }
     .card { width: 100%; max-width: 520px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 2.25rem 2rem; box-shadow: var(--shadow-lg); display: grid; gap: 1.25rem; }
     .head { display: grid; justify-items: center; text-align: center; gap: 0.6rem; }
     h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-main); }
@@ -151,6 +153,7 @@ const PLAN_NAMES: Record<string, string> = {
     .wrap { background: #4a0e27; font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; }
     .card { background: #2a0817; border-color: rgba(246,233,220,.18); border-radius: 22px; color: #f6e9dc; }
     .head { color: #f6e9dc; font-family: Kufam, Almarai, system-ui, sans-serif; }
+    h1 { color: #f6e9dc; }
     .sub { color: #d9c0b3; }
     .emailbox, .planbox, .facts { background: #4a0e27; border-color: rgba(246,233,220,.2); color: #f6e9dc; }
     .dot { background: rgba(246,233,220,.3); }
@@ -164,6 +167,9 @@ const PLAN_NAMES: Record<string, string> = {
 export class PendingComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly i18n = inject(I18nService);
+  readonly lang = this.i18n.lang;
+
+  toggleLang(): void { this.i18n.toggle(); }
   private readonly auth = inject(AuthService);
   private readonly verification = inject(VerificationService);
   private readonly router = inject(Router);

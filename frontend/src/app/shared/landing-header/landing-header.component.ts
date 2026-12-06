@@ -46,7 +46,7 @@ const HEADER_COPY: Record<'ar' | 'en', HeaderCopy> = {
   `,
   styles: [`
     :host { display: block; position: relative; z-index: 40; }
-    .nav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; padding: 12px 5vw; background: #4a0e27; border-bottom: 1px solid rgba(246,233,220,.14); font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; }
+    .nav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; padding: 12px 5vw; background: #4a0e27; color: #f6e9dc; border-bottom: 1px solid rgba(246,233,220,.14); font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; }
     .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
     .wm { width: auto; height: 30px; }
     .w-body { fill: #f6e9dc; }
