@@ -1,4 +1,11 @@
+import { TestBed } from '@angular/core/testing';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { formatRecordedTotals, formatTotals, syncLine, STATUS_LABEL, provenanceLine } from './data-coverage';
+
+// The helpers translate through I18nService, which answers with the bare key until an
+// instance exists. Create it here so this file does not depend on another spec in the
+// same worker having built one first.
+beforeEach(() => { localStorage.clear(); TestBed.inject(I18nService); });
 
 describe('data coverage helpers', () => {
   it('keeps currencies separate and distinguishes observed zero from unknown purchase value', () => {
