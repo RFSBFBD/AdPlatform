@@ -1,0 +1,12 @@
+# Cloudflare Pages headers for the customer app and the admin console.
+# The same file is used by the production bases and by branch-preview aliases.
+# No Content-Security-Policy here yet: the SPA's API origin is read at runtime from
+# /app-config.json, so a connect-src list has to be verified against a real preview
+# before it can be turned on.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
