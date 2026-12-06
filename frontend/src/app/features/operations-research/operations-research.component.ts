@@ -6,6 +6,9 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { TPipe } from '../../core/i18n/t.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { OR_AR, OR_EN } from '../../core/i18n/dict/operations-research';
 
 export interface ChannelAllocation {
   channel: string;
@@ -120,7 +123,7 @@ export interface OperationsResearchData {
 @Component({
   selector: 'app-operations-research-feature',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonComponent, IconComponent, SuggestionsComponent, RefreshButtonComponent],
+  imports: [CommonModule, FormsModule, ButtonComponent, IconComponent, SuggestionsComponent, RefreshButtonComponent, TPipe],
   template: `
     <div class="or-page">
       <!-- The client's own pull: the decision below is then computed on what just came back. -->
@@ -129,92 +132,90 @@ export interface OperationsResearchData {
       <div class="page-header">
         <div>
           <div class="header-badge-row">
-            <h2 class="title">Operations Research Budget Optimizer</h2>
-            <span class="math-badge">{{ curveMode() === 'fitted' ? 'Deterministic solver on curves fitted to your data (observational scenario)' : 'Deterministic solver on an assumed response curve (estimate)' }}</span>
+            <h2 class="title">{{ 'or.operations_research_budget_optimizer' | t }}</h2>
+            <span class="math-badge">{{ (curveMode() === 'fitted' ? 'or.badge_fitted' : 'or.badge_assumed') | t }}</span>
           </div>
-          <p class="subtitle">
-Compares budget splits using an explicit assumed curve or a curve fitted to your observed daily history. Fitted period scenarios assume equal daily spend. These scenarios are not causal forecasts, and nothing changes your campaigns.
-          </p>
+          <p class="subtitle">{{ 'or.compares_budget_splits_using_an_explicit_assumed' | t }}</p>
         </div>
 
         <div class="budget-controller">
           <div class="bc-field">
-            <label class="budget-label" for="or_budget">Budget amount (profile currency)</label>
+            <label class="budget-label" for="or_budget">{{ 'or.budget_amount_profile_currency' | t }}</label>
             <input id="or_budget" type="number" [ngModel]="targetBudget()" (ngModelChange)="targetBudget.set($event)"
               (keyup.enter)="solveOptimization()" min="100" max="500000" step="500" class="budget-input" />
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_horizon">Budget period</label>
+            <label class="budget-label" for="or_horizon">{{ 'or.budget_period' | t }}</label>
             <select id="or_horizon" [ngModel]="horizon()" (ngModelChange)="horizon.set($event)" class="budget-input">
-              <option [ngValue]="null">Select…</option>
-              <option value="per_30_days">per 30 days</option>
-              <option value="daily">per day (x30)</option>
+              <option [ngValue]="null">{{ 'or.select' | t }}</option>
+              <option value="per_30_days">{{ 'or.per_30_days' | t }}</option>
+              <option value="daily">{{ 'or.per_day_x30' | t }}</option>
             </select>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_objective">Scenario objective</label>
+            <label class="budget-label" for="or_objective">{{ 'or.scenario_objective' | t }}</label>
             <select id="or_objective" class="budget-input" [ngModel]="objective()" (ngModelChange)="objective.set($event)">
-              <option [ngValue]="null">Select objective...</option>
-              <option value="MAXIMIZE_REPORTED_VALUE">Maximize reported conversion value</option>
-              <option value="MAXIMIZE_REVENUE">Maximize business revenue (source unavailable)</option>
-              <option value="MAXIMIZE_CONVERSIONS">Maximize business conversions (unsupported)</option>
+              <option [ngValue]="null">{{ 'or.select_objective' | t }}</option>
+              <option value="MAXIMIZE_REPORTED_VALUE">{{ 'or.maximize_reported_conversion_value' | t }}</option>
+              <option value="MAXIMIZE_REVENUE">{{ 'or.maximize_business_revenue_source_unavailable' | t }}</option>
+              <option value="MAXIMIZE_CONVERSIONS">{{ 'or.maximize_business_conversions_unsupported' | t }}</option>
             </select>
-            <small>Reported value is attribution credit, not profit or proven sales. Unsupported objectives return a reason, not a substitute.</small>
+            <small>{{ 'or.reported_value_is_attribution_credit_not_profit_' | t }}</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_basis">Outcome basis</label>
+            <label class="budget-label" for="or_basis">{{ 'or.outcome_basis' | t }}</label>
             <select id="or_basis" class="budget-input" [ngModel]="outcomeBasis()" (ngModelChange)="outcomeBasis.set($event)">
-              <option [ngValue]="null">Select outcome basis...</option>
-              <option value="platform_reported_credit">Platform-reported credit, not unique outcomes</option>
-              <option value="common_business_events">Common business events (source unavailable)</option>
+              <option [ngValue]="null">{{ 'or.select_outcome_basis' | t }}</option>
+              <option value="platform_reported_credit">{{ 'or.platform_reported_credit_not_unique_outcomes' | t }}</option>
+              <option value="common_business_events">{{ 'or.common_business_events_source_unavailable' | t }}</option>
             </select>
-            <small>Selection records intent only. It does not verify source equivalence or enable cross-provider optimization.</small>
+            <small>{{ 'or.selection_records_intent_only_it_does_not_verify' | t }}</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_custom">Optional custom allocation (JSON)</label>
+            <label class="budget-label" for="or_custom">{{ 'or.optional_custom_allocation_json' | t }}</label>
             <input id="or_custom" class="budget-input" [ngModel]="customAllocationText()" (ngModelChange)="customAllocationText.set($event)" placeholder='Allocation JSON' />
-            <small>Example: <code>{{ '{"meta":1000,"google":2000}' }}</code><br />Include every modeled channel. Uses your selected budget period. Zero simulates pause only if bounds permit.</small>
+            <small>{{ 'or.example' | t }}<code dir="ltr">{{ 'or.example_allocation' | t }}</code><br />{{ 'or.include_every_modeled_channel_uses_your_selected' | t }}</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_target">Optional 30-day reported value target</label>
+            <label class="budget-label" for="or_target">{{ 'or.optional_30_day_reported_value_target' | t }}</label>
             <input id="or_target" type="number" min="0" class="budget-input" [ngModel]="targetValue()" (ngModelChange)="targetValue.set($event)" />
-            <small>Separate minimum-spend scenario within your budget cap, not a revenue promise.</small>
+            <small>{{ 'or.separate_minimum_spend_scenario_within_your_budg' | t }}</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_robust">Optional robust scale bounds (JSON)</label>
+            <label class="budget-label" for="or_robust">{{ 'or.optional_robust_scale_bounds_json' | t }}</label>
             <input id="or_robust" class="budget-input" [ngModel]="robustBoundsText()" (ngModelChange)="robustBoundsText.set($event)" placeholder='Scale bounds JSON' />
-            <small>Example: <code>{{ '{"meta":0.2,"google":0.1}' }}</code><br />Fractional error per channel, 0 to below 1. Independent scale boxes are your assumptions, not probabilities.</small>
+            <small>{{ 'or.example' | t }}<code dir="ltr">{{ 'or.example_bounds' | t }}</code><br />{{ 'or.fractional_error_per_channel_0_to_below_1_indepe' | t }}</small>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_curve" title="assumed: you state the response shape via the saturation multiplier. fitted: the shape is estimated from your own spend/revenue history (observational, not causal proof).">Response curve</label>
+            <label class="budget-label" for="or_curve" [title]="'or.assumed_you_state_the_response_shape_via_the_sat' | t">{{ 'or.response_curve' | t }}</label>
             <select id="or_curve" [ngModel]="curveMode()" (ngModelChange)="curveMode.set($event)" class="budget-input">
-              <option value="fitted">fitted from your data</option>
-              <option value="assumed">assumed (you set saturation)</option>
+              <option value="fitted">{{ 'or.fitted_from_your_data' | t }}</option>
+              <option value="assumed">{{ 'or.assumed_you_set_saturation' | t }}</option>
             </select>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_sat" title="Explicit assumption: revenue ceiling as a multiple of observed revenue. Not defaulted. Only used with the assumed curve.">Saturation multiplier (assumption)</label>
+            <label class="budget-label" for="or_sat" [title]="'or.explicit_assumption_revenue_ceiling_as_a_multipl' | t">{{ 'or.saturation_multiplier_assumption' | t }}</label>
             <input id="or_sat" type="number" [ngModel]="saturation()" (ngModelChange)="saturation.set($event)"
               (keyup.enter)="solveOptimization()" min="1.1" max="20" step="0.1" [placeholder]="curveMode() === 'fitted' ? 'not used with fitted' : 'e.g. 3'" [disabled]="curveMode() === 'fitted'" class="budget-input" />
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_mode" title="exact spends the whole budget; at_most may spend less if the marginal return is below your minimum.">Budget mode</label>
+            <label class="budget-label" for="or_mode" [title]="'or.exact_spends_the_whole_budget_at_most_may_spend_' | t">{{ 'or.budget_mode' | t }}</label>
             <select id="or_mode" [ngModel]="mode()" (ngModelChange)="mode.set($event)" class="budget-input">
-              <option [ngValue]="null">Not set</option>
-              <option value="exact">exact (spend all)</option>
-              <option value="at_most">at most (may spend less)</option>
+              <option [ngValue]="null">{{ 'or.not_set' | t }}</option>
+              <option value="exact">{{ 'or.exact_spend_all' | t }}</option>
+              <option value="at_most">{{ 'or.at_most_may_spend_less' | t }}</option>
             </select>
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_minroas" title="Stop spending where the marginal ROAS falls below this value.">Min marginal ROAS (at most only)</label>
-            <input id="or_minroas" type="number" [ngModel]="minRoas()" (ngModelChange)="minRoas.set($event)" [disabled]="mode() !== 'at_most'" min="0.01" step="0.1" placeholder="only with at most" class="budget-input" />
+            <label class="budget-label" for="or_minroas" [title]="'or.stop_spending_where_the_marginal_roas_falls_belo' | t">{{ 'or.min_marginal_roas_at_most_only' | t }}</label>
+            <input id="or_minroas" type="number" [ngModel]="minRoas()" (ngModelChange)="minRoas.set($event)" [disabled]="mode() !== 'at_most'" min="0.01" step="0.1" [placeholder]="'or.only_with_at_most' | t" class="budget-input" />
           </div>
           <div class="bc-field">
-            <label class="budget-label" for="or_lh">Channel limits period</label>
+            <label class="budget-label" for="or_lh">{{ 'or.channel_limits_period' | t }}</label>
             <select id="or_lh" [ngModel]="limitsHorizon()" (ngModelChange)="limitsHorizon.set($event)" class="budget-input">
-              <option [ngValue]="null">No limits</option>
-              <option value="per_30_days">per 30 days</option>
-              <option value="daily">per day</option>
+              <option [ngValue]="null">{{ 'or.no_limits' | t }}</option>
+              <option value="per_30_days">{{ 'or.per_30_days' | t }}</option>
+              <option value="daily">{{ 'or.per_day' | t }}</option>
             </select>
           </div>
           @if (limitsHorizon()) {
@@ -222,8 +223,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
               <div class="bc-field" [attr.data-limits]="ch">
                 <span class="budget-label">{{ ch }} min / max</span>
                 <div style="display:flex;gap:6px">
-                  <input [id]="'or_min_' + ch" type="number" min="0" placeholder="min" [ngModel]="limits()[ch].min" (ngModelChange)="setLimit(ch,'min',$event)" class="budget-input" />
-                  <input [id]="'or_max_' + ch" type="number" min="0" placeholder="max" [ngModel]="limits()[ch].max" (ngModelChange)="setLimit(ch,'max',$event)" class="budget-input" />
+                  <input [id]="'or_min_' + ch" type="number" min="0" [placeholder]="'or.min' | t" [ngModel]="limits()[ch].min" (ngModelChange)="setLimit(ch,'min',$event)" class="budget-input" />
+                  <input [id]="'or_max_' + ch" type="number" min="0" [placeholder]="'or.max' | t" [ngModel]="limits()[ch].max" (ngModelChange)="setLimit(ch,'max',$event)" class="budget-input" />
                 </div>
               </div>
             }
@@ -233,31 +234,30 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
               @for (e of validationErrors(); track e) { <div>{{ e }}</div> }
             </div>
           }
-          <app-button variant="primary" [loading]="isLoading()" [disabled]="validationErrors().length > 0" (clicked)="solveOptimization()">Solve Model</app-button>
+          <app-button variant="primary" [loading]="isLoading()" [disabled]="validationErrors().length > 0" (clicked)="solveOptimization()">{{ 'or.solve_model' | t }}</app-button>
           
         </div>
       </div>
 
       @if (rawData() && !data()) {
         <div class="or-stale" role="status" style="padding:12px;margin:12px 0;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,.1)">
-          <strong>Inputs changed.</strong> The previous result is hidden because it was computed for different inputs. Press Solve Model.
-        </div>
+          <strong>{{ 'or.inputs_changed' | t }}</strong>{{ 'or.the_previous_result_is_hidden_because_it_was_com' | t }}</div>
       }
       @if (data() && data()?.status !== 'ok') {
         <div class="or-status" role="status" style="padding:16px;margin:16px 0;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,.1)">
-          <strong>{{ data()?.status === 'infeasible' ? 'No allocation fits the stated limits' : (data()?.status === 'constraints_required' ? 'Budget and assumption required' : (data()?.status === 'no_allocation' ? 'No allocation: nothing clears your minimum marginal ROAS' : (data()?.status === 'insufficient_data_quality' ? 'Data quality too low to optimize' : 'No scenario produced'))) }}</strong>
+          <strong>{{ statusTitle() }}</strong>
           <p style="margin:6px 0 0">{{ data()?.status_message }}</p>
         </div>
       }
       @if (data()?.warnings?.length) {
-        <div class="or-warnings" role="note" aria-label="Warnings and excluded channels" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(99,102,241,.08);font-size:13px">
-          <strong>{{ data()?.status === 'ok' ? 'Read before using this scenario' : 'Why no numbers were produced' }}</strong>
+        <div class="or-warnings" role="note" [aria-label]="'or.warnings_and_excluded_channels' | t" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(99,102,241,.08);font-size:13px">
+          <strong>{{ (data()?.status === 'ok' ? 'or.read_before_using' : 'or.why_no_numbers') | t }}</strong>
           @for (w of data()?.warnings; track w) { <div>{{ w }}</div> }
         </div>
       }
 
       @if (data()?.recommendation_certificate; as rc) {
-        <div class="or-cert" role="note" aria-label="Recommendation certificate"
+        <div class="or-cert" role="note" [aria-label]="'or.recommendation_certificate' | t"
              [ngStyle]="{ 'padding': '12px', 'margin': '12px 0', 'border-radius': '8px', 'font-size': '13px', 'border': '1px solid',
               'border-color': rc.verdict === 'certified' ? '#10b981' : (rc.verdict === 'certified_with_caveats' ? '#f59e0b' : '#f87171'),
               'background': rc.verdict === 'certified' ? 'rgba(16,185,129,.08)' : (rc.verdict === 'certified_with_caveats' ? 'rgba(245,158,11,.08)' : 'rgba(248,113,113,.08)') }">
@@ -266,7 +266,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
             <div>{{ chk.status === 'pass' ? '✓' : (chk.status === 'warn' ? '!' : (chk.status === 'skipped' ? '–' : '✗')) }} {{ chk.id }}: {{ chk.detail }}</div>
           }
           @if (rc.caveats?.length) {
-            <div style="margin-top:6px"><strong>Caveats</strong>
+            <div style="margin-top:6px"><strong>{{ 'or.caveats' | t }}</strong>
               @for (cv of rc.caveats; track cv) { <div>{{ cv }}</div> }
             </div>
           }
@@ -275,7 +275,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       }
       <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <strong>Backtest (model replay on the last 7 unseen days)</strong>
+          <strong>{{ 'or.backtest_model_replay_on_the_last_7_unseen_days' | t }}</strong>
           <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ backtestLoading() ? 'Running…' : 'Run backtest' }}</button>
         </div>
         @if (backtest(); as bt) {
@@ -299,7 +299,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       </section>
       @if (pacing(); as pc) {
         <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
-          <strong>Daily pacing plan (next 14 days, CP-SAT proven-optimal even pacing)</strong>
+          <strong>{{ 'or.daily_pacing_plan_next_14_days_cp_sat_proven_opt' | t }}</strong>
           @if (pc.status === 'ok') {
             @for (row of pc.plan | keyvalue; track row.key) {
               <div style="margin-top:6px"><b>{{ row.key }}</b> (total {{ pc.totals[row.key] | number:'1.0-2' }}):
@@ -315,7 +315,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ pacingLoading() ? 'Planning…' : 'Plan 14-day pacing' }}</button>
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
         <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
-          <strong>Solver check passed</strong>
+          <strong>{{ 'or.solver_check_passed' | t }}</strong>
           <div>Budget gap {{ c.budget_residual | number:'1.0-8' }} (allowed {{ c.budget_tolerance | number:'1.0-8' }}); optimality gap {{ c.stationarity_residual | number:'1.0-10' }} (allowed {{ c.stationarity_tolerance | number:'1.0-8' }}); limits respected: {{ c.within_bounds ? 'yes' : 'no' }}.</div>
           <div>{{ c.scope }}</div>
         </div>
@@ -323,7 +323,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
 
       @if (data()?.objective_preflight; as pf) {
         <section class="or-preflight" style="margin:16px 0;padding:16px;border:1px solid #64748b;border-radius:8px;overflow-wrap:anywhere">
-          <h3>Objective and outcome basis</h3>
+          <h3>{{ 'or.objective_and_outcome_basis' | t }}</h3>
           <p>{{ pf.selection.objective || 'No objective selected' }} / {{ pf.selection.outcome_basis || 'No outcome basis selected' }}</p>
           <p>{{ pf.reason }}</p>
           @if (pf.missing_inputs.length) { <p>Missing: {{ pf.missing_inputs.join(', ') }}</p> }
@@ -334,7 +334,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       @if (data()?.descriptive_reported_sources; as sources) {
         @if ((sources.groups | keyvalue).length) {
           <section class="or-reported-sources" style="margin:16px 0;padding:16px;border:1px solid #64748b;border-radius:8px;overflow-wrap:anywhere">
-            <h3>Source-reported arithmetic, not an allocation</h3>
+            <h3>{{ 'or.source_reported_arithmetic_not_an_allocation' | t }}</h3>
             @for (item of sources.groups | keyvalue; track item.key) {
               <p>{{ item.value.provider }} / account {{ item.value.connected_ad_account_id }} / {{ item.value.currency }}:
               @if (item.value.status === 'reported') {
@@ -347,7 +347,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         }
       }
       @if (data()?.data_quality; as dq) {
-        <div class="dq-panel" role="note" aria-label="Data quality" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
+        <div class="dq-panel" role="note" [aria-label]="'or.data_quality' | t" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
           <strong>Data quality ({{ dq.window.days }}-day window ending {{ dq.window.end }})</strong>
           @if (!dq.portfolio.optimize_allowed) {
             <div class="dq-gate" role="alert" style="margin-top:6px;color:#f87171">
@@ -366,7 +366,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
               </div>
             }
             <div class="dq-channel" data-channel="portfolio" style="border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:8px 10px;min-width:180px">
-              <div><strong>Portfolio</strong>, {{ dq.portfolio.score === null ? 'no score' : dq.portfolio.score + '/100' }}; optimization threshold {{ dq.portfolio.threshold }}/100</div>
+              <div><strong>{{ 'or.portfolio' | t }}</strong>, {{ dq.portfolio.score === null ? 'no score' : dq.portfolio.score + '/100' }}; optimization threshold {{ dq.portfolio.threshold }}/100</div>
             </div>
           </div>
         </div>
@@ -377,9 +377,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
       <!-- Key KPI Cards -->
       @if (data()?.status === 'ok') {
         <div class="typing-legend" role="note" style="font-size:12px;color:#94a3b8;margin:8px 0">
-          <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-inline-end:6px">OBSERVED</span> measured from your platform data (ACTUAL).
-          <span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">SCENARIO</span> computed under the stated curve; an estimate, not a forecast. Forecast outputs elsewhere use EXPECTED.
-        </div>
+          <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-inline-end:6px">{{ 'or.observed' | t }}</span>{{ 'or.measured_from_your_platform_data_actual' | t }}<span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">{{ 'or.scenario' | t }}</span>{{ 'or.computed_under_the_stated_curve_an_estimate_not_' | t }}</div>
         <div class="kpi-grid">
           <!-- Total Optimal Revenue -->
           <div class="kpi-card highlight">
@@ -397,7 +395,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <!-- Optimal Blended ROAS -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-label">Optimized Blended ROAS</span>
+              <span class="kpi-label">{{ 'or.optimized_blended_roas' | t }}</span>
               <span class="kpi-pill info">{{ data()!.roas_gain_delta >= 0 ? '+' : '' }}{{ data()!.roas_gain_delta | number:'1.2-2' }}x vs same-spend mix</span>
             </div>
             <div class="kpi-value">{{ data()!.optimal_blended_roas | number:'1.2-2' }}x</div>
@@ -409,25 +407,21 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <!-- Equilibrium Marginal Return -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-label">Equilibrium Threshold (&lambda;*)</span>
+              <span class="kpi-label">{{ 'or.equilibrium_threshold_lambda' | t }}</span>
               <span class="kpi-pill">Solver optimum ({{ curveMode() }} curve)</span>
             </div>
             <div class="kpi-value">{{ data()!.equilibrium_lambda | number:'1.3-3' }}x</div>
-            <div class="kpi-subtext">
-              Marginal return equalized for interior channels; bounded channels can differ.
-            </div>
+            <div class="kpi-subtext">{{ 'or.marginal_return_equalized_for_interior_channels_' | t }}</div>
           </div>
 
           <!-- Optimization Solver Status -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-label">Solver result</span>
-              <span class="kpi-pill success">Within tolerance</span>
+              <span class="kpi-label">{{ 'or.solver_result' | t }}</span>
+              <span class="kpi-pill success">{{ 'or.within_tolerance' | t }}</span>
             </div>
-            <div class="kpi-value text-base">Optimal on selected curve</div>
-            <div class="kpi-subtext">
-              Optimal only for the selected response curve. Not a forecast of real results.
-            </div>
+            <div class="kpi-value text-base">{{ 'or.optimal_on_selected_curve' | t }}</div>
+            <div class="kpi-subtext">{{ 'or.optimal_only_for_the_selected_response_curve_not' | t }}</div>
           </div>
         </div>
 
@@ -438,12 +432,12 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <div class="graph-card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Cross-Channel Efficiency Frontier</h3>
-                <p class="card-desc">Concave diminishing returns curve showing revenue vs total capital allocated.</p>
+                <h3 class="card-title">{{ 'or.cross_channel_efficiency_frontier' | t }}</h3>
+                <p class="card-desc">{{ 'or.concave_diminishing_returns_curve_showing_revenu' | t }}</p>
               </div>
               <div class="legend-row">
-                <span class="legend-item"><span class="dot curve-dot"></span> Optimal Curve</span>
-                <span class="legend-item"><span class="dot current-dot"></span> Selected-budget scenario</span>
+                <span class="legend-item"><span class="dot curve-dot"></span>{{ 'or.optimal_curve' | t }}</span>
+                <span class="legend-item"><span class="dot current-dot"></span>{{ 'or.selected_budget_scenario' | t }}</span>
               </div>
             </div>
 
@@ -467,7 +461,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                 <text x="40" y="114" fill="#94a3b8" font-size="10" text-anchor="end">{{ (getMaxFrontierRevenue() / 2) | number:'1.0-0' }}</text>
                 <text x="40" y="204" fill="#94a3b8" font-size="10" text-anchor="end">0</text>
 
-                <text x="50" y="225" fill="#64748b" font-size="10">0 budget</text><text x="570" y="225" text-anchor="end" fill="#64748b" font-size="10">{{ getMaxFrontierBudget() | number:'1.0-0' }} budget</text>
+                <text x="50" y="225" fill="#64748b" font-size="10">{{ 'or.0_budget' | t }}</text><text x="570" y="225" text-anchor="end" fill="#64748b" font-size="10">{{ getMaxFrontierBudget() | number:'1.0-0' }} budget</text>
                 <!-- Frontier Area & Line -->
                 <path [attr.d]="getFrontierAreaPath()" fill="url(#frontier-fill)"/>
                 <path [attr.d]="getFrontierLinePath()" fill="none" stroke="var(--brand-gold)" stroke-width="3" stroke-linecap="round"/>
@@ -492,12 +486,12 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <div class="graph-card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Optimal Budget Reallocation</h3>
+                <h3 class="card-title">{{ 'or.optimal_budget_reallocation' | t }}</h3>
                 <p class="card-desc">Current spend vs scenario allocation ({{ curveMode() }} curve) per platform.</p>
               </div>
               <div class="legend-row">
-                <span class="legend-item"><span class="dot current-bar-dot"></span> ACTUAL</span>
-                <span class="legend-item"><span class="dot optimal-bar-dot"></span> SCENARIO</span>
+                <span class="legend-item"><span class="dot current-bar-dot"></span>{{ 'or.actual' | t }}</span>
+                <span class="legend-item"><span class="dot optimal-bar-dot"></span>{{ 'or.scenario' | t }}</span>
               </div>
             </div>
 
@@ -542,8 +536,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         <div class="directives-section">
           <div class="section-header">
             <div>
-              <h3 class="section-title">Algorithmic Decision Directives</h3>
-              <p class="section-subtitle">Scenario steps computed on the selected curve. Not operational advice.</p>
+              <h3 class="section-title">{{ 'or.algorithmic_decision_directives' | t }}</h3>
+              <p class="section-subtitle">{{ 'or.scenario_steps_computed_on_the_selected_curve_no' | t }}</p>
             </div>
           </div>
 
@@ -567,20 +561,20 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         <!-- Channel Detailed Breakdown Table -->
         <div class="table-card">
           <div class="table-header">
-            <h4>Channel Sensitivity & Optimization Breakdown</h4>
+            <h4>{{ 'or.channel_sensitivity_optimization_breakdown' | t }}</h4>
           </div>
           <table class="or-table">
             <thead>
               <tr>
-                <th>Advertising Platform</th>
-                <th>Current Spend</th>
-                <th>Optimal Spend</th>
-                <th>Delta (account currency)</th>
-                <th>Response Model</th>
-                <th>Current Marginal ROAS</th>
-                <th>Optimal Marginal ROAS</th>
-                <th>Expected ROAS</th>
-                <th style="min-width:160px">Share vs same-budget mix (not actual spend)</th>
+                <th>{{ 'or.advertising_platform' | t }}</th>
+                <th>{{ 'or.current_spend' | t }}</th>
+                <th>{{ 'or.optimal_spend' | t }}</th>
+                <th>{{ 'or.delta_account_currency' | t }}</th>
+                <th>{{ 'or.response_model' | t }}</th>
+                <th>{{ 'or.current_marginal_roas' | t }}</th>
+                <th>{{ 'or.optimal_marginal_roas' | t }}</th>
+                <th>{{ 'or.expected_roas' | t }}</th>
+                <th style="min-width:160px">{{ 'or.share_vs_same_budget_mix_not_actual_spend' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -600,7 +594,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                   <td>
                     {{ row.model ? row.model : 'assumed' }}
                     @if (row.extrapolates_beyond_support) {
-                      <span class="lift-pill" style="margin-inline-start:4px" title="The scenario spends outside the observed spend range for this channel; treat with extra caution.">extrapolated</span>
+                      <span class="lift-pill" style="margin-inline-start:4px" [title]="'or.the_scenario_spends_outside_the_observed_spend_r' | t">{{ 'or.extrapolated' | t }}</span>
                     }
                   </td>
                   <td>{{ row.marginal_roas_current }}x</td>
@@ -619,7 +613,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
 
         @if (data()?.target_scenario; as target) {
           <section class="table-card target-card" style="padding:20px">
-            <h3>Minimum-spend target scenario</h3>
+            <h3>{{ 'or.minimum_spend_target_scenario' | t }}</h3>
             @if (target.status === 'ok') {
               <p>30-day target reported value {{ target.target_reported_value | number:'1.2-2' }}. Modeled value {{ target.modeled_conversion_value | number:'1.2-2' }} at spend {{ target.total_spend | number:'1.2-2' }}.</p>
               <p>Certified spend-search gap: {{ target.budget_gap | number:'1.2-6' }}.</p>
@@ -630,10 +624,10 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         }
         @if (data()?.robust_scenario; as robust) {
           <div class="table-card robust-card" style="padding:20px;margin:20px 0">
-            <h3>Box-robust budget scenario</h3>
+            <h3>{{ 'or.box_robust_budget_scenario' | t }}</h3>
             @if (robust.status === 'ok') {
               <p>Nominal reported value: {{ robust.nominal_conversion_value | number:'1.2-2' }}. Joint worst case: {{ robust.worst_case_conversion_value | number:'1.2-2' }}.</p>
-              <div style="overflow-x:auto"><table class="or-table"><thead><tr><th>Channel</th><th>Scenario spend</th><th>Worst-case value</th><th>Scale bound</th></tr></thead><tbody>
+              <div style="overflow-x:auto"><table class="or-table"><thead><tr><th>{{ 'or.channel' | t }}</th><th>{{ 'or.scenario_spend' | t }}</th><th>{{ 'or.worst_case_value' | t }}</th><th>{{ 'or.scale_bound' | t }}</th></tr></thead><tbody>
                 @for (row of robust.channels; track row.channel) {<tr><td>{{ row.channel }}</td><td>{{ row.spend | number:'1.2-2' }}</td><td>{{ row.worst_case_conversion_value | number:'1.2-2' }}</td><td>{{ row.scale_error_bound | percent }}</td></tr>}
               </tbody></table></div><p style="margin-top:12px">{{ robust.note }}</p>
             } @else { <p>{{ robust.status }}: {{ robust.reason }}</p> }
@@ -642,8 +636,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
 
         @if (data()?.response_curve_charts?.length) {
           <section class="response-chart-section">
-            <h3>Fitted response and marginal-return curves</h3>
-            <p>SCENARIO under equal daily spend over 30 days. Dashed markers show observed support boundaries when inside the plotted range. Compare the stated support values; outside is extrapolation, not identified lift.</p>
+            <h3>{{ 'or.fitted_response_and_marginal_return_curves' | t }}</h3>
+            <p>{{ 'or.scenario_under_equal_daily_spend_over_30_days_da' | t }}</p>
             <div class="graphs-grid">
               @for (chart of data()!.response_curve_charts; track chart.channel) {
                 <div class="graph-card">
@@ -655,13 +649,13 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
                     <path [attr.d]="responsePath(chart,'modeled_value')" fill="none" stroke="var(--brand-gold)" stroke-width="3" />
                     @if (chart.support_min <= chart.points[20].spend) {<line [attr.x1]="responseSupportX(chart,chart.support_min)" y1="25" [attr.x2]="responseSupportX(chart,chart.support_min)" y2="185" stroke="#f59e0b" stroke-dasharray="4 4" />}
                     @if (chart.support_max <= chart.points[20].spend) {<line [attr.x1]="responseSupportX(chart,chart.support_max)" y1="25" [attr.x2]="responseSupportX(chart,chart.support_max)" y2="185" stroke="#f59e0b" stroke-dasharray="4 4" />}
-                    <text x="50" y="205" fill="#64748b" font-size="11">0 spend</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} spend</text>
+                    <text x="50" y="205" fill="#64748b" font-size="11">{{ 'or.0_spend' | t }}</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} spend</text>
                   </svg>
                   <svg viewBox="0 0 600 220" style="width:100%;height:220px" role="img" [attr.aria-label]="chart.channel + ' marginal return by spend'">
                     <text x="20" y="15" fill="#64748b" font-size="11">Marginal value / budget unit, maximum {{ responseMax(chart,'marginal_return') | number:'1.2-2' }}</text>
                     <line x1="50" y1="185" x2="570" y2="185" stroke="#94a3b8" />
                     <path [attr.d]="responsePath(chart,'marginal_return')" fill="none" stroke="#059669" stroke-width="3" />
-                    <text x="50" y="205" fill="#64748b" font-size="11">0 spend</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} spend</text>
+                    <text x="50" y="205" fill="#64748b" font-size="11">{{ 'or.0_spend' | t }}</text><text x="570" y="205" text-anchor="end" fill="#64748b" font-size="11">{{ chart.points[20].spend | number:'1.0-0' }} spend</text>
                   </svg>
                 </div>
               }
@@ -669,7 +663,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           </section>
         }
 
-        @if(data()?.sensitivity?.status==='partial') {<div class="source-note">Sensitivity incomplete. Stability withheld because some perturbations were infeasible or uncertified. Completed runs do not establish overall stability.</div>}
+        @if(data()?.sensitivity?.status==='partial') {<div class="source-note">{{ 'or.sensitivity_incomplete_stability_withheld_becaus' | t }}</div>}
         <!-- Deterministic sensitivity (not a probability) -->
         @if (data()?.sensitivity?.status === 'ok'; as hasSens) {
           <div class="sens-panel" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
@@ -683,12 +677,12 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         @if (data()?.stress?.status === 'ok' && data()!.stress!.channels.length) {
           <div class="table-card stress-card">
             <div class="table-header">
-              <h4>Stress Range per Channel</h4>
+              <h4>{{ 'or.stress_range_per_channel' | t }}</h4>
               <p style="font-size:12px;color:#94a3b8;margin:4px 0 0">{{ data()!.stress!.label }}</p>
             </div>
             <table class="or-table">
               <thead>
-                <tr><th>Channel</th><th>Scenario Spend</th><th>Expected</th><th>Best</th><th>Worst</th><th>Uncertainty Source</th></tr>
+                <tr><th>{{ 'or.channel' | t }}</th><th>{{ 'or.scenario_spend' | t }}</th><th>{{ 'or.expected' | t }}</th><th>{{ 'or.best' | t }}</th><th>{{ 'or.worst' | t }}</th><th>{{ 'or.uncertainty_source' | t }}</th></tr>
               </thead>
               <tbody>
                 @for (sc of data()!.stress!.channels; track sc.channel) {
@@ -709,7 +703,7 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         <!-- Structured recommendations (spec-shaped) -->
           @if (data()?.custom_scenario; as cs) {
             <section class="directives-section">
-              <h3>Custom allocation scenario</h3>
+              <h3>{{ 'or.custom_allocation_scenario' | t }}</h3>
               @if (cs.status === 'ok') {
                 <p>SCENARIO spend {{ cs.spend | number:'1.0-2' }}, modeled conversion value {{ cs.modeled_conversion_value | number:'1.0-2' }}, modeled ROAS {{ cs.modeled_roas | number:'1.2-2' }}.</p>
                 <p>{{ cs.note }}</p>
@@ -721,8 +715,8 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
           <div class="directives-section struct-recs">
             <div class="section-header">
               <div>
-                <h3 class="section-title">Structured Recommendations</h3>
-                <p class="section-subtitle">Scenario-based, simulation only. Confidence is null where no calibrated confidence exists, with the reason stated.</p>
+                <h3 class="section-title">{{ 'or.structured_recommendations' | t }}</h3>
+                <p class="section-subtitle">{{ 'or.scenario_based_simulation_only_confidence_is_nul' | t }}</p>
               </div>
             </div>
             <div class="directives-grid">
@@ -752,14 +746,14 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
         @if (data()?.reproducibility; as rep) {
           <div class="repro-footer" role="contentinfo" style="font-size:12px;color:#64748b;margin:16px 0 4px">
             Run #{{ rep.run_id }} · {{ rep.engine }} v{{ rep.engine_version }} · input hash {{ rep.input_hash | slice:0:12 }}… · {{ rep.created_at | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC. Archive: {{ rep.archive_status || 'not available' }}. Replay requires the same engine version.
-            <app-button variant="outline" size="sm" (clicked)="replayRun(rep.run_id)">Replay archived fitted base</app-button>
+            <app-button variant="outline" size="sm" (clicked)="replayRun(rep.run_id)">{{ 'or.replay_archived_fitted_base' | t }}</app-button>
             @if (replayMessage()) {<p>{{ replayMessage() }}</p>}
           </div>
         }
       } @else if (isLoading()) {
         <div class="loading-state">
           <div class="spinner"></div>
-          <p>Solving convex non-linear optimization model...</p>
+          <p>{{ 'or.solving_convex_non_linear_optimization_model' | t }}</p>
         </div>
       }
     </div>
@@ -1264,6 +1258,21 @@ Compares budget splits using an explicit assumed curve or a curve fitted to your
 })
 export class OperationsResearchComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18nService);
+
+  constructor() { this.i18n.addDict(OR_AR, OR_EN); }
+
+  /** Why the scenario produced no numbers, in the page language. */
+  statusTitle(): string {
+    const status = this.data()?.status;
+    const key =
+      status === 'infeasible' ? 'or.st_infeasible'
+        : status === 'constraints_required' ? 'or.st_constraints'
+          : status === 'no_allocation' ? 'or.st_no_allocation'
+            : status === 'insufficient_data_quality' ? 'or.st_data_quality'
+              : 'or.st_no_scenario';
+    return this.i18n.t(key);
+  }
 
   readonly objective = signal<string | null>(null);
   readonly outcomeBasis = signal<string | null>(null);
@@ -1293,21 +1302,21 @@ export class OperationsResearchComponent implements OnInit {
     const e: string[] = [];
     const num = (v: any) => v !== null && v !== undefined && v !== '';
     const b = this.targetBudget();
-    if (this.targetValue()!==null && !(Number(this.targetValue())>0)) e.push('Target reported value must be positive.');
-    if (num(b) && !(Number(b) > 0)) e.push('Budget must be greater than 0.');
+    if (this.targetValue()!==null && !(Number(this.targetValue())>0)) e.push(this.i18n.t('or.msg_target_value_positive'));
+    if (num(b) && !(Number(b) > 0)) e.push(this.i18n.t('or.msg_budget_positive'));
     if (this.robustBoundsText().trim()) {
-      try { const c=JSON.parse(this.robustBoundsText()); if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0 || v>=1)) e.push('Robust scale bounds must be numeric fractions in [0,1), one for each channel.'); }
-      catch {e.push('Robust scale bounds must be valid JSON.');}
+      try { const c=JSON.parse(this.robustBoundsText()); if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0 || v>=1)) e.push(this.i18n.t('or.msg_robust_bounds_shape')); }
+      catch {e.push(this.i18n.t('or.msg_robust_bounds_json'));}
     }
     if (this.customAllocationText().trim()) {
       try {
         const c=JSON.parse(this.customAllocationText());
-        if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0)) e.push('Custom allocation must be a JSON object of nonnegative numeric amounts.');
-      } catch { e.push('Custom allocation must be valid JSON.'); }
+        if (!c || Array.isArray(c) || typeof c!=='object' || !Object.keys(c).length || Object.values(c).some(v=>typeof v!=='number' || !Number.isFinite(v) || v<0)) e.push(this.i18n.t('or.msg_custom_allocation_shape'));
+      } catch { e.push(this.i18n.t('or.msg_custom_allocation_json')); }
     }
-    if (this.curveMode() === 'assumed' && num(this.saturation()) && !(Number(this.saturation()) > 1 && Number(this.saturation()) <= 20)) e.push('Saturation multiplier must be above 1 and at most 20.');
-    if (num(this.minRoas()) && this.mode() !== 'at_most') e.push('Min marginal ROAS is used only with budget mode "at most". Clear it or choose at most.');
-    if (this.mode() === 'at_most' && !(Number(this.minRoas()) > 0)) e.push('Budget mode "at most" needs a minimum marginal ROAS above 0.');
+    if (this.curveMode() === 'assumed' && num(this.saturation()) && !(Number(this.saturation()) > 1 && Number(this.saturation()) <= 20)) e.push(this.i18n.t('or.msg_saturation_range'));
+    if (num(this.minRoas()) && this.mode() !== 'at_most') e.push(this.i18n.t('or.msg_min_roas_atmost_only'));
+    if (this.mode() === 'at_most' && !(Number(this.minRoas()) > 0)) e.push(this.i18n.t('or.msg_atmost_needs_min_roas'));
     if (this.limitsHorizon()) {
       let sumMin = 0;
       let anyLimit = false;
@@ -1318,8 +1327,8 @@ export class OperationsResearchComponent implements OnInit {
         if (num(min) && num(max) && Number(min) > Number(max)) e.push(ch + ': min is above max.');
         if (num(min) && num(b) && this.horizon() === this.limitsHorizon() && Number(min) > Number(b)) e.push(ch + ': minimum exceeds the budget.');
       }
-      if (!anyLimit) e.push('Enter at least one min or max, or choose "No limits".');
-      if (num(b) && this.horizon() === this.limitsHorizon() && sumMin > Number(b)) e.push('Channel minimums add up to more than the budget.');
+      if (!anyLimit) e.push(this.i18n.t('or.msg_limits_required'));
+      if (num(b) && this.horizon() === this.limitsHorizon() && sumMin > Number(b)) e.push(this.i18n.t('or.msg_channel_mins_over_budget'));
     }
     return e;
   }
@@ -1352,12 +1361,12 @@ export class OperationsResearchComponent implements OnInit {
     const d = this.data();
     const recs: any[] = d?.channel_allocations ?? [];
     const channels = recs.filter(r => (r.optimal_spend ?? 0) > 0).map(r => ({ channel: r.channel, budget: r.optimal_spend, daily_cap: r.optimal_spend / 14 * 2 }));
-    if (!channels.length) { this.pacing.set({ status: 'no_recommendation', reason: 'Run the optimization first; pacing plans the recommended budgets.' }); return; }
+    if (!channels.length) { this.pacing.set({ status: 'no_recommendation', reason: this.i18n.t('or.msg_run_first') }); return; }
     this.pacingLoading.set(true);
     this.pacing.set(null);
     this.http.post<any>('/api/v1/analytics/optimization-pacing', { days: 14, channels }).subscribe({
       next: r => { this.pacingLoading.set(false); this.pacing.set(r?.data ?? null); },
-      error: e => { this.pacingLoading.set(false); this.pacing.set({ status: 'error', reason: e.error?.message || 'Pacing planner unavailable.' }); },
+      error: e => { this.pacingLoading.set(false); this.pacing.set({ status: 'error', reason: e.error?.message || this.i18n.t('or.msg_pacing_unavailable') }); },
     });
   }
   readonly backtestLoading = signal(false);
@@ -1366,12 +1375,12 @@ export class OperationsResearchComponent implements OnInit {
     this.backtest.set(null);
     this.http.post<any>('/api/v1/analytics/optimization-backtest', { evaluation_days: 7 }).subscribe({
       next: r => { this.backtestLoading.set(false); this.backtest.set(r?.data ?? null); },
-      error: e => { this.backtestLoading.set(false); this.backtest.set({ status: 'error', reason: e.error?.message || 'Backtest unavailable.' }); },
+      error: e => { this.backtestLoading.set(false); this.backtest.set({ status: 'error', reason: e.error?.message || this.i18n.t('or.msg_backtest_unavailable') }); },
     });
   }
   replayRun(id:number): void {
-    this.replayMessage.set('Checking archived fitted curves...');
-    this.http.post<any>(`/api/v1/analytics/optimization-runs/${id}/replay`,{}).subscribe({next:r=>this.replayMessage.set(`Matches archived base result: ${r.data.matches_archived_base_result}. Maximum allocation difference: ${r.data.max_allocation_delta}. ${r.data.note}`),error:e=>this.replayMessage.set(e.error?.message || 'Replay unavailable.')});
+    this.replayMessage.set(this.i18n.t('or.msg_checking_archive'));
+    this.http.post<any>(`/api/v1/analytics/optimization-runs/${id}/replay`,{}).subscribe({next:r=>this.replayMessage.set(`Matches archived base result: ${r.data.matches_archived_base_result}. Maximum allocation difference: ${r.data.max_allocation_delta}. ${r.data.note}`),error:e=>this.replayMessage.set(e.error?.message || this.i18n.t('or.msg_replay_unavailable'))});
   }
 
   ngOnInit(): void {
@@ -1423,14 +1432,14 @@ export class OperationsResearchComponent implements OnInit {
             this.snapshotId.set(res.snapshot_id ?? '');
             this.suggestQuery.set(query);
           } else {
-            this.rawData.set({ status: 'insufficient_data', status_message: 'The analysis service did not return data, so no numbers are shown.' } as OperationsResearchData);
+            this.rawData.set({ status: 'insufficient_data', status_message: this.i18n.t('or.msg_service_no_data') } as OperationsResearchData);
             this.sugItems.set([]); this.snapshotId.set('');
           }
         },
         error: () => {
           if (mine !== this.solveSeq) return;
           this.isLoading.set(false);
-          this.rawData.set({ status: 'insufficient_data', status_message: 'The analysis service did not respond correctly, so no numbers are shown.' } as OperationsResearchData);
+          this.rawData.set({ status: 'insufficient_data', status_message: this.i18n.t('or.msg_service_bad_response') } as OperationsResearchData);
           this.sugItems.set([]); this.snapshotId.set('');
         }
       });
