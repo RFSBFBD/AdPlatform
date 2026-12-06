@@ -111,18 +111,6 @@ class BudgetAlertTest extends TestCase
         $this->as($o)->getJson("/api/v1/clients/{$c->id}/report?days=5")->assertStatus(422);
     }
 
-    public function test_cron_endpoint_is_hidden_without_the_exact_token(): void
-    {
-        putenv('CRON_TOKEN');
-        $this->postJson('/api/v1/internal/cron/alerts')->assertStatus(404);
-        putenv('CRON_TOKEN='.str_repeat('a', 40));
-        $_ENV['CRON_TOKEN'] = str_repeat('a', 40);
-        $this->postJson('/api/v1/internal/cron/alerts', [], ['Authorization' => 'Bearer wrong'])->assertStatus(404);
-        $this->postJson('/api/v1/internal/cron/alerts', [], ['Authorization' => 'Bearer '.str_repeat('a', 40)])->assertOk()->assertJsonStructure(['new_alerts']);
-        putenv('CRON_TOKEN');
-        unset($_ENV['CRON_TOKEN']);
-    }
-
     public function test_report_schedule_becomes_a_notice_when_due_with_permissions_and_isolation(): void
     {
         $o = $this->user('rs-o@example.test', 'Agency');

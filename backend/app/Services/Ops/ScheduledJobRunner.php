@@ -17,6 +17,10 @@ use Throwable;
  * run it twice. Intervals are deliberately not tied to a clock minute: the
  * external scheduler can be delayed by many minutes, and a job that is only due
  * at minute zero would then never run at all.
+ *
+ * Command output never leaves this class. The caller is a public workflow log, and
+ * these commands print account names and sync details; what is reported instead is
+ * the exit code, the duration, and a summary built from a fixed whitelist below.
  */
 class ScheduledJobRunner
 {
@@ -27,6 +31,34 @@ class ScheduledJobRunner
         'mail:check-token' => 55,
         'adplatform:sync-all --type=incremental' => 170,
         'site-events:prune' => 1380,
+    ];
+
+    /**
+     * The only things that may leave the server: a count, or a flag for one known
+     * phrase. Anything a command prints that is not matched here stays here.
+     *
+     * @var array<string, array<string, array{0: string, 1: 'int'|'bool'}>>
+     */
+    private const SUMMARIES = [
+        'alerts:evaluate' => [
+            'new_alerts' => ['/New alerts:\s*(\d+)/', 'int'],
+            'reports_ready' => ['/Reports ready:\s*(\d+)/', 'int'],
+        ],
+        'trials:expire' => [
+            'expired' => ['/Expired\s+(\d+)\s+trial/', 'int'],
+        ],
+        'mail:check-token' => [
+            'token_valid' => ['/Gmail token is valid\./', 'bool'],
+            'not_configured' => ['/not configured/', 'bool'],
+            'check_failed' => ['/check failed/', 'bool'],
+        ],
+        'adplatform:sync-all --type=incremental' => [
+            'accounts' => ['/Found\s+(\d+)\s+active connected accounts/', 'int'],
+            'dispatched' => ['/All synchronization jobs dispatched successfully\./', 'bool'],
+        ],
+        'site-events:prune' => [
+            'deleted' => ['/Deleted\s+(\d+)\s+old site events/', 'int'],
+        ],
     ];
 
     /**
@@ -56,15 +88,15 @@ class ScheduledJobRunner
 
             $started = microtime(true);
             $error = null;
+            $summary = [];
 
             try {
                 $exit = Artisan::call($command);
-                $output = trim(Artisan::output());
+                $summary = $this->summarise($command, Artisan::output());
             } catch (Throwable $e) {
                 report($e);
                 $exit = 1;
-                $output = '';
-                $error = $e->getMessage();
+                $error = class_basename($e);
             }
 
             if ($exit !== 0) {
@@ -78,11 +110,30 @@ class ScheduledJobRunner
                 'command' => $command,
                 'exit' => $exit,
                 'seconds' => round(microtime(true) - $started, 1),
-                'output' => mb_substr($output, 0, 2000),
+                'summary' => $summary,
+                // The exception class only: a message can carry a host, a path or a payload.
                 'error' => $error,
             ];
         }
 
         return ['ok' => $ok, 'ran' => $ran, 'skipped' => $skipped];
+    }
+
+    /**
+     * @return array<string, int|bool>
+     */
+    private function summarise(string $command, string $output): array
+    {
+        $summary = [];
+
+        foreach (self::SUMMARIES[$command] ?? [] as $field => [$pattern, $type]) {
+            if (preg_match($pattern, $output, $matches) !== 1) {
+                continue;
+            }
+
+            $summary[$field] = $type === 'int' ? (int) $matches[1] : true;
+        }
+
+        return $summary;
     }
 }

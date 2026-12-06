@@ -3,15 +3,20 @@ name: Scheduled jobs
 # Render runs the web server only (the container command is frankenphp), so
 # nothing on the host ever calls Laravel's scheduler: the incremental sync,
 # trial expiry, budget alerts, mail token check and site-event pruning were all
-# registered and none of them ran. This workflow is the scheduler. It asks the
-# API every ten minutes, and the API runs only the jobs whose interval elapsed,
-# so a delayed or retried run cannot double-run anything.
+# registered and none of them ran. This workflow is the scheduler.
+#
+# It proves who it is with a GitHub OIDC token, so there is no shared secret on
+# either side: the API checks the signature against GitHub's published keys and
+# that the token names this repository on main. The token lives for minutes.
+#
+# The schedule is intentionally off until this path has been proven once; it is
+# re-enabled in the commit that follows a green manual run.
 on:
-  schedule:
-    - cron: '*/10 * * * *'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  id-token: write
+  contents: read
 
 # One scheduler at a time: a delayed run must not overlap the next tick.
 concurrency:
@@ -23,34 +28,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - name: Request a token for this workflow
+        id: oidc
+        run: |
+          set -euo pipefail
+          response=$(curl -sS --fail --max-time 30 \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=qarrarat-cron")
+          token=$(printf '%s' "$response" | jq -r '.value // empty')
+          if [ -z "$token" ]; then
+            echo "GitHub did not return an OIDC token." >&2
+            exit 1
+          fi
+          # Masked, so it never appears even if a later step echoes the environment.
+          echo "::add-mask::$token"
+          printf 'token=%s\n' "$token" >> "$GITHUB_OUTPUT"
+
       - name: Run the jobs that are due
         env:
-          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+          OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
         run: |
-          if [ -z "$CRON_TOKEN" ]; then
-            echo "CRON_TOKEN is not set for this repository; the API answers 404 without it." >&2
-            exit 1
-          fi
-
+          set -euo pipefail
           code=$(curl -s -o /tmp/out.json -w '%{http_code}' --max-time 600 -X POST \
-            -H "Authorization: Bearer $CRON_TOKEN" -H 'Accept: application/json' \
+            -H "Authorization: Bearer ${OIDC_TOKEN}" -H 'Accept: application/json' \
             https://qarrarat-api.onrender.com/api/v1/internal/cron/run)
           echo "HTTP $code"
-          cat /tmp/out.json; echo
 
-          if [ "$code" = "404" ]; then
-            echo "The API answered 404: CRON_TOKEN on the Render service is missing or" >&2
-            echo "does not match this repository's CRON_TOKEN secret, so NO scheduled job" >&2
-            echo "is running. Set the same value in both places." >&2
-            exit 1
-          fi
           if [ "$code" != "200" ]; then
-            echo "The scheduler call did not succeed." >&2
+            jq -r '.error.reason // "no reason given"' /tmp/out.json >&2 || true
+            echo "The scheduler call was refused; no scheduled job ran." >&2
             exit 1
           fi
 
-          # Each command's own exit code decides this run: a job that ran and failed
-          # must fail the workflow instead of hiding behind a 200 response.
-          jq -r '.ran[] | "ran \(.command) exit=\(.exit) \(.seconds)s"' /tmp/out.json
+          # Only what the API chose to report: command, exit code, duration and a
+          # counting summary. Command output never leaves the server, because this
+          # log is public.
+          jq -r '.ran[] | "ran \(.command) exit=\(.exit) \(.seconds)s \(.summary|tojson)"' /tmp/out.json
           jq -r '.skipped[]? | "skipped \(.) (not due yet)"' /tmp/out.json
           jq -e '([.ran[] | select(.exit != 0)] | length) == 0 and .ok == true' /tmp/out.json > /dev/null

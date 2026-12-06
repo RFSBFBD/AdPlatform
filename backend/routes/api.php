@@ -13,22 +13,15 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // 1. System Health Check Endpoint
-    // External scheduler (GitHub Actions). Render runs the web server only, so these
-    // routes are what actually executes the scheduled work; the token is the only
-    // credential they accept.
-    Route::middleware([\App\Http\Middleware\EnsureCronToken::class, 'throttle:30,1'])->group(function () {
-        Route::post('/internal/cron/alerts', function () {
-            return response()->json(['success' => true, 'new_alerts' => count(app(\App\Services\Alerts\BudgetAlertService::class)->evaluate()), 'reports_ready' => app(\App\Services\Alerts\ReportScheduleService::class)->runDue()]);
-        });
+    // The external scheduler (GitHub Actions) is the only thing that runs the scheduled
+    // work, because Render runs the web server only. It proves who it is with the
+    // short-lived OIDC token GitHub mints for this repository, so there is no shared
+    // secret to configure, leak or rotate.
+    Route::post('/internal/cron/run', function () {
+        $result = app(\App\Services\Ops\ScheduledJobRunner::class)->runDue();
 
-        // Everything the scheduler would have run: the caller asks every ten minutes and
-        // the runner executes only what is due, reporting each command's exit code.
-        Route::post('/internal/cron/run', function () {
-            $result = app(\App\Services\Ops\ScheduledJobRunner::class)->runDue();
-
-            return response()->json(['success' => $result['ok']] + $result, $result['ok'] ? 200 : 500);
-        });
-    });
+        return response()->json(['success' => $result['ok']] + $result, $result['ok'] ? 200 : 500);
+    })->middleware([\App\Http\Middleware\EnsureGithubOidc::class, 'throttle:30,1']);
 
     Route::get('/health', function () {
         $dbStatus = 'unhealthy';
