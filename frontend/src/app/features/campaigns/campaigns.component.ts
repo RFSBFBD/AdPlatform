@@ -91,11 +91,11 @@ export interface CampaignListItem {
           @if (slowLoading()) { <p class="slow-note">{{ 'campaigns.server_waking' | t }}</p> }
         </div>
       } @else if (campaigns().length > 0) {
-        <div class="table-card">
+        <div class="table-card" tabindex="0" role="region" [attr.aria-label]="'campaigns.table_region' | t">
           <table class="campaigns-table">
             <thead>
               <tr>
-                <th>{{ 'campaigns.campaign' | t }}</th>
+                <th class="col-name">{{ 'campaigns.campaign' | t }}</th>
                 <th>{{ 'campaigns.platform' | t }}</th>
                 <th>{{ 'campaigns.account' | t }}</th>
                 <th>{{ 'campaigns.status' | t }}</th>
@@ -110,7 +110,7 @@ export interface CampaignListItem {
             <tbody>
               @for (camp of campaigns(); track camp.id) {
                 <tr class="campaign-row" (click)="openDetails(camp)">
-                  <td>
+                  <td class="col-name">
                     <div class="campaign-info">
                       <span class="campaign-name">{{ camp.name }}</span>
                       <span class="campaign-meta">{{ 'campaigns.id_obj' | t:{p0: (camp.external_campaign_id), p1: (camp.objective || ('campaigns.n_a' | t))} }}</span>
@@ -286,6 +286,12 @@ export interface CampaignListItem {
       border: 1px solid var(--border-color);
       border-radius: var(--border-radius-md, 8px);
       overflow-x: auto;
+      scrollbar-gutter: stable;
+
+      &:focus-visible {
+        outline: 2px solid var(--brand-gold, #e9b44c);
+        outline-offset: 2px;
+      }
     }
 
     .campaigns-table {
@@ -307,6 +313,29 @@ export interface CampaignListItem {
         padding: 0.875rem 0.6rem;
         border-bottom: 1px solid var(--border-color);
         color: var(--text-main);
+        white-space: nowrap;
+      }
+
+      /* The identity column stays in view while the rest scrolls, so a narrow screen
+         never shows a row whose campaign name has been cut off. */
+      th.col-name,
+      td.col-name {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 1;
+        background: var(--bg-surface);
+        white-space: normal;
+        min-width: 170px;
+      }
+
+      th.col-name {
+        background: var(--bg-surface-hover);
+        z-index: 2;
+      }
+
+      app-badge {
+        display: inline-block;
+        white-space: nowrap;
       }
 
       tr.campaign-row:hover {
