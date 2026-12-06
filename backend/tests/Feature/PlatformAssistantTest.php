@@ -293,7 +293,7 @@ class PlatformAssistantTest extends TestCase
     public function test_the_ai_center_key_is_used_when_the_environment_has_none(): void
     {
         Sanctum::actingAs($this->owner);
-        AiConfig::create(['user_id' => $this->owner->id, 'provider' => 'openai', 'api_key' => 'sk-owner-key', 'model' => 'gpt-4o-mini', 'is_active' => true]);
+        AiConfig::create(['user_id' => $this->owner->id, 'scope' => AiConfig::SCOPE_PLATFORM, 'provider' => 'openai', 'api_key' => 'sk-owner-key', 'model' => 'gpt-4o-mini', 'is_active' => true]);
 
         $this->getJson('/api/v1/platform/assistant/status')
             ->assertOk()
