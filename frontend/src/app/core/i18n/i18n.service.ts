@@ -4,6 +4,17 @@ import { EXTRA_AR, EXTRA_EN, registerDict } from './registry';
 
 export type Lang = 'ar' | 'en';
 
+/**
+ * Latin words inside an Arabic sentence (EXPECTED, ACTUAL, Meta...) flip the word
+ * order around them, because the bidi algorithm re-orders the neutral characters
+ * between the two directions. Isolating each Latin run keeps the Arabic sentence
+ * in reading order while the Latin token itself still reads left to right.
+ */
+const LATIN_RUN = /([A-Za-z][A-Za-z0-9._%/+-]*)/g;
+function isolateLatinRuns(text: string): string {
+  return text.replace(LATIN_RUN, '\u2066$1\u2069');
+}
+
 /** Same storage key as the landing and register pages, so the choice is shared everywhere. */
 export const LANG_KEY = 'q-lang';
 
@@ -48,7 +59,7 @@ export class I18nService {
     const extraOther = l === 'ar' ? EXTRA_EN : EXTRA_AR;
     let s = primary[key] ?? extra[key] ?? other[key] ?? extraOther[key] ?? key;
     if (params) for (const [k, v] of Object.entries(params)) s = s.split('{' + k + '}').join(String(v));
-    return s;
+    return l === 'ar' ? isolateLatinRuns(s) : s;
   }
 
   /** English string regardless of the active language: technical/admin screens are English-only. */

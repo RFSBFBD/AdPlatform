@@ -173,7 +173,7 @@ export interface OperationsResearchData {
           </div>
           <div class="bc-field">
             <label class="budget-label" for="or_custom">{{ 'or.optional_custom_allocation_json' | t }}</label>
-            <input id="or_custom" class="budget-input" [ngModel]="customAllocationText()" (ngModelChange)="customAllocationText.set($event)" placeholder='Allocation JSON' />
+            <input id="or_custom" class="budget-input" [ngModel]="customAllocationText()" (ngModelChange)="customAllocationText.set($event)" [placeholder]="'or.custom_allocation_placeholder' | t" />
             <small>{{ 'or.example' | t }}<code dir="ltr">{{ 'or.example_allocation' | t }}</code><br />{{ 'or.include_every_modeled_channel_uses_your_selected' | t }}</small>
           </div>
           <div class="bc-field">
@@ -183,7 +183,7 @@ export interface OperationsResearchData {
           </div>
           <div class="bc-field">
             <label class="budget-label" for="or_robust">{{ 'or.optional_robust_scale_bounds_json' | t }}</label>
-            <input id="or_robust" class="budget-input" [ngModel]="robustBoundsText()" (ngModelChange)="robustBoundsText.set($event)" placeholder='Scale bounds JSON' />
+            <input id="or_robust" class="budget-input" [ngModel]="robustBoundsText()" (ngModelChange)="robustBoundsText.set($event)" [placeholder]="'or.scale_bounds_placeholder' | t" />
             <small>{{ 'or.example' | t }}<code dir="ltr">{{ 'or.example_bounds' | t }}</code><br />{{ 'or.fractional_error_per_channel_0_to_below_1_indepe' | t }}</small>
           </div>
           <div class="bc-field">

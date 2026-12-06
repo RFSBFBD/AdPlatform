@@ -40,6 +40,14 @@ export const CAMPAIGNS_AR: Record<string, string> = {
   "campaigns.avg_ctr": "متوسط CTR",
   "campaigns.close": "إغلاق",
   "campaigns.the_server_could_not_return": "تعذّر على الخادم إرجاع الحملات لهذا الاختيار.",
+  'campaigns.status_enabled': 'مفعّلة',
+  'campaigns.status_active': 'نشطة',
+  'campaigns.status_paused': 'موقوفة',
+  'campaigns.status_disabled': 'معطّلة',
+  'campaigns.status_removed': 'محذوفة',
+  'campaigns.status_archived': 'مؤرشفة',
+  'campaigns.status_draft': 'مسودة',
+  'campaigns.status_pending': 'قيد الانتظار',
 };
 export const CAMPAIGNS_EN: Record<string, string> = {
   "campaigns.campaigns": "Campaigns",
@@ -83,4 +91,12 @@ export const CAMPAIGNS_EN: Record<string, string> = {
   "campaigns.avg_ctr": "Avg CTR",
   "campaigns.close": "Close",
   "campaigns.the_server_could_not_return": "The server could not return campaigns for this selection.",
+  'campaigns.status_enabled': 'Enabled',
+  'campaigns.status_active': 'Active',
+  'campaigns.status_paused': 'Paused',
+  'campaigns.status_disabled': 'Disabled',
+  'campaigns.status_removed': 'Removed',
+  'campaigns.status_archived': 'Archived',
+  'campaigns.status_draft': 'Draft',
+  'campaigns.status_pending': 'Pending',
 };

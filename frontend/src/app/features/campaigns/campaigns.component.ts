@@ -125,7 +125,7 @@ export interface CampaignListItem {
                   <td class="account-cell" [attr.data-label]="'campaigns.account' | t">{{ camp.account_name || ('campaigns.n_a' | t) }}</td>
                   <td [attr.data-label]="'campaigns.status' | t">
                     <app-badge [variant]="camp.status === 'ACTIVE' || camp.status === 'ENABLED' ? 'success' : 'neutral'">
-                      {{ camp.status }}
+                      {{ statusLabel(camp.status) }}
                     </app-badge>
                   </td>
                   <td class="font-semibold" [attr.data-label]="'campaigns.spend' | t">{{ camp.metrics.spend | currency:camp.currency:'symbol':'1.2-2' }}</td>
@@ -162,7 +162,7 @@ export interface CampaignListItem {
             <div class="drilldown-summary">
               <div><strong>{{ 'campaigns.platform_2' | t }}</strong> {{ camp.provider | uppercase }}</div>
               <div><strong>{{ 'campaigns.account_2' | t }}</strong> {{ camp.account_name }}</div>
-              <div><strong>{{ 'campaigns.status_2' | t }}</strong> {{ camp.status }}</div>
+              <div><strong>{{ 'campaigns.status_2' | t }}</strong> {{ statusLabel(camp.status) }}</div>
               <div><strong>{{ 'campaigns.currency' | t }}</strong> {{ camp.currency }}</div>
               <div><strong>{{ 'campaigns.daily_budget' | t }}</strong> {{ camp.daily_budget ? (camp.daily_budget | currency:camp.currency) : ('campaigns.unset' | t) }}</div>
               <div><strong>{{ 'campaigns.external_id' | t }}</strong> <code>{{ camp.external_campaign_id }}</code></div>
@@ -510,6 +510,22 @@ export interface CampaignListItem {
 })
 export class CampaignsFeatureComponent implements OnInit {
   private readonly i18n = inject(I18nService);
+
+  /** Provider status words (ENABLED, PAUSED...) shown in Arabic; an unknown value stays as the provider sent it. */
+  statusLabel(status: string | null | undefined): string {
+    const map: Record<string, string> = {
+      ENABLED: 'campaigns.status_enabled',
+      ACTIVE: 'campaigns.status_active',
+      PAUSED: 'campaigns.status_paused',
+      DISABLED: 'campaigns.status_disabled',
+      REMOVED: 'campaigns.status_removed',
+      ARCHIVED: 'campaigns.status_archived',
+      DRAFT: 'campaigns.status_draft',
+      PENDING: 'campaigns.status_pending',
+    };
+    const key = status ? map[status.toUpperCase()] : undefined;
+    return key ? this.i18n.t(key) : (status ?? '');
+  }
   private readonly http = inject(HttpClient);
 
   readonly campaigns = signal<CampaignListItem[]>([]);

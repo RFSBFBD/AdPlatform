@@ -158,6 +158,8 @@ export const OR_AR: Record<string, string> = {
   "or.outside_observed_support": "(خارج المدى المرصود)",
   "or.simulation_only": "محاكاة فقط",
   "or.engine": "المحرك",
+  'or.custom_allocation_placeholder': 'توزيع مخصص (JSON)',
+  'or.scale_bounds_placeholder': 'حدود مقاومة (JSON)',
 };
 
 export const OR_EN: Record<string, string> = {
@@ -319,4 +321,6 @@ export const OR_EN: Record<string, string> = {
   "or.outside_observed_support": "(outside observed support)",
   "or.simulation_only": "Simulation only",
   "or.engine": "Engine",
+  'or.custom_allocation_placeholder': 'Allocation JSON',
+  'or.scale_bounds_placeholder': 'Scale bounds JSON',
 };
