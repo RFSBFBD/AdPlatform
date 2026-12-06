@@ -196,7 +196,7 @@ export interface OperationsResearchData {
           <div class="bc-field">
             <label class="budget-label" for="or_sat" [title]="'or.explicit_assumption_revenue_ceiling_as_a_multipl' | t">{{ 'or.saturation_multiplier_assumption' | t }}</label>
             <input id="or_sat" type="number" [ngModel]="saturation()" (ngModelChange)="saturation.set($event)"
-              (keyup.enter)="solveOptimization()" min="1.1" max="20" step="0.1" [placeholder]="curveMode() === 'fitted' ? 'not used with fitted' : 'e.g. 3'" [disabled]="curveMode() === 'fitted'" class="budget-input" />
+              (keyup.enter)="solveOptimization()" min="1.1" max="20" step="0.1" [placeholder]="(curveMode() === 'fitted' ? 'or.ph_not_used_fitted' : 'or.ph_saturation_example') | t" [disabled]="curveMode() === 'fitted'" class="budget-input" />
           </div>
           <div class="bc-field">
             <label class="budget-label" for="or_mode" [title]="'or.exact_spends_the_whole_budget_at_most_may_spend_' | t">{{ 'or.budget_mode' | t }}</label>
@@ -261,7 +261,7 @@ export interface OperationsResearchData {
              [ngStyle]="{ 'padding': '12px', 'margin': '12px 0', 'border-radius': '8px', 'font-size': '13px', 'border': '1px solid',
               'border-color': rc.verdict === 'certified' ? '#10b981' : (rc.verdict === 'certified_with_caveats' ? '#f59e0b' : '#f87171'),
               'background': rc.verdict === 'certified' ? 'rgba(16,185,129,.08)' : (rc.verdict === 'certified_with_caveats' ? 'rgba(245,158,11,.08)' : 'rgba(248,113,113,.08)') }">
-          <strong>Recommendation certificate: {{ rc.verdict === 'certified' ? 'Certified' : (rc.verdict === 'certified_with_caveats' ? 'Certified with caveats' : 'Not certified') }}</strong>
+          <strong>{{ 'or.recommendation_certificate' | t }}: {{ (rc.verdict === 'certified' ? 'or.cert_certified' : (rc.verdict === 'certified_with_caveats' ? 'or.cert_caveats' : 'or.cert_not_certified')) | t }}</strong>
           @for (chk of rc.checks; track chk.id) {
             <div>{{ chk.status === 'pass' ? '✓' : (chk.status === 'warn' ? '!' : (chk.status === 'skipped' ? '–' : '✗')) }} {{ chk.id }}: {{ chk.detail }}</div>
           }
@@ -270,18 +270,18 @@ export interface OperationsResearchData {
               @for (cv of rc.caveats; track cv) { <div>{{ cv }}</div> }
             </div>
           }
-          <small>{{ rc.note }} Engine {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
+          <small>{{ rc.note }} {{ 'or.engine' | t }} {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
         </div>
       }
       <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <strong>{{ 'or.backtest_model_replay_on_the_last_7_unseen_days' | t }}</strong>
-          <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ backtestLoading() ? 'Running…' : 'Run backtest' }}</button>
+          <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ (backtestLoading() ? 'or.running' : 'or.run_backtest') | t }}</button>
         </div>
         @if (backtest(); as bt) {
           @if (bt.status === 'ok') {
             <div style="margin-top:8px">
-              Portfolio: modeled revenue at your actual spend {{ bt.portfolio.modeled_revenue_at_actual_spend | number:'1.0-2' }} vs actual reported {{ bt.portfolio.actual_revenue | number:'1.0-2' }}
+              {{ 'or.bt_modeled_at_actual' | t }} {{ bt.portfolio.modeled_revenue_at_actual_spend | number:'1.0-2' }} {{ 'or.bt_vs_actual_reported' | t }} {{ bt.portfolio.actual_revenue | number:'1.0-2' }}
               (error {{ bt.portfolio.prediction_error_rel === null ? 'n/a' : (bt.portfolio.prediction_error_rel * 100 | number:'1.0-1') + '%' }}).
               At the optimizer's allocation for the same budget: {{ bt.portfolio.modeled_revenue_at_optimal_spend | number:'1.0-2' }}
               (estimated uplift {{ bt.portfolio.opportunity_gain_rel === null ? 'n/a' : (bt.portfolio.opportunity_gain_rel * 100 | number:'1.0-1') + '%' }}).
@@ -312,7 +312,7 @@ export interface OperationsResearchData {
           }
         </section>
       }
-      <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ pacingLoading() ? 'Planning…' : 'Plan 14-day pacing' }}</button>
+      <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ (pacingLoading() ? 'or.planning' : 'or.plan_pacing') | t }}</button>
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
         <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
           <strong>{{ 'or.solver_check_passed' | t }}</strong>
@@ -366,7 +366,7 @@ export interface OperationsResearchData {
               </div>
             }
             <div class="dq-channel" data-channel="portfolio" style="border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:8px 10px;min-width:180px">
-              <div><strong>{{ 'or.portfolio' | t }}</strong>, {{ dq.portfolio.score === null ? 'no score' : dq.portfolio.score + '/100' }}; optimization threshold {{ dq.portfolio.threshold }}/100</div>
+              <div><strong>{{ 'or.portfolio' | t }}</strong>, {{ dq.portfolio.score === null ? ('or.no_score' | t) : dq.portfolio.score + '/100' }}; {{ 'or.optimization_threshold' | t }} {{ dq.portfolio.threshold }}/100</div>
             </div>
           </div>
         </div>
@@ -602,7 +602,7 @@ export interface OperationsResearchData {
                   <td class="font-semibold">{{ row.optimal_roas }}x</td>
                   <td>
                     <span [class]="'action-pill ' + row.action.toLowerCase()" style="display:inline-block;line-height:1.5;white-space:normal">
-                      {{ row.action === 'SCALE_UP' ? 'Higher share vs same-budget mix' : row.action === 'SCALE_DOWN' ? 'Lower share vs same-budget mix' : 'Near same-budget mix' }}
+                      {{ (row.action === 'SCALE_UP' ? 'or.action_scale_up' : row.action === 'SCALE_DOWN' ? 'or.action_scale_down' : 'or.action_near') | t }}
                     </span>
                   </td>
                 </tr>
@@ -707,7 +707,7 @@ export interface OperationsResearchData {
               @if (cs.status === 'ok') {
                 <p>SCENARIO spend {{ cs.spend | number:'1.0-2' }}, modeled conversion value {{ cs.modeled_conversion_value | number:'1.0-2' }}, modeled ROAS {{ cs.modeled_roas | number:'1.2-2' }}.</p>
                 <p>{{ cs.note }}</p>
-                @for (c of cs.channels; track c.channel) { <p>{{ c.channel }}: spend {{ c.spend | number:'1.0-2' }}, modeled value {{ c.modeled_conversion_value | number:'1.0-2' }} {{ c.extrapolates_beyond_support ? '(outside observed support)' : '' }}</p> }
+                @for (c of cs.channels; track c.channel) { <p>{{ c.channel }}: {{ 'or.spend' | t }} {{ c.spend | number:'1.0-2' }}, {{ 'or.modeled_value' | t }} {{ c.modeled_conversion_value | number:'1.0-2' }} {{ c.extrapolates_beyond_support ? ('or.outside_observed_support' | t) : '' }}</p> }
               } @else { <p>{{ cs.status }}: {{ cs.reason }}</p> }
             </section>
           }
@@ -724,7 +724,7 @@ export interface OperationsResearchData {
                 <div [class]="'directive-card ' + rec.severity.toLowerCase()" [attr.data-rec-id]="rec.id">
                   <div class="directive-top">
                     <span class="directive-type">{{ rec.type | titlecase }}</span>
-                    <span class="lift-pill">{{ rec.action.type === 'SIMULATION_ONLY' ? 'Simulation only' : rec.action.type }}</span>
+                    <span class="lift-pill">{{ rec.action.type === 'SIMULATION_ONLY' ? ('or.simulation_only' | t) : rec.action.type }}</span>
                   </div>
                   <h4 class="directive-title">{{ rec.title }}</h4>
                   <p class="directive-desc">{{ rec.description }}</p>
