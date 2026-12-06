@@ -23,7 +23,7 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
       <h2>{{ 'rep.title' | t }}</h2>
       <div class="bar no-print">
         <select name="client" [ngModel]="clientId()" (ngModelChange)="pick($event)">
-          <option [ngValue]="null">{{ 'rep.pick_client' | t }}</option>
+          <option [ngValue]="null">{{ 'rep.empty_pick' | t }}</option>
           @for (c of workspace.clients(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
         </select>
         @for (n of [7, 30, 90]; track n) { <button type="button" [class.on]="days() === n" (click)="setDays(n)">{{ 'rep.last_days' | t:{p0: n} }}</button> }
@@ -96,9 +96,9 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
           <a [href]="waLink()" target="_blank" rel="noopener" data-test="wa">{{ 'rep.open_whatsapp' | t }}</a>
           @if (copied()) { <span class="muted">{{ 'rep.copied' | t }}</span> }
         </div>
+      } @else if (!error()) {
+        <p class="muted" data-test="rep-empty">{{ 'rep.empty_pick' | t }}</p>
       }
-
-      <p class="no-print"><a routerLink="/notifications">{{ 'notif.go' | t }}</a></p>
     </section>
   `,
   styles: [`
