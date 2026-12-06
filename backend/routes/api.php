@@ -163,7 +163,7 @@ Route::prefix('v1')->group(function () {
         // User & Team Management (Restricted to manage-users permission)
         // Platform-owner only: agency accounts are single tenants, so cross-user
         // management would expose other agencies. Team seats were never multi-user.
-        Route::middleware(['permission:manage-users', 'platform.admin'])->prefix('users')->group(function () {
+        Route::middleware(['platform.admin', 'permission:manage-users'])->prefix('users')->group(function () {
             Route::get('/', [UserController::class, 'index']);
             Route::post('/', [UserController::class, 'store']);
             Route::put('/{id}/role', [UserController::class, 'updateRole']);
@@ -199,7 +199,7 @@ Route::prefix('v1')->group(function () {
         });
 
         // Developer API Settings Center (Restricted to manage-developers permission)
-        Route::middleware(['permission:manage-developers'])->prefix('admin/developer-configs')->group(function () {
+        Route::middleware(['platform.admin', 'permission:manage-developers'])->prefix('admin/developer-configs')->group(function () {
             Route::get('/', [\App\Http\Controllers\Api\V1\DeveloperConfigController::class, 'index']);
             Route::put('/{provider}', [\App\Http\Controllers\Api\V1\DeveloperConfigController::class, 'update']);
             Route::post('/{provider}/test', [\App\Http\Controllers\Api\V1\DeveloperConfigController::class, 'testConnection']);

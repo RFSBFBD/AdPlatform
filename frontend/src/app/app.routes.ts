@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { isAdminApp } from './core/admin-mode';
 import { AppShellComponent } from './core/layout/app-shell/app-shell.component';
-import { authGuard, guestGuard, platformAdminGuard, visitorMatch } from './core/guards/auth.guard';
+import { authGuard, externalAdminConsoleGuard, guestGuard, platformAdminGuard, visitorMatch } from './core/guards/auth.guard';
 
 const customerRoutes: Routes = [
   {
@@ -32,6 +32,12 @@ const customerRoutes: Routes = [
   {
     path: 'plans',
     loadComponent: () => import('./features/plans/plans.component').then(m => m.PlansComponent)
+  },
+  {
+    // The owner console is its own application. This URL on the client domain only
+    // forwards there, so the admin screens never render inside the client shell.
+    path: 'admin',
+    canActivate: [externalAdminConsoleGuard]
   },
   {
     path: 'privacy',
@@ -117,11 +123,6 @@ const customerRoutes: Routes = [
         // inside the unified Integrations & Connected Accounts page.
         path: 'developer-settings',
         redirectTo: 'accounts'
-      },
-      {
-        path: 'admin',
-        canActivate: [platformAdminGuard],
-        loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
       },
       {
         path: 'branding',
