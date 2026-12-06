@@ -268,6 +268,7 @@ class AiManager
     {
         // Strictly per-user: never borrow another tenant's AI configuration or key.
         $config = AiConfig::where('user_id', $user->tenantId())
+            ->where('scope', AiConfig::SCOPE_CUSTOMER)
             ->where('is_active', true)
             ->first();
 

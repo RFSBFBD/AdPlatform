@@ -16,6 +16,7 @@ import { AdminInboxPage } from './pages/admin-inbox.component';
 import { AdminTrialsPage } from './pages/admin-trials.component';
 import { AdminWhatsappPage } from './pages/admin-whatsapp.component';
 import { AdminAssistantPage } from './pages/admin-assistant.component';
+import { AdminAiPage } from './pages/admin-ai.component';
 import { ADMIN_VIEWS, AdminView } from './admin-view';
 
 interface NavItem {
@@ -50,6 +51,7 @@ interface NavGroup {
     AdminTrialsPage,
     AdminWhatsappPage,
     AdminAssistantPage,
+    AdminAiPage,
   ],
   template: `
     <div class="ac">
@@ -138,6 +140,9 @@ interface NavGroup {
             @case ('whatsapp') {
               <app-admin-whatsapp />
             }
+            @case ('ai') {
+              <app-admin-ai />
+            }
             @case ('assistant') {
               <app-admin-assistant />
             }
@@ -220,6 +225,7 @@ export class AdminComponent implements OnInit {
       { key: 'whatsapp', labelKey: 'adm.nav_whatsapp', icon: 'send' },
     ] },
     { labelKey: 'adm.group_ai', items: [
+      { key: 'ai', labelKey: 'adm.nav_ai_center', icon: 'ai' },
       { key: 'assistant', labelKey: 'adm.nav_assistant', icon: 'sparkles' },
     ] },
   ];

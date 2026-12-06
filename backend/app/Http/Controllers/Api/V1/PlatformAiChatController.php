@@ -27,7 +27,7 @@ class PlatformAiChatController extends Controller
 
     public function status(Request $request): JsonResponse
     {
-        $config = AiConfig::where('user_id', $request->user()->tenantId())->where('is_active', true)->first();
+        $config = AiConfig::where('scope', AiConfig::SCOPE_PLATFORM)->where('is_active', true)->first();
 
         return response()->json(['success' => true, 'data' => [
             'configured' => (bool) $config && ! str_starts_with((string) $config->api_key, 'mock_'),

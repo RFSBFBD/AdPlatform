@@ -131,7 +131,7 @@ final class DecisionEvidenceController extends Controller
         if (! $v['use_ai']) {
             return response()->json(['success' => true, 'data' => ['status' => 'ai_not_requested', 'snapshot_id' => $record['snapshot_id'], 'external_ai_called' => false, 'intents' => array_keys(FrozenReviewQuestions::ROUTES)]]);
         }
-        if (! \App\Models\AiConfig::where('user_id', $request->user()->tenantId())->where('is_active', true)->exists()) {
+        if (! \App\Models\AiConfig::where('user_id', $request->user()->tenantId())->where('scope', \App\Models\AiConfig::SCOPE_CUSTOMER)->where('is_active', true)->exists()) {
             return response()->json(['success' => true, 'data' => ['status' => 'no_ai_config', 'snapshot_id' => $record['snapshot_id'], 'external_ai_called' => false, 'intents' => array_keys(FrozenReviewQuestions::ROUTES)]]);
         }
         $credits = app(\App\Services\Billing\AiCredits::class);

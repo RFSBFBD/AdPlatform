@@ -10,8 +10,15 @@ class AiConfig extends Model
 {
     use HasFactory;
 
+    /** The owner's platform model: pays for platform AI, never touches a customer's credits. */
+    public const SCOPE_PLATFORM = 'platform';
+
+    /** A customer's own model: its calls are debited from that customer's plan credits. */
+    public const SCOPE_CUSTOMER = 'customer';
+
     protected $fillable = [
         'user_id',
+        'scope',
         'provider',
         'api_key',
         'model',
@@ -45,6 +52,7 @@ class AiConfig extends Model
 
         return [
             'id' => $this->id,
+            'scope' => $this->scope,
             'provider' => $this->provider,
             'model' => $this->model,
             'is_active' => $this->is_active,
