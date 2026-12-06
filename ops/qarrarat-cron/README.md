@@ -18,8 +18,10 @@ valid OIDC token for this repository and branch. So:
 ## Files
 
 - `worker.js` — the Worker (`scheduled` handler dispatches, `fetch` handler is inert).
-- `metadata.json` — module upload metadata; Workers Logs enabled.
-- `deploy.sh` — uploads the script, stores the secret, sets the cron trigger.
+- `wrangler.toml` — the Worker's name, compatibility date, Workers Logs, the cron
+  trigger, and `workers_dev = false` so it has no public URL.
+- `deploy.sh` — deploys the Worker and the cron trigger, then stores the secret.
+- `metadata.json` — kept for the raw scripts API upload; wrangler does not use it.
 
 ## Deploying
 
@@ -30,7 +32,8 @@ export GITHUB_TOKEN_FILE=/path/to/token  # file holding the GitHub token
 ./ops/qarrarat-cron/deploy.sh
 ```
 
-Expected output: `upload http=200`, `secret http=200`, `schedule http=200`.
+Expected output: `Deployed qarrarat-cron triggers` with `schedule: */5 * * * *`, then
+`Success! Uploaded secret GITHUB_TOKEN`.
 
 The Cloudflare token used for Pages deploys cannot do this: it is scoped to
 Pages, and `PUT .../workers/scripts/...` answers `403 No access to the specified

@@ -1,0 +1,17 @@
+name = "qarrarat-cron"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+# No public URL: the Worker exists to be a clock, and the fetch handler answers
+# nothing useful.
+workers_dev = false
+preview_urls = false
+
+# Workers Logs: every scheduled run logs one JSON line, and a failed dispatch is
+# logged at error level and marks the invocation failed.
+[observability]
+enabled = true
+
+# The clock itself: every five minutes, no catch-up runs.
+[triggers]
+crons = ["*/5 * * * *"]

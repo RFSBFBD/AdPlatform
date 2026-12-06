@@ -1,9 +1,10 @@
 /**
  * Qarrarat scheduler.
  *
- * GitHub Actions cron on this repository fires rarely and irregularly (a */10
- * workflow was seen ticking about once every five hours), so the scheduled work
- * on the API never ran on time. This Worker is a reliable clock: every five
+ * GitHub Actions cron on this repository fires rarely and irregularly (a workflow
+ * on a ten-minute schedule was seen ticking about once every five hours), so the
+ * scheduled work on the API never ran on time. This Worker is a reliable clock:
+ * every five
  * minutes it asks GitHub to run the "Scheduled jobs" workflow, which mints a
  * short-lived OIDC token and calls the API. The API keeps trusting only GitHub
  * OIDC, so nothing on the API side changed and no secret was added there.
