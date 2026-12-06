@@ -33,6 +33,25 @@ describe('AdminAssistantChatComponent', () => {
     http.verify();
   });
 
+  it('retries the status call once when the first one fails', async () => {
+    const fixture = setup();
+    fixture.componentInstance.statusRetryDelayMs = 0;
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/platform/assistant/status').error(new ProgressEvent('error'));
+    http.expectOne('/api/v1/platform/assistant/conversations').flush({ success: true, data: [] });
+
+    await new Promise((r) => setTimeout(r, 20));
+    http.expectOne('/api/v1/platform/assistant/status').flush({
+      success: true,
+      data: { configured: false, provider: null, model: null, source: 'ai_center' },
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-test="not-configured"]')).toBeTruthy();
+    http.verify();
+  });
+
   it('sends a question, opens a conversation, and shows the answer with the tools it used', () => {
     const fixture = setup();
     const http = TestBed.inject(HttpTestingController);

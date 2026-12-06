@@ -212,6 +212,9 @@ export class AdminAssistantChatComponent implements OnInit, AfterViewChecked {
 
   draft = '';
 
+  /** Wait before the single status retry. Tests set it to 0. */
+  statusRetryDelayMs = 2500;
+
   readonly suggestions = ['asst.suggest_1', 'asst.suggest_2', 'asst.suggest_3', 'asst.suggest_4'];
 
   private shouldScroll = false;
@@ -221,8 +224,26 @@ export class AdminAssistantChatComponent implements OnInit, AfterViewChecked {
   }
 
   ngOnInit(): void {
-    this.api.status().subscribe({ next: (s) => this.status.set(s), error: () => this.status.set(null) });
+    this.loadStatus();
     this.loadConversations();
+  }
+
+  /**
+   * The status call decides the "no provider yet" notice. A cold backend can drop the
+   * first call, which would leave the page looking ready and then fail on the first
+   * send, so it retries once before giving up.
+   */
+  loadStatus(attempt = 0): void {
+    this.api.status().subscribe({
+      next: (s) => this.status.set(s),
+      error: () => {
+        if (attempt < 1) {
+          setTimeout(() => this.loadStatus(attempt + 1), this.statusRetryDelayMs);
+        } else {
+          this.status.set(null);
+        }
+      },
+    });
   }
 
   ngAfterViewChecked(): void {
