@@ -4,8 +4,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 import {I18nService} from '../../core/i18n/i18n.service';
 /** Numeric display projection only. Original allocation strings remain in adjacent existing tables. */
 @Component({selector:'app-frozen-comparison-plots',standalone:true,imports:[CommonModule,TPipe],template:`
-<section><h4>Frozen allocation, scenario and sensitivity plots</h4>
-<p>SCENARIO display projections, not ACTUAL delivery, causal lift, confidence or permission to spend. Each panel uses its own zero-based axis and units. Scroll horizontally for full labels on narrow screens. Exact proposed allocation operands remain in the scenario/sensitivity tables.</p>
+<section><h4>{{ 'lab.frozen_allocation_scenario_and_sensitivity_plots' | t }}</h4>
+<p>{{ 'lab.scenario_display_projections_not_actual_delivery' | t }}</p>
 @if(chart()?.snapshot_id===snapshot()){
 @for(scenario of chart()?.modeled_scenarios;track scenario.name){
 @if(scenario.check_status==='checked'){
@@ -21,11 +21,11 @@ import {I18nService} from '../../core/i18n/i18n.service';
 </details>}
 }@else{<p>Allocation/scenario plots unavailable: matching frozen scenario evidence required.</p>}
 @if(sensitivity()?.snapshot_id===snapshot()){
-@for(metric of metrics;track metric.key){<details><summary>Reoptimized {{metric.label}} by declared budget-cap shock</summary>
-@if(sensitivityBars(metric.key);as bars){<p>Only independently checked reoptimizations shown. Labels are cap multipliers, not probabilities. Fixed-allocation stress is separate.</p><ng-container *ngTemplateOutlet="plot;context:{$implicit:bars,title:'Budget cap sensitivity '+metric.label,unit:metric.key==='spend_exact'?currency():responseUnit()}" />}
-@else{<p>Unavailable: no checked finite reoptimization to plot.</p>}
+@for(metric of metrics;track metric.key){<details><summary>{{ 'lab.reoptimized' | t }} {{metric.label}} {{ 'lab.by_declared_budget_cap_shock' | t }}</summary>
+@if(sensitivityBars(metric.key);as bars){<p>{{ 'lab.only_independently_checked_reoptimizations_shown' | t }}</p><ng-container *ngTemplateOutlet="plot;context:{$implicit:bars,title:'Budget cap sensitivity '+metric.label,unit:metric.key==='spend_exact'?currency():responseUnit()}" />}
+@else{<p>{{ 'lab.unavailable_no_checked_finite_reoptimization_to' | t }}</p>}
 </details>}
-}@else{<p>Sensitivity plots unavailable or not requested for this snapshot.</p>}
+}@else{<p>{{ 'lab.sensitivity_plots_unavailable_or_not_requested_f' | t }}</p>}
 <ng-template #plot let-bars let-title="title" let-unit="unit"><div class="scroll"><svg [attr.viewBox]="'0 0 760 '+height(bars)" role="img" [attr.aria-label]="title+'; approximate '+unit+' axis'">
 <text x="230" y="20">0</text><text x="675" y="20" text-anchor="end">{{axis(maximum(bars))}} {{unit}}</text>
 <line x1="230" y1="27" x2="230" [attr.y2]="height(bars)-15" stroke="#94a3b8"/>
@@ -35,7 +35,7 @@ import {I18nService} from '../../core/i18n/i18n.service';
 export class FrozenComparisonPlotsComponent{
   private readonly i18n=inject(I18nService);
 
- readonly chart=input<any>(null);readonly sensitivity=input<any>(null);readonly snapshot=input('');readonly currency=input('');readonly responseUnit=input('');readonly metrics=[{key:'spend_exact',label:'Modeled spend'},{key:'response_approximate',label:'Modeled response'}];
+ readonly chart=input<any>(null);readonly sensitivity=input<any>(null);readonly snapshot=input('');readonly currency=input('');readonly responseUnit=input('');readonly metrics=[{key:'spend_exact',label:this.i18n.t('lab.modeled_spend')},{key:'response_approximate',label:this.i18n.t('lab.modeled_response')}];
  project(value:any):number|null{if(typeof value!=='string'&&typeof value!=='number')return null;if(typeof value==='string'&&!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value))return null;const n=Number(value);return Number.isFinite(n)&&n>=0&&(n!==0||typeof value==='number'||/^0(?:\.0+)?$/.test(value))?n:null;}
  bars(values:{label:string,value:any}[]):any[]|null{if(!values.length||values.length>100)return null;const bars=values.map(v=>({label:v.label,original:v.value,value:this.project(v.value)}));return bars.some(b=>b.value===null)?null:bars;}
  allocationBars(allocation:any):any[]|null{return allocation&&typeof allocation==='object'?this.bars(Object.entries(allocation).map(([label,value])=>({label,value}))):null;}
