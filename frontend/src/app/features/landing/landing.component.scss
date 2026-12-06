@@ -119,6 +119,9 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
 }
 @media (max-width: 900px) { .site-foot .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
 @media (max-width: 600px) { .site-foot { margin-top: 48px; } .site-foot .foot-grid { grid-template-columns: 1fr; gap: 26px; padding: 40px 5vw 26px; } .site-foot .wa { justify-self: stretch; justify-content: center; } }
+/* keep the fixed consent banner from covering the footer while it is on screen */
+.site-foot.consent-open { padding-bottom: 104px; }
+@media (max-width: 600px) { .site-foot.consent-open { padding-bottom: 168px; } }
 .consent { position: fixed; inset-inline: 16px; bottom: 16px; max-width: 560px; margin-inline: auto; z-index: 60; background: $deep; border: 2px solid $gold; padding: 14px 16px; border-radius: 10px; p { margin: 0 0 10px; font-size: 14px; } .row { display: flex; gap: 8px; } }
 
 @media (max-width: 1000px) { .plan-grid { grid-template-columns: repeat(2, 1fr); } .grid4 { grid-template-columns: repeat(2, 1fr); } .links { display: none; } }

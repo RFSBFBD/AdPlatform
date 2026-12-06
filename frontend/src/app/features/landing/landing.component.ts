@@ -192,7 +192,7 @@ import { LandingHeaderComponent } from '../../shared/landing-header/landing-head
       </section>
       </main>
 
-      <footer class="site-foot">
+      <footer class="site-foot" [class.consent-open]="askConsent()">
         <div class="foot-grid">
           <div class="foot-brand">
             <a routerLink="/" class="fbrand" aria-label="Qarrarat">
