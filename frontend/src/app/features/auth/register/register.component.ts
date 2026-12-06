@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { AbstractControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { CURRENCY, DEMO_CONTACT_URL, Lang } from '../../landing/landing.content';
+import { ARAB_COUNTRIES, countryByCode, nationalDigits, toE164 } from '../../../shared/phone/countries';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 import { PlanCardsComponent, PlanChoice } from '../../../shared/plan-cards/plan-cards.component';
 
@@ -143,12 +145,22 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 <input type="password" formControlName="confirm" autocomplete="new-password" dir="ltr" />
                 @if (invalid('confirm')) { <em>{{ t().errConfirm }}</em> }
               </label>
-              <label class="f"><span>{{ t().whatsapp }}</span>
-                <input type="tel" formControlName="whatsapp" autocomplete="tel" dir="ltr" placeholder="+20 100 000 0000" />
+              <div class="f">
+                <span>{{ t().whatsapp }}</span>
+                <div class="phone" dir="ltr">
+                  <select [value]="country()" (change)="setCountry($any($event.target).value)" aria-label="country">
+                    @for (c of countries; track c.code) {
+                      <option [value]="c.code">{{ lang() === 'ar' ? c.ar : c.en }} ({{ c.dial }})</option>
+                    }
+                  </select>
+                  <span class="dial" dir="ltr">{{ dial() }}</span>
+                  <input type="tel" formControlName="whatsapp" autocomplete="tel-national" inputmode="numeric"
+                         [placeholder]="placeholder()" />
+                </div>
                 <small>{{ t().whatsappHint }}</small>
                 <small>{{ t().emailCodeHint }}</small>
                 @if (invalid('whatsapp')) { <em>{{ t().errWhats }}</em> }
-              </label>
+              </div>
               <label class="f"><span>{{ t().websiteLabel }}</span>
                 <input type="text" formControlName="website" dir="ltr" placeholder="agency.com" autocomplete="url" />
                 <small>{{ t().websiteHint }}</small>
@@ -201,6 +213,10 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     </div>
   `,
   styles: [`
+    .phone { display: flex; align-items: stretch; gap: 8px; }
+    .phone select { flex: 0 0 42%; padding: 10px; border-radius: 10px; border: 1px solid rgba(233,180,76,.35); background: #2a0817; color: #f6e9dc; font: inherit; }
+    .phone .dial { display: inline-flex; align-items: center; padding: 0 10px; border-radius: 10px; background: rgba(233,180,76,.14); color: #e9b44c; font-weight: 700; }
+    .phone input { flex: 1 1 auto; min-width: 0; }
     $bg: #4a0e27; $deep: #2a0817; $cream: #f6e9dc; $gold: #e9b44c; $coral: #ff7a6b; $mut: #d9c0b3;
     .page { background: $bg; color: $cream; min-height: 100vh; font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.7; }
     .page[lang='en'] { font-family: Syne, 'Segoe UI', system-ui, sans-serif; }
@@ -266,6 +282,27 @@ export class RegisterComponent {
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
+  readonly countries = ARAB_COUNTRIES;
+  /** The country the number belongs to; the dial code is never guessed from the digits. */
+  readonly country = signal('EG');
+  readonly dial = computed(() => countryByCode(this.country()).dial);
+  readonly placeholder = computed(() => {
+    const c = countryByCode(this.country());
+    return '1'.repeat(c.min);
+  });
+
+  setCountry(code: string): void {
+    this.country.set(code);
+    this.form.controls.whatsapp.updateValueAndValidity();
+  }
+
+  /** The national number has to match the length the chosen country actually uses. */
+  private readonly phoneLength = (control: { value: unknown }): Record<string, boolean> | null => {
+    const digits = nationalDigits(String(control.value ?? ''));
+    const c = countryByCode(this.country());
+    if (!digits) return { required: true };
+    return digits.length >= c.min && digits.length <= c.max ? null : { phoneLength: true };
+  };
   /** Show the plan list only once the catalogue has real rows, or when it truly failed. */
   readonly planChoices = computed<PlanChoice[]>(() => this.plans().map((p) => ({
     key: p.key,
@@ -303,7 +340,7 @@ export class RegisterComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirm: ['', Validators.required],
-    whatsapp: ['', [Validators.required, Validators.pattern(/^\+?[0-9][0-9\s\-]{6,30}$/)]],
+    whatsapp: ['', [(control: AbstractControl) => this.phoneLength(control)]],
     discount: [''],
     website: [''],
     plan: ['starter', Validators.required],
@@ -398,7 +435,7 @@ export class RegisterComponent {
     const v = this.form.getRawValue();
     this.http.post('/api/v1/auth/register', {
       name: v.name, email: v.email, password: v.password, password_confirmation: v.confirm,
-      whatsapp: v.whatsapp, plan: v.plan,
+      whatsapp: toE164(this.dial(), v.whatsapp), plan: v.plan,
       website: v.website || undefined,
       discount_code: v.discount || undefined,
     }).subscribe({
