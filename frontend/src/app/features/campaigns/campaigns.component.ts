@@ -116,24 +116,24 @@ export interface CampaignListItem {
                       <span class="campaign-meta">{{ 'campaigns.id_obj' | t:{p0: (camp.external_campaign_id), p1: (camp.objective || ('campaigns.n_a' | t))} }}</span>
                     </div>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'campaigns.platform' | t">
                     <span [class]="'platform-badge ' + camp.provider">
                       <app-icon [name]="camp.provider" [size]="15"></app-icon>
                       <span>{{ camp.provider | uppercase }}</span>
                     </span>
                   </td>
-                  <td class="account-cell">{{ camp.account_name || ('campaigns.n_a' | t) }}</td>
-                  <td>
+                  <td class="account-cell" [attr.data-label]="'campaigns.account' | t">{{ camp.account_name || ('campaigns.n_a' | t) }}</td>
+                  <td [attr.data-label]="'campaigns.status' | t">
                     <app-badge [variant]="camp.status === 'ACTIVE' || camp.status === 'ENABLED' ? 'success' : 'neutral'">
                       {{ camp.status }}
                     </app-badge>
                   </td>
-                  <td class="font-semibold">{{ camp.metrics.spend | currency:camp.currency:'symbol':'1.2-2' }}</td>
-                  <td>{{ camp.metrics.impressions | number }}</td>
-                  <td>{{ camp.metrics.clicks | number }}</td>
-                  <td>{{ camp.metrics.conversions | number }}</td>
-                  <td class="roas-cell">{{ camp.metrics.roas }}x</td>
-                  <td>
+                  <td class="font-semibold" [attr.data-label]="'campaigns.spend' | t">{{ camp.metrics.spend | currency:camp.currency:'symbol':'1.2-2' }}</td>
+                  <td [attr.data-label]="'campaigns.impressions' | t">{{ camp.metrics.impressions | number }}</td>
+                  <td [attr.data-label]="'campaigns.clicks' | t">{{ camp.metrics.clicks | number }}</td>
+                  <td [attr.data-label]="'campaigns.conversions' | t">{{ camp.metrics.conversions | number }}</td>
+                  <td class="roas-cell" data-label="ROAS">{{ camp.metrics.roas }}x</td>
+                  <td [attr.data-label]="'campaigns.action' | t">
                     <app-button variant="ghost" size="sm" (clicked)="$event.stopPropagation(); openDetails(camp)">
                       {{ 'campaigns.details' | t }}
                     </app-button>
@@ -447,7 +447,66 @@ export interface CampaignListItem {
         color: var(--text-main);
       }
     }
-  `]
+  
+    /* Below this width a wide table stops being readable, so each row becomes its own
+       card: the label comes from the cell's data-label, and nothing is cut off sideways. */
+    @media (max-width: 700px) {
+      .table-card {
+        overflow-x: visible;
+      }
+
+      .campaigns-table {
+        thead {
+          display: none;
+        }
+
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: auto;
+        }
+
+        tr.campaign-row {
+          border: 1px solid var(--border-color);
+          border-radius: var(--border-radius-md, 10px);
+          margin-bottom: 0.75rem;
+          padding: 0.5rem 0.75rem;
+          background: var(--bg-surface);
+        }
+
+        td {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          border-bottom: 0;
+          padding: 0.4rem 0;
+          white-space: normal;
+          text-align: start;
+
+          &::before {
+            content: attr(data-label);
+            color: var(--text-muted);
+            font-weight: 600;
+            flex: 0 0 auto;
+          }
+        }
+
+        td.col-name {
+          position: static;
+          min-width: 0;
+          border-bottom: 1px solid var(--border-color);
+          padding-bottom: 0.6rem;
+          margin-bottom: 0.35rem;
+
+          &::before {
+            content: none;
+          }
+        }
+      }
+    }
+`]
 })
 export class CampaignsFeatureComponent implements OnInit {
   private readonly i18n = inject(I18nService);
