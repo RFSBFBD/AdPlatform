@@ -1,6 +1,6 @@
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,6 +10,8 @@ import { ButtonComponent } from '../../../shared/components/button/button.compon
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 import { CodeInputComponent } from '../../../shared/code-input/code-input.component';
+import { PlanCardsComponent, PlanChoice } from '../../../shared/plan-cards/plan-cards.component';
+import { PlansService } from '../../../core/services/plans.service';
 import { DEMO_CONTACT_URL } from '../../landing/landing.content';
 
 /**
@@ -20,7 +22,7 @@ import { DEMO_CONTACT_URL } from '../../landing/landing.content';
 @Component({
   selector: 'app-complete-profile',
   standalone: true,
-  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent, CodeInputComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent, CodeInputComponent, PlanCardsComponent],
   template: `
     <app-landing-header [lang]=\"lang()\" (toggleLang)=\"toggleLang()\"></app-landing-header>
     <div class="auth-wrapper">
@@ -89,15 +91,12 @@ import { DEMO_CONTACT_URL } from '../../landing/landing.content';
 
             @if (needs('plan')) {
               <div class="form-group">
-                <label for="plan" class="form-label">{{ 'auth.plan' | t }}</label>
-                <select id="plan" formControlName="plan" class="form-input">
-                  <option value="" disabled>—</option>
-                  <option value="trial">Trial</option>
-                  <option value="starter">Starter</option>
-                  <option value="growth">Growth</option>
-                  <option value="agency">Agency</option>
-                  <option value="pro">Pro</option>
-                </select>
+                @if (planChoices().length) {
+                  <app-plan-cards [rows]="planChoices()" [selected]="form.controls.plan.value"
+                                  [legend]="'auth.plan' | t" (pick)="form.controls.plan.setValue($event)"></app-plan-cards>
+                } @else {
+                  <p class="hint">{{ lang() === 'ar' ? 'بنجهّز الخطط والأسعار…' : 'Loading the plans and prices…' }}</p>
+                }
               </div>
             }
             <div class="form-actions">
@@ -186,9 +185,25 @@ export class CompleteProfileComponent {
   /** Set when the code could not be delivered, so the screen never pretends one was sent. */
   readonly deliveryMessage = signal<string | null>(null);
   readonly contactUrl = DEMO_CONTACT_URL;
+  private readonly plansService = inject(PlansService);
+
+  /** Plan cards read the owner's catalogue; a price that is not there is never invented. */
+  readonly planChoices = computed<PlanChoice[]>(() => {
+    const lang = this.lang();
+    return (this.plansService.catalog() ?? []).map((p) => ({
+      key: p.key,
+      name: lang === 'ar' ? p.label_ar : p.label_en,
+      priceText: p.price_egp === null
+        ? (lang === 'ar' ? 'سعر مخصص' : 'Custom price')
+        : `${p.price_egp.toLocaleString('en-US')} ${lang === 'ar' ? 'ج.م في الشهر' : 'EGP / month'}`,
+      noteText: p.workspaces === null ? undefined : (lang === 'ar' ? `${p.workspaces} مساحة عملاء` : `${p.workspaces} client workspaces`),
+      badgeText: p.key === 'trial' ? (lang === 'ar' ? '3 أيام مجانًا' : '3 days free') : undefined,
+    }));
+  });
   readonly emailBusy = signal(false);
 
   constructor() {
+    this.plansService.load();
     // No session after a Google sign-in means there is nothing to complete.
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login']);
