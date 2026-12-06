@@ -1,5 +1,6 @@
 export const ADMIN_AR: Record<string, string> = {
   "admin.owner_admin": "لوحة المالك",
+  "admin.open_assistant": "المساعد الذكي",
   "admin.every_agency_on_the_platform": "كل وكالة على المنصة وخطتها وحالة اشتراكها. الفوترة غير مربوطة: هذه تسميات تضبطها يدوياً.",
   "admin.agencies": "الوكالات",
   "admin.active": "النشطة",
@@ -137,6 +138,7 @@ export const ADMIN_AR: Record<string, string> = {
 export const ADMIN_EN: Record<string, string> = {
   "admin.sign_out": "Sign out",
   "admin.owner_admin": "Owner Admin",
+  "admin.open_assistant": "AI assistant",
   "admin.every_agency_on_the_platform": "Every agency on the platform, its plan and subscription status. Billing is not connected: these are labels you set by hand.",
   "admin.agencies": "Agencies",
   "admin.active": "Active",

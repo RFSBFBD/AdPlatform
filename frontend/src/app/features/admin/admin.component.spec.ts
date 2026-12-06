@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AdminComponent } from './admin.component';
+import { provideRouter } from '@angular/router';
 
 const overview = {
   agencies: 2, suspended: 0, by_subscription_status: { none: 1, trial: 1, active: 0 },
@@ -17,7 +18,7 @@ describe('AdminComponent', () => {
   beforeEach(() => {
     // jsdom has no matchMedia: reduced motion path avoids running tweens in tests
     (globalThis as any).matchMedia = () => ({ matches: true });
-    TestBed.configureTestingModule({ imports: [AdminComponent], providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ imports: [AdminComponent], providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
   });
 
   it('lists agencies and sends plan changes to the server', () => {

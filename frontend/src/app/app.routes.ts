@@ -164,6 +164,12 @@ const adminRoutes: Routes = [
     canActivate: [authGuard, platformAdminGuard],
     loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
   },
+  {
+    // The owner's assistant: its own page so the console can link to it from the sidebar.
+    path: 'assistant',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () => import('./features/admin/assistant/admin-assistant.component').then(m => m.AdminAssistantComponent)
+  },
   { path: '', pathMatch: 'full', redirectTo: 'admin' },
   { path: '**', redirectTo: 'admin' }
 ];
