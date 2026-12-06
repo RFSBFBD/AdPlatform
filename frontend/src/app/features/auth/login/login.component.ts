@@ -340,7 +340,9 @@ import { isAdminApp } from '../../../core/admin-mode';
     .pwd-toggle { color: #d9c0b3; }
     .login-form button[type='submit'] { background: #e9b44c; color: #4a0e27; border-color: #e9b44c; border-radius: 999px; font-weight: 800; }
 
-  `]
+      .form-actions ::ng-deep button, .form-actions ::ng-deep .btn { background: #e9b44c !important; color: #4a0e27 !important; border-color: #e9b44c !important; border-radius: 999px; font-weight: 800; }
+    .form-actions ::ng-deep button:disabled { opacity: .55; }
+`]
 })
 export class LoginComponent {
   /** The admin console has no self sign-up: hide the create-account link there. */

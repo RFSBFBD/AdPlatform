@@ -109,7 +109,7 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
   .chart { height: 280px; }
   .story-grid, .engine, .steps { grid-template-columns: 1fr; } .vis { position: relative; top: 0; height: auto; } .chap-list { gap: 40px; padding-block: 10px; } .bento { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 600px) { .bento, .plan-grid, .grid4, .scenes { grid-template-columns: 1fr; } .bento .wide { grid-column: auto; } .nav { gap: 6px; padding-inline: 4vw; } .nav .btn { padding: 8px 12px; font-size: 13px; } .brand .mk { display: none; } .brand .wm { height: 24px; } .hero .cta .btn { white-space: normal; text-align: center; } }
+@media (max-width: 600px) { .bento, .plan-grid, .grid4, .scenes { grid-template-columns: 1fr; } .bento .wide { grid-column: auto; } .nav { gap: 6px; padding-inline: 4vw; } .nav .btn { padding: 8px 12px; font-size: 13px; } .brand .mk { display: none; } .brand .wm { height: 24px; } .hero .cta .btn { white-space: normal; text-align: center; } .nav .btn.ghost { display: none; } }
 
 /* Suggest-a-feature form */
 .suggest-form { display: grid; gap: 14px; max-width: 640px; margin-top: 24px; position: relative; }
