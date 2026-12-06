@@ -4,6 +4,11 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
+// NOTE: the deployed Render service runs the web server only, so these entries are
+// not executed by the host. The external scheduler calls /api/v1/internal/cron/run,
+// which runs the same commands through App\Services\Ops\ScheduledJobRunner. Keep
+// the two lists in step when a command is added.
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

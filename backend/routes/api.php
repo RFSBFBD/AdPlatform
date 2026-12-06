@@ -13,16 +13,22 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // 1. System Health Check Endpoint
-    // Free external trigger (GitHub Actions cron). Disabled unless CRON_TOKEN is set; compares in constant time.
-    Route::post('/internal/cron/alerts', function (Request $request) {
-        $expected = (string) env('CRON_TOKEN', '');
-        $given = (string) $request->bearerToken();
-        if ($expected === '' || strlen($expected) < 32 || ! hash_equals($expected, $given)) {
-            abort(404);
-        }
+    // External scheduler (GitHub Actions). Render runs the web server only, so these
+    // routes are what actually executes the scheduled work; the token is the only
+    // credential they accept.
+    Route::middleware([\App\Http\Middleware\EnsureCronToken::class, 'throttle:30,1'])->group(function () {
+        Route::post('/internal/cron/alerts', function () {
+            return response()->json(['success' => true, 'new_alerts' => count(app(\App\Services\Alerts\BudgetAlertService::class)->evaluate()), 'reports_ready' => app(\App\Services\Alerts\ReportScheduleService::class)->runDue()]);
+        });
 
-        return response()->json(['success' => true, 'new_alerts' => count(app(\App\Services\Alerts\BudgetAlertService::class)->evaluate()), 'reports_ready' => app(\App\Services\Alerts\ReportScheduleService::class)->runDue()]);
-    })->middleware('throttle:10,1');
+        // Everything the scheduler would have run: the caller asks every ten minutes and
+        // the runner executes only what is due, reporting each command's exit code.
+        Route::post('/internal/cron/run', function () {
+            $result = app(\App\Services\Ops\ScheduledJobRunner::class)->runDue();
+
+            return response()->json(['success' => $result['ok']] + $result, $result['ok'] ? 200 : 500);
+        });
+    });
 
     Route::get('/health', function () {
         $dbStatus = 'unhealthy';

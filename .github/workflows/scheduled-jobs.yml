@@ -1,0 +1,50 @@
+name: Scheduled jobs
+
+# Render runs the web server only (the container command is frankenphp), so
+# nothing on the host ever calls Laravel's scheduler: the incremental sync,
+# trial expiry, budget alerts, mail token check and site-event pruning were all
+# registered and none of them ran. This workflow is the scheduler. It asks the
+# API every ten minutes, and the API runs only the jobs whose interval elapsed,
+# so a delayed or retried run cannot double-run anything.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+# One scheduler at a time: a delayed run must not overlap the next tick.
+concurrency:
+  group: scheduled-jobs
+  cancel-in-progress: false
+
+jobs:
+  run-due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Run the jobs that are due
+        env:
+          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+        run: |
+          if [ -z "$CRON_TOKEN" ]; then
+            echo "CRON_TOKEN is not set for this repository; the API answers 404 without it." >&2
+            exit 1
+          fi
+
+          code=$(curl -s -o /tmp/out.json -w '%{http_code}' --max-time 600 -X POST \
+            -H "Authorization: Bearer $CRON_TOKEN" -H 'Accept: application/json' \
+            https://qarrarat-api.onrender.com/api/v1/internal/cron/run)
+          echo "HTTP $code"
+          cat /tmp/out.json; echo
+
+          if [ "$code" != "200" ]; then
+            echo "The scheduler call did not succeed." >&2
+            exit 1
+          fi
+
+          # Each command's own exit code decides this run: a job that ran and failed
+          # must fail the workflow instead of hiding behind a 200 response.
+          jq -r '.ran[] | "ran \(.command) exit=\(.exit) \(.seconds)s"' /tmp/out.json
+          jq -r '.skipped[]? | "skipped \(.) (not due yet)"' /tmp/out.json
+          jq -e '([.ran[] | select(.exit != 0)] | length) == 0 and .ok == true' /tmp/out.json > /dev/null

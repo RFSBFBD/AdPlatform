@@ -64,9 +64,16 @@ describe('LandingComponent', () => {
     const f = setup();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelectorAll('.plan').length).toBe(PLANS.length);
-    expect(el.querySelector('.plan .price b')?.textContent).toContain('900');
+
+    // The free plan is part of the catalogue now, so the paid plan's own card is read
+    // instead of assuming the first card carries a price.
+    const index = f.componentInstance.planList().findIndex((p) => p.key === 'starter');
+    expect(index).toBeGreaterThanOrEqual(0);
+    const priceAt = (i: number) => el.querySelectorAll('.plan')[i].querySelector('.price b')?.textContent;
+
+    expect(priceAt(index)).toContain('900');
     f.componentInstance.yearly.set(true);
     f.detectChanges();
-    expect(el.querySelector('.plan .price b')?.textContent).toContain('9,000');
+    expect(priceAt(index)).toContain('9,000');
   });
 });
