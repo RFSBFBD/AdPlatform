@@ -83,7 +83,7 @@ class PlatformAiCenterTest extends TestCase
 
         $row = AiConfig::where('scope', AiConfig::SCOPE_PLATFORM)->where('provider', 'openrouter')->firstOrFail();
         $this->assertSame('sk-or-very-secret', $row->api_key);          // encrypted at rest, readable by the app
-        $this->assertSame($this->owner->id, $row->user_id);
+        $this->assertNull($row->user_id);            // a platform row belongs to the platform, not to a person
         $this->assertSame(500000, $row->monthly_token_limit);
 
         // Updating the same provider does not create a second row.
@@ -194,6 +194,27 @@ class PlatformAiCenterTest extends TestCase
 
         // The platform assistant's own calls are not in the customer report at all.
         $this->assertSame(0, AiConfig::where('scope', AiConfig::SCOPE_PLATFORM)->count());
+    }
+
+    public function test_the_same_provider_can_exist_on_both_scopes_at_once(): void
+    {
+        Sanctum::actingAs($this->owner);
+
+        $this->putJson('/api/v1/platform/ai/configs/openai', ['api_key' => 'sk-platform', 'model' => 'gpt-4o-mini'])
+            ->assertOk();
+
+        // The owner's own customer-scope row for the same provider no longer collides.
+        AiConfig::create([
+            'user_id' => $this->owner->id, 'scope' => AiConfig::SCOPE_CUSTOMER,
+            'provider' => 'openai', 'api_key' => 'sk-owner-customer', 'model' => 'gpt-4o', 'is_active' => true,
+        ]);
+
+        $data = $this->getJson('/api/v1/platform/ai/configs')->assertOk()->json('data');
+        $this->assertSame(['openai'], array_column($data['platform'], 'provider'));
+        $this->assertSame(['openai'], array_column($data['customer'], 'provider'));
+
+        // A second platform row for the same provider is still refused by the unique index.
+        $this->assertSame(1, AiConfig::where('scope', AiConfig::SCOPE_PLATFORM)->where('provider', 'openai')->count());
     }
 
     public function test_a_provider_name_is_normalised_and_checked(): void

@@ -78,25 +78,6 @@ class PlatformAiConfigController extends Controller
             'monthly_token_limit' => ['nullable', 'integer', 'min:1000'],
         ]);
 
-        $owner = $request->user();
-
-        // The owner's own customer-scope row for the same provider would collide with the
-        // one-row-per-user-and-provider constraint, so it is refused instead of overwritten.
-        $clash = AiConfig::where('user_id', $owner->tenantId())
-            ->where('provider', $validated['provider'])
-            ->where('scope', AiConfig::SCOPE_CUSTOMER)
-            ->exists();
-
-        if ($clash) {
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'AI_SCOPE_CONFLICT',
-                    'message' => "A customer-scope configuration for {$validated['provider']} already exists on this account. Remove it before adding a platform model for the same provider.",
-                ],
-            ], 422);
-        }
-
         if (! empty($validated['base_url'])) {
             try {
                 OutboundUrlGuard::assertPublicHttps($validated['base_url']);
@@ -109,11 +90,13 @@ class PlatformAiConfigController extends Controller
             }
         }
 
+        // A platform row belongs to the platform, not to a person: it carries no user_id, so the
+        // same provider can exist on both scopes without either one shadowing the other.
         $config = AiConfig::firstOrNew([
             'scope' => AiConfig::SCOPE_PLATFORM,
             'provider' => $validated['provider'],
         ]);
-        $config->user_id = $owner->tenantId();
+        $config->user_id = null;
 
         if (! empty($validated['api_key'])) {
             $config->api_key = $validated['api_key'];

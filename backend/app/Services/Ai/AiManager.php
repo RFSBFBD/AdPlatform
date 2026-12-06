@@ -266,13 +266,15 @@ class AiManager
 
     protected function getActiveConfig(User $user): AiConfig
     {
-        // Strictly per-user and per-scope: never borrow another tenant's AI configuration or key,
-        // and never let a customer's credits pay for the platform owner's own AI calls.
-        $scope = $user->tenant()->isPlatformAdmin() ? AiConfig::SCOPE_PLATFORM : AiConfig::SCOPE_CUSTOMER;
-        $config = AiConfig::where('user_id', $user->tenantId())
-            ->where('scope', $scope)
-            ->where('is_active', true)
-            ->first();
+        // Strictly per-scope and, for a customer, strictly per-user: never borrow another tenant's
+        // AI configuration or key, and never let a customer's credits pay for the owner's own calls.
+        $query = AiConfig::where('is_active', true);
+        if ($user->tenant()->isPlatformAdmin()) {
+            $query->where('scope', AiConfig::SCOPE_PLATFORM); // platform rows carry no user_id
+        } else {
+            $query->where('scope', AiConfig::SCOPE_CUSTOMER)->where('user_id', $user->tenantId());
+        }
+        $config = $query->first();
 
         if (!$config) {
             throw new \RuntimeException('No active AI provider is configured for your account. Add one in AI settings first.');
