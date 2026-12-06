@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-coverage',standalone:true,imports:[CommonModule],template:`<section><h4>Supplied calendar and missing operands</h4>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-coverage',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Supplied calendar and missing operands</h4>
 @if(coverage()?.snapshot_id===snapshot() && coverage()?.status==='audited_supplied_calendar_only'){
 <p>{{coverage().window}} ({{coverage().timezone}}). {{coverage().returned_cells}} returned entity-days of {{coverage().expected_cells_within_supplied_entities}} expected cells within supplied entities. Missing {{coverage().missing_cells_within_supplied_entities}}. Supplied grid complete: {{coverage().supplied_grid_complete}}. Provider inventory completeness: unknown, not inferred.</p>
 <p>{{coverage().limits}}</p><details><summary>Entity-day gaps and unknown metric operands</summary><p>Missing metric counts below apply only to returned rows, not omitted days. Scroll horizontally for all exact counts.</p>

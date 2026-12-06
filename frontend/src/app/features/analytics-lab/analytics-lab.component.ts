@@ -15,9 +15,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
+import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
+import {LAB_AR,LAB_EN} from '../../core/i18n/dict/analytics-lab';
 
 @Component({
-  selector:'app-analytics-lab',standalone:true,imports:[DecisionEvidenceComponent,GuidedLeadsComponent,CanonicalIdentitiesComponent,FirstPartyEventsComponent,ResponseProfilesComponent,ScenarioChartComponent,CreativeMatrixComponent,AudienceMatrixComponent,AudienceSaturationComponent,PlatformComparisonComponent,SensitivityChartComponent,CommonModule,FormsModule,ConversionSourcesComponent],
+  selector:'app-analytics-lab',standalone:true,imports:[DecisionEvidenceComponent,GuidedLeadsComponent,CanonicalIdentitiesComponent,FirstPartyEventsComponent,ResponseProfilesComponent,ScenarioChartComponent,CreativeMatrixComponent,AudienceMatrixComponent,AudienceSaturationComponent,PlatformComparisonComponent,SensitivityChartComponent,CommonModule,FormsModule,ConversionSourcesComponent,TPipe],
   template:`
     <div class="lab">
       <header><span class="eyebrow">ANALYSIS + DECLARED DATA</span><h2>Evidence & diagnostics</h2><p>ACTUAL performance, EXPECTED forecasts and rule-based attribution stay separate. No campaign changes are made here. The separate manual source tools save only declared aggregate or event evidence. No live source verification.</p></header>
@@ -152,6 +155,9 @@ import { forkJoin } from 'rxjs';
   `]
 })
 export class AnalyticsLabComponent {
+  private readonly i18n=inject(I18nService);
+  constructor(){ this.i18n.addDict(LAB_AR,LAB_EN); }
+
   private readonly http=inject(HttpClient);
   readonly providers=['meta','google','tiktok','snapchat'];
   readonly metrics=['spend','impressions','clicks','conversions','conversion_value'];

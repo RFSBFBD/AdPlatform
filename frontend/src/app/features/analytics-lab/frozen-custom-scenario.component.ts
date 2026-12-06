@@ -2,7 +2,8 @@ import {Component, effect, inject, input, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
-@Component({selector:'app-frozen-custom-scenario',standalone:true,imports:[CommonModule,FormsModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-custom-scenario',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section><h4>Try a custom frozen allocation</h4><p>Evaluate budget strings against this archive's original models and constraints. This does not optimize again, save a replacement archive or change any campaign. No source is fetched.</p>
 @if(eligible()){
 <p>Currency {{stored().evidence.problem.currency}}. Use plain nonnegative decimal strings without separators or exponents. Bounds and target constraints are checked by the server. Every edit clears the previous evaluation.</p>

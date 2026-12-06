@@ -2,7 +2,8 @@ import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
-@Component({selector:'app-platform-comparison',standalone:true,imports:[CommonModule,FormsModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-platform-comparison',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section><h3>Platform comparability view</h3>
 <p>Shows each owned account's recorded totals next to the gates that decide whether two platforms can be compared: attribution, conversion definition, currency, data window, sample size, objective, audience and funnel position. It never ranks platforms or adds their conversions together.</p>
 <div class="controls"><div><label for="pc-ids">Owned account IDs (comma separated)</label><input id="pc-ids" [ngModel]="ids()" (ngModelChange)="ids.set($event);clear()" placeholder="1,2"/></div><button (click)="load()" [disabled]="loading()">{{loading()?'Loading...':'Show gates'}}</button></div>

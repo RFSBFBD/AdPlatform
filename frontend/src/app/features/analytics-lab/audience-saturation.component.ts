@@ -2,7 +2,8 @@ import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
-@Component({selector:'app-audience-saturation',standalone:true,imports:[CommonModule,FormsModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-audience-saturation',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section><div class="head"><span class="tag">ESTIMATED</span><h3>Frequency saturation estimate, one entity</h3></div>
 <p>Looks for a frequency level after which the entity's own daily CTR falls or CPA rises. It needs at least 21 usable days with varied frequency. It is an observational association with a resampling interval, not proof that frequency caused the change, and it is not a recommendation to change spend.</p>
 <div class="controls"><div><label for="sat-account">Owned account ID</label><input id="sat-account" type="number" [ngModel]="account()" (ngModelChange)="account.set($event);clear()" min="1"/></div>

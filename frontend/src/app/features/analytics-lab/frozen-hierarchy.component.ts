@@ -1,5 +1,6 @@
 import {Component,input} from '@angular/core';import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-hierarchy',standalone:true,imports:[CommonModule],template:`<section><h4>Declared budget hierarchy</h4>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-hierarchy',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Declared budget hierarchy</h4>
 @if(hierarchy()?.snapshot_id===snapshot() && hierarchy()?.status==='declared_tree_compiled_to_atomic_sum_constraints'){
 <p>{{hierarchy().source_verification}}. Evidence {{hierarchy().evidence_id}}. Parent budgets are exact sums of atomic leaf allocations. They are not additional spend or response variables. Do not sum rows from different levels.</p>
 <div class="scroll"><table><thead><tr><th>Declared node</th><th>Parent</th><th>Atomic variable</th><th>Minimum</th><th>Maximum</th></tr></thead><tbody>@for(node of hierarchy().nodes;track node.id){<tr><th>{{node.id}}</th><td>{{node.parent_id ?? 'Root'}}</td><td>{{node.atomic_variable_id ?? 'Derived parent'}}</td><td>{{node.minimum}}</td><td>{{node.maximum}}</td></tr>}</tbody></table></div>

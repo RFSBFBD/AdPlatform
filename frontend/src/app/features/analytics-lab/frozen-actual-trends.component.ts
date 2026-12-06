@@ -1,8 +1,9 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
+import {TPipe} from '../../core/i18n/t.pipe';
 
 /** One metric per axis. Exact reported operands remain visible independently of plot projection. */
-@Component({selector:'app-frozen-actual-trends',standalone:true,imports:[CommonModule],template:`
+@Component({selector:'app-frozen-actual-trends',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Frozen actual trends</h4>
 <p>ACTUAL reported values in this snapshot, not forecasts or causal effects. Supplied-row calendar and source-population gates must pass. Missing values are never zero-filled. Each metric has a separate axis; dates are equally spaced only after calendar validation. Dots do not imply values between dates.</p>
 @for(view of views;track view.key){

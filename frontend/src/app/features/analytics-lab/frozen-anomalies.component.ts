@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-anomalies',standalone:true,imports:[CommonModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-anomalies',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Frozen retrospective anomaly screens</h4>
 @if(evidence()?.snapshot_id===snapshot() && evidence()?.status==='computed_retrospective_screens'){
 <p>DESCRIPTIVE, not a live alarm, calibrated significance test, health verdict or causal diagnosis. Full-window screening can use later days to describe earlier days. No absence-of-problem claim follows from no flags. False-alarm probability is unavailable.</p>

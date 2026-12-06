@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-funnel',standalone:true,imports:[CommonModule],template:`<section><h4>Explicit linked event funnel</h4>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-funnel',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Explicit linked event funnel</h4>
 @if(funnel()?.snapshot_id===snapshot() && funnel()?.stages && funnel()?.status!=='unavailable'){
 <p>{{funnel().status}}. Source events, not unique people. Supplied population {{funnel().scope.population}}, window {{funnel().scope.reporting_window}}. This is not a provider inventory or a causal bottleneck diagnosis.</p>
 <ol>@for(stage of stages;track stage){<li><strong>{{stage}}</strong><span>{{funnel().stages[stage]?.count_exact ?? 'Unavailable'}} source events</span>@if(funnel().stages[stage]?.transition;as t){<p>{{t.parents_with_child_exact}} / {{t.previous_event_count_exact}} previous-stage events have a child. {{t.parents_without_child_exact}} have no supplied child. Parent coverage {{fraction(t.parent_coverage_fraction_exact)}}. Multiple children per parent allowed.</p>}@if(funnel().stages[stage]?.reason){<p>{{funnel().stages[stage].reason}}</p>}</li>}</ol>

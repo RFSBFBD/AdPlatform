@@ -1,7 +1,8 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
+import {TPipe} from '../../core/i18n/t.pipe';
 /** Numeric display projection only. Original allocation strings remain in adjacent existing tables. */
-@Component({selector:'app-frozen-comparison-plots',standalone:true,imports:[CommonModule],template:`
+@Component({selector:'app-frozen-comparison-plots',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Frozen allocation, scenario and sensitivity plots</h4>
 <p>SCENARIO display projections, not ACTUAL delivery, causal lift, confidence or permission to spend. Each panel uses its own zero-based axis and units. Scroll horizontally for full labels on narrow screens. Exact proposed allocation operands remain in the scenario/sensitivity tables.</p>
 @if(chart()?.snapshot_id===snapshot()){

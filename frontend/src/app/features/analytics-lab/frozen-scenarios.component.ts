@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-scenarios',standalone:true,imports:[CommonModule],template:`<section><h4>Frozen scenario comparison</h4>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-scenarios',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Frozen scenario comparison</h4>
 <p>ACTUAL recorded totals remain separate above. These are evaluations under frozen models, not observed outcomes, causal lift, probabilities, spending permission or guaranteed improvement.</p>
 @if(incidence()?.snapshot_id===snapshot() && incidence()?.status==='computed_atomic_membership'){
 <details><summary>Atomic budget membership and derived platform totals</summary><p>Atomic level {{incidence().atomic_entity_level}}. Platform totals partition atomic budgets and are not independent extra spend. Constraint groups may overlap; never sum group totals into a portfolio or infer audience deduplication.</p>

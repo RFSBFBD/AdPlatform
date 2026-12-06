@@ -2,7 +2,8 @@ import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
-@Component({selector:'app-conversion-sources',standalone:true,imports:[CommonModule,FormsModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-conversion-sources',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section class="source-card"><h3>Typed conversion source, manual aggregate import</h3><p>Separate from generic provider conversions. Definitions are immutable, user-declared semantics, not independently verified. No customer identifiers or contact details. Importing replaces exact entity/day counts, never adds to generic metrics or changes campaigns.</p>
 <label for="source-account">Owned account ID</label><input id="source-account" type="number" [ngModel]="account()" (ngModelChange)="account.set($event);definitions.set([]);message.set('')" /><button (click)="load()">Load definitions</button>
 @if(definitions().length){<table><thead><tr><th>ID</th><th>Name / kind</th><th>Counting / attribution</th></tr></thead><tbody>@for(d of definitions();track d.id){<tr><td>{{d.id}}</td><td>{{d.name}} / {{d.kind}}</td><td>{{d.counting_method}} / {{d.attribution_model}} (click {{d.click_window_days}}d, view {{d.view_window_days}}d)</td></tr>}</tbody></table>}

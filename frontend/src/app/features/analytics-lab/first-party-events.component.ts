@@ -2,7 +2,8 @@ import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
-@Component({selector:'app-first-party-events',standalone:true,imports:[CommonModule,FormsModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-first-party-events',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section class="event-card"><span class="eyebrow">MANUAL SOURCE EVIDENCE</span><h3>Stored conversion events & click attribution</h3>
 <p>Separate from provider conversions, daily imports and optimization. Source-declared events and click linkage are not verified receipts, customer identity, cross-source deduplication or causal lift. No campaign changes. Use random opaque keys. Never enter contact details, customer identifiers or secrets.</p>
 <div class="scope"><div><label for="ledger-account">Owned account ID</label><input id="ledger-account" type="number" [ngModel]="account" (ngModelChange)="setAccount($event)" /></div><div><label for="ledger-definition">Immutable event definition ID</label><input id="ledger-definition" type="number" [ngModel]="definition" (ngModelChange)="setDefinition($event)" /></div></div>

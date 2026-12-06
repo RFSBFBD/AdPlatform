@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-decision-review',standalone:true,imports:[CommonModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-decision-review',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Structured simulation review</h4>
 @if(review()?.snapshot_id===snapshot() && review()?.status==='computed_simulation_review'){
 <p>Decision state {{review().decision_state}}. {{review().decision_state_reason}}. This is a model review queue, not a recommendation to change a campaign.</p>

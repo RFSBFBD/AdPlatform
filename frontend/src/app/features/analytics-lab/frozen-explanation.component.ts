@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-explanation',standalone:true,imports:[CommonModule],template:`<section><h4>Computed explanation references</h4><p>Fixed computed facts, not an external AI answer. Exact recorded values, approximate model responses and unavailable probabilities stay distinct. No campaign effect or spending approval.</p>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-explanation',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Computed explanation references</h4><p>Fixed computed facts, not an external AI answer. Exact recorded values, approximate model responses and unavailable probabilities stay distinct. No campaign effect or spending approval.</p>
 @if(explanation()?.snapshot_id===snapshot() && explanation()?.status==='computed_reference_facts'){
 <details><summary>Inspect computed facts and their evidence pointers</summary><p>Each pointer addresses the archived six-block analyst input, not fresh data. No raw source row or request details are passed through these facts. Scroll horizontally for complete operands and references.</p>
 <div class="scroll"><table><thead><tr><th>Fact</th><th>Type / precision</th><th>Computed value</th><th>Unit</th><th>Evidence pointer</th></tr></thead><tbody>@for(fact of explanation().facts;track fact.id){<tr><th>{{fact.label}}</th><td>{{fact.type}} / {{fact.precision}}</td><td>{{fact.status==='unavailable'?'Unavailable':display(fact.value)}}</td><td>{{fact.unit || 'not applicable'}}</td><td>{{fact.pointer}}</td></tr>}</tbody></table></div>

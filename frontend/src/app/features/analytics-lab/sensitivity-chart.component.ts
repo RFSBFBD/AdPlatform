@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {DecimalPipe} from '@angular/common';
-@Component({selector:'app-sensitivity-chart',standalone:true,imports:[DecimalPipe],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-sensitivity-chart',standalone:true,imports:[DecimalPipe,TPipe],template:`
 @if(sensitivity();as s){@if(s.runs?.length){<h4>Allocation sensitivity by perturbation</h4><p>Largest absolute allocation-share shift in each re-solve, measured in percentage points. Zero means unchanged allocation, not unchanged response. Failed runs have no bar.</p>
 <div class="chart-wrap"><svg [attr.viewBox]="'0 0 700 '+height()" role="img" aria-label="Allocation-share sensitivity per curve-scale perturbation">
 <line x1="285" y1="24" x2="285" [attr.y2]="height()-32" stroke="#94a3b8"/>

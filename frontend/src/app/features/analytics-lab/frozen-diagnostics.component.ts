@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-diagnostics',standalone:true,imports:[CommonModule],template:`<section><h4>Same-snapshot diagnostic evidence</h4>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-diagnostics',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Same-snapshot diagnostic evidence</h4>
 @if(evidence()?.snapshot_id===snapshot() && evidence()?.diagnostics){
 <p>Snapshot {{snapshot()}}. Descriptive directions are not a validated health verdict, statistical significance, creative fatigue, audience saturation or causal explanation.</p>
 @if(matrixRows().length){<h5>Campaign health matrix: descriptive directions only</h5><p>No red/green health score or ranking. Arrows show exact operand direction across the archived adjacent windows, not whether a campaign is good or bad. Open a row below for the exact operands. Scroll horizontally to see all metrics on narrow screens.</p><div class="scroll"><table class="matrix"><thead><tr><th>Atomic entity</th>@for(metric of matrixMetrics;track metric){<th>{{metric}}</th>}<th>Decision health</th></tr></thead><tbody>@for(entry of matrixRows();track entry.id){<tr><th>{{entry.id}}</th>@for(metric of matrixMetrics;track metric){<td [attr.data-direction]="entry.directions[metric] || 'unavailable'">{{directionLabel(entry.directions[metric])}}</td>}<td>Insufficient Data</td></tr>}</tbody></table></div>}

@@ -17,8 +17,9 @@ import {FrozenModelPlotsComponent} from './frozen-model-plots.component';
 import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
+import {TPipe} from '../../core/i18n/t.pipe';
 
-@Component({selector:'app-decision-evidence',standalone:true,imports:[FrozenIntervalsComponent,CommonModule,FrozenHierarchyComponent,FrozenFunnelComponent,FrozenCustomScenarioComponent,FrozenComparisonPlotsComponent,FrozenDecisionReviewComponent,FrozenAnomaliesComponent,FrozenActualTrendsComponent,FrozenModelPlotsComponent,FrozenDiagnosticsComponent,FrozenScenariosComponent,FrozenExplanationComponent,FrozenSensitivityComponent,FrozenForecastComponent,FrozenCoverageComponent],template:`
+@Component({selector:'app-decision-evidence',standalone:true,imports:[FrozenIntervalsComponent,CommonModule,FrozenHierarchyComponent,FrozenFunnelComponent,FrozenCustomScenarioComponent,FrozenComparisonPlotsComponent,FrozenDecisionReviewComponent,FrozenAnomaliesComponent,FrozenActualTrendsComponent,FrozenModelPlotsComponent,FrozenDiagnosticsComponent,FrozenScenariosComponent,FrozenExplanationComponent,FrozenSensitivityComponent,FrozenForecastComponent,FrozenCoverageComponent,TPipe],template:`
 <section class="evidence"><h3>Frozen decision evidence</h3>
 <p>Open an owned source snapshot and typed problem exactly as stored. Abstention is not successful optimization. Nothing is applied to campaigns; current form values do not replace archived inputs.</p>
 <button (click)="load()">List stored evidence</button>

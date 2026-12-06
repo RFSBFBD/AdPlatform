@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-forecast',standalone:true,imports:[CommonModule],template:`<section><h4>Independent frozen forecast evaluation</h4>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-forecast',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Independent frozen forecast evaluation</h4>
 @if(forecast()?.snapshot_id===snapshot() && forecast()?.status==='evaluated_uncalibrated_forecast'){
 <p>EXPECTED approximate {{forecast().metric}}, not ACTUAL delivery or a budget-change scenario. Historical window {{forecast().source_window}} ({{forecast().timezone}}), {{forecast().history_days}} days. Selected {{forecast().selected}} under {{forecast().selection_policy}}. Calibration {{forecast().calibration}}.</p>
 <p>Candidate set includes last value, clipped linear trend and weekly seasonal naive. The weekly candidate repeats the last seven training days recursively for longer horizons. Its selection is not proof that seasonality is stable.</p>

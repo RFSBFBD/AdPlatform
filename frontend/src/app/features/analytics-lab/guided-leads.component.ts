@@ -2,8 +2,9 @@ import {Component,signal,inject,computed} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
+import {TPipe} from '../../core/i18n/t.pipe';
 
-@Component({selector:'app-guided-leads',standalone:true,imports:[CommonModule,FormsModule],template:`
+@Component({selector:'app-guided-leads',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section class="guided-leads">
   <span class="tag">GUIDED SCENARIO</span><h3>Campaign lead allocation</h3>
   <p>Choose one account and a declared lead definition. Compare current, optimized and custom budgets on the same frozen fitted curves. No campaign changes. Imported counts are not verified lead quality, unique customers or sales. Provider spend semantics are not independently verified.</p>

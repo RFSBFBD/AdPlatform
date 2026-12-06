@@ -1,8 +1,9 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
+import {TPipe} from '../../core/i18n/t.pipe';
 
 /** Frozen checked evidence only. Dots deliberately do not assert interpolation or causal effects. */
-@Component({selector:'app-frozen-model-plots',standalone:true,imports:[CommonModule],template:`
+@Component({selector:'app-frozen-model-plots',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Frozen response and marginal samples</h4>
 @if(plots()?.status==='available_data' && plots()?.snapshot_id===snapshot()){
 <p>SCENARIO, not actual delivery or causal return. Snapshot {{snapshot()}}. Dots are independent samples, not a fitted line between samples. Positions and axes use approximate numerical display; the table preserves exact spend strings.</p>

@@ -2,7 +2,8 @@ import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
-@Component({selector:'app-canonical-identities',standalone:true,imports:[CommonModule,FormsModule],template:`
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-canonical-identities',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section class="identity-card"><span class="eyebrow">CANONICAL DATA INSPECTION</span><h3>Provider creative identities & structural audit</h3><p>Exact account/provider/creative IDs, not grouping by name, content or URL. Observations say what the adapter recorded at sync time, not which creative served on every historical metric date. No historical metrics are reassigned, no source is marked live verified and no repairs occur.</p>
 <label for="identity-account">Owned account ID</label><input id="identity-account" type="number" [ngModel]="account" (ngModelChange)="changeAccount($event)" /><button type="button" (click)="load()" [disabled]="busy()">Load creative identities</button>
 @if(identities().length){<div class="table-wrap"><table><thead><tr><th>Internal / provider ID</th><th>Recorded ad references</th><th>Observations</th><th>Inspect</th></tr></thead><tbody>@for(c of identities();track c.id){<tr><td>{{c.id}} / {{c.external_creative_id}}</td><td>{{c.recorded_distinct_ads}}</td><td>{{c.recorded_observations}}</td><td><button type="button" (click)="inspect(c.id)" [disabled]="busy()">History {{c.id}}</button></td></tr>}</tbody></table></div>@if(cursor()){<button type="button" (click)="load(true)" [disabled]="busy()">Older identities</button>}}

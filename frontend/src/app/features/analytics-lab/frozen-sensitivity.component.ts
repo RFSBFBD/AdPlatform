@@ -1,6 +1,7 @@
 import {Component,input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-@Component({selector:'app-frozen-sensitivity',standalone:true,imports:[CommonModule],template:`<section><h4>Frozen stress and budget sensitivity</h4>
+import {TPipe} from '../../core/i18n/t.pipe';
+@Component({selector:'app-frozen-sensitivity',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Frozen stress and budget sensitivity</h4>
 <p>SCENARIO assumptions, not confidence, probability, causal response or campaign instructions. Fixed-allocation feasibility, reoptimization and fixed-rate identities are different calculations.</p>
 @if(sensitivity()?.snapshot_id===snapshot()){
 <p>Budget cap sensitivity: {{sensitivity().status}}. Frozen response models, no refit. All other constraints stay fixed.</p>
