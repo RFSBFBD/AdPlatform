@@ -301,22 +301,22 @@ class AuthController extends Controller
             'trial_rejected_reasons' => $trial['reasons'],
         ]);
 
-        $trialReasons = array_map(
-            fn (string $r) => TrialClaim::reasonLabel($r, 'en'),
-            $trial['reasons']
-        );
-
+        // A refused trial answers exactly like any other sign-up that has to wait for
+        // activation, and never names the signal that matched. The reasons used to come
+        // back in this response, which let an anonymous caller test a phone number or a
+        // company domain and learn whether that company already had a trial. They stay in
+        // the trial ledger for the platform owner's panel and in the audit line below.
         return response()->json([
             'success' => true,
             'message' => $startsTrial
                 ? "Confirm the code we sent to your email and your {$trialDays}-day trial starts right away."
-                : 'Registration received. The account stays pending until the owner activates it after payment on WhatsApp.',
+                : 'The account was created and will stay pending until it is activated.',
             'trial_started' => $startsTrial,
             'trial_pending_email' => $startsTrial,
             'trial_ends_at' => $trialEndsAt?->toIso8601String(),
             'trial_days' => $trialDays,
             'trial_rejected' => $wantsTrial && ! $startsTrial,
-            'trial_reasons' => $trialReasons,
+            'trial_reasons' => [],
             'discount_code' => $discount?->code,
             'discount_percent' => $discount?->percent,
             'discount_warning' => $discountWarning,
