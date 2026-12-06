@@ -102,8 +102,22 @@ class ScheduledJobsTest extends TestCase
     {
         $this->fakeJwks();
 
+        // Signed by a key GitHub never published: the shape is right, the signature is not.
+        $foreign = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $signing = $this->base64Url(json_encode(['alg' => 'RS256', 'typ' => 'JWT', 'kid' => self::KID]))
+            .'.'.$this->base64Url(json_encode([
+                'iss' => GithubOidcVerifier::ISSUER,
+                'aud' => GithubOidcVerifier::AUDIENCE,
+                'repository' => GithubOidcVerifier::REPOSITORY,
+                'ref' => GithubOidcVerifier::REF,
+                'exp' => time() + 300,
+            ]));
+        openssl_sign($signing, $foreignSig, $foreign, OPENSSL_ALGO_SHA256);
+        $foreignToken = $signing.'.'.$this->base64Url((string) $foreignSig);
+
         $cases = [
-            'signature' => [$this->token([], null, false), null],
+            'signature' => [$foreignToken, null],
+            'malformed' => [$this->token([], null, false), null],
             'audience' => [$this->token(['aud' => 'someone-else']), null],
             'repository' => [$this->token(['repository' => 'attacker/Other']), null],
             'ref' => [$this->token(['ref' => 'refs/heads/feature']), null],
