@@ -20,7 +20,7 @@ import {I18nService} from '../../core/i18n/i18n.service';
 @for(item of primitive().scenarios;track item.index){<details><summary>{{ 'lab.primitive_case' | t }} {{item.index}}: {{item.result.status}}</summary>
 @if(item.result.status==='evaluated_assumption_graph' && item.result.snapshot_id===snapshot()){
 <p>{{ 'lab.assumption' | t }} {{item.result.assumption}}{{ 'lab.multipliers' | t }} {{item.result.shock_multipliers | json}}{{ 'lab.derived_cpc_cpa_roas_are_not_independent_control' | t }}</p>
-<p>Budget, CPM, CPC and CPA use {{currency()}}; value uses the declared outcome value, CTR/CVR/ROAS are unscaled ratios. All displayed operands are exact rational fractions under assumptions, not rounded settlement amounts. Scroll horizontally on narrow screens.</p>
+<p>{{ 'lab.budget_cpm_cpc_and_cpa_use' | t }} {{currency()}}{{ 'lab.value_uses_the_declared_outcome_value_ctr_cvr_ro' | t }}</p>
 <div class="scroll"><table><thead><tr><th>{{ 'lab.primitive_derived_metric' | t }}</th><th>{{ 'lab.exact_baseline_fraction' | t }}</th><th>{{ 'lab.exact_shocked_fraction' | t }}</th></tr></thead><tbody>@for(entry of item.result.baseline | keyvalue;track entry.key){<tr><th>{{entry.key}}</th><td>{{fraction(entry.value)}}</td><td>{{fraction(item.result.changed[key(entry.key)])}}</td></tr>}</tbody></table></div>
 }@else{<p>{{item.result.reason || 'Same-snapshot primitive result required'}}{{ 'lab.no_substitute_scenario' | t }}</p>}
 </details>}

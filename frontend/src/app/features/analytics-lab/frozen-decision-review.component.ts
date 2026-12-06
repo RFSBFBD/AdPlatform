@@ -8,9 +8,9 @@ import {I18nService} from '../../core/i18n/i18n.service';
 <p>{{ 'lab.decision_state' | t }} {{review().decision_state}}. {{review().decision_state_reason}}{{ 'lab.this_is_a_model_review_queue_not_a_recommendatio' | t }}</p>
 <p>{{ 'lab.objective' | t }} {{review().objective}}{{ 'lab.target_policy_f81fda' | t }} {{review().target_optimization || 'not applicable'}}. {{review().candidate_count}} {{ 'lab.changed_allocation_candidates_in_declared_variab' | t }}</p>
 @for(item of review().items;track item.id){<details><summary>{{item.entity.platform}} / {{item.entity.entity_level}} / {{item.entity.entity_id}}{{ 'lab.simulation_budget_difference' | t }}</summary>
-<p>{{ 'lab.model' | t }} {{item.model.name}} / {{item.model.version || 'version unavailable'}}{{ 'lab.confidence_probability_severity_and_priority_are' | t }} {{item.action.type}}, no operational approval.</p>
+<p>{{ 'lab.model' | t }} {{item.model.name}} / {{item.model.version || 'version unavailable'}}{{ 'lab.confidence_probability_severity_and_priority_are' | t }} {{item.action.type}}{{ 'lab.no_operational_approval' | t }}</p>
 <div class="scroll"><table><thead><tr><th>{{ 'lab.operand' | t }}</th><th>{{ 'lab.value' | t }}</th><th>{{ 'lab.type' | t }}</th></tr></thead><tbody>
-<tr><th>{{ 'lab.recorded_spend' | t }}{{review().currency}})</th><td>{{item.observed.value_exact ?? ('lab.unavailable' | t)}}</td><td>ACTUAL</td></tr>
+<tr><th>{{ 'lab.recorded_spend' | t }}{{review().currency}})</th><td>{{item.observed.value_exact ?? ('lab.unavailable' | t)}}</td><td>{{ 'lab.actual' | t }}</td></tr>
 <tr><th>{{ 'lab.no_change_budget' | t }}{{review().currency}})</th><td>{{item.baseline.value_exact}}</td><td>{{ 'lab.scenario_exact_budget' | t }}</td></tr>
 <tr><th>{{ 'lab.proposed_budget' | t }}{{review().currency}})</th><td>{{item.proposed.value_exact}}</td><td>{{ 'lab.scenario_exact_budget' | t }}</td></tr>
 <tr><th>{{ 'lab.budget_change' | t }}{{review().currency}})</th><td>{{item.budget_change_exact}}</td><td>{{ 'lab.exact_difference' | t }}</td></tr>

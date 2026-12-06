@@ -4,7 +4,7 @@ import {TPipe} from '../../core/i18n/t.pipe';
 import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-forecast',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>{{ 'lab.independent_frozen_forecast_evaluation' | t }}</h4>
 @if(forecast()?.snapshot_id===snapshot() && forecast()?.status==='evaluated_uncalibrated_forecast'){
-<p>{{ 'lab.expected_approximate' | t }} {{forecast().metric}}, not ACTUAL delivery or a budget-change scenario. Historical window {{forecast().source_window}} ({{forecast().timezone}}), {{forecast().history_days}} days. Selected {{forecast().selected}} under {{forecast().selection_policy}}. Calibration {{forecast().calibration}}.</p>
+<p>{{ 'lab.expected_approximate' | t }} {{forecast().metric}}{{ 'lab.not_actual_delivery_or_a_budget_change_scenario' | t }} {{forecast().source_window}} ({{forecast().timezone}}), {{forecast().history_days}} {{ 'lab.days_selected' | t }} {{forecast().selected}} {{ 'lab.under' | t }} {{forecast().selection_policy}}{{ 'lab.calibration' | t }} {{forecast().calibration}}.</p>
 <p>{{ 'lab.candidate_set_includes_last_value_clipped_linear' | t }}</p>
 <div class="scroll"><table><thead><tr><th>{{ 'lab.forecast_date' | t }}</th><th>{{ 'lab.approximate_expected' | t }} {{unit()}}</th><th>{{ 'lab.prediction_interval' | t }}</th></tr></thead><tbody>@for(point of forecast().points;track point.date){<tr><td>{{point.date}}</td><td>{{point.expected_approximate}}</td><td>{{point.interval_kind}}: {{point.interval_reason}}</td></tr>}</tbody></table></div>
 @if(forecast().prequential_selection_evaluation;as evaluation){<details class="prequential"><summary>{{ 'lab.later_origin_evaluation_of_adaptive_candidate_se' | t }} {{evaluation.status}}</summary>

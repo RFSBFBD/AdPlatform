@@ -7,14 +7,14 @@ import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-custom-scenario',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section><h4>{{ 'lab.try_a_custom_frozen_allocation' | t }}</h4><p>{{ 'lab.evaluate_budget_strings_against_this_archive_s_o' | t }}</p>
 @if(eligible()){
-<p>{{ 'lab.currency' | t }} {{stored().evidence.problem.currency}}. Use plain nonnegative decimal strings without separators or exponents. Bounds and target constraints are checked by the server. Every edit clears the previous evaluation.</p>
+<p>{{ 'lab.currency' | t }} {{stored().evidence.problem.currency}}{{ 'lab.use_plain_nonnegative_decimal_strings_without_se' | t }}</p>
 <div class="scroll"><table class="allocations"><thead><tr><th>{{ 'lab.atomic_entity' | t }}</th><th>{{ 'lab.minimum' | t }}</th><th>{{ 'lab.maximum' | t }}</th><th>{{ 'lab.custom_period_budget' | t }}</th></tr></thead><tbody>
 @for(v of stored().evidence.problem.variables;track v.id){<tr><th>{{v.id}}</th><td data-label="Minimum">{{v.minimum}}</td><td data-label="Maximum">{{v.maximum}}</td><td data-label="Custom period budget"><input [attr.aria-label]="'Custom period budget for '+v.id" type="text" inputmode="decimal" [ngModel]="allocation()[v.id]" (ngModelChange)="edit(v.id,$event)" /></td></tr>}
 </tbody></table></div><button (click)="evaluate()" [disabled]="busy()">{{busy()?('lab.evaluating_frozen_inputs' | t):('lab.evaluate_custom_allocation' | t)}}</button>
-}@else{<p>Unavailable: a checked archived optimization with matching frozen evidence is required. No example allocation is substituted.</p>}
+}@else{<p>{{ 'lab.unavailable_a_checked_archived_optimization_with' | t }}</p>}
 @if(error()){<p role="alert">{{error()}}</p>}
 @if(result();as r){<h5>{{r.status}}</h5><p>{{r.reason || r.limits}}</p>
-@if(r.custom){<p>{{ 'lab.original_archive_unchanged' | t }} {{!r.stored_archive_changed}}. Operational approval: {{r.operational_approval}}. Snapshot {{r.snapshot_id}}.</p><p>{{ 'lab.check' | t }} {{r.custom.check.status}}. Exact spend {{r.custom.check.spend_exact}} {{stored().evidence.problem.currency}}. Approximate modeled response {{r.custom.check.response_approximate ?? ('lab.unavailable' | t)}} {{stored().evidence.problem.response_unit}}.</p>
+@if(r.custom){<p>{{ 'lab.original_archive_unchanged' | t }} {{!r.stored_archive_changed}}{{ 'lab.operational_approval' | t }} {{r.operational_approval}}{{ 'lab.snapshot_c78525' | t }} {{r.snapshot_id}}.</p><p>{{ 'lab.check' | t }} {{r.custom.check.status}}{{ 'lab.exact_spend_13ac00' | t }} {{r.custom.check.spend_exact}} {{stored().evidence.problem.currency}}{{ 'lab.approximate_modeled_response_e62814' | t }} {{r.custom.check.response_approximate ?? ('lab.unavailable' | t)}} {{stored().evidence.problem.response_unit}}.</p>
 @for(reason of r.custom.check.reasons || [];track reason){<p>{{reason}}</p>}
 @if(r.custom.check.status==='checked'){<p>{{ 'lab.compared_with_the_checked_optimized_reference_no' | t }}</p><div class="scroll"><table><thead><tr><th>{{ 'lab.scenario' | t }}</th><th>{{ 'lab.exact_spend' | t }}</th><th>{{ 'lab.approximate_modeled_response' | t }}</th></tr></thead><tbody><tr><th>{{ 'lab.custom' | t }}</th><td>{{r.custom.check.spend_exact}}</td><td>{{r.custom.check.response_approximate}}</td></tr><tr><th>{{ 'lab.frozen_optimized' | t }}</th><td>{{r.optimized_reference.check.spend_exact}}</td><td>{{r.optimized_reference.check.response_approximate}}</td></tr></tbody></table></div>}
 }
