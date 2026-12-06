@@ -67,6 +67,7 @@ const MONTHS = [1, 2, 3, 6, 12];
           <input type="search" [(ngModel)]="query" (ngModelChange)="load()" [placeholder]="'adm.ag_search' | t" [attr.aria-label]="'adm.ag_search' | t" />
           <select [(ngModel)]="statusFilter" (ngModelChange)="load()" [attr.aria-label]="'adm.ag_filter' | t">
             <option value="">{{ 'adm.ag_all_statuses' | t }}</option>
+            <option value="locked">{{ 'adm.ag_locked' | t }}</option>
             <option value="none">{{ 'adm.k_none' | t }}</option>
             @for (s of statuses(); track s) { <option [value]="s">{{ s }}</option> }
           </select>
@@ -236,7 +237,8 @@ export class AdminAgenciesPage implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.agencies(this.query, this.statusFilter).subscribe({
+    const lockedOnly = this.statusFilter === 'locked';
+    this.api.agencies(this.query, lockedOnly ? '' : this.statusFilter, lockedOnly).subscribe({
       next: (list) => {
         this.agencies.set(list);
         for (const a of list) {
