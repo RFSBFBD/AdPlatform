@@ -10,28 +10,19 @@ import { BrandLoaderService } from '../../shared/brand-loader/brand-loader.servi
 import { ANNUAL_MONTHS, COPY, CURRENCY, DEMO_CONTACT_URL, EXTRA_WORKSPACE, Lang, PLANS, PLATFORM_NAMES, PLATFORM_STRIP, SHOW_PLANS } from './landing.content';
 import { LP_ICONS } from './lp-icons';
 import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
+import { LandingHeaderComponent } from '../../shared/landing-header/landing-header.component';
 
 /** Public landing page for قرارات (Qarrarat). Arabic first, English on toggle. */
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, LandingHeaderComponent],
   styleUrl: './landing.component.scss',
   template: `
     <div class="page" [attr.dir]="t().dir" [attr.lang]="lang()">
       <div class="progress" aria-hidden="true"><i></i></div>
 
-      <header class="nav">
-        <a class="brand" routerLink="/" aria-label="قرارات Qarrarat">
-          <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
-          @if (lang() === 'ar') {<svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="wm wm-latin" aria-hidden="true">Qarrarat</span>}
-        </a>
-        <nav class="links"><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>
-        <span class="spacer"></span>
-        <button type="button" class="lang" (click)="toggle()">{{ t().switchTo }}</button>
-        <a routerLink="/login" class="btn ghost" (click)="track('signin_nav')">{{ t().signIn }}</a>
-        <a routerLink="/register" class="btn primary">{{ t().createAccount }}</a>
-      </header>
+      <app-landing-header [lang]="lang()" [showPlans]="showPlans" (toggleLang)="toggle()" (signInClick)="track('signin_nav')"></app-landing-header>
 
       <main>
       <section class="hero">

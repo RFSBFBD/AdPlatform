@@ -6,6 +6,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
+import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 
 type RegisterCopy = {
   dir: 'ltr' | 'rtl'; title: string; sub: string; name: string; email: string; password: string;
@@ -75,15 +76,24 @@ const R_COPY: Record<Lang, RegisterCopy> = {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, LandingHeaderComponent],
   template: `
     <div class="page" [attr.lang]="lang()" [attr.dir]="t().dir">
-      <header class="bar">
-        <a routerLink="/" class="home">قرارات</a>
-        <button type="button" class="langsw" (click)="toggleLang()">{{ t().switchTo }}</button>
-      </header>
+      <app-landing-header [lang]="lang()" (toggleLang)="toggleLang()"></app-landing-header>
 
       <main class="wrap">
+        <aside class="brand-panel" aria-hidden="true">
+          <div class="bp-brand">
+            <svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
+            <span class="bp-name">Qarrarat</span>
+          </div>
+          <div class="bp-mid">
+            <p class="bp-kicker">Cross-channel intelligence</p>
+            <h2 class="bp-title">{{ t().title }}</h2>
+            <ul class="bp-plats"><li>Meta</li><li>Google Ads</li><li>TikTok</li><li>Snapchat</li><li>X Ads</li></ul>
+          </div>
+          <div class="bp-bars" aria-hidden="true"><span style="height:38%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:82%"></span><span style="height:66%"></span><span style="height:94%"></span></div>
+        </aside>
         @if (done()) {
           <section class="card done">
             @if (result().trialStarted) {
@@ -201,6 +211,21 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     .home { font-family: Kufam, Almarai, system-ui, sans-serif; font-weight: 800; font-size: 20px; text-decoration: none; color: $gold; }
     .langsw { background: none; border: 0; color: $mut; cursor: pointer; font: inherit; &:hover { color: $cream; } }
     .wrap { display: flex; justify-content: center; padding: 40px 16px 80px; }
+    .brand-panel { display: none; }
+    @media (min-width: 1000px) {
+      .wrap { display: grid; grid-template-columns: .85fr 1.15fr; gap: 44px; align-items: start; padding: 44px 5vw 80px; }
+      .brand-panel { display: flex; flex-direction: column; gap: 30px; position: sticky; top: 92px; padding: 34px 30px; border-radius: 26px; background: linear-gradient(160deg, #4a0e27 0%, #2a0817 100%); border: 1px solid rgba(233,180,76,.28); }
+      .bp-brand { display: flex; align-items: center; gap: 12px; }
+      .bp-name { font-family: Kufam, Almarai, system-ui, sans-serif; font-weight: 800; font-size: 24px; color: $cream; }
+      .bp-kicker { margin: 0 0 10px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: $gold; font-weight: 700; }
+      .bp-title { margin: 0; font-family: Kufam, Almarai, system-ui, sans-serif; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.5; color: $cream; }
+      .bp-plats { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 24px 0 0; }
+      .bp-plats li { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(246,233,220,.28); color: $mut; font-size: 13px; font-weight: 700; }
+      .bp-bars { display: flex; align-items: flex-end; gap: 8px; height: 88px; }
+      .bp-bars span { flex: 1; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #e9b44c, rgba(233,180,76,.18)); }
+      .card { max-width: 640px; }
+    }
+
     .card { width: 100%; max-width: 560px; background: $deep; border: 1px solid rgba(246,233,220,.18); border-radius: 22px; padding: 32px 28px; }
     h1 { font-family: Kufam, Almarai, system-ui, sans-serif; font-size: 26px; margin: 0 0 8px; }
     .page[lang='en'] h1 { font-family: Syne, system-ui, sans-serif; }

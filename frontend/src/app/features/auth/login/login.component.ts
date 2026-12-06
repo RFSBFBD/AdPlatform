@@ -9,12 +9,14 @@ import { ButtonComponent } from '../../../shared/components/button/button.compon
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { isAdminApp } from '../../../core/admin-mode';
+import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, IconComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, IconComponent, LandingHeaderComponent],
   template: `
+    <app-landing-header [lang]="lang()" (toggleLang)="toggleLang()"></app-landing-header>
     <div class="login-wrapper">
       <aside class="brand-panel" aria-hidden="true">
         <div class="bp-brand">
@@ -143,7 +145,7 @@ import { isAdminApp } from '../../../core/admin-mode';
     .login-lang { position: absolute; inset-inline-end: 14px; top: 12px; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 0.76rem; cursor: pointer; }
     .login-lang:hover { color: var(--primary); border-color: var(--primary); }
     .login-wrapper {
-      min-height: 100vh;
+      min-height: calc(100vh - 65px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -393,6 +395,7 @@ export class LoginComponent {
   /** The admin console has no self sign-up: hide the create-account link there. */
   readonly adminMode = isAdminApp();
   private readonly i18n = inject(I18nService);
+  readonly lang = this.i18n.lang;
 
   /** The sign-in screen had no way to switch language; every other auth screen has one. */
   toggleLang(): void {
