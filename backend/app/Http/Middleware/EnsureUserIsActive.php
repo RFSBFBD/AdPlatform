@@ -19,6 +19,15 @@ class EnsureUserIsActive
         // A member is locked out when their agency is suspended or pending, not only when their own account is.
         $tenant = $user?->tenant();
         if ($user && (($user->status !== null && $user->status !== 'active') || ($tenant && $tenant->status !== null && $tenant->status !== 'active'))) {
+            // A trial that has run out is not a suspension. The first call after the
+            // deadline expires the trial and flips the account's status, so every
+            // later call would read as ACCOUNT_SUSPENDED and the SPA would lose the
+            // code it uses to land on /locked. Keep one code for the whole state.
+            $lockedByTrial = $tenant?->subscription;
+            if ($lockedByTrial && $lockedByTrial->plan === 'trial' && $lockedByTrial->status === 'expired') {
+                return $this->trialExpired();
+            }
+
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -31,14 +40,7 @@ class EnsureUserIsActive
 
         // A free trial that has run out locks the account right away, even mid-session.
         if ($user && $user->expireTrialIfPast()) {
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'TRIAL_EXPIRED',
-                    'message' => 'Your 3-day free trial has ended. To activate the account on a paid plan, contact the platform owner on WhatsApp.',
-                    'whatsapp' => 'https://wa.me/201055370118',
-                ],
-            ], 403);
+            return $this->trialExpired();
         }
 
         // A subscription that is canceled, overdue or expired is not access.
@@ -68,5 +70,17 @@ class EnsureUserIsActive
         }
 
         return $next($request);
+    }
+
+    private function trialExpired(): Response
+    {
+        return response()->json([
+            'success' => false,
+            'error' => [
+                'code' => 'TRIAL_EXPIRED',
+                'message' => 'Your 3-day free trial has ended. To activate the account on a paid plan, contact the platform owner on WhatsApp.',
+                'whatsapp' => 'https://wa.me/201055370118',
+            ],
+        ], 403);
     }
 }
