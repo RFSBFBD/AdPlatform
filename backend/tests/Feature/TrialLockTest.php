@@ -44,7 +44,10 @@ class TrialLockTest extends TestCase
 
         // The same account, still inside the trial, is served normally: the refusal
         // above comes from the trial clock and nothing else.
-        AgencySubscription::where('user_id', $user->id)->update(['trial_ends_at' => now()->addDay()]);
+        // Restoring access is an owner action: the expired subscription and the status it
+        // left behind both have to go back, exactly as the admin panel does it.
+        AgencySubscription::where('user_id', $user->id)->update(['status' => 'trial', 'trial_ends_at' => now()->addDay()]);
+        $user->forceFill(['status' => 'active'])->save();
         $this->actingAs($user->fresh(), 'sanctum')->getJson('/api/v1/auth/me')->assertOk();
     }
 
