@@ -155,8 +155,10 @@ const R_COPY: Record<Lang, RegisterCopy> = {
               </label>
 
               @if (plansReady()) {
-              <app-plan-cards [rows]="planChoices()" [selected]="form.controls.plan.value"
-                              [legend]="t().planLabel" (pick)="form.controls.plan.setValue($event)"></app-plan-cards>
+                <app-plan-cards [rows]="planChoices()" [selected]="form.controls.plan.value"
+                                [legend]="t().planLabel" (pick)="form.controls.plan.setValue($event)"></app-plan-cards>
+              } @else {
+                <p class="hint">{{ lang() === 'ar' ? 'بنجهّز الخطط والأسعار…' : 'Loading the plans and prices…' }}</p>
               }
               @if (form.controls.plan.value === 'trial') {
                 <p class="trialnote">{{ t().trialNote }}</p>
