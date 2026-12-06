@@ -122,9 +122,9 @@ type LimitField = 'workspaces' | 'seats' | 'platforms' | 'ai_credits';
     .pt { display: grid; gap: 1px; }
     .pt b { font-size: 15px; }
     .pflags { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pform { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-    .lim { display: flex; gap: 6px; align-items: center; }
-    .lim input { flex: 1; min-width: 0; }
+    .pform { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); min-width: 0; }
+    .lim { display: flex; gap: 6px; align-items: center; min-width: 0; }
+    .lim input { flex: 1 1 0; width: 100%; min-width: 0; }
     .inf { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e6d8cb; background: #fffdfb; color: #7a6670; font-size: 15px; cursor: pointer; line-height: 1; }
     .inf.on { background: #4a0e27; border-color: #4a0e27; color: #e9b44c; font-weight: 700; }
     .pchecks { display: flex; gap: 16px; flex-wrap: wrap; }

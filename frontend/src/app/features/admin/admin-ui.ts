@@ -32,10 +32,11 @@ export const ADMIN_UI = `
   .btn.wide { width: 100%; justify-content: center; }
 
   input, select, textarea { padding: 9px 12px; border: 1px solid #e6d8cb; border-radius: 10px; font: inherit; font-size: 13px; background: #fff; color: #2a1620; min-width: 0; }
+  input:not([type='checkbox']):not([type='radio']), select, textarea { width: 100%; box-sizing: border-box; }
   input:focus, select:focus, textarea:focus { outline: 2px solid rgba(233, 180, 76, .45); outline-offset: 1px; border-color: #e9b44c; }
   input[type='checkbox'] { width: 16px; height: 16px; accent-color: #4a0e27; padding: 0; }
   select { cursor: pointer; }
-  .field { display: grid; gap: 6px; font-size: 12px; color: #7a6670; }
+  .field { display: grid; gap: 6px; font-size: 12px; color: #7a6670; min-width: 0; }
   .field > span { font-weight: 500; }
   .form-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
