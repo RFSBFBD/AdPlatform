@@ -218,9 +218,56 @@ class IntegrationTest extends TestCase
                 ],
             ]);
 
+        // The refusal never says where the account is connected, only that it cannot be here.
+        $this->assertSame('This ad account cannot be connected here.', $response->json('error.message'));
+        $this->assertStringNotContainsString('Protected Brand Account', (string) $response->json('error.message'));
+
         // Verify account ownership did NOT change
         $account = ConnectedAdAccount::where('external_account_id', 'act_takeover_target_999')->first();
         $this->assertEquals($this->owner->id, $account->user_id);
+    }
+
+    public function test_an_unowned_legacy_account_is_not_reassigned_by_a_connect(): void
+    {
+        $claimant = User::firstOrCreate(
+            ['email' => 'legacy_claim_user@example.com'],
+            ['name' => 'Legacy Claim User', 'password' => bcrypt('password123'), 'status' => 'active']
+        );
+        $token = $claimant->createToken('test')->plainTextToken;
+
+        // A row that predates the ownership column: nobody owns it, and a connect must not
+        // hand it to whoever asks first.
+        ConnectedAdAccount::create([
+            'user_id' => null,
+            'provider' => 'meta',
+            'external_account_id' => 'act_legacy_unowned_777',
+            'account_name' => 'Legacy Account',
+            'currency' => 'USD',
+            'timezone' => 'UTC',
+            'access_token' => 'legacy_token',
+            'status' => 'connected',
+        ]);
+
+        Cache::put("discovered_accounts:meta:{$claimant->id}", [
+            'token_data' => ['access_token' => 'claimant_token', 'refresh_token' => null, 'expires_at' => now()->addDays(60)],
+            'accounts' => [[
+                'provider' => 'meta',
+                'external_account_id' => 'act_legacy_unowned_777',
+                'account_name' => 'Legacy Account',
+                'currency' => 'USD',
+                'timezone' => 'UTC',
+            ]],
+        ], 600);
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/v1/integrations/meta/connect', ['selected_account_ids' => ['act_legacy_unowned_777']])
+            ->assertStatus(403)
+            ->assertJsonPath('error.code', 'ACCOUNT_ALREADY_CONNECTED');
+
+        $this->assertNull(
+            ConnectedAdAccount::withoutGlobalScopes()->where('external_account_id', 'act_legacy_unowned_777')->first()->user_id,
+            'an unowned row must stay unowned instead of being reassigned'
+        );
     }
 
     public function test_oauth_state_is_bound_to_the_user_who_started_the_flow(): void
