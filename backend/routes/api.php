@@ -116,6 +116,10 @@ Route::prefix('v1')->group(function () {
         Route::delete('/clients/{id}/connect-link', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'revoke'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::get('/clients/{id}/connect-link', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'status'])->whereNumber('id')->middleware('permission:manage-accounts');
 
+        // The client's own refresh: pull every ad account of the selected workspace, then
+        // recompute the OR decision on the numbers that were just written.
+        Route::post('/workspace/refresh', [\App\Http\Controllers\Api\V1\WorkspaceRefreshController::class, 'refresh'])->middleware('throttle:12,1');
+
         // Approvals: Analyst and up propose, managers approve internally, the client approves in the portal
         Route::get('/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'index']);
         Route::post('/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'store'])->middleware('permission:export-reports');

@@ -1,4 +1,5 @@
 import { SuggestionsComponent, Suggestion } from './suggestions.component';
+import { RefreshButtonComponent } from '../refresh/refresh-button.component';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -119,9 +120,11 @@ export interface OperationsResearchData {
 @Component({
   selector: 'app-operations-research-feature',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonComponent, IconComponent, SuggestionsComponent],
+  imports: [CommonModule, FormsModule, ButtonComponent, IconComponent, SuggestionsComponent, RefreshButtonComponent],
   template: `
     <div class="or-page">
+      <!-- The client's own pull: the decision below is then computed on what just came back. -->
+      <app-refresh-button></app-refresh-button>
       <!-- Header -->
       <div class="page-header">
         <div>
