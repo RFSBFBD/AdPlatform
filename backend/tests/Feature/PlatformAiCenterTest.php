@@ -74,10 +74,10 @@ class PlatformAiCenterTest extends TestCase
             'is_active' => true,
             'monthly_token_limit' => 500000,
         ])->assertOk()
-            ->assertJsonPath('data.config.scope', 'platform')
-            ->assertJsonPath('data.config.provider', 'openrouter')
-            ->assertJsonPath('data.config.model', 'deepseek/deepseek-chat')
-            ->assertJsonPath('data.config.base_url', 'https://openrouter.ai/api/v1');
+            ->assertJsonPath('config.scope', 'platform')
+            ->assertJsonPath('config.provider', 'openrouter')
+            ->assertJsonPath('config.model', 'deepseek/deepseek-chat')
+            ->assertJsonPath('config.base_url', 'https://openrouter.ai/api/v1');
 
         $this->assertStringNotContainsString('sk-or-very-secret', $response->getContent());
 
@@ -203,7 +203,7 @@ class PlatformAiCenterTest extends TestCase
         // Any provider the owner wants, normalised to a slug.
         $this->putJson('/api/v1/platform/ai/configs/OpenAI', ['api_key' => 'k-1', 'model' => 'gpt-4o-mini'])
             ->assertOk()
-            ->assertJsonPath('data.config.provider', 'openai');
+            ->assertJsonPath('config.provider', 'openai');
 
         // A name that cannot be a provider slug is refused instead of stored.
         $this->putJson('/api/v1/platform/ai/configs/bad provider', ['api_key' => 'k-2'])->assertStatus(422);
