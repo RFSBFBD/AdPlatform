@@ -21,7 +21,7 @@ Route::prefix('v1')->group(function () {
         $result = app(\App\Services\Ops\ScheduledJobRunner::class)->runDue();
 
         return response()->json(['success' => $result['ok']] + $result, $result['ok'] ? 200 : 500);
-    })->middleware([\App\Http\Middleware\EnsureGithubOidc::class, 'throttle:30,1']);
+    })->middleware([\App\Http\Middleware\EnsureGithubOidc::class, 'throttle:cron']);
 
     Route::get('/health', function () {
         $dbStatus = 'unhealthy';
@@ -59,36 +59,36 @@ Route::prefix('v1')->group(function () {
     });
 
     // Team invitations (public, token link, rate limited)
-    Route::get('/team/invitations/{token}', [\App\Http\Controllers\Api\V1\TeamController::class, 'showInvitation'])->middleware('throttle:30,1');
-    Route::post('/team/invitations/{token}/accept', [\App\Http\Controllers\Api\V1\TeamController::class, 'accept'])->middleware('throttle:10,1');
+    Route::get('/team/invitations/{token}', [\App\Http\Controllers\Api\V1\TeamController::class, 'showInvitation'])->middleware('throttle:invitations-read');
+    Route::post('/team/invitations/{token}/accept', [\App\Http\Controllers\Api\V1\TeamController::class, 'accept'])->middleware('throttle:invitations-accept');
 
     // Read-only client portal (public, token link, rate limited)
-    Route::get('/portal/{token}', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'show'])->middleware('throttle:60,1');
-    Route::get('/portal/{token}/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalList'])->middleware('throttle:60,1');
-    Route::post('/portal/{token}/approvals/{id}/approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalApprove'])->whereNumber('id')->middleware('throttle:20,1');
-    Route::post('/portal/{token}/approvals/{id}/request-changes', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalRequestChanges'])->whereNumber('id')->middleware('throttle:20,1');
-    Route::get('/connect/{token}', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'show'])->middleware('throttle:60,1');
+    Route::get('/portal/{token}', [\App\Http\Controllers\Api\V1\ClientPortalController::class, 'show'])->middleware('throttle:portal-read');
+    Route::get('/portal/{token}/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalList'])->middleware('throttle:portal-read');
+    Route::post('/portal/{token}/approvals/{id}/approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalApprove'])->whereNumber('id')->middleware('throttle:portal-approval');
+    Route::post('/portal/{token}/approvals/{id}/request-changes', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'portalRequestChanges'])->whereNumber('id')->middleware('throttle:portal-approval');
+    Route::get('/connect/{token}', [\App\Http\Controllers\Api\V1\ClientConnectController::class, 'show'])->middleware('throttle:connect-read');
     Route::get('/plans', [\App\Http\Controllers\Api\V1\BillingController::class, 'plans']);
     Route::get('/plans/catalog', [\App\Http\Controllers\Api\V1\PlanCatalogController::class, 'index']);
-    Route::get('/plans/discount/{code}', [\App\Http\Controllers\Api\V1\PlanCatalogController::class, 'discount'])->middleware('throttle:30,1');
-    Route::post('/suggestions', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'store'])->middleware('throttle:5,1');
+    Route::get('/plans/discount/{code}', [\App\Http\Controllers\Api\V1\PlanCatalogController::class, 'discount'])->middleware('throttle:plans-catalog');
+    Route::post('/suggestions', [\App\Http\Controllers\Api\V1\AdminInboxController::class, 'store'])->middleware('throttle:suggestions');
 
     // 2. Authentication Endpoints (Public)
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
-        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
-        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:6,1');
-        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:6,1');
-        Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:30,1');
-        Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:30,1');
-        Route::post('/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:30,1');
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:forgot-password');
+        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:reset-password');
+        Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:google-auth');
+        Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:google-auth');
+        Route::post('/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:google-auth');
     });
 
     // 3. Protected Authenticated Endpoints
     // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
-    Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:60,1');
+    Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:site-track');
     Route::get('/site-config', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'config']);
-    Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:30,1');
+    Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:site-track-forget');
 
     // Google sign-up completion: reachable while the account is still pending.
     Route::post('/auth/complete-profile', [GoogleAuthController::class, 'completeProfile'])->middleware('auth:sanctum');
@@ -98,10 +98,10 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         // The limited token handed out at signup reaches the status page and the plan
         // request only; a full token passes because it carries the wildcard ability.
-        Route::get('/auth/status', [\App\Http\Controllers\Api\V1\AccountStatusController::class, 'show'])->middleware(['throttle:60,1', 'abilities:account-status']);
-        Route::post('/auth/plan-request', [AuthController::class, 'requestPlan'])->middleware('throttle:20,1');
-        Route::post('/auth/verification/email/send', [\App\Http\Controllers\Api\V1\VerificationController::class, 'sendEmail'])->middleware('throttle:6,1');
-        Route::post('/auth/verification/email/verify', [\App\Http\Controllers\Api\V1\VerificationController::class, 'verifyEmail'])->middleware('throttle:12,1');
+        Route::get('/auth/status', [\App\Http\Controllers\Api\V1\AccountStatusController::class, 'show'])->middleware(['throttle:auth-status', 'abilities:account-status']);
+        Route::post('/auth/plan-request', [AuthController::class, 'requestPlan'])->middleware('throttle:plan-request');
+        Route::post('/auth/verification/email/send', [\App\Http\Controllers\Api\V1\VerificationController::class, 'sendEmail'])->middleware('throttle:verification-email-send');
+        Route::post('/auth/verification/email/verify', [\App\Http\Controllers\Api\V1\VerificationController::class, 'verifyEmail'])->middleware('throttle:verification-email-verify');
     });
 
     Route::middleware(['auth:sanctum', 'active', 'client.workspace'])->group(function () {
@@ -118,7 +118,7 @@ Route::prefix('v1')->group(function () {
 
         // The client's own refresh: pull every ad account of the selected workspace, then
         // recompute the OR decision on the numbers that were just written.
-        Route::post('/workspace/refresh', [\App\Http\Controllers\Api\V1\WorkspaceRefreshController::class, 'refresh'])->middleware('throttle:12,1');
+        Route::post('/workspace/refresh', [\App\Http\Controllers\Api\V1\WorkspaceRefreshController::class, 'refresh'])->middleware('throttle:workspace-refresh');
 
         // Approvals: Analyst and up propose, managers approve internally, the client approves in the portal
         Route::get('/approvals', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'index']);
@@ -182,7 +182,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/agencies/{id}/suspend', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'suspend']);
             Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
             Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);
-            Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:20,1');
+            Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:platform-ai-chat');
 
             // AI Center: two scopes that never mix (platform model vs customer models), plus a
             // read-only usage report by plan and by customer. Same platform.admin group, so an
@@ -190,17 +190,17 @@ Route::prefix('v1')->group(function () {
             Route::get('/ai/configs', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'index']);
             Route::put('/ai/configs/{provider}', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'upsert']);
             Route::delete('/ai/configs/{provider}', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'destroy']);
-            Route::post('/ai/configs/{provider}/test', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'test'])->middleware('throttle:10,1');
+            Route::post('/ai/configs/{provider}/test', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'test'])->middleware('throttle:platform-ai-config');
             Route::get('/ai/usage', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'usage']);
 
             // The owner's assistant: saved conversations and read-only platform tools.
             // Same platform.admin group, so an agency account gets a 404 from the endpoint itself.
             Route::get('/assistant/status', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'status']);
             Route::get('/assistant/conversations', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'index']);
-            Route::post('/assistant/conversations', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'store'])->middleware('throttle:20,1');
+            Route::post('/assistant/conversations', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'store'])->middleware('throttle:platform-assistant');
             Route::get('/assistant/conversations/{id}', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'show'])->whereNumber('id');
             Route::delete('/assistant/conversations/{id}', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'destroy'])->whereNumber('id');
-            Route::post('/assistant/conversations/{id}/messages', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'message'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::post('/assistant/conversations/{id}/messages', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'message'])->whereNumber('id')->middleware('throttle:platform-assistant');
             Route::get('/plans', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'index']);
             Route::post('/plans', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'store']);
             Route::put('/plans/{id}', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'update'])->whereNumber('id');
