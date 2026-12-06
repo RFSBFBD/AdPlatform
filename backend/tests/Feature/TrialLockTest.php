@@ -20,7 +20,8 @@ class TrialLockTest extends TestCase
 
     public function test_a_past_trial_is_refused_on_every_authenticated_call_the_spa_makes_on_load(): void
     {
-        $user = User::factory()->create();
+        // A real trial account is active; only its trial clock has run out.
+        $user = User::factory()->create(['status' => 'active']);
         AgencySubscription::create([
             'user_id' => $user->id,
             'plan' => 'trial',
@@ -44,7 +45,7 @@ class TrialLockTest extends TestCase
     public function test_a_canceled_or_expired_subscription_is_refused_with_the_whatsapp_route(): void
     {
         foreach (['canceled', 'expired'] as $status) {
-            $user = User::factory()->create();
+            $user = User::factory()->create(['status' => 'active']);
             AgencySubscription::create([
                 'user_id' => $user->id,
                 'plan' => 'agency',
