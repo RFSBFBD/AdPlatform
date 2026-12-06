@@ -198,17 +198,20 @@ class IntegrationController extends Controller
                 ], 422);
             }
 
-            // Prevent account hijacking across tenants (SEC-POST-02)
+            // Prevent account hijacking across tenants (SEC-POST-02). A row that exists at all
+            // belongs to someone else until proven otherwise: an unowned legacy row is refused
+            // too, so a connect never silently re-assigns an account to a new agency. The reply
+            // never says where the account is connected, only that it cannot be connected here.
             $existing = ConnectedAdAccount::withoutGlobalScopes()->where('provider', $provider)
                 ->where('external_account_id', $accId)
                 ->first();
 
-            if ($existing && $existing->user_id !== null && $existing->user_id !== $request->user()->tenantId()) {
+            if ($existing && $existing->user_id !== $request->user()->tenantId()) {
                 return response()->json([
                     'success' => false,
                     'error' => [
                         'code' => 'ACCOUNT_ALREADY_CONNECTED',
-                        'message' => "The account '{$accountMeta['account_name']}' ({$accId}) is already connected to another user.",
+                        'message' => "This ad account cannot be connected here.",
                     ],
                 ], 403);
             }
