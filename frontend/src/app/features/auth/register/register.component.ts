@@ -143,6 +143,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 <small>{{ t().websiteHint }}</small>
               </label>
 
+              @if (plansReady()) {
               <fieldset class="plans">
                 <legend>{{ t().planLabel }}</legend>
                 @for (p of plans(); track p.key) {
@@ -157,6 +158,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                   </label>
                 }
               </fieldset>
+              }
               @if (form.controls.plan.value === 'trial') {
                 <p class="trialnote">{{ t().trialNote }}</p>
               }
@@ -241,6 +243,9 @@ export class RegisterComponent {
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
+  /** Show the plan list only once the catalogue has real rows, or when it truly failed. */
+  readonly plansReady = computed(() => (this.plansService.catalog()?.length ?? 0) > 0 || this.plansService.failed());
+
   /** Plans come from the admin-edited catalogue; the shipped list is only a fallback when the API fails. */
   readonly plans = computed(() => {
     const lang = this.lang();

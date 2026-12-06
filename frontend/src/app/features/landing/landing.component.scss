@@ -101,7 +101,24 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
 .final { text-align: center; margin: 120px 5vw 0; padding: 80px 5vw; border-radius: 10px; background: $gold; color: $bg;
   h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.35; margin: 0 0 14px; } .lead { margin-inline: auto; color: #5b2a3f; } .cta { justify-content: center; }
   .btn { border-color: $bg; color: $bg; &.primary { background: $bg; color: $cream; } } }
-.foot { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; padding: 40px 5vw; margin-top: 60px; color: $mut; font-size: 14px; a:hover { color: $cream; } }
+.site-foot { margin-top: 72px; background: $deep; border-top: 1px solid rgba(233,180,76,.35); color: $mut;
+  .foot-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px; padding: 56px 5vw 36px; }
+  .foot-brand { display: grid; gap: 16px; align-content: start; }
+  .fbrand { display: inline-flex; align-items: center; gap: 12px; }
+  .fbname { font-family: Kufam, Almarai, system-ui, sans-serif; font-weight: 800; font-size: 26px; color: $cream; letter-spacing: .01em; }
+  .about { margin: 0; font-size: 15px; line-height: 1.85; color: $mut; max-width: 42ch; }
+  .wa { justify-self: start; gap: 10px; font-size: 15px; padding: 12px 20px; .num { font-weight: 800; letter-spacing: .02em; } }
+  .foot-col { display: grid; gap: 10px; align-content: start;
+    h4 { margin: 0 0 6px; font-family: Kufam, Almarai, system-ui, sans-serif; font-size: 15px; color: $gold; font-weight: 800; letter-spacing: .02em; }
+    a, .plat { color: $mut; font-size: 14.5px; text-decoration: none; }
+    a:hover { color: $cream; }
+    .plat { display: inline-flex; align-items: center; gap: 8px; }
+    .plat::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: rgba(233,180,76,.7); }
+  }
+  .foot-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 18px 5vw 26px; border-top: 1px solid rgba(246,233,220,.12); font-size: 13px; color: rgba(217,192,179,.85); }
+}
+@media (max-width: 900px) { .site-foot .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+@media (max-width: 600px) { .site-foot { margin-top: 48px; } .site-foot .foot-grid { grid-template-columns: 1fr; gap: 26px; padding: 40px 5vw 26px; } .site-foot .wa { justify-self: stretch; justify-content: center; } }
 .consent { position: fixed; inset-inline: 16px; bottom: 16px; max-width: 560px; margin-inline: auto; z-index: 60; background: $deep; border: 2px solid $gold; padding: 14px 16px; border-radius: 10px; p { margin: 0 0 10px; font-size: 14px; } .row { display: flex; gap: 8px; } }
 
 @media (max-width: 1000px) { .plan-grid { grid-template-columns: repeat(2, 1fr); } .grid4 { grid-template-columns: repeat(2, 1fr); } .links { display: none; } }
@@ -109,7 +126,7 @@ h1 { font-size: clamp(40px, 6vw, 84px); line-height: 1.4; font-weight: 800; marg
   .chart { height: 280px; }
   .story-grid, .engine, .steps { grid-template-columns: 1fr; } .vis { position: relative; top: 0; height: auto; } .chap-list { gap: 40px; padding-block: 10px; } .bento { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 600px) { .bento, .plan-grid, .grid4, .scenes { grid-template-columns: 1fr; } .bento .wide { grid-column: auto; } .nav { gap: 6px; padding-inline: 4vw; } .nav .btn { padding: 8px 12px; font-size: 13px; } .brand .mk { display: none; } .brand .wm { height: 24px; } .hero .cta .btn { white-space: normal; text-align: center; } .nav .btn.ghost { display: none; } }
+@media (max-width: 600px) { .bento, .plan-grid, .grid4, .scenes { grid-template-columns: 1fr; } .bento .wide { grid-column: auto; } .nav { gap: 6px; padding-inline: 4vw; } .nav .btn { padding: 8px 12px; font-size: 13px; } .brand .mk { display: none; } .brand .wm { height: 24px; } .hero .cta .btn { white-space: normal; text-align: center; } .nav .btn.ghost { display: inline-flex; padding: 8px 10px; font-size: 13px; } .nav .btn.primary { padding: 8px 12px; font-size: 13px; } }
 
 /* Suggest-a-feature form */
 .suggest-form { display: grid; gap: 14px; max-width: 640px; margin-top: 24px; position: relative; }

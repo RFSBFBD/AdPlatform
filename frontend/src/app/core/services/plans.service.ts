@@ -42,6 +42,8 @@ export class PlansService {
   readonly catalog = signal<PlanRow[] | null>(null);
   readonly annualMonths = signal(10);
   readonly extraWorkspace = signal(0);
+  /** True only after the catalogue request failed, so callers can tell loading from unreachable. */
+  readonly failed = signal(false);
   private loaded = false;
 
   /** Loads once per session; pages fall back to their own copy until this answers. */
@@ -51,10 +53,11 @@ export class PlansService {
     this.http.get<{ success: boolean; data: PlanCatalog }>('/api/v1/plans/catalog').subscribe({
       next: (res) => {
         this.catalog.set(res?.data?.plans ?? []);
+        this.failed.set(false);
         this.annualMonths.set(res?.data?.annual_months ?? 10);
         this.extraWorkspace.set(res?.data?.extra_workspace_price_egp ?? 0);
       },
-      error: () => { this.loaded = false; this.catalog.set(null); },
+      error: () => { this.loaded = false; this.catalog.set(null); this.failed.set(true); },
     });
   }
 
