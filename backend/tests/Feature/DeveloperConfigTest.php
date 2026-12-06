@@ -44,7 +44,8 @@ class DeveloperConfigTest extends TestCase
         $response = $this->withHeader('Authorization', "Bearer {$token}")
                          ->getJson('/api/v1/admin/developer-configs');
 
-        $response->assertStatus(403);
+        // Not the platform owner: the route answers as if it did not exist.
+        $response->assertStatus(404);
     }
 
     public function test_owner_can_configure_meta_credentials_and_secrets_are_encrypted(): void

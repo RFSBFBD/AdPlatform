@@ -164,7 +164,7 @@ class SelfSignupTest extends TestCase
         $user = User::where('email', $payload['email'])->firstOrFail();
         $user->update(['status' => 'active']);
 
-        $this->actingAs($user, 'sanctum')->getJson('/api/v1/users')->assertForbidden();
+        $this->actingAs($user, 'sanctum')->getJson('/api/v1/users')->assertNotFound();
     }
 
     public function test_pending_agency_appears_with_whatsapp_in_admin_list(): void

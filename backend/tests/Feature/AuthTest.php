@@ -100,7 +100,9 @@ class AuthTest extends TestCase
         $response = $this->withHeader('Authorization', "Bearer {$token}")
                          ->getJson('/api/v1/users');
 
-        $response->assertStatus(403);
+        // A non-owner gets the same answer as a route that does not exist, so the
+        // admin surface is not discoverable from a client account.
+        $response->assertStatus(404);
     }
 
     public function test_owner_can_directly_create_user_with_password(): void
