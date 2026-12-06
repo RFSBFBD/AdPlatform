@@ -9,9 +9,9 @@ name: Scheduled jobs
 # either side: the API checks the signature against GitHub's published keys and
 # that the token names this repository on main. The token lives for minutes.
 #
-# The schedule is intentionally off until this path has been proven once; it is
-# re-enabled in the commit that follows a green manual run.
 on:
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:
