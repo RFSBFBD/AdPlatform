@@ -1,7 +1,7 @@
 name: frontend-tests
 on:
   push:
-    branches: ['main', 'feature/**', 'release/**']
+    branches: ['main', 'feature/**', 'release/**', 'security/**', 'fix/**']
   pull_request:
     branches: ['main']
   workflow_dispatch:
