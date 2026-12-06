@@ -39,7 +39,7 @@ class PlatformAiChatTest extends TestCase
         $this->getJson('/api/v1/platform/ai/status')->assertOk()->assertJsonPath('data.configured', false);
 
         AiConfig::create([
-            'user_id' => $this->boss->id, 'provider' => 'openai', 'api_key' => 'mock_key', 'is_active' => true,
+            'user_id' => $this->boss->id, 'scope' => AiConfig::SCOPE_PLATFORM, 'provider' => 'openai', 'api_key' => 'mock_key', 'is_active' => true,
         ]);
         $this->postJson('/api/v1/platform/ai/chat', ['message' => 'كم وكالة عندي؟'])
             ->assertStatus(422)
@@ -50,7 +50,7 @@ class PlatformAiChatTest extends TestCase
     {
         Sanctum::actingAs($this->boss);
         AiConfig::create([
-            'user_id' => $this->boss->id, 'provider' => 'openai', 'api_key' => 'sk-real-looking-key', 'is_active' => true,
+            'user_id' => $this->boss->id, 'scope' => AiConfig::SCOPE_PLATFORM, 'provider' => 'openai', 'api_key' => 'sk-real-looking-key', 'is_active' => true,
         ]);
         User::create(['name' => 'Agency One', 'email' => 'a1@example.com', 'password' => 'Password123!', 'status' => 'pending'])
             ->assignRole('Agency');

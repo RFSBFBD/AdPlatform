@@ -8,6 +8,7 @@ export type AdminView =
   | 'discounts'
   | 'inbox'
   | 'whatsapp'
+  | 'ai'
   | 'assistant';
 
 export const ADMIN_VIEWS: AdminView[] = [
@@ -19,5 +20,6 @@ export const ADMIN_VIEWS: AdminView[] = [
   'discounts',
   'inbox',
   'whatsapp',
+  'ai',
   'assistant',
 ];

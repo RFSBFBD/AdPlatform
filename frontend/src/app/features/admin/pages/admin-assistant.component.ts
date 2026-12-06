@@ -31,7 +31,7 @@ import { AdminAssistantChatComponent } from '../assistant/admin-assistant.compon
             }
           }
         </div>
-        <p class="hint">{{ 'adm.as_key_hint' | t }}</p>
+        <p class="hint">{{ 'adm.as_key_hint' | t }} {{ 'adm.as_more_providers' | t }}</p>
 
         <div class="form-grid">
           <label class="field"><span>{{ 'adm.as_provider' | t }}</span>

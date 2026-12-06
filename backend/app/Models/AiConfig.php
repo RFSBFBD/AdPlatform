@@ -10,8 +10,22 @@ class AiConfig extends Model
 {
     use HasFactory;
 
+    /** The owner's platform model: pays for platform AI, never touches a customer's credits. */
+    public const SCOPE_PLATFORM = 'platform';
+
+    /** A customer's own model: its calls are debited from that customer's plan credits. */
+    public const SCOPE_CUSTOMER = 'customer';
+
+    /**
+     * A row created without an explicit scope is a customer's own configuration. The database
+     * default stays "platform" so rows that existed before the split kept their meaning, and the
+     * platform scope is always written explicitly by the owner's AI Center endpoints.
+     */
+    protected $attributes = ['scope' => self::SCOPE_CUSTOMER];
+
     protected $fillable = [
         'user_id',
+        'scope',
         'provider',
         'api_key',
         'model',
@@ -45,6 +59,7 @@ class AiConfig extends Model
 
         return [
             'id' => $this->id,
+            'scope' => $this->scope,
             'provider' => $this->provider,
             'model' => $this->model,
             'is_active' => $this->is_active,

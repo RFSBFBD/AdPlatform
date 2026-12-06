@@ -67,6 +67,49 @@ export interface AiStatus {
   model: string | null;
 }
 
+/** One provider row in AI Center. The key itself never leaves the server. */
+export interface AiScopeConfig {
+  id: number;
+  scope: 'platform' | 'customer';
+  provider: string;
+  model: string;
+  base_url: string | null;
+  is_active: boolean;
+  is_configured: boolean;
+  api_key_masked: string | null;
+  monthly_token_limit: number | null;
+  current_month_tokens: number;
+}
+
+export interface CustomerAiConfig extends AiScopeConfig {
+  user_id: number;
+  agency: string | null;
+  email: string | null;
+}
+
+export interface AiUsageCustomer {
+  id: number;
+  name: string;
+  email: string;
+  plan: string | null;
+  status: string | null;
+  credits_used: number;
+  credits_allowance: number | null;
+  credits_balance: number | null;
+  unlimited: boolean;
+  tokens_this_month: number;
+  providers: string[];
+}
+
+export interface AiUsage {
+  period: string;
+  resets_at: string;
+  by_plan: { plan: string; customers: number; credits_used: number; tokens_this_month: number }[];
+  by_customer: AiUsageCustomer[];
+  totals: { customers: number; credits_used: number; tokens_this_month: number };
+  note: string;
+}
+
 export interface AiChatMsg {
   role: 'user' | 'assistant';
   content: string;
@@ -192,12 +235,44 @@ export class AdminService {
       .pipe(map((r) => r.data));
   }
 
+  /** The assistant reads the platform scope, so this card writes a platform row, not a customer one. */
   saveAiKey(provider: string, apiKey: string, model: string): Observable<unknown> {
-    return this.http.put(`/api/v1/ai/config/${provider}`, { api_key: apiKey, model: model || undefined, is_active: true });
+    return this.http.put(`${this.base}/ai/configs/${provider}`, { api_key: apiKey, model: model || undefined, is_active: true });
   }
 
   testAiKey(provider: string): Observable<{ message: string; result: { latency_ms?: number } }> {
-    return this.http.post<{ message: string; result: { latency_ms?: number } }>(`/api/v1/ai/config/${provider}/test`, {});
+    return this.http.post<{ message: string; result: { latency_ms?: number } }>(`${this.base}/ai/configs/${provider}/test`, {});
+  }
+
+  /** AI Center: both scopes at once. */
+  aiCenter(): Observable<{ platform: AiScopeConfig[]; customer: CustomerAiConfig[] }> {
+    return this.http
+      .get<{ data: { platform: AiScopeConfig[]; customer: CustomerAiConfig[] } }>(`${this.base}/ai/configs`)
+      .pipe(map((r) => r.data));
+  }
+
+  savePlatformAi(
+    provider: string,
+    body: { api_key?: string; model?: string; base_url?: string; is_active?: boolean; monthly_token_limit?: number | null },
+  ): Observable<AiScopeConfig> {
+    return this.http
+      .put<{ config: AiScopeConfig }>(`${this.base}/ai/configs/${encodeURIComponent(provider)}`, body)
+      .pipe(map((r) => r.config));
+  }
+
+  deletePlatformAi(provider: string): Observable<{ deleted: number }> {
+    return this.http.delete<{ deleted: number }>(`${this.base}/ai/configs/${encodeURIComponent(provider)}`);
+  }
+
+  testPlatformAi(provider: string): Observable<{ message: string; result: { latency_ms?: number } }> {
+    return this.http.post<{ message: string; result: { latency_ms?: number } }>(
+      `${this.base}/ai/configs/${encodeURIComponent(provider)}/test`,
+      {},
+    );
+  }
+
+  aiUsage(): Observable<AiUsage> {
+    return this.http.get<{ data: AiUsage }>(`${this.base}/ai/usage`).pipe(map((r) => r.data));
   }
 
   trialClaims(outcome = 'rejected'): Observable<TrialClaimsResult> {

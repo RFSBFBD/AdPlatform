@@ -184,6 +184,15 @@ Route::prefix('v1')->group(function () {
             Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);
             Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:20,1');
 
+            // AI Center: two scopes that never mix (platform model vs customer models), plus a
+            // read-only usage report by plan and by customer. Same platform.admin group, so an
+            // agency account gets a 404 from the endpoint itself.
+            Route::get('/ai/configs', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'index']);
+            Route::put('/ai/configs/{provider}', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'upsert']);
+            Route::delete('/ai/configs/{provider}', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'destroy']);
+            Route::post('/ai/configs/{provider}/test', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'test'])->middleware('throttle:10,1');
+            Route::get('/ai/usage', [\App\Http\Controllers\Api\V1\PlatformAiConfigController::class, 'usage']);
+
             // The owner's assistant: saved conversations and read-only platform tools.
             // Same platform.admin group, so an agency account gets a 404 from the endpoint itself.
             Route::get('/assistant/status', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'status']);

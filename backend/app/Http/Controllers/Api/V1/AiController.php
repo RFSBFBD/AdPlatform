@@ -22,7 +22,7 @@ class AiController extends Controller
     public function getConfig(Request $request): JsonResponse
     {
         $user = $request->user();
-        $configs = AiConfig::where('user_id', $user->tenantId())->get();
+        $configs = AiConfig::where('user_id', $user->tenantId())->where('scope', AiConfig::SCOPE_CUSTOMER)->get();
 
         $data = $configs->map(fn($c) => $c->toSafeArray());
 
@@ -60,6 +60,7 @@ class AiController extends Controller
 
         $config = AiConfig::firstOrNew([
             'user_id' => $user->tenantId(),
+            'scope' => AiConfig::SCOPE_CUSTOMER,
             'provider' => strtolower($provider),
         ]);
 
@@ -100,6 +101,7 @@ class AiController extends Controller
     {
         $user = $request->user();
         AiConfig::where('user_id', $user->tenantId())
+            ->where('scope', AiConfig::SCOPE_CUSTOMER)
             ->where('provider', strtolower($provider))
             ->delete();
 
@@ -116,6 +118,7 @@ class AiController extends Controller
     {
         $user = $request->user();
         $config = AiConfig::where('user_id', $user->tenantId())
+            ->where('scope', AiConfig::SCOPE_CUSTOMER)
             ->where('provider', $provider)
             ->firstOrFail();
 
