@@ -18,6 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // The client address is resolved by ResolveClientIp, which trusts Cloudflare's
         // hop only. A blanket trustProxies('*') let any caller open a fresh rate-limit
         // counter by sending its own X-Forwarded-For.
+        // Render terminates TLS and forwards the request over plain HTTP, so the app only
+        // knows a request was HTTPS from X-Forwarded-Proto. Trust that header (and the host
+        // and port that come with it) from the platform's proxy, never X-Forwarded-For: the
+        // client address stays ResolveClientIp's job so a caller cannot open a fresh
+        // rate-limit counter by sending its own X-Forwarded-For.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT);
         $middleware->api(prepend: [\App\Http\Middleware\ApiLocale::class, \App\Http\Middleware\ResolveClientIp::class]);
         $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
         // Sanctum's ability middleware, aliased here as well: a route that names an
