@@ -48,6 +48,10 @@ const customerRoutes: Routes = [
     loadComponent: () => import('./features/landing/terms.component').then(m => m.TermsComponent)
   },
   {
+    path: 'locked',
+    loadComponent: () => import('./features/locked/locked.component').then(m => m.LockedComponent)
+  },
+  {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)

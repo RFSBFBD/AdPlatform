@@ -109,6 +109,11 @@ class PlatformAdminController extends Controller
         return response()->json(['success' => true, 'data' => [
             'agencies' => $agencies,
             'suspended' => User::whereNotNull('status')->where('status', '!=', 'active')->count(),
+            'locked' => User::where(fn ($w) => $w
+                ->whereHas('subscription', fn ($s) => $s
+                    ->whereIn('status', ['expired', 'past_due', 'canceled'])
+                    ->orWhere(fn ($t) => $t->where('status', 'trial')->where('trial_ends_at', '<=', now())))
+                ->orWhere(fn ($w2) => $w2->whereNotNull('status')->where('status', '!=', 'active')))->count(),
             'by_subscription_status' => $byStatus,
             'by_plan' => array_slice($byPlan, ($page - 1) * $perPage, $perPage, true),
             'connected_ad_accounts' => ConnectedAdAccount::withoutGlobalScopes()->count(),
@@ -127,6 +132,16 @@ class PlatformAdminController extends Controller
         if ($term = trim((string) $request->query('q', ''))) {
             $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $term) . '%';
             $q->where(fn ($w) => $w->where('name', 'ilike', $like)->orWhere('email', 'ilike', $like));
+        }
+        // One switch for "accounts that cannot sign in": trial run out, or a plan that
+        // is not active any more. Same rule the API middleware enforces, so the list
+        // cannot drift from what the customer actually experiences.
+        if ($request->boolean('locked')) {
+            $q->where(fn ($w) => $w
+                ->whereHas('subscription', fn ($s) => $s
+                    ->whereIn('status', ['expired', 'past_due', 'canceled'])
+                    ->orWhere(fn ($t) => $t->where('status', 'trial')->where('trial_ends_at', '<=', now())))
+                ->orWhere(fn ($w2) => $w2->whereNotNull('status')->where('status', '!=', 'active')));
         }
         if ($status = $request->query('subscription_status')) {
             $status === 'none'

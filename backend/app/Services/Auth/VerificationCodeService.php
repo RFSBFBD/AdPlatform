@@ -5,6 +5,7 @@ namespace App\Services\Auth;
 use App\Mail\VerificationCodeMail;
 use App\Models\VerificationCode;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -119,13 +120,40 @@ class VerificationCodeService
             return ['status' => VerificationCode::STATUS_TEST, 'provider' => $mailer, 'test_code' => $code];
         }
 
-        try {
-            Mail::to($to)->send(new VerificationCodeMail($code, $ttlMinutes));
-        } catch (\Throwable $e) {
-            report($e);
+        // A transport hiccup should not cost the person a code. One retry, short backoff,
+        // then give up loudly enough that the failure can be explained afterwards.
+        $attempts = 0;
+        $lastError = null;
+        while ($attempts < 2) {
+            $attempts++;
+            try {
+                Mail::to($to)->send(new VerificationCodeMail($code, $ttlMinutes));
 
-            return ['status' => VerificationCode::STATUS_FAILED, 'provider' => $mailer, 'error' => 'The verification email could not be sent.'];
+                return ['status' => VerificationCode::STATUS_SENT, 'provider' => $mailer, 'attempts' => $attempts];
+            } catch (\Throwable $e) {
+                $lastError = $e;
+                report($e);
+                if ($attempts === 1) {
+                    usleep(750000);
+                }
+            }
         }
+
+        // Structured, greppable, with the reason the transport gave us: the row in
+        // verification_codes has no column for it, so the log line is the record.
+        Log::error('mail.verification.failed', [
+            'destination' => $to,
+            'provider' => $mailer,
+            'attempts' => $attempts,
+            'reason' => $lastError?->getMessage(),
+        ]);
+
+        return [
+            'status' => VerificationCode::STATUS_FAILED,
+            'provider' => $mailer,
+            'attempts' => $attempts,
+            'error' => 'The verification email could not be sent.',
+        ];
 
         return ['status' => VerificationCode::STATUS_SENT, 'provider' => $mailer];
     }

@@ -9,6 +9,7 @@ import { VerificationService, apiErrorMessage } from '../../../core/services/ver
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
+import { CodeInputComponent } from '../../../shared/code-input/code-input.component';
 import { DEMO_CONTACT_URL } from '../../landing/landing.content';
 import { PlansService } from '../../../core/services/plans.service';
 
@@ -40,7 +41,7 @@ const PLAN_NAMES: Record<string, string> = {
 @Component({
   selector: 'app-pending',
   standalone: true,
-  imports: [TPipe, CommonModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent],
+  imports: [TPipe, CommonModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent, CodeInputComponent],
   template: `
     <app-landing-header [lang]=\"lang()\" (toggleLang)=\"toggleLang()\"></app-landing-header>
     <div class="wrap">
@@ -98,15 +99,18 @@ const PLAN_NAMES: Record<string, string> = {
           } @else if (!st.email_verified) {
             <div class="emailbox">
               <p class="sub">{{ 'pending.email_code_body' | t }}</p>
+              <p class="hint">{{ lang() === 'ar' ? 'لو مش لاقي الرسالة، شوف مجلد الرسائل غير المرغوب فيها (Spam) أو All Mail.' : 'If you cannot find the email, check your spam folder or All Mail.' }}</p>
+              <app-code-input [value]="code()" (valueChange)="code.set($event)" [disabled]="busy()"
+                              [label]="'pending.code_placeholder' | t"></app-code-input>
               <div class="row">
-                <input type="text" inputmode="numeric" maxlength="6" dir="ltr" [value]="code()"
-                       (input)="code.set($any($event.target).value)" [placeholder]="'pending.code_placeholder' | t" />
                 <app-button variant="primary" [loading]="busy()" [disabled]="!code()" (click)="verifyEmail()">
                   <span>{{ 'pending.confirm' | t }}</span>
                 </app-button>
               </div>
               @if (devCode()) { <small class="dev">{{ 'pending.test_mode_code' | t }}: <b dir="ltr">{{ devCode() }}</b></small> }
-              <button type="button" class="resend" [disabled]="busy()" (click)="resendEmail()">{{ 'pending.resend_code' | t }}</button>
+              <button type="button" class="resend" [disabled]="busy() || resendLeft() > 0" (click)="resendEmail()">
+                {{ resendLeft() > 0 ? ('auth.resend_in' | t) + ' ' + resendLeft() + 's' : ('pending.resend_code' | t) }}
+              </button>
             </div>
           }
 
@@ -155,6 +159,7 @@ const PLAN_NAMES: Record<string, string> = {
     .head { color: #f6e9dc; font-family: Kufam, Almarai, system-ui, sans-serif; }
     h1 { color: #f6e9dc; }
     .sub { color: #d9c0b3; }
+    .hint { margin: 0 0 .6rem; font-size: .78rem; color: #d9c0b3; opacity: .9; }
     .emailbox, .planbox, .facts { background: #4a0e27; border-color: rgba(246,233,220,.2); color: #f6e9dc; }
     .dot { background: rgba(246,233,220,.3); }
     .ok { background: rgba(233,180,76,.12); border-color: #e9b44c; color: #f6e9dc; }
@@ -178,6 +183,8 @@ export class PendingComponent implements OnInit, OnDestroy {
   readonly status = signal<AccountStatus | null>(null);
   readonly error = signal<string | null>(null);
   readonly code = signal('');
+  readonly resendLeft = signal(0);
+  private resendTimer: ReturnType<typeof setInterval> | null = null;
   readonly busy = signal(false);
   readonly devCode = signal<string | null>(null);
   readonly contactUrl = DEMO_CONTACT_URL;
@@ -267,10 +274,28 @@ export class PendingComponent implements OnInit, OnDestroy {
 
   resendEmail(): void {
     this.busy.set(true);
+    this.error.set(null);
     this.verification.sendEmailCode().subscribe({
-      next: (delivery) => { this.busy.set(false); this.devCode.set(delivery.test_code ?? null); },
-      error: (err) => { this.busy.set(false); this.error.set(apiErrorMessage(err, this.i18n.t('pending.cannot_read_status'))); },
+      next: (delivery) => {
+        this.busy.set(false);
+        this.devCode.set(delivery.test_code ?? null);
+        this.startResendCountdown(delivery.resend_in ?? 60);
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(apiErrorMessage(err, this.i18n.t('pending.cannot_read_status')));
+      },
     });
+  }
+
+  private startResendCountdown(seconds: number): void {
+    if (this.resendTimer) clearInterval(this.resendTimer);
+    this.resendLeft.set(Math.max(0, Math.floor(seconds)));
+    this.resendTimer = setInterval(() => {
+      const next = this.resendLeft() - 1;
+      this.resendLeft.set(Math.max(0, next));
+      if (next <= 0 && this.resendTimer) { clearInterval(this.resendTimer); this.resendTimer = null; }
+    }, 1000);
   }
 
   goToLogin(): void {

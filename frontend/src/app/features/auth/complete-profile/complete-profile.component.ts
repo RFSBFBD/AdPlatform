@@ -9,6 +9,8 @@ import { VerificationService, apiErrorMessage } from '../../../core/services/ver
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
+import { CodeInputComponent } from '../../../shared/code-input/code-input.component';
+import { DEMO_CONTACT_URL } from '../../landing/landing.content';
 
 /**
  * Shown once after a first-time Google sign-in. Collects the name, a WhatsApp
@@ -18,7 +20,7 @@ import { LandingHeaderComponent } from '../../../shared/landing-header/landing-h
 @Component({
   selector: 'app-complete-profile',
   standalone: true,
-  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, LandingHeaderComponent, CodeInputComponent],
   template: `
     <app-landing-header [lang]=\"lang()\" (toggleLang)=\"toggleLang()\"></app-landing-header>
     <div class="auth-wrapper">
@@ -43,11 +45,21 @@ import { LandingHeaderComponent } from '../../../shared/landing-header/landing-h
           </div>
         } @else if (stage() === 'email') {
           <p class="subtitle">{{ 'auth.verify_email_body' | t }}</p>
+          <p class="hint">{{ lang() === 'ar' ? 'لو مش لاقي الرسالة، شوف مجلد الرسائل غير المرغوب فيها (Spam) أو All Mail.' : 'If you cannot find the email, check your spam folder or All Mail.' }}</p>
+          @if (deliveryMessage()) {
+            <div class="alert-error" role="alert">
+              <span>{{ deliveryMessage() }}</span>
+              <a class="wa-link" [href]="contactUrl" target="_blank" rel="noopener">
+                {{ lang() === 'ar' ? 'تواصل معنا على واتساب' : 'Contact us on WhatsApp' }}
+              </a>
+            </div>
+          }
           <form (ngSubmit)="verifyEmail()" class="auth-form">
             <div class="form-group">
               <label for="email-code" class="form-label">{{ 'auth.verify_email_code' | t }}</label>
-              <input id="email-code" type="text" inputmode="numeric" maxlength="6" [value]="emailCode()"
-                     (input)="emailCode.set($any($event.target).value)" class="form-input" dir="ltr" autocomplete="one-time-code" />
+              <app-code-input [value]="emailCode()" (valueChange)="emailCode.set($event)"
+                              [disabled]="emailBusy()" [error]="!!deliveryMessage()"
+                              [label]="'auth.verify_email_code' | t"></app-code-input>
               @if (devCode()) { <small class="dev">{{ 'auth.test_mode_code' | t }}: <b dir="ltr">{{ devCode() }}</b></small> }
             </div>
             <div class="form-actions">
@@ -132,7 +144,9 @@ import { LandingHeaderComponent } from '../../../shared/landing-header/landing-h
     .form-input { background: #4a0e27; border: 1.5px solid rgba(246,233,220,.28); color: #f6e9dc; border-radius: 12px; }
     .form-input:focus { border-color: #e9b44c; outline: none; }
     .link { color: #e9b44c; }
-    .alert-error { background: rgba(255,122,107,.14); border-color: #ff7a6b; color: #ffb3a8; }
+    .alert-error { background: rgba(255,122,107,.14); border-color: #ff7a6b; color: #ffb3a8; display: grid; gap: .5rem; }
+    .wa-link { color: #e9b44c; font-weight: 700; text-decoration: underline; }
+    .hint { margin: 0 0 .9rem; font-size: .82rem; color: #d9c0b3; }
     .alert-ok { background: rgba(233,180,76,.12); border-color: #e9b44c; color: #f6e9dc; }
     button[type='submit'] { background: #e9b44c; color: #4a0e27; border-color: #e9b44c; border-radius: 999px; font-weight: 800; }
 
@@ -169,6 +183,9 @@ export class CompleteProfileComponent {
   readonly resendLeft = signal(0);
 
   readonly emailCode = signal('');
+  /** Set when the code could not be delivered, so the screen never pretends one was sent. */
+  readonly deliveryMessage = signal<string | null>(null);
+  readonly contactUrl = DEMO_CONTACT_URL;
   readonly emailBusy = signal(false);
 
   constructor() {
@@ -216,6 +233,11 @@ export class CompleteProfileComponent {
           this.stage.set('waiting');
           return;
         }
+        // A code screen is only honest when a code actually left the building.
+        const delivered = verification?.delivery === 'sent' || verification?.delivery === 'test';
+        this.deliveryMessage.set(delivered ? null : (verification?.error ?? (this.lang() === 'ar'
+          ? 'ما قدرناش نبعت كود التحقق على بريدك. جرّب تبعته تاني أو كلّمنا على واتساب.'
+          : 'We could not send the verification code to your email. Try again or contact us on WhatsApp.')));
         this.devCode.set(verification?.test_code ?? null);
         this.startCountdown(verification?.resend_in ?? 60);
         this.stage.set('email');
@@ -249,12 +271,15 @@ export class CompleteProfileComponent {
     this.verification.sendEmailCode().subscribe({
       next: (delivery) => {
         this.emailBusy.set(false);
+        this.deliveryMessage.set(null);
         this.devCode.set(delivery.test_code ?? null);
         this.startCountdown(delivery.resend_in ?? 60);
       },
       error: (err) => {
         this.emailBusy.set(false);
-        this.errorMessage.set(apiErrorMessage(err, this.i18n.t('auth.something_went_wrong_please_try')));
+        this.deliveryMessage.set(apiErrorMessage(err, this.lang() === 'ar'
+          ? 'ما قدرناش نبعت الكود. جرّب تاني بعد شوية أو كلّمنا على واتساب.'
+          : 'We could not send the code. Try again shortly or contact us on WhatsApp.'));
       }
     });
   }
