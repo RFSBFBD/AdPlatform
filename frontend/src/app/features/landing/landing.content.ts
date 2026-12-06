@@ -7,7 +7,7 @@ export interface PlanText { name: string; who: string; gives: string[]; soon?: s
 
 export interface LandingCopy {
   dir: 'ltr' | 'rtl';
-  switchTo: string; signIn: string; demo: string; seeHow: string;
+  switchTo: string; signIn: string; createAccount: string; demo: string; seeHow: string;
   navStory: string; navPlans: string; navFeatures: string;
   eyebrow: string; heroTitle: string; heroTag: string; heroSub: string;
   filmAlt: string; filmSrc: string; filmPoster: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; sampleNote: string; chartTitle: string;
@@ -63,7 +63,7 @@ export const CURRENCY: Record<Lang, string> = { en: 'EGP', ar: 'ج.م' };
 /** Every claim below is something the product does today, or is marked as coming soon. No stats, no testimonials. */
 export const COPY: Record<Lang, LandingCopy> = {
   ar: {
-    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', demo: 'للمعلومات أكثر، تواصل معنا على واتساب', seeHow: 'اكتشف الخدمات',
+    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', createAccount: 'إنشاء حساب', demo: 'للمعلومات أكثر، تواصل معنا على واتساب', seeHow: 'اكتشف الخدمات',
     navStory: 'الخدمات', navPlans: 'الخطط', navFeatures: 'المزايا',
     eyebrow: 'لوكالات الإعلانات التي تدير حملات على أكثر من منصة',
     heroTitle: 'ابنِ قرارك على أرقام ثابتة.',
@@ -149,7 +149,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع', termsLink: 'شروط الاستخدام',
   },
   en: {
-    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'For more information, chat with us on WhatsApp', seeHow: 'See the services',
+    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', createAccount: 'Create account', demo: 'For more information, chat with us on WhatsApp', seeHow: 'See the services',
     navStory: 'Services', navPlans: 'Plans', navFeatures: 'Features',
     eyebrow: 'For agencies running ads on more than one platform',
     heroTitle: 'Build your decision on solid numbers.',

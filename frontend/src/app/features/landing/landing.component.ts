@@ -30,6 +30,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         <span class="spacer"></span>
         <button type="button" class="lang" (click)="toggle()">{{ t().switchTo }}</button>
         <a routerLink="/login" class="btn ghost" (click)="track('signin_nav')">{{ t().signIn }}</a>
+        <a routerLink="/register" class="btn primary">{{ t().createAccount }}</a>
       </header>
 
       <main>
@@ -45,7 +46,8 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
           <p class="sub rv">{{ t().heroSub }}</p>
           <div class="cta rv">
             @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" target="_blank" (click)="track('demo_hero')">{{ t().demo }}</a> }
-            <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_hero')">{{ t().signIn }}</a>
+            <a routerLink="/register" class="btn" [class.primary]="!demoUrl">{{ t().createAccount }}</a>
+            <a routerLink="/login" class="btn ghost" (click)="track('signin_hero')">{{ t().signIn }}</a>
           </div>
           <p class="note hero-note rv">{{ t().sampleNote }}</p>
         </div>
@@ -193,7 +195,8 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         <p class="lead rv">{{ t().finalSub }}</p>
         <div class="cta rv">
           @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" target="_blank" (click)="track('demo_final')">{{ t().demo }}</a> }
-          <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_final')">{{ t().signIn }}</a>
+          <a routerLink="/register" class="btn" [class.primary]="!demoUrl">{{ t().createAccount }}</a>
+          <a routerLink="/login" class="btn ghost" (click)="track('signin_final')">{{ t().signIn }}</a>
         </div>
       </section>
       </main>
