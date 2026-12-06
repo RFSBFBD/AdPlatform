@@ -9,13 +9,31 @@ import { ButtonComponent } from '../../../shared/components/button/button.compon
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { isAdminApp } from '../../../core/admin-mode';
+import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, IconComponent],
+  imports: [TPipe, CommonModule, ReactiveFormsModule, RouterLink, ButtonComponent, BrandLogoComponent, IconComponent, LandingHeaderComponent],
   template: `
+    <app-landing-header [lang]="lang()" (toggleLang)="toggleLang()"></app-landing-header>
     <div class="login-wrapper">
+      <aside class="brand-panel" aria-hidden="true">
+        <div class="bp-brand">
+          <app-brand-logo [size]="44"></app-brand-logo>
+          <span class="bp-name">Qarrarat</span>
+        </div>
+        <div class="bp-mid">
+          <p class="bp-kicker">Cross-channel intelligence</p>
+          <h2 class="bp-title">{{ 'auth.unified_cross_channel_advertising_analytics' | t }}</h2>
+          <ul class="bp-plats">
+            <li>Meta</li><li>Google Ads</li><li>TikTok</li><li>Snapchat</li><li>X Ads</li>
+          </ul>
+        </div>
+        <div class="bp-bars" aria-hidden="true">
+          <span style="height:38%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:82%"></span><span style="height:66%"></span><span style="height:94%"></span>
+        </div>
+      </aside>
       <div class="login-card">
         <button type="button" class="login-lang" (click)="toggleLang()">{{ 'lang.switch' | t }}</button>
         <div class="login-header">
@@ -127,7 +145,7 @@ import { isAdminApp } from '../../../core/admin-mode';
     .login-lang { position: absolute; inset-inline-end: 14px; top: 12px; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 0.76rem; cursor: pointer; }
     .login-lang:hover { color: var(--primary); border-color: var(--primary); }
     .login-wrapper {
-      min-height: 100vh;
+      min-height: calc(100vh - 65px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -317,12 +335,67 @@ import { isAdminApp } from '../../../core/admin-mode';
       font-size: 0.75rem;
       color: var(--text-subtle);
     }
-  `]
+  
+    /* Identity skin: burgundy / cream / gold, matching the landing page. */
+    .login-wrapper { background: #4a0e27; font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; }
+    .login-card { background: #2a0817; border-color: rgba(246,233,220,.18); border-radius: 22px; color: #f6e9dc; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .title { color: #f6e9dc; font-family: Kufam, Almarai, system-ui, sans-serif; }
+    .subtitle { color: #d9c0b3; }
+    .form-label { color: #f6e9dc; }
+    .form-input { background: #4a0e27; border: 1.5px solid rgba(246,233,220,.28); color: #f6e9dc; border-radius: 12px; }
+    .form-input:focus { border-color: #e9b44c; outline: none; }
+    .form-input::placeholder { color: rgba(217,192,179,.7); }
+    .google-btn { background: transparent; border-color: rgba(246,233,220,.3); color: #f6e9dc; border-radius: 999px; }
+    .google-btn:hover { background: rgba(246,233,220,.08); }
+    .divider { color: #d9c0b3; }
+    .divider::before, .divider::after { border-top-color: rgba(246,233,220,.18); }
+    .forgot-link, .signup-link { color: #e9b44c; }
+    .signup-row, .login-footer, .security-notice { color: #d9c0b3; }
+    .login-lang { color: #d9c0b3; border-color: rgba(246,233,220,.3); border-radius: 999px; }
+    .login-lang:hover { color: #e9b44c; border-color: #e9b44c; }
+    .alert-error { background: rgba(255,122,107,.14); border-color: #ff7a6b; color: #ffb3a8; }
+    .field-error { color: #ffb3a8; }
+    .pwd-toggle { color: #d9c0b3; }
+    .login-form button[type='submit'] { background: #e9b44c; color: #4a0e27; border-color: #e9b44c; border-radius: 999px; font-weight: 800; }
+
+      .form-actions ::ng-deep button, .form-actions ::ng-deep .btn { background: #e9b44c !important; color: #4a0e27 !important; border-color: #e9b44c !important; border-radius: 999px; font-weight: 800; }
+    .form-actions ::ng-deep button:disabled { opacity: .55; }
+
+    /* Split layout: branded panel on the inline-start side, form on the other. */
+    .login-wrapper { display: grid; grid-template-columns: 1.05fr .95fr; align-items: stretch; padding: 0; background: #4a0e27; }
+    .brand-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 56px 5vw; background: linear-gradient(160deg, #4a0e27 0%, #2a0817 100%); border-inline-end: 1px solid rgba(233,180,76,.28); }
+    .bp-brand { display: flex; align-items: center; gap: 12px; }
+    .bp-name { font-family: Kufam, Almarai, system-ui, sans-serif; font-weight: 800; font-size: 24px; color: #f6e9dc; }
+    .bp-kicker { margin: 0 0 10px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #e9b44c; font-weight: 700; }
+    .bp-title { margin: 0; font-family: Kufam, Almarai, system-ui, sans-serif; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.45; color: #f6e9dc; max-width: 20ch; }
+    .bp-plats { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 26px 0 0; }
+    .bp-plats li { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(246,233,220,.28); color: #d9c0b3; font-size: 13px; font-weight: 700; }
+    .bp-bars { display: flex; align-items: flex-end; gap: 10px; height: 120px; }
+    .bp-bars span { flex: 1; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, rgba(233,180,76,.95), rgba(233,180,76,.35)); }
+    .login-card { align-self: center; justify-self: center; margin: 48px 24px; box-shadow: none; }
+    @media (max-width: 900px) {
+      .login-wrapper { grid-template-columns: 1fr; }
+      .brand-panel { border-inline-end: 0; border-bottom: 1px solid rgba(233,180,76,.28); padding: 26px 6vw 22px; gap: 14px; }
+      .bp-kicker, .bp-bars { display: none; }
+      .bp-title { font-size: 19px; max-width: none; }
+      .bp-plats { margin-top: 12px; }
+      .bp-plats li { font-size: 12px; padding: 5px 11px; }
+      .login-card { margin: 20px auto 36px; }
+    }
+    @media (max-width: 900px) {
+      .login-card .login-header { display: none; }
+    }
+    @media (max-height: 780px) and (min-width: 901px) {
+      .login-card { padding: 1.6rem 1.6rem; margin: 20px 16px; }
+      .login-header { margin-bottom: 1rem; }
+    }
+`]
 })
 export class LoginComponent {
   /** The admin console has no self sign-up: hide the create-account link there. */
   readonly adminMode = isAdminApp();
   private readonly i18n = inject(I18nService);
+  readonly lang = this.i18n.lang;
 
   /** The sign-in screen had no way to switch language; every other auth screen has one. */
   toggleLang(): void {

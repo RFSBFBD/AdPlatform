@@ -26,6 +26,10 @@ const KEY = 'qarrarat_notif_popup_seen';
     .pop a { font-weight: 600; color: #1d4ed8; text-decoration: none; display: block; }
     .pop p { margin: 4px 0 0; font-size: 13px; opacity: .75; }
     .x { position: absolute; top: 4px; inset-inline-start: 8px; border: 0; background: none; font-size: 20px; cursor: pointer; line-height: 1; }
+    @media (max-width: 640px) {
+      .pop { inset-inline: 12px; bottom: 12px; min-width: 0; padding-block: 16px 14px; padding-inline: 38px 16px; }
+      .pop a { font-size: 15px; }
+    }
   `]
 })
 export class NotificationPopupComponent implements OnInit {

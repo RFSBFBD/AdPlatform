@@ -120,6 +120,20 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
     .dev { color: var(--accent, #4f46e5); font-size: 0.8rem; }
     .auth-footer { margin-top: 1.5rem; text-align: center; }
     .link { color: var(--accent, #4f46e5); font-size: 0.85rem; text-decoration: none; }
+  
+    /* Identity skin: burgundy / cream / gold, matching the landing page. */
+    .auth-wrapper { background: #4a0e27; font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; }
+    .auth-card { background: #2a0817; border-color: rgba(246,233,220,.18); border-radius: 22px; color: #f6e9dc; }
+    .title { color: #f6e9dc; font-family: Kufam, Almarai, system-ui, sans-serif; }
+    .subtitle, .hint, .auth-footer { color: #d9c0b3; }
+    .form-label { color: #f6e9dc; }
+    .form-input { background: #4a0e27; border: 1.5px solid rgba(246,233,220,.28); color: #f6e9dc; border-radius: 12px; }
+    .form-input:focus { border-color: #e9b44c; outline: none; }
+    .link { color: #e9b44c; }
+    .alert-error { background: rgba(255,122,107,.14); border-color: #ff7a6b; color: #ffb3a8; }
+    .alert-ok { background: rgba(233,180,76,.12); border-color: #e9b44c; color: #f6e9dc; }
+    button[type='submit'] { background: #e9b44c; color: #4a0e27; border-color: #e9b44c; border-radius: 999px; font-weight: 800; }
+
   `]
 })
 export class CompleteProfileComponent {

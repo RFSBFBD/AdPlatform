@@ -7,7 +7,7 @@ export interface PlanText { name: string; who: string; gives: string[]; soon?: s
 
 export interface LandingCopy {
   dir: 'ltr' | 'rtl';
-  switchTo: string; signIn: string; demo: string; seeHow: string;
+  switchTo: string; signIn: string; createAccount: string; demo: string; seeHow: string;
   navStory: string; navPlans: string; navFeatures: string;
   eyebrow: string; heroTitle: string; heroTag: string; heroSub: string;
   filmAlt: string; filmSrc: string; filmPoster: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; sampleNote: string; chartTitle: string;
@@ -26,6 +26,7 @@ export interface LandingCopy {
   usageTitle: string; usage: string; plans: PlanText[];
   choosePlan: string; contactPlan: string; signUp: string; mostChosen: string; allPlans: string;
   finalTitle: string; finalSub: string; footer: string;
+  footAbout: string; footNav: string; footPlatforms: string; footContact: string; footWhatsapp: string; footRights: string;
   consentText: string; consentYes: string; consentNo: string; privacyLink: string; termsLink: string;
 }
 
@@ -63,7 +64,7 @@ export const CURRENCY: Record<Lang, string> = { en: 'EGP', ar: 'ج.م' };
 /** Every claim below is something the product does today, or is marked as coming soon. No stats, no testimonials. */
 export const COPY: Record<Lang, LandingCopy> = {
   ar: {
-    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', demo: 'للمعلومات أكثر، تواصل معنا على واتساب', seeHow: 'اكتشف الخدمات',
+    dir: 'rtl', switchTo: 'English', signIn: 'تسجيل الدخول', createAccount: 'إنشاء حساب', demo: 'للمعلومات أكثر، تواصل معنا على واتساب', seeHow: 'اكتشف الخدمات',
     navStory: 'الخدمات', navPlans: 'الخطط', navFeatures: 'المزايا',
     eyebrow: 'لوكالات الإعلانات التي تدير حملات على أكثر من منصة',
     heroTitle: 'ابنِ قرارك على أرقام ثابتة.',
@@ -145,11 +146,14 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalTitle: 'جاهز لتبني قرارك على أرقام ثابتة؟',
     finalSub: 'تحدث معنا على واتساب لتشاهد المنصة على حساباتك، أو سجّل الدخول وابدأ.',
     footer: 'قرارات. الأرقام مبلَّغ عنها من المنصات وليست أرباحًا.',
+    footAbout: 'قرارات بيجمع بيانات حملاتك من كل المنصات في مكان واحد، ويوريك وين بيضيع الميزانية — عشان تقرر على أرقام مش إحساس.',
+    footNav: 'روابط سريعة', footPlatforms: 'المنصات المدعومة', footContact: 'تواصل معنا',
+    footWhatsapp: 'كلمنا على واتساب', footRights: '© 2026 قرارات. كل الحقوق محفوظة.',
     consentText: 'نود أن نعدّ الزيارات والنقرات وعمق التمرير في هذه الصفحة لتحسينها. يُخزَّن لذلك رقم عشوائي في متصفحك. لا نخزّن اسمك ولا بريدك ولا عنوان IP في هذه الإحصائيات. ويمكنك سحب موافقتك في أي وقت.',
     consentYes: 'موافق', consentNo: 'لا شكرًا', privacyLink: 'الخصوصية وإعدادات التتبع', termsLink: 'شروط الاستخدام',
   },
   en: {
-    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', demo: 'For more information, chat with us on WhatsApp', seeHow: 'See the services',
+    dir: 'ltr', switchTo: 'العربية', signIn: 'Sign in', createAccount: 'Create account', demo: 'For more information, chat with us on WhatsApp', seeHow: 'See the services',
     navStory: 'Services', navPlans: 'Plans', navFeatures: 'Features',
     eyebrow: 'For agencies running ads on more than one platform',
     heroTitle: 'Build your decision on solid numbers.',
@@ -231,6 +235,9 @@ export const COPY: Record<Lang, LandingCopy> = {
     finalTitle: 'Ready to build your decision on solid numbers?',
     finalSub: 'Talk to us on WhatsApp to see it on your own accounts, or sign in and start.',
     footer: 'Qarrarat. Figures are platform-reported, not profit.',
+    footAbout: 'Qarrarat brings your campaign data from every platform into one place and shows you where the budget leaks, so you decide on numbers, not hunches.',
+    footNav: 'Quick links', footPlatforms: 'Platforms', footContact: 'Contact',
+    footWhatsapp: 'Message us on WhatsApp', footRights: '© 2026 Qarrarat. All rights reserved.',
     consentText: 'We would like to count visits, clicks and scroll depth on this page to improve it. This stores a random ID in your browser. We do not store your name, email or IP address in these statistics. You can withdraw any time.',
     consentYes: 'Allow', consentNo: 'No thanks', privacyLink: 'Privacy and tracking settings', termsLink: 'Terms of use',
   },

@@ -6,6 +6,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
+import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 
 type RegisterCopy = {
   dir: 'ltr' | 'rtl'; title: string; sub: string; name: string; email: string; password: string;
@@ -75,15 +76,24 @@ const R_COPY: Record<Lang, RegisterCopy> = {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, LandingHeaderComponent],
   template: `
     <div class="page" [attr.lang]="lang()" [attr.dir]="t().dir">
-      <header class="bar">
-        <a routerLink="/" class="home">قرارات</a>
-        <button type="button" class="langsw" (click)="toggleLang()">{{ t().switchTo }}</button>
-      </header>
+      <app-landing-header [lang]="lang()" (toggleLang)="toggleLang()"></app-landing-header>
 
       <main class="wrap">
+        <aside class="brand-panel" aria-hidden="true">
+          <div class="bp-brand">
+            <svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
+            <span class="bp-name">Qarrarat</span>
+          </div>
+          <div class="bp-mid">
+            <p class="bp-kicker">Cross-channel intelligence</p>
+            <h2 class="bp-title">{{ t().title }}</h2>
+            <ul class="bp-plats"><li>Meta</li><li>Google Ads</li><li>TikTok</li><li>Snapchat</li><li>X Ads</li></ul>
+          </div>
+          <div class="bp-bars" aria-hidden="true"><span style="height:38%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:82%"></span><span style="height:66%"></span><span style="height:94%"></span></div>
+        </aside>
         @if (done()) {
           <section class="card done">
             @if (result().trialStarted) {
@@ -143,12 +153,13 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 <small>{{ t().websiteHint }}</small>
               </label>
 
+              @if (plansReady()) {
               <fieldset class="plans">
                 <legend>{{ t().planLabel }}</legend>
-                @for (p of plans; track p.key; let i = $index) {
+                @for (p of plans(); track p.key) {
                   <label class="plan" [class.on]="form.controls.plan.value === p.key">
                     <input type="radio" formControlName="plan" [value]="p.key" />
-                    <b>{{ planNames()[i] }}</b>
+                    <b>{{ p.name }}</b>
                     <span class="price">
                       @if (p.monthly !== null) { {{ p.monthly | number }} {{ t().perMonth }} } @else { {{ t().custom }} }
                     </span>
@@ -157,6 +168,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                   </label>
                 }
               </fieldset>
+              }
               @if (form.controls.plan.value === 'trial') {
                 <p class="trialnote">{{ t().trialNote }}</p>
               }
@@ -191,30 +203,45 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     </div>
   `,
   styles: [`
-    $bg: #171A4A; $deep: #0E1030; $cream: #F2F3FA; $gold: #C9F26B; $coral: #ff7a6b; $mut: #B9BDD6;
-    .page { background: $bg; color: $cream; min-height: 100vh; font-family: 'Readex Pro', 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.7; }
-    .page[lang='en'] { font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; }
+    $bg: #4a0e27; $deep: #2a0817; $cream: #f6e9dc; $gold: #e9b44c; $coral: #ff7a6b; $mut: #d9c0b3;
+    .page { background: $bg; color: $cream; min-height: 100vh; font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.7; }
+    .page[lang='en'] { font-family: Syne, 'Segoe UI', system-ui, sans-serif; }
     a { color: inherit; }
-    .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 5vw; border-bottom: 1px solid rgba(242,243,250,.14); }
-    .home { font-family: 'Readex Pro', sans-serif; font-weight: 800; font-size: 20px; text-decoration: none; color: $gold; }
+    .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 5vw; border-bottom: 1px solid rgba(246,233,220,.14); }
+    .home { font-family: Kufam, Almarai, system-ui, sans-serif; font-weight: 800; font-size: 20px; text-decoration: none; color: $gold; }
     .langsw { background: none; border: 0; color: $mut; cursor: pointer; font: inherit; &:hover { color: $cream; } }
     .wrap { display: flex; justify-content: center; padding: 40px 16px 80px; }
-    .card { width: 100%; max-width: 560px; background: $deep; border: 1px solid rgba(242,243,250,.18); border-radius: 14px; padding: 32px 28px; }
-    h1 { font-family: 'Readex Pro', sans-serif; font-size: 26px; margin: 0 0 8px; }
-    .page[lang='en'] h1 { font-family: 'Space Grotesk'; }
+    .brand-panel { display: none; }
+    @media (min-width: 1000px) {
+      .wrap { display: grid; grid-template-columns: .85fr 1.15fr; gap: 44px; align-items: start; padding: 44px 5vw 80px; }
+      .brand-panel { display: flex; flex-direction: column; gap: 30px; position: sticky; top: 92px; padding: 34px 30px; border-radius: 26px; background: linear-gradient(160deg, #4a0e27 0%, #2a0817 100%); border: 1px solid rgba(233,180,76,.28); }
+      .bp-brand { display: flex; align-items: center; gap: 12px; }
+      .bp-name { font-family: Kufam, Almarai, system-ui, sans-serif; font-weight: 800; font-size: 24px; color: $cream; }
+      .bp-kicker { margin: 0 0 10px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: $gold; font-weight: 700; }
+      .bp-title { margin: 0; font-family: Kufam, Almarai, system-ui, sans-serif; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.5; color: $cream; }
+      .bp-plats { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 24px 0 0; }
+      .bp-plats li { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(246,233,220,.28); color: $mut; font-size: 13px; font-weight: 700; }
+      .bp-bars { display: flex; align-items: flex-end; gap: 8px; height: 88px; }
+      .bp-bars span { flex: 1; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #e9b44c, rgba(233,180,76,.18)); }
+      .card { max-width: 640px; }
+    }
+
+    .card { width: 100%; max-width: 560px; background: $deep; border: 1px solid rgba(246,233,220,.18); border-radius: 22px; padding: 32px 28px; }
+    h1 { font-family: Kufam, Almarai, system-ui, sans-serif; font-size: 26px; margin: 0 0 8px; }
+    .page[lang='en'] h1 { font-family: Syne, system-ui, sans-serif; }
     .sub { color: $mut; margin: 0 0 20px; font-size: 15px; }
     .alert { background: rgba(255,122,107,.14); border: 1px solid $coral; color: $coral; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
     form { display: grid; gap: 14px; }
     .f { display: grid; gap: 6px; span { font-weight: 700; font-size: 14px; } small { color: $mut; } em { color: $coral; font-style: normal; font-size: 13px; } }
     input[type='text'], input[type='email'], input[type='password'], input[type='tel'] {
-      background: $bg; border: 1.5px solid rgba(242,243,250,.3); color: $cream; border-radius: 10px; padding: 11px 14px; font: inherit;
+      background: $bg; border: 1.5px solid rgba(246,233,220,.3); color: $cream; border-radius: 10px; padding: 11px 14px; font: inherit;
       &:focus { outline: none; border-color: $gold; } }
     .plans { border: 0; padding: 0; margin: 6px 0 0; display: grid; gap: 10px; legend { font-weight: 700; font-size: 14px; margin-bottom: 8px; } }
-    .plan { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; border: 1.5px solid rgba(242,243,250,.25); border-radius: 12px; padding: 12px 16px; cursor: pointer;
+    .plan { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; border: 1.5px solid rgba(246,233,220,.25); border-radius: 12px; padding: 12px 16px; cursor: pointer;
       input { position: absolute; opacity: 0; pointer-events: none; }
-      b { font-family: 'Readex Pro', sans-serif; font-size: 17px; } .price { color: $gold; font-weight: 700; font-size: 14px; } .ws { grid-column: 1 / -1; color: $mut; font-size: 13px; }
-      &.on { border-color: $gold; background: rgba(201,242,107,.1); } }
-    .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 99px; border: 2px solid rgba(242,243,250,.4); background: transparent; color: $cream; font-weight: 800; cursor: pointer; font-size: 15px; text-decoration: none; font-family: 'Readex Pro', sans-serif;
+      b { font-family: Kufam, Almarai, system-ui, sans-serif; font-size: 17px; } .price { color: $gold; font-weight: 700; font-size: 14px; } .ws { grid-column: 1 / -1; color: $mut; font-size: 13px; }
+      &.on { border-color: $gold; background: rgba(233,180,76,.12); } }
+    .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 99px; border: 2px solid rgba(246,233,220,.4); background: transparent; color: $cream; font-weight: 800; cursor: pointer; font-size: 15px; text-decoration: none; font-family: Kufam, Almarai, system-ui, sans-serif;
       &.primary { background: $gold; color: $bg; border-color: $gold; } &.wide { width: 100%; } &[disabled] { opacity: .5; cursor: default; } }
     .alt { margin: 18px 0 0; text-align: center; color: $mut; font-size: 14px; a { color: $gold; } }
     .google { margin-top: 14px; background: #fff; color: #1f2937; border-color: #fff; border-radius: 99px; font-weight: 700; }
@@ -223,13 +250,13 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     .ok { color: #7bd88f; font-weight: 700; font-size: 14px; margin: 0; }
     .otp { display: grid; gap: 8px; em { color: $coral; font-style: normal; font-size: 13px; } }
     .otprow { display: flex; gap: 8px; input { flex: 1; } }
-    .otp input { background: rgba(242,243,250,.06); border: 1px solid rgba(242,243,250,.3); border-radius: 10px; padding: 10px 12px; color: $cream; font: inherit; letter-spacing: 3px; }
+    .otp input { background: rgba(242,243,250,.06); border: 1px solid rgba(246,233,220,.3); border-radius: 10px; padding: 10px 12px; color: $cream; font: inherit; letter-spacing: 3px; }
     .linkbtn { background: none; border: 0; color: $mut; text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; padding: 0; text-align: start; &[disabled] { opacity: .6; cursor: default; } }
     .dev { color: $gold; font-size: 13px; }
     .discok { color: #7bd88f; font-weight: 700; }
     .final { margin: 0; font-size: 14px; color: $mut; b { color: $gold; font-size: 18px; } }
     .allplans { color: $gold; font-size: 13px; text-decoration: underline; }
-    .trialnote { margin: 0; font-size: 13px; color: $gold; background: rgba(201,242,107,.1); border: 1px solid rgba(201,242,107,.4); border-radius: 10px; padding: 8px 12px; }
+    .trialnote { margin: 0; font-size: 13px; color: $gold; background: rgba(233,180,76,.12); border: 1px solid rgba(233,180,76,.4); border-radius: 10px; padding: 8px 12px; }
   `]
 })
 export class RegisterComponent {
@@ -241,8 +268,29 @@ export class RegisterComponent {
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
-  readonly plans = PLANS;
-  readonly planNames = computed(() => COPY[this.lang()].plans.map((p) => p.name));
+  /** Show the plan list only once the catalogue has real rows, or when it truly failed. */
+  readonly plansReady = computed(() => (this.plansService.catalog()?.length ?? 0) > 0 || this.plansService.failed());
+
+  /** Plans come from the admin-edited catalogue; the shipped list is only a fallback when the API fails. */
+  readonly plans = computed(() => {
+    const lang = this.lang();
+    const rows = this.plansService.catalog();
+    if (rows && rows.length) {
+      return rows.map((r) => ({
+        key: r.key,
+        name: (lang === 'ar' ? r.label_ar : r.label_en) || r.key,
+        monthly: r.price_egp,
+        workspaces: r.workspaces,
+      }));
+    }
+    const copy = COPY[lang].plans;
+    return PLANS.map((p, i) => ({
+      key: p.key,
+      name: copy[i]?.name ?? p.key,
+      monthly: p.monthly,
+      workspaces: p.workspaces,
+    }));
+  });
   readonly whatsUrl = DEMO_CONTACT_URL;
   readonly busy = signal(false);
   readonly done = signal(false);

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { apiUrl, loadApiBase } from '../../core/interceptors/api-base';
 
 export type TrackTarget = 'signin_nav' | 'signin_hero' | 'signin_final' | 'demo_hero' | 'demo_final' | 'lang_toggle';
 type Consent = 'yes' | 'no' | null;
@@ -24,10 +25,16 @@ export class SiteTrackerService {
   /** True only when the server has tracking switched on. Any failure means off. */
   isEnabled(): Promise<boolean> {
     if (!this.enabled) {
-      this.enabled = fetch(CONFIG_ENDPOINT)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => j?.data?.tracking_enabled === true)
-        .catch(() => false);
+      this.enabled = (async () => {
+        // The API lives on its own host: resolve it from /app-config.json first when the
+        // runtime base has not been loaded yet, otherwise the request hits the SPA host and
+        // returns HTML instead of JSON.
+        if (apiUrl(CONFIG_ENDPOINT) === CONFIG_ENDPOINT) await loadApiBase();
+        const r = await fetch(apiUrl(CONFIG_ENDPOINT));
+        if (!r.ok) return false;
+        const j = await r.json();
+        return j?.data?.tracking_enabled === true;
+      })().catch(() => false);
     }
     return this.enabled;
   }
@@ -39,7 +46,7 @@ export class SiteTrackerService {
     this.setConsent('no');
     if (id) {
       try {
-        fetch(`${ENDPOINT}/${encodeURIComponent(id)}`, { method: 'DELETE', keepalive: true }).catch(() => undefined);
+        fetch(`${apiUrl(ENDPOINT)}/${encodeURIComponent(id)}`, { method: 'DELETE', keepalive: true }).catch(() => undefined);
       } catch { /* ignore */ }
     }
   }
@@ -85,7 +92,7 @@ export class SiteTrackerService {
     if (!visitor_id) return;
     const body = JSON.stringify({ events: [{ visitor_id, event, page: 'welcome', lang: this.lang, ...extra }] });
     try {
-      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => undefined);
+      fetch(apiUrl(ENDPOINT), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => undefined);
     } catch { /* tracking must never break the page */ }
   }
 
