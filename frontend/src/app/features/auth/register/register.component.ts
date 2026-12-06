@@ -7,6 +7,7 @@ import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
+import { PlanCardsComponent, PlanChoice } from '../../../shared/plan-cards/plan-cards.component';
 
 type RegisterCopy = {
   dir: 'ltr' | 'rtl'; title: string; sub: string; name: string; email: string; password: string;
@@ -76,7 +77,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, LandingHeaderComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, LandingHeaderComponent, PlanCardsComponent],
   template: `
     <div class="page" [attr.lang]="lang()" [attr.dir]="t().dir">
       <app-landing-header [lang]="lang()" (toggleLang)="toggleLang()"></app-landing-header>
@@ -154,20 +155,10 @@ const R_COPY: Record<Lang, RegisterCopy> = {
               </label>
 
               @if (plansReady()) {
-              <fieldset class="plans">
-                <legend>{{ t().planLabel }}</legend>
-                @for (p of plans(); track p.key) {
-                  <label class="plan" [class.on]="form.controls.plan.value === p.key">
-                    <input type="radio" formControlName="plan" [value]="p.key" />
-                    <b>{{ p.name }}</b>
-                    <span class="price">
-                      @if (p.monthly !== null) { {{ p.monthly | number }} {{ t().perMonth }} } @else { {{ t().custom }} }
-                    </span>
-                    @if (p.workspaces !== null) { <span class="ws">{{ wsLabel(p.workspaces) }}</span> }
-                    @if (p.key === 'trial') { <span class="ws trialws">{{ t().trialBadge }}</span> }
-                  </label>
-                }
-              </fieldset>
+                <app-plan-cards [rows]="planChoices()" [selected]="form.controls.plan.value"
+                                [legend]="t().planLabel" (pick)="form.controls.plan.setValue($event)"></app-plan-cards>
+              } @else {
+                <p class="hint">{{ lang() === 'ar' ? 'بنجهّز الخطط والأسعار…' : 'Loading the plans and prices…' }}</p>
               }
               @if (form.controls.plan.value === 'trial') {
                 <p class="trialnote">{{ t().trialNote }}</p>
@@ -269,6 +260,14 @@ export class RegisterComponent {
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
   /** Show the plan list only once the catalogue has real rows, or when it truly failed. */
+  readonly planChoices = computed<PlanChoice[]>(() => this.plans().map((p) => ({
+    key: p.key,
+    name: p.name,
+    priceText: p.monthly === null ? this.t().custom : `${p.monthly.toLocaleString('en-US')} ${this.t().perMonth}`,
+    noteText: p.workspaces === null ? undefined : this.wsLabel(p.workspaces),
+    badgeText: p.key === 'trial' ? this.t().trialBadge : undefined,
+  })));
+
   readonly plansReady = computed(() => (this.plansService.catalog()?.length ?? 0) > 0 || this.plansService.failed());
 
   /** Plans come from the admin-edited catalogue; the shipped list is only a fallback when the API fails. */

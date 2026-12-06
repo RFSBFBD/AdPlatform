@@ -468,7 +468,7 @@ export class LoginComponent {
           this.router.navigate(['/pending']);
           return;
         }
-        this.contactWhatsApp.set(['ACCOUNT_PENDING', 'ACCOUNT_SUSPENDED', 'SUBSCRIPTION_EXPIRED'].includes(code));
+        this.contactWhatsApp.set(['ACCOUNT_PENDING', 'ACCOUNT_SUSPENDED', 'SUBSCRIPTION_EXPIRED', 'SUBSCRIPTION_INACTIVE', 'TRIAL_EXPIRED'].includes(code));
         const msg = err.error?.error?.message || this.i18n.t('auth.login_failed_please_check_your');
         this.errorMessage.set(msg);
       }

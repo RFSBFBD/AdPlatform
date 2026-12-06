@@ -19,24 +19,28 @@ class EnsureUserIsActive
         // A member is locked out when their agency is suspended or pending, not only when their own account is.
         $tenant = $user?->tenant();
         if ($user && (($user->status !== null && $user->status !== 'active') || ($tenant && $tenant->status !== null && $tenant->status !== 'active'))) {
+            // A trial that has run out is not a suspension. The first call after the
+            // deadline expires the trial and flips the account's status, so every
+            // later call would read as ACCOUNT_SUSPENDED and the SPA would lose the
+            // code it uses to land on /locked. Keep one code for the whole state.
+            $lockedByTrial = $tenant?->subscription;
+            if ($lockedByTrial && $lockedByTrial->plan === 'trial' && $lockedByTrial->status === 'expired') {
+                return $this->trialExpired();
+            }
+
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'ACCOUNT_SUSPENDED',
-                    'message' => 'Your account is suspended or inactive.',
+                    'message' => 'Your account is suspended or inactive. Contact the platform owner on WhatsApp to sort it out.',
+                    'whatsapp' => 'https://wa.me/201055370118',
                 ],
             ], 403);
         }
 
         // A free trial that has run out locks the account right away, even mid-session.
         if ($user && $user->expireTrialIfPast()) {
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'TRIAL_EXPIRED',
-                    'message' => 'Your free trial has ended. Choose a plan to continue.',
-                ],
-            ], 403);
+            return $this->trialExpired();
         }
 
         // A subscription that is canceled, overdue or expired is not access.
@@ -47,7 +51,8 @@ class EnsureUserIsActive
                 'success' => false,
                 'error' => [
                     'code' => 'SUBSCRIPTION_INACTIVE',
-                    'message' => 'This account has no active plan. Choose a plan to continue.',
+                    'message' => 'This account has no active plan. To activate it, contact the platform owner on WhatsApp.',
+                    'whatsapp' => 'https://wa.me/201055370118',
                 ],
             ], 403);
         }
@@ -58,11 +63,24 @@ class EnsureUserIsActive
                 'success' => false,
                 'error' => [
                     'code' => 'SUBSCRIPTION_EXPIRED',
-                    'message' => 'Your subscription period has ended. Contact the platform owner on WhatsApp to renew.',
+                    'message' => 'Your subscription period has ended. Contact the platform owner on WhatsApp to renew and unlock the account.',
+                    'whatsapp' => 'https://wa.me/201055370118',
                 ],
             ], 403);
         }
 
         return $next($request);
+    }
+
+    private function trialExpired(): Response
+    {
+        return response()->json([
+            'success' => false,
+            'error' => [
+                'code' => 'TRIAL_EXPIRED',
+                'message' => 'Your 3-day free trial has ended. To activate the account on a paid plan, contact the platform owner on WhatsApp.',
+                'whatsapp' => 'https://wa.me/201055370118',
+            ],
+        ], 403);
     }
 }

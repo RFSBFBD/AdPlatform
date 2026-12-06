@@ -4,6 +4,8 @@ import { AuthService } from '../services/auth.service';
 import { ClientWorkspaceService } from '../services/client-workspace.service';
 import { I18nService } from '../i18n/i18n.service';
 import { catchError, throwError } from 'rxjs';
+import { LockService } from '../services/lock.service';
+import { Router } from '@angular/router';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
@@ -39,6 +41,17 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const keepsSession = req.url.includes('/api/v1/auth/login') || req.url.includes('/api/v1/auth/verification/');
       if (error.status === 401 && !keepsSession) {
         authService.logout();
+      }
+
+      // A locked account is refused by the API; the screen only explains it.
+      const code = String(error.error?.error?.code ?? '');
+      if (error.status === 403 && ['TRIAL_EXPIRED', 'SUBSCRIPTION_EXPIRED', 'SUBSCRIPTION_INACTIVE', 'ACCOUNT_SUSPENDED'].includes(code)) {
+        inject(LockService).set({
+          code,
+          message: String(error.error?.error?.message ?? ''),
+          whatsapp: String(error.error?.error?.whatsapp ?? 'https://wa.me/201055370118'),
+        });
+        void inject(Router).navigate(['/locked']);
       }
       return throwError(() => error);
     })

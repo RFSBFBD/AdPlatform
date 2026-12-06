@@ -204,10 +204,13 @@ export class AdminService {
       .pipe(map((r) => r.data));
   }
 
-  agencies(q = '', status = ''): Observable<Agency[]> {
+  agencies(q = '', status = '', locked = false): Observable<Agency[]> {
     const params: Record<string, string> = { per_page: '100' };
     if (q) params['q'] = q;
     if (status) params['subscription_status'] = status;
+    // Locked accounts are the ones the API refuses on every call: trial past, or the
+    // status the trial left behind. The backend owns that rule, not this screen.
+    if (locked) params['locked'] = '1';
     return this.http.get<{ data: Agency[] }>(`${this.base}/agencies`, { params }).pipe(map((r) => r.data));
   }
 
