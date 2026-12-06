@@ -182,13 +182,13 @@ const MONTHS = [1, 2, 3, 6, 12];
     .pact select { flex: 1 1 90px; }
     .whats { color: #0b6b3a; border-color: #bfe3cd; text-decoration: none; justify-content: center; }
 
-    .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+    .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); }
     .acard { display: grid; gap: 14px; padding: 16px 18px; background: #fffdfb; border: 1px solid #efe3d8; border-radius: 16px; box-shadow: 0 1px 2px rgba(74, 14, 39, .04); }
     .ahead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .aid { display: grid; gap: 1px; }
     .aid b { font-size: 15px; }
     .aright { display: flex; align-items: center; gap: 8px; }
-    .agrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .agrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); }
     .span2 { grid-column: 1 / -1; }
     .acc { display: flex; align-items: center; gap: 8px; font-size: 13px; }
     .acc b { font-size: 16px; }

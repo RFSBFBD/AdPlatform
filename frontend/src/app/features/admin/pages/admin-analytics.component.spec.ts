@@ -39,7 +39,7 @@ describe('AdminAnalyticsPage', () => {
     expect(text).toContain('Visited the page');
     expect(text).toContain('50%');
     expect(text).toContain('Sign in (hero)');
-    expect(text).toContain('counted visitors only');
+    expect(text).toContain('pseudonymous browser ids');
   });
 
   it('asks again for the chosen period', () => {

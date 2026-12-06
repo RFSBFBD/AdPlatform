@@ -4,6 +4,7 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 import { AdminService, Agency, Overview, SiteAnalytics } from '../admin.service';
 import { AdminView } from '../admin-view';
 import { ADMIN_UI } from '../admin-ui';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 /** First screen: the numbers that matter, what needs a decision, and where page visitors stop. */
 @Component({
@@ -118,6 +119,8 @@ import { ADMIN_UI } from '../admin-ui';
               @if (!st.tracking_enabled) {
                 <p class="msg bad">{{ 'adm.tracking_off' | t }}</p>
               }
+            } @else if (siteError()) {
+              <div class="empty">{{ siteError() }}</div>
             } @else {
               <div class="loading">{{ 'adm.loading' | t }}</div>
             }
@@ -148,7 +151,7 @@ import { ADMIN_UI } from '../admin-ui';
               <div class="bars">
                 @for (s of statusRows(); track s.key) {
                   <div class="bar-row">
-                    <span class="bl">{{ s.key }}</span>
+                    <span class="bl">{{ statusLabel(s.key) | t }}</span>
                     <span class="track"><i class="fill gold" [style.width.%]="pct(s.count, o.agencies)"></i></span>
                     <span class="bv">{{ s.count | number }}</span>
                   </div>
@@ -216,6 +219,7 @@ import { ADMIN_UI } from '../admin-ui';
 })
 export class AdminOverviewPage implements OnInit {
   private readonly api = inject(AdminService);
+  private readonly i18n = inject(I18nService);
 
   readonly overview = input<Overview | null>(null);
   readonly loading = input(false);
@@ -223,6 +227,7 @@ export class AdminOverviewPage implements OnInit {
   readonly go = output<AdminView>();
 
   readonly site = signal<SiteAnalytics | null>(null);
+  readonly siteError = signal('');
   readonly agencies = signal<Agency[]>([]);
   readonly rejectedTrials = signal(0);
   readonly inboxNew = signal(0);
@@ -255,7 +260,10 @@ export class AdminOverviewPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.api.siteAnalytics(30).subscribe({ next: (s) => this.site.set(s), error: () => undefined });
+    this.api.siteAnalytics(30).subscribe({
+      next: (s) => this.site.set(s),
+      error: () => this.siteError.set(this.i18n.t('adm.err_analytics')),
+    });
     this.api.agencies().subscribe({ next: (a) => this.agencies.set(a), error: () => undefined });
     this.api.inbox().subscribe({ next: (r) => this.inboxNew.set(r.new_count), error: () => undefined });
     this.api.trialClaims().subscribe({ next: (r) => this.rejectedTrials.set(r.counts.rejected), error: () => undefined });
@@ -284,6 +292,19 @@ export class AdminOverviewPage implements OnInit {
     if (status === 'pending') return 'warn';
     if (status === 'trial') return 'info';
     return 'none';
+  }
+
+  statusLabel(key: string): string {
+    const map: Record<string, string> = {
+      none: 'adm.st_none',
+      trial: 'adm.st_trial',
+      active: 'adm.st_active',
+      pending: 'adm.st_pending',
+      past_due: 'adm.st_past_due',
+      canceled: 'adm.st_canceled',
+      expired: 'adm.st_expired',
+    };
+    return map[key] ?? key;
   }
 
   /** Funnel step names arrive from the API in English; map the known ones to dictionary keys. */

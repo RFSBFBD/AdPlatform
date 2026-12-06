@@ -1,5 +1,14 @@
 /** Strings for the owner console (features/admin): the shell, every page and the assistant's place. */
 export const ADMIN_CONSOLE_AR: Record<string, string> = {
+  "adm.st_none": "بلا خطة",
+  "adm.st_trial": "تجربة",
+  "adm.st_active": "نشط",
+  "adm.st_pending": "بانتظار الموافقة",
+  "adm.st_past_due": "متأخر السداد",
+  "adm.st_canceled": "ملغي",
+  "adm.st_expired": "منتهي",
+  "adm.an_no_visitors": "مفيش زوار في الفترة دي، فمفيش مسار ولا عمق تمرير يتعرض.",
+  "adm.an_note": "الأرقام بتحسب الزوار اللي وافقوا على التتبع فقط (معرّفات متصفح من غير أسماء). اللي رفض أو سحب موافقته مش محسوب.",
   "adm.brand_sub": "كونسول المنصة",
   "adm.nav_aria": "قائمة الكونسول",
   "adm.group_main": "الرئيسية",
@@ -268,6 +277,15 @@ export const ADMIN_CONSOLE_AR: Record<string, string> = {
 };
 
 export const ADMIN_CONSOLE_EN: Record<string, string> = {
+  "adm.st_none": "No plan",
+  "adm.st_trial": "Trial",
+  "adm.st_active": "Active",
+  "adm.st_pending": "Pending",
+  "adm.st_past_due": "Past due",
+  "adm.st_canceled": "Canceled",
+  "adm.st_expired": "Expired",
+  "adm.an_no_visitors": "No visitors in this period, so there is no funnel or scroll depth to show.",
+  "adm.an_note": "Counts only visitors who accepted tracking (pseudonymous browser ids). Visitors who declined or withdrew are not counted.",
   "adm.brand_sub": "Platform console",
   "adm.nav_aria": "Console navigation",
   "adm.group_main": "Main",

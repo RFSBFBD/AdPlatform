@@ -65,7 +65,9 @@ import { I18nService } from '../../../core/i18n/i18n.service';
           <div class="grid2">
             <article class="card inner">
               <div class="card-h"><h3>{{ 'adm.an_funnel' | t }}</h3></div>
-              @if (st.funnel?.length) {
+              @if (!st.visitors) {
+                <div class="empty">{{ 'adm.an_no_visitors' | t }}</div>
+              } @else if (st.funnel?.length) {
                 <div class="bars">
                   @for (f of st.funnel; track f.step; let i = $index) {
                     <div class="bar-row">
@@ -73,7 +75,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
                       <span class="track"><i class="fill" [style.width.%]="pct(f.visitors, st.visitors)"></i></span>
                       <span class="bv">{{ f.visitors | number }} · {{ pct(f.visitors, st.visitors) }}%</span>
                     </div>
-                    @if (i < st.funnel.length - 1) {
+                    @if (i < st.funnel.length - 1 && f.visitors > 0 && f.visitors - st.funnel[i + 1].visitors > 0) {
                       <div class="drop">{{ 'adm.an_drop' | t: { n: pct(f.visitors - st.funnel[i + 1].visitors, f.visitors) } }}</div>
                     }
                   }
@@ -85,7 +87,9 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 
             <article class="card inner">
               <div class="card-h"><h3>{{ 'adm.an_scroll' | t }}</h3></div>
-              @if (scrollRows(st).length) {
+              @if (!st.visitors) {
+                <div class="empty">{{ 'adm.an_no_visitors' | t }}</div>
+              } @else if (scrollRows(st).length) {
                 <div class="bars">
                   @for (s of scrollRows(st); track s.depth) {
                     <div class="bar-row">
@@ -128,7 +132,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
             } @else {
               <div class="empty">{{ 'adm.no_data' | t }}</div>
             }
-            <p class="hint">{{ st.note }}</p>
+            <p class="hint" [title]="st.note">{{ 'adm.an_note' | t }}</p>
           </article>
         } @else if (!error()) {
           <div class="loading">{{ 'adm.loading' | t }}</div>
@@ -187,7 +191,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
                 <div class="bars">
                   @for (s of statusRows(); track s.key) {
                     <div class="bar-row">
-                      <span class="bl">{{ s.key }}</span>
+                      <span class="bl">{{ statusLabel(s.key) | t }}</span>
                       <span class="track"><i class="fill gold" [style.width.%]="pct(s.count, o.agencies)"></i></span>
                       <span class="bv">{{ s.count | number }}</span>
                     </div>
@@ -276,6 +280,19 @@ export class AdminAnalyticsPage implements OnInit {
 
   pct(n: number, total: number): number {
     return total > 0 ? Math.round((n / total) * 100) : 0;
+  }
+
+  statusLabel(key: string): string {
+    const map: Record<string, string> = {
+      none: 'adm.st_none',
+      trial: 'adm.st_trial',
+      active: 'adm.st_active',
+      pending: 'adm.st_pending',
+      past_due: 'adm.st_past_due',
+      canceled: 'adm.st_canceled',
+      expired: 'adm.st_expired',
+    };
+    return map[key] ?? key;
   }
 
   planLabel(key: string): string {

@@ -236,6 +236,10 @@ export class AdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.reload();
+    // Deep links (a refresh on /admin#analytics, or a link from elsewhere) move the console too.
+    if (typeof window !== 'undefined') {
+      window.addEventListener('hashchange', () => this.view.set(this.initialView()));
+    }
   }
 
   private initialView(): AdminView {
