@@ -212,13 +212,15 @@ class TenancyIsolationTest extends TestCase
             ->deleteJson("/api/v1/ad-accounts/{$unassignedAccount->id}");
         $responseDisconnect->assertStatus(403);
 
+        // The sync routes answer 404, not 403: a foreign account must look exactly
+        // like one that does not exist, or the status code itself confirms it is real.
         $responseSync = $this->actingAs($this->userB, 'sanctum')
             ->postJson("/api/v1/ad-accounts/{$unassignedAccount->id}/sync");
-        $responseSync->assertStatus(403);
+        $responseSync->assertStatus(404);
 
         $responseStatus = $this->actingAs($this->userB, 'sanctum')
             ->getJson("/api/v1/ad-accounts/{$unassignedAccount->id}/sync-status");
-        $responseStatus->assertStatus(403);
+        $responseStatus->assertStatus(404);
     }
 
     public function test_owner_role_does_not_cross_the_tenant_boundary_on_account_endpoints(): void
@@ -228,9 +230,9 @@ class TenancyIsolationTest extends TestCase
         $id = $this->accountB->id;
 
         $this->actingAs($this->userA, 'sanctum')->deleteJson("/api/v1/ad-accounts/{$id}")->assertStatus(403);
-        $this->actingAs($this->userA, 'sanctum')->postJson("/api/v1/ad-accounts/{$id}/sync")->assertStatus(403);
-        $this->actingAs($this->userA, 'sanctum')->getJson("/api/v1/ad-accounts/{$id}/sync-status")->assertStatus(403);
-        $this->actingAs($this->userA, 'sanctum')->getJson("/api/v1/ad-accounts/{$id}/sync-history")->assertStatus(403);
+        $this->actingAs($this->userA, 'sanctum')->postJson("/api/v1/ad-accounts/{$id}/sync")->assertStatus(404);
+        $this->actingAs($this->userA, 'sanctum')->getJson("/api/v1/ad-accounts/{$id}/sync-status")->assertStatus(404);
+        $this->actingAs($this->userA, 'sanctum')->getJson("/api/v1/ad-accounts/{$id}/sync-history")->assertStatus(404);
         $this->actingAs($this->userA, 'sanctum')->getJson("/api/v1/analytics/campaigns/{$this->campaignB->id}")->assertStatus(403);
 
         $this->assertNotNull(ConnectedAdAccount::find($id));

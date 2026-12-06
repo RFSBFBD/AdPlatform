@@ -23,14 +23,16 @@ class SyncController extends Controller
     {
         $account = ConnectedAdAccount::findOrFail($id);
 
+        // A foreign account is indistinguishable from one that does not exist: every other
+        // ad-account route answers 404, and a 403 here told a caller which ids are live.
         if ($account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
-                    'code' => 'FORBIDDEN',
-                    'message' => 'You do not have permission to sync this ad account.',
+                    'code' => 'NOT_FOUND',
+                    'message' => 'Ad account not found.',
                 ],
-            ], 403);
+            ], 404);
         }
 
         $validated = $request->validate([
@@ -85,14 +87,15 @@ class SyncController extends Controller
     {
         $account = ConnectedAdAccount::findOrFail($id);
 
+        // Same answer as a missing account: see triggerSync above.
         if ($account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
-                    'code' => 'FORBIDDEN',
-                    'message' => 'You do not have access to this ad account.',
+                    'code' => 'NOT_FOUND',
+                    'message' => 'Ad account not found.',
                 ],
-            ], 403);
+            ], 404);
         }
 
         $latestSync = SyncRun::where('connected_ad_account_id', $account->id)
@@ -124,14 +127,15 @@ class SyncController extends Controller
     {
         $account = ConnectedAdAccount::findOrFail($id);
 
+        // Same answer as a missing account: see triggerSync above.
         if ($account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
-                    'code' => 'FORBIDDEN',
-                    'message' => 'You do not have access to this ad account.',
+                    'code' => 'NOT_FOUND',
+                    'message' => 'Ad account not found.',
                 ],
-            ], 403);
+            ], 404);
         }
 
         $runs = SyncRun::where('connected_ad_account_id', $account->id)
