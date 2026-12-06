@@ -17,7 +17,7 @@ return [
     // Events older than this are deleted (daily command, and whenever the owner opens the summary).
     'tracking_retention_days' => max(1, (int) env('PLATFORM_TRACKING_RETENTION_DAYS', 365)),
 
-    'trial_days' => (int) env('PLATFORM_TRIAL_DAYS', 14),
+    'trial_days' => (int) env('PLATFORM_TRIAL_DAYS', 3),
 
     // Plan limits are enforced on the server. null means unlimited.
     // price_egp is the monthly price; yearly billing charges annual_months x monthly (10 months, get 12).

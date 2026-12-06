@@ -23,7 +23,8 @@ class EnsureUserIsActive
                 'success' => false,
                 'error' => [
                     'code' => 'ACCOUNT_SUSPENDED',
-                    'message' => 'Your account is suspended or inactive.',
+                    'message' => 'Your account is suspended or inactive. Contact the platform owner on WhatsApp to sort it out.',
+                    'whatsapp' => 'https://wa.me/201055370118',
                 ],
             ], 403);
         }
@@ -34,7 +35,8 @@ class EnsureUserIsActive
                 'success' => false,
                 'error' => [
                     'code' => 'TRIAL_EXPIRED',
-                    'message' => 'Your free trial has ended. Choose a plan to continue.',
+                    'message' => 'Your 3-day free trial has ended. To activate the account on a paid plan, contact the platform owner on WhatsApp.',
+                    'whatsapp' => 'https://wa.me/201055370118',
                 ],
             ], 403);
         }
@@ -47,7 +49,8 @@ class EnsureUserIsActive
                 'success' => false,
                 'error' => [
                     'code' => 'SUBSCRIPTION_INACTIVE',
-                    'message' => 'This account has no active plan. Choose a plan to continue.',
+                    'message' => 'This account has no active plan. To activate it, contact the platform owner on WhatsApp.',
+                    'whatsapp' => 'https://wa.me/201055370118',
                 ],
             ], 403);
         }
@@ -58,7 +61,8 @@ class EnsureUserIsActive
                 'success' => false,
                 'error' => [
                     'code' => 'SUBSCRIPTION_EXPIRED',
-                    'message' => 'Your subscription period has ended. Contact the platform owner on WhatsApp to renew.',
+                    'message' => 'Your subscription period has ended. Contact the platform owner on WhatsApp to renew and unlock the account.',
+                    'whatsapp' => 'https://wa.me/201055370118',
                 ],
             ], 403);
         }
