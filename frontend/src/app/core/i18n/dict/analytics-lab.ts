@@ -1183,6 +1183,15 @@ export const LAB_AR: Record<string,string> = {
   'lab.no_shared_window': 'لم يتم تأكيد نافذة يومية مشتركة قابلة للمقارنة.',
   'lab.tz_not_merged': 'المناطق الزمنية المختلفة للتقارير لا تُدمج حسب تسميات التاريخ.',
   'lab.cross_platform_not_unique': 'أعداد التحويلات عبر المنصات ليست عملاء فريدين.',
+  'lab.budget_basis_note': 'الميزانية محسوبة بعملة فوترة الحساب. الرقم يكون دقيقاً فقط عند تعظيم القيمة أو التحويلات بشكل مستمر؛ أما مع النسب والقوائم المحددة فالمبلغ يعمل كسقف أعلى. الأهداف النسبية (تكلفة لكل نتيجة أو نسبة إنفاق إلى عائد) تحتاج أن تحدد أقل إنفاق إجمالي تقبله. البحث عن النسبة المناسبة حساب تقريبي، وليس ضماناً بأن هذه هي أفضل نتيجة ممكنة. الحدود الافتراضية لكل كيان من صفر إلى إجمالي الميزانية، والحد الأدنى إلزامي في الوضع المستمر، وتقدر تحدد حدوداً لكل كيان في الحقل أدناه. كل تشغيل ناجح يحفظ منحنياته وصفوف مصدره، فتقدر ترجع له وتعيد نفس النتيجة.',
+  'lab.discrete_mode_note': 'الوضع المتقطع يوزّع الميزانية على اختيارات محددة لكل كيان، ويدعم تعظيم القيمة أو التحويلات أو العملاء المصنَّفين، أو أقل إنفاق مقابل قيمة مستهدفة. أهداف التكلفة لكل نتيجة أو نسبة الإنفاق إلى العائد ترفع أفضل نتيجة مقدَّرة مع الالتزام بنسبة المحفظة ككل. تعظيم العائد أو تقليل التكلفة بلا قيد غير مدعوم. كل كيان يأخذ إما صفر (إيقاف) أو ميزانية واحدة من القائمة، والحد الأدنى يُطبَّق على الكيانات النشطة فقط وليس إلزامياً لكل الكيانات. النتيجة هي أفضل اختيار من القائمة المعروضة، ومفيش وعد بأنها الأفضل لو الميزانية اتوزعت باستمرار، وجزء من السقف قد يفضل غير مستخدم. لا تُجرى أي تغييرات على الحملات.',
+  'lab.provider_imports_note': 'الأرقام المستوردة من المزوّدين قبل التحديث قد تكون ناقصة أو بقيم افتراضية غير صحيحة، أو مبنية على أكثر من عملة أو منطقة زمنية. الأرقام دي ونتائج الميزانية المبنية عليها لا تُستخدم لقرارات حقيقية. التواريخ القديمة أو المختلطة من Meta تبقى موقوفة ولا تُصلَّح تلقائياً. أي تاريخ جديد لازم يكون معلَّم إنه مُطبَّع، وحسابات Google وTikTok وSnapchat كذلك تحتاج بيانات حساب مطابقة. التحليل يحتاج أن تحدد مكوناته بنفسك. مزامنة نتائج Meta الجديدة تقرأ فقط مشتريات البكسل على الموقع (العدد والقيمة)، وليس كل المشتريات. القيم الناقصة تبقى مجهولة، وإسناد المزوّد ووحدات الميزانية وقواعد التاريخ لسه غير متحقق منها.',
+  'lab.model_first_click': 'النقرة الأولى',
+  'lab.model_last_click': 'النقرة الأخيرة',
+  'lab.model_linear': 'توزيع خطي',
+  'lab.model_time_decay': 'تلاشٍ زمني',
+  'lab.model_position_based': 'قائم على الموضع (40/20/40)',
+  'lab.model_data_driven': 'قائم على البيانات (غير متاح)',
 };
 
 export const LAB_EN: Record<string,string> = {
@@ -2367,6 +2376,15 @@ export const LAB_EN: Record<string,string> = {
   'lab.no_shared_window': 'No comparable shared daily window was established.',
   'lab.tz_not_merged': 'Different reporting timezones are not merged by date labels.',
   'lab.cross_platform_not_unique': 'Cross-platform conversion counts are not unique customers.',
+  'lab.budget_basis_note': 'The budget is in the billing currency of the account. It is exact only when maximizing value or conversions continuously; with ratios and fixed menus the amount acts as a ceiling. Ratio goals (cost per result or spend-to-return) need you to set the lowest total spend you accept. Finding the right ratio is an estimate, not a guarantee that this is the best possible result. Default limits run from zero to the total budget, the minimum is required in continuous mode, and you can set limits per entity in the field below. Every successful run saves its curves and source rows, so you can come back and reproduce the same result.',
+  'lab.discrete_mode_note': 'Discrete mode splits the budget into fixed choices per entity, and supports maximizing value, conversions or typed leads, or the lowest spend for a target value. Cost-per-result or spend-to-return goals raise the best estimated result while keeping the portfolio ratio. Maximizing return or cutting cost with no constraint is not supported. Each entity gets either zero (paused) or one budget from the list, and the minimum applies only to active entities, not to all of them. The result is the best choice from the list shown; it is not a promise that it is best if the budget were split continuously, and part of the ceiling may stay unused. No campaign changes are made.',
+  'lab.provider_imports_note': 'Numbers imported from providers before the update may be incomplete, carry wrong defaults, or mix more than one currency or timezone. Those numbers and any budget result built on them are not to be used for real decisions. Old or mixed Meta histories stay blocked and are not repaired automatically. Any new history must be marked as normalized, and Google, TikTok and Snapchat accounts also need matching account data. The analysis needs you to set its inputs yourself. The new Meta result sync reads only website pixel purchases (count and value), not all purchases. Missing values stay unknown, and provider attribution, budget units and date rules remain unverified.',
+  'lab.model_first_click': 'First click',
+  'lab.model_last_click': 'Last click',
+  'lab.model_linear': 'Linear',
+  'lab.model_time_decay': 'Time decay',
+  'lab.model_position_based': 'Position-based (40/20/40)',
+  'lab.model_data_driven': 'Data-driven (unavailable)',
 };
 
 // Registered at import time so strings used in class field initializers are already present.
