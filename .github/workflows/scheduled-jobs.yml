@@ -38,6 +38,12 @@ jobs:
           echo "HTTP $code"
           cat /tmp/out.json; echo
 
+          if [ "$code" = "404" ]; then
+            echo "The API answered 404: CRON_TOKEN on the Render service is missing or" >&2
+            echo "does not match this repository's CRON_TOKEN secret, so NO scheduled job" >&2
+            echo "is running. Set the same value in both places." >&2
+            exit 1
+          fi
           if [ "$code" != "200" ]; then
             echo "The scheduler call did not succeed." >&2
             exit 1
