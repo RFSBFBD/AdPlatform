@@ -32,7 +32,7 @@ class TrialLockTest extends TestCase
             $response = $this->actingAs($user, 'sanctum')->getJson($path);
 
             $response->assertStatus(403)->assertJsonPath('error.code', 'TRIAL_EXPIRED');
-            $this->assertStringContainsString('whatsapp', (string) $response->json('error.whatsapp'));
+            $this->assertSame('https://wa.me/201055370118', (string) $response->json('error.whatsapp'));
         }
 
         // The same account, still inside the trial, is served normally: the refusal
