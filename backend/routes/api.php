@@ -102,8 +102,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/plan-request', [AuthController::class, 'requestPlan'])->middleware('throttle:20,1');
         Route::post('/auth/verification/email/send', [\App\Http\Controllers\Api\V1\VerificationController::class, 'sendEmail'])->middleware('throttle:6,1');
         Route::post('/auth/verification/email/verify', [\App\Http\Controllers\Api\V1\VerificationController::class, 'verifyEmail'])->middleware('throttle:12,1');
-        // Temporary: platform-admin read-out of the mail path while delivery is being fixed.
-        Route::get('/diagnostics/mail', \App\Http\Controllers\Api\V1\MailDiagnosticsController::class)->middleware('throttle:10,1');
     });
 
     Route::middleware(['auth:sanctum', 'active', 'client.workspace'])->group(function () {
