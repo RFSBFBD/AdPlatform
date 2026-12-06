@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlanRow, PlansService } from '../../core/services/plans.service';
-import { DEMO_CONTACT_URL, Lang, PLANS, ANNUAL_MONTHS, CURRENCY } from '../landing/landing.content';
+import { LandingHeaderComponent } from '../../shared/landing-header/landing-header.component';
+import { ANNUAL_MONTHS, CURRENCY, DEMO_CONTACT_URL, Lang } from '../landing/landing.content';
 
 type Copy = {
   dir: 'ltr' | 'rtl';
@@ -92,19 +93,22 @@ const T: Record<Lang, Copy> = {
 @Component({
   selector: 'app-plans',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, LandingHeaderComponent],
   template: `
     <div class="page" [attr.lang]="lang()" [attr.dir]="t().dir">
-      <header class="bar">
-        <a routerLink="/" class="home">قرارات</a>
-        <nav>
-          <a routerLink="/">{{ t().back }}</a>
-          <a routerLink="/login">{{ t().signIn }}</a>
-          <button type="button" class="langsw" (click)="toggleLang()">{{ t().switchTo }}</button>
-        </nav>
-      </header>
+      <app-landing-header [lang]="lang()" (toggleLang)="toggleLang()"></app-landing-header>
 
       <main>
+        @if (!ready()) {
+          <section class="notice" role="status">
+            @if (failed()) {
+              <p>{{ lang() === 'ar' ? 'ما قدرناش نجيب الخطط دلوقتي. جرّب تحديث الصفحة، أو كلّمنا على واتساب ونبعتلك الأسعار.' : 'We could not load the plans right now. Refresh the page, or contact us on WhatsApp and we will send you the prices.' }}</p>
+              <a class="btn primary" [href]="contactUrl" target="_blank" rel="noopener">{{ lang() === 'ar' ? 'كلّمنا على واتساب' : 'Contact us on WhatsApp' }}</a>
+            } @else {
+              <p>{{ lang() === 'ar' ? 'بنجهّز الخطط والأسعار…' : 'Loading the plans and prices…' }}</p>
+            }
+          </section>
+        }
         <section class="intro">
           <h1>{{ t().title }}</h1>
           <p>{{ t().sub }}</p>
@@ -180,41 +184,44 @@ const T: Record<Lang, Copy> = {
     </div>
   `,
   styles: [`
-    .page { min-height: 100vh; background: #171A4A; color: #F2F3FA; font-family: 'Readex Pro', 'Segoe UI', Tahoma, sans-serif; line-height: 1.7; }
+    .page { min-height: 100vh; background: #4a0e27; color: #f6e9dc; font-family: Kufam, Almarai, 'Segoe UI', Tahoma, sans-serif; line-height: 1.7; }
     .page[lang='en'] { font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; }
-    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 5vw; border-bottom: 1px solid rgba(242,243,250,.14); position: sticky; top: 0; background: #171A4A; z-index: 5; }
-    .home { font-family: 'Readex Pro', sans-serif; font-weight: 800; font-size: 20px; color: #C9F26B; text-decoration: none; }
+    .notice { display: grid; justify-items: center; gap: 14px; max-width: 620px; margin: 40px auto; padding: 26px 22px; border: 1px solid rgba(233,180,76,.4); border-radius: 18px; background: #2a0817; color: #d9c0b3; text-align: center; }
+    .notice .btn { display: inline-flex; padding: 12px 24px; border-radius: 99px; font-weight: 800; text-decoration: none; }
+    .notice .btn.primary { background: #e9b44c; color: #4a0e27; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 5vw; border-bottom: 1px solid rgba(242,243,250,.14); position: sticky; top: 0; background: #4a0e27; z-index: 5; }
+    .home { font-family: 'Readex Pro', sans-serif; font-weight: 800; font-size: 20px; color: #e9b44c; text-decoration: none; }
     nav { display: flex; align-items: center; gap: 16px; font-size: 14px; }
-    nav a { color: #B9BDD6; text-decoration: none; }
-    .langsw { background: none; border: 0; color: #B9BDD6; cursor: pointer; font: inherit; }
+    nav a { color: #d9c0b3; text-decoration: none; }
+    .langsw { background: none; border: 0; color: #d9c0b3; cursor: pointer; font: inherit; }
     main { padding: 0 5vw 80px; }
     .intro { text-align: center; padding: 56px 0 24px; }
     .intro h1 { font-family: 'Readex Pro', sans-serif; font-size: clamp(26px, 4vw, 40px); margin: 0 0 12px; }
-    .intro p { color: #B9BDD6; max-width: 640px; margin: 0 auto 22px; }
+    .intro p { color: #d9c0b3; max-width: 640px; margin: 0 auto 22px; }
     .toggle { display: inline-flex; gap: 6px; align-items: center; background: rgba(242,243,250,.08); border: 1px solid rgba(242,243,250,.18); border-radius: 99px; padding: 4px; }
-    .toggle button { border: 0; background: none; color: #B9BDD6; padding: 8px 18px; border-radius: 99px; cursor: pointer; font: inherit; }
-    .toggle button.on { background: #C9F26B; color: #0E1030; font-weight: 700; }
-    .toggle em { font-style: normal; font-size: 12px; color: #B9BDD6; padding-inline: 10px; }
+    .toggle button { border: 0; background: none; color: #d9c0b3; padding: 8px 18px; border-radius: 99px; cursor: pointer; font: inherit; }
+    .toggle button.on { background: #e9b44c; color: #2a0817; font-weight: 700; }
+    .toggle em { font-style: normal; font-size: 12px; color: #d9c0b3; padding-inline: 10px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; align-items: stretch; margin-top: 24px; }
-    .card { position: relative; display: flex; flex-direction: column; gap: 10px; background: #0E1030; border: 1px solid rgba(242,243,250,.18); border-radius: 16px; padding: 26px 22px; }
-    .card.feat { border-color: #C9F26B; box-shadow: 0 10px 40px rgba(201,242,107,.18); }
-    .badge { position: absolute; top: -12px; inset-inline-start: 20px; background: #C9F26B; color: #0E1030; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 99px; }
+    .card { position: relative; display: flex; flex-direction: column; gap: 10px; background: #2a0817; border: 1px solid rgba(242,243,250,.18); border-radius: 16px; padding: 26px 22px; }
+    .card.feat { border-color: #e9b44c; box-shadow: 0 10px 40px rgba(201,242,107,.18); }
+    .badge { position: absolute; top: -12px; inset-inline-start: 20px; background: #e9b44c; color: #2a0817; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 99px; }
     .card h2 { font-size: 20px; margin: 6px 0 0; }
-    .who { color: #B9BDD6; font-size: 14px; margin: 0; min-height: 42px; }
+    .who { color: #d9c0b3; font-size: 14px; margin: 0; min-height: 42px; }
     .price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-    .price b { font-size: 30px; color: #F2F3FA; }
+    .price b { font-size: 30px; color: #f6e9dc; }
     .price b.cu { font-size: 22px; }
-    .cur { color: #C9F26B; font-weight: 700; }
-    .price small { color: #B9BDD6; font-size: 13px; }
-    .pw { color: #B9BDD6; font-size: 12px; margin: 0; }
+    .cur { color: #e9b44c; font-weight: 700; }
+    .price small { color: #d9c0b3; font-size: 13px; }
+    .pw { color: #d9c0b3; font-size: 12px; margin: 0; }
     ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; flex: 1; }
     ul li { display: flex; gap: 8px; align-items: flex-start; color: #E4E6F3; }
-    .tick { color: #C9F26B; font-weight: 800; }
+    .tick { color: #e9b44c; font-weight: 800; }
     .cta { margin-top: 16px; }
-    .btn { display: block; text-align: center; border: 1px solid rgba(242,243,250,.4); border-radius: 99px; padding: 11px 18px; color: #F2F3FA; text-decoration: none; font-weight: 700; font-size: 14px; transition: background .2s, border-color .2s, color .2s; }
-    .btn:hover { background: rgba(242,243,250,.12); border-color: #F2F3FA; }
-    .btn.solid { background: #C9F26B; border-color: #C9F26B; color: #0E1030; }
-    .btn.solid:hover { background: #D6F78F; border-color: #D6F78F; color: #0E1030; }
+    .btn { display: block; text-align: center; border: 1px solid rgba(242,243,250,.4); border-radius: 99px; padding: 11px 18px; color: #f6e9dc; text-decoration: none; font-weight: 700; font-size: 14px; transition: background .2s, border-color .2s, color .2s; }
+    .btn:hover { background: rgba(242,243,250,.12); border-color: #f6e9dc; }
+    .btn.solid { background: #e9b44c; border-color: #e9b44c; color: #2a0817; }
+    .btn.solid:hover { background: #f0c877; border-color: #f0c877; color: #2a0817; }
     .card.feat .btn.solid { box-shadow: 0 0 0 3px rgba(201,242,107,.22); }
     .compare, .faq { margin-top: 64px; }
     .compare h2, .faq h2 { font-size: 22px; margin: 0 0 16px; }
@@ -222,12 +229,12 @@ const T: Record<Lang, Copy> = {
     table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
     th, td { padding: 12px 14px; text-align: start; border-bottom: 1px solid rgba(242,243,250,.1); }
     thead th { background: rgba(242,243,250,.06); font-weight: 700; }
-    thead th.feat { color: #C9F26B; }
-    tbody th { color: #B9BDD6; font-weight: 600; }
-    .note { margin-top: 14px; color: #B9BDD6; font-size: 14px; }
+    thead th.feat { color: #e9b44c; }
+    tbody th { color: #d9c0b3; font-weight: 600; }
+    .note { margin-top: 14px; color: #d9c0b3; font-size: 14px; }
     details { border-bottom: 1px solid rgba(242,243,250,.14); padding: 12px 0; }
     summary { cursor: pointer; font-weight: 700; }
-    details p { color: #B9BDD6; margin: 8px 0 0; font-size: 14px; }
+    details p { color: #d9c0b3; margin: 8px 0 0; font-size: 14px; }
   `]
 })
 export class PlansComponent {
@@ -243,26 +250,16 @@ export class PlansComponent {
     this.plansService.load();
   }
 
-  /** Rows from the admin catalogue, with the shipped copy as the fallback when the API is not reachable. */
+  /**
+   * Only the owner's catalogue. There is deliberately no shipped fallback: a price
+   * nobody can see in the admin panel must never reach a visitor's screen.
+   */
   private rowsSource(): PlanRow[] {
-    const catalog = this.plansService.catalog();
-    if (catalog && catalog.length) return catalog;
-    return PLANS.map((p) => ({
-      key: p.key,
-      label_ar: p.key,
-      label_en: p.key,
-      price_egp: p.monthly,
-      yearly_price_egp: p.monthly === null ? null : p.monthly * ANNUAL_MONTHS,
-      workspaces: p.workspaces,
-      seats: p.seats,
-      platforms: p.platforms,
-      ai_credits: p.credits,
-      max_ad_accounts: null,
-      features_ar: [],
-      features_en: [],
-      is_featured: p.featured,
-    }));
+    return this.plansService.catalog() ?? [];
   }
+
+  readonly ready = computed(() => (this.plansService.catalog()?.length ?? 0) > 0);
+  readonly failed = this.plansService.failed;
 
   readonly cards = computed(() => {
     const lang = this.lang();
