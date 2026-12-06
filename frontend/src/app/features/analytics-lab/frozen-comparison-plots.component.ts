@@ -9,24 +9,24 @@ import {I18nService} from '../../core/i18n/i18n.service';
 @if(chart()?.snapshot_id===snapshot()){
 @for(scenario of chart()?.modeled_scenarios;track scenario.name){
 @if(scenario.check_status==='checked'){
-<details><summary>{{scenario.name}} budget allocation</summary>
+<details><summary>{{scenario.name}} {{ 'lab.budget_allocation' | t }}</summary>
 @if(allocationBars(scenario.allocation);as bars){
-<p>Approximate axis in {{currency()}}. All atomic variables are displayed, including zero budgets. No overlapping group totals are added.</p>
+<p>{{ 'lab.approximate_axis_in' | t }} {{currency()}}{{ 'lab.all_atomic_variables_are_displayed_including_zer' | t }}</p>
 <ng-container *ngTemplateOutlet="plot;context:{$implicit:bars,title:scenario.name+' allocation',unit:currency()}" />
-}@else{<p>Plot unavailable: finite nonnegative budget projection required. Exact operands remain in the allocation table.</p>}
+}@else{<p>{{ 'lab.plot_unavailable_finite_nonnegative_budget_proje' | t }}</p>}
 </details>}}
-@for(metric of metrics;track metric.key){<details><summary>{{metric.label}} across checked scenarios</summary>
+@for(metric of metrics;track metric.key){<details><summary>{{metric.label}} {{ 'lab.across_checked_scenarios' | t }}</summary>
 @if(scenarioBars(metric.key);as bars){<ng-container *ngTemplateOutlet="plot;context:{$implicit:bars,title:metric.label+' comparison',unit:metric.key==='spend_exact'?currency():responseUnit()}" />}
-@else{<p>Unavailable: checked finite nonnegative same-snapshot operands required. Rejected scenarios are not plotted.</p>}
+@else{<p>{{ 'lab.unavailable_checked_finite_nonnegative_same_snap' | t }}</p>}
 </details>}
-}@else{<p>Allocation/scenario plots unavailable: matching frozen scenario evidence required.</p>}
+}@else{<p>{{ 'lab.allocation_scenario_plots_unavailable_matching_f' | t }}</p>}
 @if(sensitivity()?.snapshot_id===snapshot()){
 @for(metric of metrics;track metric.key){<details><summary>{{ 'lab.reoptimized' | t }} {{metric.label}} {{ 'lab.by_declared_budget_cap_shock' | t }}</summary>
 @if(sensitivityBars(metric.key);as bars){<p>{{ 'lab.only_independently_checked_reoptimizations_shown' | t }}</p><ng-container *ngTemplateOutlet="plot;context:{$implicit:bars,title:'Budget cap sensitivity '+metric.label,unit:metric.key==='spend_exact'?currency():responseUnit()}" />}
 @else{<p>{{ 'lab.unavailable_no_checked_finite_reoptimization_to' | t }}</p>}
 </details>}
 }@else{<p>{{ 'lab.sensitivity_plots_unavailable_or_not_requested_f' | t }}</p>}
-<ng-template #plot let-bars let-title="title" let-unit="unit"><div class="scroll"><svg [attr.viewBox]="'0 0 760 '+height(bars)" role="img" [attr.aria-label]="title+'; approximate '+unit+' axis'">
+<ng-template #plot let-bars let-title="title" let-unit="unit"><div class="scroll"><svg [attr.viewBox]="'0 0 760 '+height(bars)" role="img" [attr.aria-label]="title + ': ' + unit">
 <text x="230" y="20">0</text><text x="675" y="20" text-anchor="end">{{axis(maximum(bars))}} {{unit}}</text>
 <line x1="230" y1="27" x2="230" [attr.y2]="height(bars)-15" stroke="#94a3b8"/>
 @for(bar of bars;track $index){<text x="217" [attr.y]="49+36*$index" text-anchor="end">{{short(bar.label)}}<title>{{bar.label}}</title></text><rect x="230" [attr.y]="33+36*$index" [attr.width]="440*bar.value/maximum(bars)" height="23" fill="#4f46e5"><title>{{bar.label}}: {{bar.original}} {{unit}}</title></rect><text [attr.x]="238+440*bar.value/maximum(bars)" [attr.y]="49+36*$index">{{axis(bar.value)}}</text>}

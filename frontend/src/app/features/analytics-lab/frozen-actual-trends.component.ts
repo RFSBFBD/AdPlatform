@@ -5,8 +5,8 @@ import {I18nService} from '../../core/i18n/i18n.service';
 
 /** One metric per axis. Exact reported operands remain visible independently of plot projection. */
 @Component({selector:'app-frozen-actual-trends',standalone:true,imports:[CommonModule,TPipe],template:`
-<section><h4>Frozen actual trends</h4>
-<p>ACTUAL reported values in this snapshot, not forecasts or causal effects. Supplied-row calendar and source-population gates must pass. Missing values are never zero-filled. Each metric has a separate axis; dates are equally spaced only after calendar validation. Dots do not imply values between dates.</p>
+<section><h4>{{ 'lab.frozen_actual_trends' | t }}</h4>
+<p>{{ 'lab.actual_reported_values_in_this_snapshot_not_fore' | t }}</p>
 @for(view of views;track view.key){
 <details><summary>{{view.label}}</summary>
 @if(available(view.key)){
@@ -14,20 +14,20 @@ import {I18nService} from '../../core/i18n/i18n.service';
 @if(chart(view.key).metric_availability?.[metric]===true){
 <h5>{{metric}} ({{unit(metric)}})</h5>
 @if(plottable(view.key,metric)){
-<p>Axes and dot positions are approximate display projections. Exact decimal or rational values are in the table.</p>
+<p>{{ 'lab.axes_and_dot_positions_are_approximate_display_p' | t }}</p>
 <div class="scroll"><svg viewBox="0 0 660 270" role="img" [attr.aria-label]="view.label+': '+metric+' reported actual values'">
 <line x1="105" y1="200" x2="615" y2="200" stroke="#94a3b8"/><line x1="105" y1="25" x2="105" y2="200" stroke="#94a3b8"/>
 <text x="98" y="32" text-anchor="end">{{axis(maximum(view.key,metric))}}</text><text x="98" y="200" text-anchor="end">0</text>
 @for(point of chart(view.key).points;track point.date){<circle [attr.cx]="x($index,chart(view.key).points.length)" [attr.cy]="y(point.ratios[metric],view.key,metric)" r="4" fill="#0891b2"><title>{{point.date}}: {{exact(point.ratios[metric])}} {{unit(metric)}}</title></circle>}
 <text x="105" y="224">{{chart(view.key).points[0].date}}</text><text x="615" y="244" text-anchor="end">{{chart(view.key).points[chart(view.key).points.length-1].date}}</text>
 </svg></div>
-}@else{<p>Plot projection unavailable. No rounded, infinite or underflowed projection is substituted; inspect exact values below.</p>}
-<div class="scroll"><table><thead><tr><th>Reporting date</th><th>Exact {{metric}} ({{unit(metric)}})</th></tr></thead><tbody>
+}@else{<p>{{ 'lab.plot_projection_unavailable_no_rounded_infinite' | t }}</p>}
+<div class="scroll"><table><thead><tr><th>{{ 'lab.reporting_date' | t }}</th><th>{{ 'lab.exact' | t }} {{metric}} ({{unit(metric)}})</th></tr></thead><tbody>
 @for(point of chart(view.key).points;track point.date){<tr><td>{{point.date}}</td><td>{{exact(point.ratios[metric])}}</td></tr>}
 </tbody></table></div>
-}@else{<p>{{metric}}: unavailable. No substitute series.</p>}
+}@else{<p>{{metric}}{{ 'lab.unavailable_no_substitute_series' | t }}</p>}
 }
-}@else{<p>Unavailable: {{chart(view.key)?.reason || 'same-snapshot qualified complete calendar and required operands needed'}}. No sample trend is substituted.</p>}
+}@else{<p>{{ 'lab.unavailable_281211' | t }} {{chart(view.key)?.reason || 'same-snapshot qualified complete calendar and required operands needed'}}{{ 'lab.no_sample_trend_is_substituted' | t }}</p>}
 </details>
 }
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}details{margin:14px 0}summary{cursor:pointer}.scroll{overflow:auto;max-width:100%}svg{display:block;width:100%;min-width:590px}text{font:12px sans-serif;fill:var(--text-primary,#475569)}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}`]})
