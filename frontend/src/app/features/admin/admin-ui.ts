@@ -40,6 +40,7 @@ export const ADMIN_UI = `
   .field > span { font-weight: 500; }
   .form-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .toolbar input, .toolbar select { width: auto; }
   .toolbar input[type='search'] { flex: 1 1 240px; }
 
   .pill { display: inline-flex; align-items: center; gap: 5px; font-style: normal; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; }
