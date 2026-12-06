@@ -2,9 +2,9 @@ import { inject } from '@angular/core';
 import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { isAdminApp } from '../admin-mode';
+import { ADMIN_CONSOLE_URL } from '../config/admin-console';
 
-/** The owner console runs as its own application on its own host. */
-export const ADMIN_CONSOLE_URL = 'https://qarrarat-admin.pages.dev';
+export { ADMIN_CONSOLE_URL };
 
 export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
