@@ -4,43 +4,85 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { AdminComponent } from './admin.component';
 
 const overview = {
-  agencies: 2, suspended: 0, by_subscription_status: { none: 1, trial: 1, active: 0 },
-  by_plan: { starter: 1 }, connected_ad_accounts: 3, billing_connected: false,
-  plans: { starter: { label: 'Starter', max_ad_accounts: 10 } }, statuses: ['trial', 'active']
+  agencies: 3,
+  suspended: 1,
+  by_subscription_status: { none: 1, trial: 1, active: 0, pending: 1 },
+  by_plan: { starter: 1 },
+  connected_ad_accounts: 5,
+  billing_connected: false,
+  plans: { starter: { label_ar: 'ستارتر', label_en: 'Starter', max_ad_accounts: 10 } },
+  statuses: ['trial', 'active', 'pending'],
 };
-const agency = {
-  id: 7, name: 'Nile Ads', email: 'n@x.com', role: 'Admin', account_status: 'active', created_at: null, ad_accounts: 3,
-  subscription: { plan: 'starter', status: 'trial', trial_ends_at: null, current_period_end: null, notes: null, max_ad_accounts: 10, over_limit: false }
+
+const site = {
+  days: 30,
+  visitors: 4,
+  page_views: 5,
+  scroll_reach: { '25': 4, '50': 2 },
+  clicks: { signin_hero: { clicks: 2, visitors: 2 } },
+  funnel: [
+    { step: 'Visited the page', visitors: 4 },
+    { step: 'Clicked Sign in', visitors: 2 },
+    { step: 'Signed up', visitors: 1 },
+  ],
+  note: 'counted visitors only',
+  tracking_enabled: true,
+  retention_days: 365,
 };
+
+/** Every request the shell and the first page fire, answered by URL. */
+function flushAll(http: HttpTestingController): void {
+  http.match((r) => r.url.endsWith('/platform/overview')).forEach((r) => r.flush({ data: overview }));
+  http.match((r) => r.url.endsWith('/platform/inbox')).forEach((r) => r.flush({ success: true, data: [], new_count: 2 }));
+  http
+    .match((r) => r.url.endsWith('/platform/trial-claims'))
+    .forEach((r) => r.flush({ success: true, data: { claims: [], counts: { rejected: 1, granted: 0 }, trial_days: 14 } }));
+  http.match((r) => r.url.endsWith('/platform/site-analytics')).forEach((r) => r.flush({ data: site }));
+  http.match((r) => r.url.endsWith('/platform/agencies')).forEach((r) => r.flush({ data: [] }));
+}
 
 describe('AdminComponent', () => {
   beforeEach(() => {
-    // jsdom has no matchMedia: reduced motion path avoids running tweens in tests
-    (globalThis as any).matchMedia = () => ({ matches: true });
+    localStorage.setItem('q-lang', 'en');
     TestBed.configureTestingModule({ imports: [AdminComponent], providers: [provideHttpClient(), provideHttpClientTesting()] });
   });
 
-  it('lists agencies and sends plan changes to the server', () => {
+  afterEach(() => localStorage.removeItem('q-lang'));
+
+  it('opens on the overview with the platform numbers and the open items', () => {
     const http = TestBed.inject(HttpTestingController);
     const f = TestBed.createComponent(AdminComponent);
     f.detectChanges();
-    http.expectOne('/api/v1/platform/overview').flush({ data: overview });
-    http.expectOne((r) => r.url === '/api/v1/platform/agencies').flush({ data: [agency] });
-    http.expectOne((r) => r.url === '/api/v1/platform/site-analytics').flush({ data: {
-      days: 30, visitors: 4, page_views: 5, scroll_reach: {}, clicks: { signin_hero: { clicks: 2, visitors: 2 } },
-      funnel: [{ step: 'Visited the page', visitors: 4 }, { step: 'Clicked Sign in', visitors: 2 }], note: 'n', tracking_enabled: false, retention_days: 365
-    } });
+    flushAll(http);
     f.detectChanges();
-    expect(f.nativeElement.textContent).toContain('Nile Ads');
-    expect(f.nativeElement.textContent).toContain('Clicked Sign in');
-    expect(f.nativeElement.textContent).toContain('(50%)');
-    expect(f.nativeElement.textContent).toContain('Tracking is switched OFF');
 
-    f.componentInstance.save(agency as any, 'starter', 'active');
-    const req = http.expectOne('/api/v1/platform/agencies/7/subscription');
-    expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ plan: 'starter', status: 'active' });
-    req.flush({ data: { ...agency, subscription: { ...agency.subscription, status: 'active' } } });
-    http.expectOne('/api/v1/platform/overview').flush({ data: overview });
+    const text: string = f.nativeElement.textContent;
+    expect(text).toContain('Overview');
+    expect(text).toContain('Needs your attention');
+    expect(text).toContain('Agencies');
+    expect(text).toContain('Visited the page');
+    // three open items: one pending signup, one refused trial, two new messages
+    expect(text).toContain('4 open');
+  });
+
+  it('switches to the analytics page and asks for the site numbers', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const f = TestBed.createComponent(AdminComponent);
+    f.detectChanges();
+    flushAll(http);
+    f.detectChanges();
+
+    const nav: HTMLButtonElement[] = Array.from(f.nativeElement.querySelectorAll('.nav-i'));
+    const analytics = nav.find((b) => (b.textContent ?? '').includes('Analytics'));
+    expect(analytics).toBeTruthy();
+    analytics!.click();
+    f.detectChanges();
+
+    http.match((r) => r.url.endsWith('/platform/site-analytics')).forEach((r) => r.flush({ data: site }));
+    f.detectChanges();
+
+    expect(f.nativeElement.querySelector('app-admin-analytics')).toBeTruthy();
+    expect(f.nativeElement.textContent).toContain('Visitor funnel');
+    expect(http.match((r) => r.url.endsWith('/platform/site-analytics')).length).toBe(0);
   });
 });
