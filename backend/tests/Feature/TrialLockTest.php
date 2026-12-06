@@ -16,7 +16,7 @@ class TrialLockTest extends TestCase
 {
     use DatabaseTransactions;
 
-    private const LOAD_CALLS = ['/api/v1/auth/me', '/api/v1/billing/usage', '/api/v1/accounts'];
+    private const LOAD_CALLS = ['/api/v1/auth/me', '/api/v1/clients', '/api/v1/team'];
 
     public function test_a_past_trial_is_refused_on_every_authenticated_call_the_spa_makes_on_load(): void
     {
