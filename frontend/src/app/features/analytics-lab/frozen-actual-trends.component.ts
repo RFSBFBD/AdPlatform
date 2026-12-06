@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 
 /** One metric per axis. Exact reported operands remain visible independently of plot projection. */
 @Component({selector:'app-frozen-actual-trends',standalone:true,imports:[CommonModule,TPipe],template:`
@@ -31,6 +32,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 }
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}details{margin:14px 0}summary{cursor:pointer}.scroll{overflow:auto;max-width:100%}svg{display:block;width:100%;min-width:590px}text{font:12px sans-serif;fill:var(--text-primary,#475569)}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}`]})
 export class FrozenActualTrendsComponent {
+  private readonly i18n=inject(I18nService);
+
  readonly charts=input<any>(null);readonly snapshot=input('');readonly currency=input('');
  readonly views=[{key:'performance_trend',label:'Performance trend, separate metric axes'},{key:'spend_vs_conversions',label:'Spend and conversions over time, separate axes'},{key:'cpa_trend',label:'CPA trend'},{key:'roas_trend',label:'ROAS trend'}];
  chart(key:string):any{return this.charts()?.[key];}

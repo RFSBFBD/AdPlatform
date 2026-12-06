@@ -18,6 +18,7 @@ import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 
 @Component({selector:'app-decision-evidence',standalone:true,imports:[FrozenIntervalsComponent,CommonModule,FrozenHierarchyComponent,FrozenFunnelComponent,FrozenCustomScenarioComponent,FrozenComparisonPlotsComponent,FrozenDecisionReviewComponent,FrozenAnomaliesComponent,FrozenActualTrendsComponent,FrozenModelPlotsComponent,FrozenDiagnosticsComponent,FrozenScenariosComponent,FrozenExplanationComponent,FrozenSensitivityComponent,FrozenForecastComponent,FrozenCoverageComponent,TPipe],template:`
 <section class="evidence"><h3>Frozen decision evidence</h3>
@@ -71,6 +72,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
     :host{display:block;direction:ltr}
 .relevance{margin:10px 0;padding:10px 12px;border:2px solid #b45309;border-radius:10px;background:#fffbeb;color:#451a03}.claim{margin:6px 0}.tag{display:inline-block;padding:1px 7px;border-radius:999px;background:#e0e7ff;font-size:.75em;font-weight:700}textarea{width:100%;box-sizing:border-box;font:inherit}:host{display:block;min-width:0;max-width:100%}.evidence{padding:22px;border:1px solid #dce4ef;border-radius:16px;background:var(--bg-surface,#fff);min-width:0;overflow-wrap:anywhere}p{line-height:1.6}button{margin:5px;padding:9px 12px;border:0;border-radius:7px;color:#fff;background:#4f46e5;cursor:pointer}.table-wrap,pre{overflow:auto;max-height:520px}pre{white-space:pre;font:12px/1.6 monospace}table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;white-space:nowrap}article{border-top:1px solid #dce4ef;margin-top:15px}`]})
 export class DecisionEvidenceComponent{
+  private readonly i18n=inject(I18nService);
+
  riskValue(value:any):any{return value?.check?.quadratic_risk_evaluation;}
  matchLabel(value:any):string{return value===true?'exact match':value===false?'MISMATCH':'not checked';}
  private readonly http=inject(HttpClient);readonly history=signal<any>(null);readonly opened=signal<any>(null);readonly replayed=signal<any>(null);readonly error=signal('');private listRequest=0;private openRequest=0;private questionRequest=0;readonly answer=signal<any>(null);readonly questions=[{intent:'actual',label:'What is actually recorded?'},{intent:'changes',label:'What changed in the simulation?'},{intent:'confidence',label:'What uncertainty is unavailable?'},{intent:'quality',label:'What source data is missing?'},{intent:'diagnostics',label:'Which descriptive signals exist?'},{intent:'sensitivity',label:'What stress was tested?'}];

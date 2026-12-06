@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-diagnostics',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Same-snapshot diagnostic evidence</h4>
 @if(evidence()?.snapshot_id===snapshot() && evidence()?.diagnostics){
 <p>Snapshot {{snapshot()}}. Descriptive directions are not a validated health verdict, statistical significance, creative fatigue, audience saturation or causal explanation.</p>
@@ -17,6 +18,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 }@else{<p>Unavailable: same-snapshot computed diagnostics required. No health judgment is invented.</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}summary{cursor:pointer}details{margin:12px 0}.scroll{overflow:auto}.matrix td{text-align:center}.matrix [data-direction="up"],.matrix [data-direction="down"],.matrix [data-direction="unchanged"]{background:#eef2f8;color:#23344c}.matrix [data-direction="unavailable"]{color:#606b7a}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}`]})
 export class FrozenDiagnosticsComponent{
+  private readonly i18n=inject(I18nService);
+
  readonly matrixMetrics=['spend','ctr','cpc','cvr','cpa','roas'];
  matrixRows():Array<{id:string,directions:Record<string,string|null>}>{const e=this.evidence();if(!this.snapshot()||e?.snapshot_id!==this.snapshot()||!e.diagnostics||typeof e.diagnostics!=='object')return [];return Object.entries(e.diagnostics).map(([id,value])=>{const r=value as any;const directions:Record<string,string|null>={};for(const metric of this.matrixMetrics){const s=r?.signals?.[metric];directions[metric]=r?.status==='descriptive_signals_only'&&r?.baseline&&r?.current&&s?.status==='descriptive_comparison'&&['up','down','unchanged'].includes(s.direction)?s.direction:null;}return {id,directions};});}
  directionLabel(direction:string|null):string{return direction==='up'?'↑ Up':direction==='down'?'↓ Down':direction==='unchanged'?'→ Unchanged':'? Unavailable';}

@@ -3,6 +3,7 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-audience-saturation',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section><div class="head"><span class="tag">ESTIMATED</span><h3>Frequency saturation estimate, one entity</h3></div>
 <p>Looks for a frequency level after which the entity's own daily CTR falls or CPA rises. It needs at least 21 usable days with varied frequency. It is an observational association with a resampling interval, not proof that frequency caused the change, and it is not a recommendation to change spend.</p>
@@ -17,6 +18,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 @if(r.limits){<ul>@for(l of r.limits;track $index){<li>{{l}}</li>}</ul>}
 @if(r.relevance_note){<p>{{r.relevance_note}}</p>}}</section>`,styles:[`:host{display:block;min-width:0}section{border:1px solid var(--border-color,#dce4ef);border-radius:16px;padding:24px;background:var(--bg-surface,#fff);min-width:0}.head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}h3{font-size:19px;margin:0}.tag{font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;border-radius:8px;padding:3px 8px}p,li{font-size:12px;line-height:1.7;color:var(--text-muted,#64748b)}.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.controls>div{flex:1;min-width:140px}label{display:block;font-size:12px;margin-bottom:7px}input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:var(--bg-surface,#fff);color:inherit}button{padding:11px 16px;background:#4f46e5;color:#fff;border:0;border-radius:8px}.found{margin-top:14px;padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;font-size:13px;overflow-wrap:anywhere}.none{margin-top:14px;padding:12px;border-radius:10px;background:#f1f5f9;font-size:13px;overflow-wrap:anywhere}`]})
 export class AudienceSaturationComponent{
+  private readonly i18n=inject(I18nService);
+
  private readonly http=inject(HttpClient);private request=0;
  readonly account=signal<number|null>(null);readonly entity=signal<number|null>(null);readonly level=signal('campaign');readonly metric=signal('ctr');readonly result=signal<any>(null);readonly loading=signal(false);
  clear():void{this.request++;this.result.set(null);this.loading.set(false);}

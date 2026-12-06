@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-sensitivity',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Frozen stress and budget sensitivity</h4>
 <p>SCENARIO assumptions, not confidence, probability, causal response or campaign instructions. Fixed-allocation feasibility, reoptimization and fixed-rate identities are different calculations.</p>
 @if(sensitivity()?.snapshot_id===snapshot()){
@@ -27,6 +28,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 }@else{<p>Primitive scenarios unavailable or not requested. {{primitive()?.reason}}</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}details{margin:12px 0}summary{cursor:pointer}`]})
 export class FrozenSensitivityComponent{
+  private readonly i18n=inject(I18nService);
+
  readonly sensitivity=input<any>(null);readonly primitive=input<any>(null);readonly snapshot=input('');readonly currency=input('');readonly responseUnit=input('');
  key(value:any):string{return String(value);}
  fraction(value:any):string{return value?.numerator!==undefined&&value?.denominator!==undefined?`${value.numerator}/${value.denominator}`:'Unavailable / undefined denominator';}

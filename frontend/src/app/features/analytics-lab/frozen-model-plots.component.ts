@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 
 /** Frozen checked evidence only. Dots deliberately do not assert interpolation or causal effects. */
 @Component({selector:'app-frozen-model-plots',standalone:true,imports:[CommonModule,TPipe],template:`
@@ -21,6 +22,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 }@else{<p>Unavailable: {{plots()?.reason || 'admitted same-snapshot frozen model evidence required'}}. No example model is substituted.</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}summary{cursor:pointer}details{margin:14px 0}.scroll{overflow:auto;max-width:100%}svg{display:block;width:100%;min-width:570px}text{font:12px sans-serif;fill:var(--text-primary,#475569)}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}`]})
 export class FrozenModelPlotsComponent{
+  private readonly i18n=inject(I18nService);
+
  readonly plots=input<any>(null);readonly snapshot=input('');
  readonly metrics=[{key:'response_approximate',label:'Modeled response'},{key:'marginal_approximate',label:'Modeled marginal response'}];
  label(value:any):string{return String(value);}

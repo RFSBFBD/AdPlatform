@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-decision-review',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Structured simulation review</h4>
 @if(review()?.snapshot_id===snapshot() && review()?.status==='computed_simulation_review'){
@@ -23,4 +24,6 @@ import {TPipe} from '../../core/i18n/t.pipe';
 @for(limit of review().limits;track limit){<p>{{limit}}</p>}
 }@else{<p>Unavailable: {{review()?.reason || 'checked same-snapshot no-change and optimized evidence required'}}. No budget recommendation, priority or probability is invented.</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}`]})
-export class FrozenDecisionReviewComponent{readonly review=input<any>(null);readonly snapshot=input('');fraction(v:any):string{return v?.denominator?`${v.numerator} / ${v.denominator}`:'Unavailable: zero baseline';}}
+export class FrozenDecisionReviewComponent{
+  private readonly i18n=inject(I18nService);
+readonly review=input<any>(null);readonly snapshot=input('');fraction(v:any):string{return v?.denominator?`${v.numerator} / ${v.denominator}`:'Unavailable: zero baseline';}}

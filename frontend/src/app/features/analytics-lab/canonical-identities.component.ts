@@ -3,6 +3,7 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-canonical-identities',standalone:true,imports:[CommonModule,FormsModule,TPipe],template:`
 <section class="identity-card"><span class="eyebrow">CANONICAL DATA INSPECTION</span><h3>Provider creative identities & structural audit</h3><p>Exact account/provider/creative IDs, not grouping by name, content or URL. Observations say what the adapter recorded at sync time, not which creative served on every historical metric date. No historical metrics are reassigned, no source is marked live verified and no repairs occur.</p>
 <label for="identity-account">Owned account ID</label><input id="identity-account" type="number" [ngModel]="account" (ngModelChange)="changeAccount($event)" /><button type="button" (click)="load()" [disabled]="busy()">Load creative identities</button>
@@ -17,6 +18,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 @if(message()){<p role="status">{{message()}}</p>}
 `,styles:[`:host{display:block;min-width:0;max-width:100%}.identity-card{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;padding:24px;border:1px solid #dce4ef;border-radius:16px;margin-bottom:20px;background:var(--bg-surface,#fff)}.eyebrow{font-size:11px;color:#4f46e5;letter-spacing:.1em}h3{margin:10px 0}h3,h4{overflow-wrap:anywhere}p{font-size:13px;line-height:1.6;color:var(--text-muted,#64748b)}label{display:block;font-size:12px;margin:14px 0 6px}input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:var(--bg-surface,#fff);color:inherit;font:inherit}button{margin:12px 8px 12px 0;padding:10px 16px;border:0;border-radius:8px;background:#4f46e5;color:white;cursor:pointer}button:disabled{opacity:.5}.table-wrap{overflow:auto;max-width:100%;width:100%}table{min-width:600px;font-size:12px;width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}.dates{display:grid;grid-template-columns:1fr 1fr;gap:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;font-size:12px}@media(max-width:600px){.identity-card{padding:16px}.dates{grid-template-columns:1fr;gap:0}}`]})
 export class CanonicalIdentitiesComponent {
+  private readonly i18n=inject(I18nService);
+
  private http=inject(HttpClient);private generation=0;account:number|null=null;start='';end='';identities=signal<any[]>([]);cursor=signal<number|null>(null);history=signal<any|null>(null);audit=signal<any|null>(null);audiences=signal<any|null>(null);message=signal('');busy=signal(false);
  changeAccount(v:number|null):void{this.account=v;this.generation++;this.busy.set(false);this.identities.set([]);this.cursor.set(null);this.history.set(null);this.audit.set(null);this.audiences.set(null);this.message.set('');}
  invalidateAudit():void{this.generation++;this.busy.set(false);this.audit.set(null);}

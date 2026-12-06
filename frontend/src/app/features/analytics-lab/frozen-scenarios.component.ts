@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-scenarios',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Frozen scenario comparison</h4>
 <p>ACTUAL recorded totals remain separate above. These are evaluations under frozen models, not observed outcomes, causal lift, probabilities, spending permission or guaranteed improvement.</p>
 @if(incidence()?.snapshot_id===snapshot() && incidence()?.status==='computed_atomic_membership'){
@@ -29,6 +30,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 }@else{<p>Unavailable: checked same-snapshot model scenarios required. Source abstention is not an optimization result.</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}details{margin:12px 0}summary{cursor:pointer}`]})
 export class FrozenScenariosComponent{
+  private readonly i18n=inject(I18nService);
+
  readonly incidence=input<any>(null);readonly chart=input<any>(null);readonly snapshot=input('');readonly currency=input('');readonly responseUnit=input('');
  key(value:any):string{return String(value);}
  row(value:any):any{return value;}

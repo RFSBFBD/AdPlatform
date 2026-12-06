@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-forecast',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Independent frozen forecast evaluation</h4>
 @if(forecast()?.snapshot_id===snapshot() && forecast()?.status==='evaluated_uncalibrated_forecast'){
 <p>EXPECTED approximate {{forecast().metric}}, not ACTUAL delivery or a budget-change scenario. Historical window {{forecast().source_window}} ({{forecast().timezone}}), {{forecast().history_days}} days. Selected {{forecast().selected}} under {{forecast().selection_policy}}. Calibration {{forecast().calibration}}.</p>
@@ -19,6 +20,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 }@else{<p>Unavailable or unqualified for this frozen snapshot: {{forecast()?.reason || forecast()?.status || 'not requested'}}. No forecast, probability or interval substituted.</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}details{margin:12px 0}summary{cursor:pointer}`]})
 export class FrozenForecastComponent{
+  private readonly i18n=inject(I18nService);
+
  readonly forecast=input<any>(null);readonly snapshot=input('');readonly unit=input('declared metric units');
  rows(value:any):any[]{return Array.isArray(value)?value:[];}
 }

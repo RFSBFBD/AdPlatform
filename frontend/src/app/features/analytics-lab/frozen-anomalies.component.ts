@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-anomalies',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Frozen retrospective anomaly screens</h4>
 @if(evidence()?.snapshot_id===snapshot() && evidence()?.status==='computed_retrospective_screens'){
@@ -23,4 +24,6 @@ import {TPipe} from '../../core/i18n/t.pipe';
 </details>}
 }@else{<p>Unavailable: {{evidence()?.reason || 'matching-snapshot qualified complete daily series required'}}. No fabricated anomaly or healthy verdict.</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:9px;border-bottom:1px solid #dce4ef;white-space:nowrap;text-align:left}`]})
-export class FrozenAnomaliesComponent{readonly evidence=input<any>(null);readonly snapshot=input('');readonly methods=['iqr','robust_z','ewma','change_point'];row(value:any):any{return value;}}
+export class FrozenAnomaliesComponent{
+  private readonly i18n=inject(I18nService);
+readonly evidence=input<any>(null);readonly snapshot=input('');readonly methods=['iqr','robust_z','ewma','change_point'];row(value:any):any{return value;}}

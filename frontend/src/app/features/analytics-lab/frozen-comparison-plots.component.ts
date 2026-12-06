@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 /** Numeric display projection only. Original allocation strings remain in adjacent existing tables. */
 @Component({selector:'app-frozen-comparison-plots',standalone:true,imports:[CommonModule,TPipe],template:`
 <section><h4>Frozen allocation, scenario and sensitivity plots</h4>
@@ -32,6 +33,8 @@ import {TPipe} from '../../core/i18n/t.pipe';
 </svg></div></ng-template>
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer}.scroll{overflow:auto;max-width:100%}svg{display:block;min-width:740px;width:100%}text{font:11px sans-serif;fill:var(--text-primary,#475569)}`]})
 export class FrozenComparisonPlotsComponent{
+  private readonly i18n=inject(I18nService);
+
  readonly chart=input<any>(null);readonly sensitivity=input<any>(null);readonly snapshot=input('');readonly currency=input('');readonly responseUnit=input('');readonly metrics=[{key:'spend_exact',label:'Modeled spend'},{key:'response_approximate',label:'Modeled response'}];
  project(value:any):number|null{if(typeof value!=='string'&&typeof value!=='number')return null;if(typeof value==='string'&&!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value))return null;const n=Number(value);return Number.isFinite(n)&&n>=0&&(n!==0||typeof value==='number'||/^0(?:\.0+)?$/.test(value))?n:null;}
  bars(values:{label:string,value:any}[]):any[]|null{if(!values.length||values.length>100)return null;const bars=values.map(v=>({label:v.label,original:v.value,value:this.project(v.value)}));return bars.some(b=>b.value===null)?null:bars;}

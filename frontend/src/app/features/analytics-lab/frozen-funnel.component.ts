@@ -1,6 +1,7 @@
-import {Component,input} from '@angular/core';
+import {Component,input,inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TPipe} from '../../core/i18n/t.pipe';
+import {I18nService} from '../../core/i18n/i18n.service';
 @Component({selector:'app-frozen-funnel',standalone:true,imports:[CommonModule,TPipe],template:`<section><h4>Explicit linked event funnel</h4>
 @if(funnel()?.snapshot_id===snapshot() && funnel()?.stages && funnel()?.status!=='unavailable'){
 <p>{{funnel().status}}. Source events, not unique people. Supplied population {{funnel().scope.population}}, window {{funnel().scope.reporting_window}}. This is not a provider inventory or a causal bottleneck diagnosis.</p>
@@ -15,4 +16,6 @@ import {TPipe} from '../../core/i18n/t.pipe';
 
 }@else{<p>Unavailable: {{funnel()?.reason || 'matching frozen linked event evidence required'}}. Recorded clicks and a conversion total do not establish linked landing, lead, qualified-lead and purchase stages.</p>}
 </section>`,styles:[`:host{display:block;min-width:0}section{margin:18px 0}p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}ol{list-style:none;padding:0;display:grid;gap:10px}li{border:1px solid #dce4ef;border-left:4px solid #7767d5;border-radius:8px;padding:12px}strong{display:inline-block;min-width:150px}span{font-size:14px}`]})
-export class FrozenFunnelComponent{readonly attribution=input<any>(null);row(v:any):any{return v;}readonly funnel=input<any>(null);readonly snapshot=input('');readonly stages=['impression','click','landing','lead','qualified_lead','purchase'];fraction(v:any):string{return v?.denominator?`${v.numerator}/${v.denominator}`:'Unavailable (zero previous-stage events)';}}
+export class FrozenFunnelComponent{
+  private readonly i18n=inject(I18nService);
+readonly attribution=input<any>(null);row(v:any):any{return v;}readonly funnel=input<any>(null);readonly snapshot=input('');readonly stages=['impression','click','landing','lead','qualified_lead','purchase'];fraction(v:any):string{return v?.denominator?`${v.numerator}/${v.denominator}`:'Unavailable (zero previous-stage events)';}}
