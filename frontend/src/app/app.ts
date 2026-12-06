@@ -24,7 +24,11 @@ export class App implements OnInit {
     if (fresh) { sessionStorage.removeItem('q-fresh'); document.documentElement.classList.remove('q-fresh'); this.loader.show(); }
     this.router.events.subscribe((e) => {
       if (e instanceof NavigationStart) { if (this.first) { this.first = false; return; } this.loader.show(); }
-      else if (e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError) { this.first = false; this.loader.hide(); }
+      else if (e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError) {
+        this.first = false;
+        this.loader.hide();
+        (window as unknown as { qSplashDone?: () => void }).qSplashDone?.();
+      }
     });
   }
 }

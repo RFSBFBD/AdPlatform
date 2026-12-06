@@ -17,7 +17,7 @@ import { BrandLoaderService } from './brand-loader.service';
     }
   `,
   styles: [`
-    .bl { position: fixed; inset: 0; z-index: 1000; background: #0E1030; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; animation: in .18s ease-out; }
+    .bl { position: fixed; inset: 0; z-index: 1000; background: radial-gradient(120% 100% at 50% 0%, #4A0E27 0%, #2A0817 62%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; animation: in .18s ease-out; }
     .wm { width: min(260px, 56vw); height: auto; }
     .k-body { fill: #F6E9DC; } .k-alef { fill: #E9B44C; } .k-dot { fill: #FF7A6B; }
     .bar { width: min(200px, 50vw); height: 4px; border-radius: 4px; background: rgba(242,243,250,.16); overflow: hidden; }
