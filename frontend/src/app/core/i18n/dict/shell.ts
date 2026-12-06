@@ -37,7 +37,7 @@ export const SHELL_EN: Record<string, string> = {
   'shell.toggleMenu': 'Toggle navigation menu',
   'shell.clientWorkspace': 'Client workspace',
   'shell.allClients': 'All clients',
-  'nav.dashboard': 'Overview Dashboard',
+  'nav.dashboard': 'Dashboard',
   'nav.analyticsLab': 'Evidence & Diagnostics',
   'nav.or': 'Operations Research',
   'nav.campaigns': 'Campaigns',

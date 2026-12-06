@@ -10,27 +10,19 @@ import { BrandLoaderService } from '../../shared/brand-loader/brand-loader.servi
 import { ANNUAL_MONTHS, COPY, CURRENCY, DEMO_CONTACT_URL, EXTRA_WORKSPACE, Lang, PLANS, PLATFORM_NAMES, PLATFORM_STRIP, SHOW_PLANS } from './landing.content';
 import { LP_ICONS } from './lp-icons';
 import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
+import { LandingHeaderComponent } from '../../shared/landing-header/landing-header.component';
 
 /** Public landing page for قرارات (Qarrarat). Arabic first, English on toggle. */
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, LandingHeaderComponent],
   styleUrl: './landing.component.scss',
   template: `
     <div class="page" [attr.dir]="t().dir" [attr.lang]="lang()">
       <div class="progress" aria-hidden="true"><i></i></div>
 
-      <header class="nav">
-        <a class="brand" routerLink="/" aria-label="قرارات Qarrarat">
-          <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
-          @if (lang() === 'ar') {<svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="wm wm-latin" aria-hidden="true">Qarrarat</span>}
-        </a>
-        <nav class="links"><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>
-        <span class="spacer"></span>
-        <button type="button" class="lang" (click)="toggle()">{{ t().switchTo }}</button>
-        <a routerLink="/login" class="btn ghost" (click)="track('signin_nav')">{{ t().signIn }}</a>
-      </header>
+      <app-landing-header [lang]="lang()" [showPlans]="showPlans" (toggleLang)="toggle()" (signInClick)="track('signin_nav')"></app-landing-header>
 
       <main>
       <section class="hero">
@@ -45,7 +37,8 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
           <p class="sub rv">{{ t().heroSub }}</p>
           <div class="cta rv">
             @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" target="_blank" (click)="track('demo_hero')">{{ t().demo }}</a> }
-            <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_hero')">{{ t().signIn }}</a>
+            <a routerLink="/register" class="btn" [class.primary]="!demoUrl">{{ t().createAccount }}</a>
+            <a routerLink="/login" class="btn ghost" (click)="track('signin_hero')">{{ t().signIn }}</a>
           </div>
           <p class="note hero-note rv">{{ t().sampleNote }}</p>
         </div>
@@ -193,12 +186,52 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
         <p class="lead rv">{{ t().finalSub }}</p>
         <div class="cta rv">
           @if (demoUrl) { <a [href]="demoUrl" class="btn primary" rel="noopener" target="_blank" (click)="track('demo_final')">{{ t().demo }}</a> }
-          <a routerLink="/login" class="btn" [class.primary]="!demoUrl" (click)="track('signin_final')">{{ t().signIn }}</a>
+          <a routerLink="/register" class="btn" [class.primary]="!demoUrl">{{ t().createAccount }}</a>
+          <a routerLink="/login" class="btn ghost" (click)="track('signin_final')">{{ t().signIn }}</a>
         </div>
       </section>
       </main>
 
-      <footer class="foot"><span>{{ t().footer }}</span><a routerLink="/privacy">{{ t().privacyLink }}</a><a routerLink="/terms">{{ t().termsLink }}</a></footer>
+      <footer class="site-foot" [class.consent-open]="askConsent()">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a routerLink="/" class="fbrand" aria-label="Qarrarat">
+              <svg class="mk" viewBox="0 0 120 120" width="38" height="38" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
+              <span class="fbname">{{ lang() === 'ar' ? 'قرارات' : 'Qarrarat' }}</span>
+            </a>
+            <p class="about">{{ t().footAbout }}</p>
+            <a class="btn primary wa" href="https://wa.me/201055370118" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2zm5.8 14.03c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.03.24-3.47-.72-2.94-1.16-4.78-4.2-4.92-4.4-.14-.2-1.17-1.56-1.17-2.98 0-1.42.75-2.12 1.01-2.41.26-.29.57-.36.76-.36l.55.01c.18 0 .41-.07.64.49.24.58.81 1.98.88 2.12.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.29-.12.57.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.65.78 1.94.92.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+              <span>{{ t().footWhatsapp }}</span>
+              <bdi dir="ltr" class="num">0105 537 0118</bdi>
+            </a>
+          </div>
+
+          <nav class="foot-col">
+            <h4>{{ t().footNav }}</h4>
+            <a href="#features">{{ t().navFeatures }}</a>
+            @if (showPlans) { <a href="#plans">{{ t().navPlans }}</a> }
+            <a routerLink="/register">{{ t().createAccount }}</a>
+            <a routerLink="/login">{{ t().signIn }}</a>
+          </nav>
+
+          <div class="foot-col">
+            <h4>{{ t().footPlatforms }}</h4>
+            @for (n of platformNames; track n) { <span class="plat">{{ n }}</span> }
+          </div>
+
+          <div class="foot-col">
+            <h4>{{ t().footContact }}</h4>
+            <a href="https://wa.me/201055370118" target="_blank" rel="noopener">{{ t().footWhatsapp }}</a>
+            <a routerLink="/privacy">{{ t().privacyLink }}</a>
+            <a routerLink="/terms">{{ t().termsLink }}</a>
+          </div>
+        </div>
+        <div class="foot-bar">
+          <span>{{ t().footRights }}</span>
+          <span class="made">{{ lang() === 'ar' ? 'صُنع في مصر' : 'Made in Egypt' }}</span>
+        </div>
+      </footer>
 
       @if (askConsent()) {
         <div class="consent" role="dialog" aria-live="polite">
@@ -262,6 +295,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   note(p: (typeof PLATFORM_STRIP)[number]): string | undefined { return this.lang() === 'ar' ? p.ar : p.en; }
   readonly demoUrl = DEMO_CONTACT_URL;
   readonly showPlans = SHOW_PLANS;
+  readonly platformNames = PLATFORM_NAMES;
   readonly extra = EXTRA_WORKSPACE;
   readonly wm = WORDMARK;
   readonly wmBox = WORDMARK_VIEWBOX;

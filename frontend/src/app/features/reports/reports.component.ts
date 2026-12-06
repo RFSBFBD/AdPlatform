@@ -23,7 +23,7 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
       <h2>{{ 'rep.title' | t }}</h2>
       <div class="bar no-print">
         <select name="client" [ngModel]="clientId()" (ngModelChange)="pick($event)">
-          <option [ngValue]="null">{{ 'rep.pick_client' | t }}</option>
+          <option [ngValue]="null">{{ 'rep.empty_pick' | t }}</option>
           @for (c of workspace.clients(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
         </select>
         @for (n of [7, 30, 90]; track n) { <button type="button" [class.on]="days() === n" (click)="setDays(n)">{{ 'rep.last_days' | t:{p0: n} }}</button> }
@@ -96,16 +96,22 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
           <a [href]="waLink()" target="_blank" rel="noopener" data-test="wa">{{ 'rep.open_whatsapp' | t }}</a>
           @if (copied()) { <span class="muted">{{ 'rep.copied' | t }}</span> }
         </div>
+      } @else if (!error()) {
+        <p class="muted" data-test="rep-empty">{{ 'rep.empty_pick' | t }}</p>
       }
-
-      <p class="no-print"><a routerLink="/notifications">{{ 'notif.go' | t }}</a></p>
     </section>
   `,
   styles: [`
     .rep { max-width: 820px; display: grid; gap: 10px; line-height: 1.8; }
-    .bar { display: flex; gap: 8px; flex-wrap: wrap; }
-    .bar button.on { background: #1d4ed8; color: #fff; }
-    .box { border: 1px solid #e4e7ec; border-radius: 10px; padding: 12px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .bar select { min-width: 200px; }
+    .bar button { background: var(--bg-surface, #fff); border: 1px solid var(--border-strong, #cbd5e1); color: var(--text-main, #0f172a); padding: .5rem .9rem; border-radius: var(--radius-md, 12px); font-weight: 700; font-size: .9375rem; white-space: nowrap; }
+    .bar button:hover:not(:disabled) { border-color: var(--primary, #4a0e27); color: var(--primary, #4a0e27); }
+    .bar button.on { background: var(--primary, #4a0e27); border-color: var(--primary, #4a0e27); color: #fff; }
+    .bar button:disabled { opacity: .5; cursor: not-allowed; }
+    .rule button, .share button { background: var(--primary, #4a0e27); border: 1px solid var(--primary, #4a0e27); color: #fff; padding: .5rem .9rem; border-radius: var(--radius-md, 12px); font-weight: 700; }
+    .rule button:disabled { opacity: .5; cursor: not-allowed; }
+    .box { border: 1px solid var(--border-subtle, #e2e8f0); border-radius: var(--radius-md, 12px); padding: 14px; }
     h2, h3, h4 { margin: 4px 0; }
     table { border-collapse: collapse; width: 100%; }
     caption { text-align: start; font-size: 13px; opacity: .7; }

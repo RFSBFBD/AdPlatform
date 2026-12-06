@@ -144,7 +144,7 @@ export interface TimelineItem {
       @if (outcomeReason()) { <div role="status" class="outcome-boundary" style="padding:16px;margin-bottom:16px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e">{{ 'dashboard.spend_and_delivery_event_totals' | t:{p0: (outcomeReason())} }}</div> }
       @if(nativeEvidence();as evidence){
         <section class="native-evidence" [attr.aria-label]="'dashboard.exact_native_currency_recorded_operands' | t">
-          <h3>{{ 'dashboard.native_currency_recorded_operands' | t }}</h3><p>{{evidence.limits}}</p>
+          <h3>{{ 'dashboard.native_currency_recorded_operands' | t }}</h3><p>{{ 'dashboard.native_operands_limits_note' | t }}</p>
           <p>{{ 'dashboard.these_native_operands_are_separate' | t }}</p>
           @for(group of nativeGroups();track group.key){
             <div class="native-group"><strong>{{group.key}}</strong><p>{{ 'dashboard.spend_impressions_clicks' | t:{p0: (nativeValue(group.value,'spend')), p1: (nativeValue(group.value,'impressions')), p2: (nativeValue(group.value,'clicks'))} }}</p>
