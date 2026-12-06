@@ -3,26 +3,25 @@
 /**
  * Who may call the API from a browser.
  *
- * Until this file existed the framework default applied: every origin was allowed.
- * That is not a credential leak on its own (the API authenticates with a bearer token,
- * not a cookie, and supports_credentials stays false), but it lets any site drive a
- * signed-in user's browser against this API and read the answers.
+ * Before this file existed the framework default applied: every origin. That is not a
+ * credential leak on its own (the API authenticates with a bearer token, not a cookie,
+ * and supports_credentials stays false), but it let any site drive a signed-in user's
+ * browser against this API and read the answers.
  *
- * CORS_ALLOWED_ORIGINS is a comma-separated list, for example:
- *   CORS_ALLOWED_ORIGINS=https://qarrarat.pages.dev,https://qarrarat.vercel.app
- * An empty value keeps the previous permissive behaviour, so nothing breaks before the
- * list is set on the environment.
+ * The two Cloudflare Pages bases are matched as suffixes so branch-preview aliases such
+ * as fix-demo-polish-20261206.qarrarat.pages.dev work without listing each one. Nothing
+ * else is allowed, and there is no bare wildcard.
  */
-$origins = array_values(array_filter(array_map(
-    'trim',
-    explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''))
-)));
+$local = in_array((string) env('APP_ENV', 'production'), ['local', 'testing'], true);
 
 return [
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
     'allowed_methods' => ['*'],
-    'allowed_origins' => $origins === [] ? ['*'] : $origins,
-    'allowed_origins_patterns' => [],
+    'allowed_origins' => $local ? ['http://localhost:4200', 'http://127.0.0.1:4200'] : [],
+    'allowed_origins_patterns' => [
+        '#^https://([a-z0-9-]+\.)?qarrarat\.pages\.dev$#i',
+        '#^https://([a-z0-9-]+\.)?qarrarat-admin\.pages\.dev$#i',
+    ],
     'allowed_headers' => ['*'],
     'exposed_headers' => [],
     'max_age' => 0,
