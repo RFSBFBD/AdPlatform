@@ -23,19 +23,25 @@ class PasswordResetController extends Controller
         $user = User::where('email', strtolower(trim($request->email)))->first();
 
         if ($user) {
-            $user->sendPasswordResetNotification(Password::createToken($user));
-            AuditLog::log('auth.password_reset.requested', $user->id, 'User', (string) $user->id);
+            // The mail and the admin inbox row happen after the response has gone out.
+            // Done inside the request they made a registered address answer roughly two
+            // seconds slower than an unknown one, which told a caller which emails exist
+            // even though the body was identical.
+            app()->terminating(function () use ($user) {
+                $user->sendPasswordResetNotification(Password::createToken($user));
+                AuditLog::log('auth.password_reset.requested', $user->id, 'User', (string) $user->id);
 
-            if ($user->status === 'active') {
-                \App\Models\AdminInboxItem::create([
-                    'type' => \App\Models\AdminInboxItem::TYPE_PASSWORD_RESET_REQUEST,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'message' => "Password reset requested for an account with status: {$user->status}.",
-                    'status' => \App\Models\AdminInboxItem::STATUS_NEW,
-                    'user_id' => $user->id,
-                ]);
-            }
+                if ($user->status === 'active') {
+                    \App\Models\AdminInboxItem::create([
+                        'type' => \App\Models\AdminInboxItem::TYPE_PASSWORD_RESET_REQUEST,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'message' => "Password reset requested for an account with status: {$user->status}.",
+                        'status' => \App\Models\AdminInboxItem::STATUS_NEW,
+                        'user_id' => $user->id,
+                    ]);
+                }
+            });
         }
 
         return response()->json([
