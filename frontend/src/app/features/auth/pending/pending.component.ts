@@ -146,6 +146,19 @@ const PLAN_NAMES: Record<string, string> = {
     .planbox h2 { font-size: 0.98rem; font-weight: 700; margin: 0; color: var(--text-main); }
     .planbox select { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-app); color: var(--text-main); font: inherit; }
     .back { text-align: center; font-size: 0.82rem; color: var(--accent, #4f46e5); text-decoration: none; }
+  
+    /* Identity skin: burgundy / cream / gold, matching the landing page. */
+    .wrap { background: #4a0e27; font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; }
+    .card { background: #2a0817; border-color: rgba(246,233,220,.18); border-radius: 22px; color: #f6e9dc; }
+    .head { color: #f6e9dc; font-family: Kufam, Almarai, system-ui, sans-serif; }
+    .sub { color: #d9c0b3; }
+    .emailbox, .planbox, .facts { background: #4a0e27; border-color: rgba(246,233,220,.2); color: #f6e9dc; }
+    .dot { background: rgba(246,233,220,.3); }
+    .ok { background: rgba(233,180,76,.12); border-color: #e9b44c; color: #f6e9dc; }
+    .err { background: rgba(255,122,107,.14); border-color: #ff7a6b; color: #ffb3a8; }
+    .back, .refresh, .resend { color: #e9b44c; }
+    button[type='submit'] { background: #e9b44c; color: #4a0e27; border-color: #e9b44c; border-radius: 999px; font-weight: 800; }
+
   `]
 })
 export class PendingComponent implements OnInit, OnDestroy {

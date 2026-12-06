@@ -317,6 +317,29 @@ import { isAdminApp } from '../../../core/admin-mode';
       font-size: 0.75rem;
       color: var(--text-subtle);
     }
+  
+    /* Identity skin: burgundy / cream / gold, matching the landing page. */
+    .login-wrapper { background: #4a0e27; font-family: Almarai, 'Segoe UI', Tahoma, system-ui, sans-serif; }
+    .login-card { background: #2a0817; border-color: rgba(246,233,220,.18); border-radius: 22px; color: #f6e9dc; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .title { color: #f6e9dc; font-family: Kufam, Almarai, system-ui, sans-serif; }
+    .subtitle { color: #d9c0b3; }
+    .form-label { color: #f6e9dc; }
+    .form-input { background: #4a0e27; border: 1.5px solid rgba(246,233,220,.28); color: #f6e9dc; border-radius: 12px; }
+    .form-input:focus { border-color: #e9b44c; outline: none; }
+    .form-input::placeholder { color: rgba(217,192,179,.7); }
+    .google-btn { background: transparent; border-color: rgba(246,233,220,.3); color: #f6e9dc; border-radius: 999px; }
+    .google-btn:hover { background: rgba(246,233,220,.08); }
+    .divider { color: #d9c0b3; }
+    .divider::before, .divider::after { border-top-color: rgba(246,233,220,.18); }
+    .forgot-link, .signup-link { color: #e9b44c; }
+    .signup-row, .login-footer, .security-notice { color: #d9c0b3; }
+    .login-lang { color: #d9c0b3; border-color: rgba(246,233,220,.3); border-radius: 999px; }
+    .login-lang:hover { color: #e9b44c; border-color: #e9b44c; }
+    .alert-error { background: rgba(255,122,107,.14); border-color: #ff7a6b; color: #ffb3a8; }
+    .field-error { color: #ffb3a8; }
+    .pwd-toggle { color: #d9c0b3; }
+    .login-form button[type='submit'] { background: #e9b44c; color: #4a0e27; border-color: #e9b44c; border-radius: 999px; font-weight: 800; }
+
   `]
 })
 export class LoginComponent {
