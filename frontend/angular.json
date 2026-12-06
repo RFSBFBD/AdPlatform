@@ -82,7 +82,18 @@
               "define": {
                 "QARRARAT_ADMIN_CONSOLE_URL": "\"https://staging.qarrarat-admin.pages.dev\""
               },
-              "outputPath": "dist/frontend-staging"
+              "outputPath": "dist/frontend-staging",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/config/staging",
+                  "output": "/"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
