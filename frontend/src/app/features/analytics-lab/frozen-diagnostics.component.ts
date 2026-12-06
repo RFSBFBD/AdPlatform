@@ -20,7 +20,7 @@ import {I18nService} from '../../core/i18n/i18n.service';
 export class FrozenDiagnosticsComponent{
   private readonly i18n=inject(I18nService);
 
- readonly matrixMetrics=['spend','ctr','cpc','cvr','cpa','roas'];
+ readonly matrixMetrics=[this.i18n.t('lab.spend_d998ff'),this.i18n.t('lab.ctr'),this.i18n.t('lab.cpc'),'cvr',this.i18n.t('lab.cpa'),this.i18n.t('lab.roas')];
  matrixRows():Array<{id:string,directions:Record<string,string|null>}>{const e=this.evidence();if(!this.snapshot()||e?.snapshot_id!==this.snapshot()||!e.diagnostics||typeof e.diagnostics!=='object')return [];return Object.entries(e.diagnostics).map(([id,value])=>{const r=value as any;const directions:Record<string,string|null>={};for(const metric of this.matrixMetrics){const s=r?.signals?.[metric];directions[metric]=r?.status==='descriptive_signals_only'&&r?.baseline&&r?.current&&s?.status==='descriptive_comparison'&&['up','down','unchanged'].includes(s.direction)?s.direction:null;}return {id,directions};});}
  directionLabel(direction:string|null):string{return direction==='up'?this.i18n.t('lab.up'):direction==='down'?this.i18n.t('lab.down'):direction==='unchanged'?this.i18n.t('lab.unchanged'):this.i18n.t('lab.unavailable_8b5d1b');}
  readonly evidence=input<any>(null);readonly snapshot=input('');readonly currency=input('');

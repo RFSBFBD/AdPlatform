@@ -40,7 +40,7 @@ export class FrozenComparisonPlotsComponent{
  bars(values:{label:string,value:any}[]):any[]|null{if(!values.length||values.length>100)return null;const bars=values.map(v=>({label:v.label,original:v.value,value:this.project(v.value)}));return bars.some(b=>b.value===null)?null:bars;}
  allocationBars(allocation:any):any[]|null{return allocation&&typeof allocation==='object'?this.bars(Object.entries(allocation).map(([label,value])=>({label,value}))):null;}
  scenarioBars(metric:string):any[]|null{if(this.chart()?.snapshot_id!==this.snapshot())return null;return this.bars((this.chart()?.modeled_scenarios??[]).filter((s:any)=>s.check_status==='checked').map((s:any)=>({label:s.name,value:s[metric]})));}
- sensitivityBars(metric:string):any[]|null{if(this.sensitivity()?.snapshot_id!==this.snapshot())return null;return this.bars((this.sensitivity()?.scenarios??[]).filter((s:any)=>s.reoptimized?.check?.status==='checked').map((s:any)=>({label:'Cap × '+s.scale,value:s.reoptimized.check[metric]})));}
+ sensitivityBars(metric:string):any[]|null{if(this.sensitivity()?.snapshot_id!==this.snapshot())return null;return this.bars((this.sensitivity()?.scenarios??[]).filter((s:any)=>s.reoptimized?.check?.status==='checked').map((s:any)=>({label:this.i18n.t('lab.cap')+s.scale,value:s.reoptimized.check[metric]})));}
  maximum(bars:any[]):number{return Math.max(...bars.map(b=>b.value))||1;}height(bars:any[]):number{return 50+36*bars.length;}
  axis(n:number):string{return n!==0&&(n<0.0001||n>=1e6)?n.toExponential(3):String(Number(n.toPrecision(5)));}short(label:string):string{return label.length>30?label.slice(0,27)+'...':label;}
 }
