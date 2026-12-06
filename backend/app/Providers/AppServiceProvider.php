@@ -12,6 +12,36 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
+     * Requests per minute for each rate-limited surface, keyed by limiter name.
+     *
+     * @var array<string, int>
+     */
+    private const RATE_LIMITS = [
+        'cron' => 30,
+        'invitations-read' => 30,
+        'invitations-accept' => 10,
+        'portal-read' => 60,
+        'portal-approval' => 20,
+        'connect-read' => 60,
+        'plans-catalog' => 30,
+        'suggestions' => 5,
+        'register' => 6,
+        'forgot-password' => 6,
+        'reset-password' => 6,
+        'google-auth' => 30,
+        'site-track' => 60,
+        'site-track-forget' => 30,
+        'workspace-refresh' => 12,
+        'auth-status' => 60,
+        'plan-request' => 20,
+        'verification-email-send' => 6,
+        'verification-email-verify' => 12,
+        'platform-ai-chat' => 20,
+        'platform-ai-config' => 10,
+        'platform-assistant' => 20,
+    ];
+
+    /**
      * Register any application services.
      */
     public function register(): void
@@ -32,6 +62,15 @@ class AppServiceProvider extends ServiceProvider
 
         // Login: per-IP cap on top of the per-email+IP lockout, so one IP cannot spray many emails.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(20)->by('login-ip:'.$request->ip()));
+
+        // One counter per surface. The numeric form `throttle:30,1` keys its counter on the
+        // caller alone, so every route that used it drew from the same bucket: five calls to
+        // a rarely used endpoint made an unrelated one answer 429. A named limiter keeps its
+        // own key, so a busy route can only spend its own budget.
+        foreach (self::RATE_LIMITS as $name => $perMinute) {
+            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)
+                ->by($name.':'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
+        }
 
         // Gmail API mailer: HTTPS only, so it works where SMTP ports are blocked.
         Mail::extend('gmail-api', function (array $config = []) {
