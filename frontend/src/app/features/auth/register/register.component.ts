@@ -1,11 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
-import { COPY, CURRENCY, DEMO_CONTACT_URL, Lang, PLANS } from '../../landing/landing.content';
+import { CURRENCY, DEMO_CONTACT_URL, Lang } from '../../landing/landing.content';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 import { PlanCardsComponent, PlanChoice } from '../../../shared/plan-cards/plan-cards.component';
 
@@ -158,7 +158,14 @@ const R_COPY: Record<Lang, RegisterCopy> = {
                 <app-plan-cards [rows]="planChoices()" [selected]="form.controls.plan.value"
                                 [legend]="t().planLabel" (pick)="form.controls.plan.setValue($event)"></app-plan-cards>
               } @else {
-                <p class="hint">{{ lang() === 'ar' ? 'بنجهّز الخطط والأسعار…' : 'Loading the plans and prices…' }}</p>
+                <p class="planhint" role="status">
+                  @if (plansService.failed()) {
+                    {{ lang() === 'ar' ? 'ما قدرناش نجيب الخطط دلوقتي. جرّب تحديث الصفحة، أو كلّمنا على واتساب ونبعتلك الأسعار.' : 'We could not load the plans right now. Refresh the page, or contact us on WhatsApp and we will send you the prices.' }}
+                    <a [href]="whatsUrl" target="_blank" rel="noopener">{{ lang() === 'ar' ? 'كلّمنا على واتساب' : 'Contact us on WhatsApp' }}</a>
+                  } @else {
+                    {{ lang() === 'ar' ? 'بنجهّز الخطط والأسعار…' : 'Loading the plans and prices…' }}
+                  }
+                </p>
               }
               @if (form.controls.plan.value === 'trial') {
                 <p class="trialnote">{{ t().trialNote }}</p>
@@ -255,7 +262,7 @@ export class RegisterComponent {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
-  private readonly plansService = inject(PlansService);
+  readonly plansService = inject(PlansService);
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
@@ -268,26 +275,16 @@ export class RegisterComponent {
     badgeText: p.key === 'trial' ? this.t().trialBadge : undefined,
   })));
 
-  readonly plansReady = computed(() => (this.plansService.catalog()?.length ?? 0) > 0 || this.plansService.failed());
+  readonly plansReady = computed(() => (this.plansService.catalog()?.length ?? 0) > 0);
 
-  /** Plans come from the admin-edited catalogue; the shipped list is only a fallback when the API fails. */
+  /** The owner's catalogue is the only source of prices on this form. */
   readonly plans = computed(() => {
     const lang = this.lang();
-    const rows = this.plansService.catalog();
-    if (rows && rows.length) {
-      return rows.map((r) => ({
-        key: r.key,
-        name: (lang === 'ar' ? r.label_ar : r.label_en) || r.key,
-        monthly: r.price_egp,
-        workspaces: r.workspaces,
-      }));
-    }
-    const copy = COPY[lang].plans;
-    return PLANS.map((p, i) => ({
-      key: p.key,
-      name: copy[i]?.name ?? p.key,
-      monthly: p.monthly,
-      workspaces: p.workspaces,
+    return (this.plansService.catalog() ?? []).map((r) => ({
+      key: r.key,
+      name: (lang === 'ar' ? r.label_ar : r.label_en) || r.key,
+      monthly: r.price_egp,
+      workspaces: r.workspaces,
     }));
   });
   readonly whatsUrl = DEMO_CONTACT_URL;
@@ -315,9 +312,18 @@ export class RegisterComponent {
   constructor() {
     this.plansService.load();
     const plan = this.route.snapshot.queryParamMap.get('plan');
-    if (plan && PLANS.some((p) => p.key === plan)) {
+    if (plan) {
       this.form.controls.plan.setValue(plan);
     }
+    // The catalogue decides which keys exist; a selection it does not carry is replaced
+    // by the first plan he does offer instead of being submitted as an unknown plan.
+    effect(() => {
+      const keys = (this.plansService.catalog() ?? []).map((r) => r.key);
+      if (!keys.length) return;
+      if (!keys.includes(this.form.controls.plan.value)) {
+        this.form.controls.plan.setValue(keys[0]);
+      }
+    });
   }
 
   signUpWithGoogle(): void {
