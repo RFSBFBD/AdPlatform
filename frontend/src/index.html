@@ -8,16 +8,15 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026.3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;800&family=Almarai:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <link rel="alternate icon" type="image/x-icon" href="favicon.ico?v=2026.3">
-  <style>html.q-fresh body{background:#0E1030}</style>
+  <style>html.q-fresh body{background:#2A0817}</style>
   <style>
     /* Boot screen: visible until Angular replaces <app-root>'s content. No JS, no images, no layout work. */
-    .q-boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0E1030;color:#F2F3FA;font-family:'Readex Pro',system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
-    .q-boot-mark{font-size:clamp(30px,7vw,46px);font-weight:800;line-height:1.1;letter-spacing:.01em;color:#F2F3FA}
-    .q-boot-mark i{font-style:normal;color:#C9F26B}
-    .q-boot-ring{width:38px;height:38px;border-radius:50%;border:3px solid rgba(201,242,107,.20);border-top-color:#C9F26B;animation:q-boot-spin .8s linear infinite}
-    .q-boot-text{font-family:'Readex Pro',system-ui,sans-serif;font-size:14px;opacity:.82;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .q-boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#2A0817;color:#F6E9DC;font-family:Kufam,Almarai,system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
+    .q-boot-mark{font-size:clamp(30px,7vw,46px);font-weight:800;line-height:1.1;letter-spacing:.01em}
+    .q-boot-ring{width:36px;height:36px;border-radius:50%;border:3px solid rgba(246,233,220,.22);border-top-color:#F6E9DC;animation:q-boot-spin .8s linear infinite}
+    .q-boot-text{font-family:Almarai,system-ui,sans-serif;font-size:14px;opacity:.82;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
     @keyframes q-boot-spin{to{transform:rotate(360deg)}}
     @media (prefers-reduced-motion:reduce){.q-boot-ring{animation-duration:2.4s}}
   </style>
@@ -26,7 +25,7 @@
 <body>
   <app-root>
     <div class="q-boot" role="status" aria-live="polite">
-      <div class="q-boot-mark">قرارات<i>.</i></div>
+      <div class="q-boot-mark">قرارات</div>
       <div class="q-boot-ring" aria-hidden="true"></div>
       <div class="q-boot-text"><span lang="ar">جارٍ التحميل…</span><span lang="en">Loading…</span></div>
     </div>

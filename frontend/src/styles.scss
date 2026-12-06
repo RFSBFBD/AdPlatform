@@ -4,20 +4,20 @@
 
 :root {
   /* Font Stack */
-  --font-family-sans: 'Space Grotesk', 'Readex Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-family-mono: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Plus Jakarta Sans", sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Primary Brand Tokens (Qarrarat: burgundy, gold, cream) */
-  --primary: #171A4A;
-  --primary-hover: #0E1030;
-  --primary-active: #0E1030;
-  --primary-light: #F2F3FA;
+  --primary: #4a0e27;
+  --primary-hover: #3a0b1f;
+  --primary-active: #2a0817;
+  --primary-light: #f6e9dc;
   --primary-text: #ffffff;
-  --primary-ring: rgba(23, 26, 74, 0.30);
+  --primary-ring: rgba(74, 14, 39, 0.30);
   --accent: var(--primary);
-  --brand-gold: #C9F26B;
-  --brand-coral: #C9F26B;
-  --brand-cream: #F2F3FA;
+  --brand-gold: #e9b44c;
+  --brand-coral: #ff7a6b;
+  --brand-cream: #f6e9dc;
 
   /* Status Tokens */
   --success: #10b981;
@@ -49,14 +49,14 @@
 /* Light Theme Variables */
 :root, [data-theme="light"] {
   color-scheme: light;
-  --bg-app: #F2F3FA;
+  --bg-app: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-subtle: #F2F3FA;
+  --bg-subtle: #f1f5f9;
   --bg-hover: #e2e8f0;
   --border-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
 
-  --text-main: #0E1030;
+  --text-main: #0f172a;
   --text-muted: #475569;
   --text-subtle: #64748b;
 
@@ -202,117 +202,3 @@ select {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
-
-/* Direction 2: Space Grotesk for English, Readex Pro for Arabic. One family for headings, UI and numbers. */
-:root { --font-ar: 'Readex Pro', 'Space Grotesk', system-ui, sans-serif; --font-en: 'Space Grotesk', 'Readex Pro', system-ui, sans-serif; }
-html[lang='ar'] body, body[lang='ar'], [lang='ar'] { font-family: var(--font-ar); }
-html[lang='en'] body, body[lang='en'], [lang='en'] { font-family: var(--font-en); }
-
-/* Auth screens carry the brand too: navy ground, dark card, lime action.
-   Register and the waiting page are already dark; the login, reset, forgot and
-   complete-profile screens used the old light card, so they are re-inked here. */
-.login-wrapper, .auth-wrapper { background: #0E1030 !important; }
-.login-card, .auth-card {
-  background: #171A4A !important; color: #F2F3FA !important;
-  border: 1px solid rgba(242,243,250,.14) !important;
-  box-shadow: 0 30px 70px rgba(0,0,0,.45) !important;
-}
-.login-card .title, .login-card h1, .login-card h2, .login-card .form-label,
-.auth-card .title, .auth-card h1, .auth-card h2, .auth-card .form-label, .auth-card label { color: #F2F3FA !important; }
-.login-card .subtitle, .auth-card .subtitle, .auth-card p { color: #B9BDD6 !important; }
-.login-card input, .login-card .form-input, .auth-card input, .auth-card .form-input {
-  background: #0E1030 !important; color: #F2F3FA !important; border-color: rgba(242,243,250,.24) !important;
-}
-.login-card input:focus, .auth-card input:focus { border-color: #C9F26B !important; box-shadow: 0 0 0 3px rgba(201,242,107,.16) !important; }
-.login-card button[type=submit], .auth-card button[type=submit],
-.login-card .btn-primary, .auth-card .btn-primary { background: #C9F26B !important; color: #0E1030 !important; border-color: #C9F26B !important; }
-.login-card a, .auth-card a { color: #C9F26B !important; }
-.login-card .alert-error, .auth-card .alert-error { background: rgba(255,122,107,.12) !important; color: #FFB4A8 !important; border-color: rgba(255,122,107,.4) !important; }
-
-/* The waiting page carries the brand too. */
-app-pending, app-pending .page, app-pending .wrapper, app-pending .shell { background: #0E1030 !important; }
-app-pending .card { background: #171A4A !important; color: #F2F3FA !important; border: 1px solid rgba(242,243,250,.14) !important; box-shadow: 0 30px 70px rgba(0,0,0,.45) !important; }
-app-pending h1, app-pending h2, app-pending h3, app-pending .title { color: #F2F3FA !important; }
-app-pending p, app-pending .subtitle { color: #B9BDD6 !important; }
-app-pending a { color: #C9F26B !important; }
-app-pending .alert-error, app-pending .error { background: rgba(255,122,107,.12) !important; color: #FFB4A8 !important; border-color: rgba(255,122,107,.4) !important; }
-/* The fact rows and the code box took their light-theme ink, which painted dark text
-   on the navy card. Every value on this page is now readable on navy. */
-app-pending dt, app-pending .facts dt { color: #9AA0C4 !important; }
-app-pending dd, app-pending .facts dd { color: #F2F3FA !important; font-weight: 600 !important; }
-app-pending .facts > div { border-bottom-color: rgba(242,243,250,.16) !important; }
-app-pending .checks li { color: #B9BDD6 !important; }
-app-pending .checks li.done { color: #F2F3FA !important; }
-app-pending .dot { background: rgba(242,243,250,.22) !important; }
-app-pending .checks li.done .dot { background: #C9F26B !important; }
-app-pending .emailbox, app-pending .planbox { border-color: rgba(242,243,250,.16) !important; background: rgba(242,243,250,.04) !important; }
-app-pending .row input, app-pending select { background: #0E1030 !important; color: #F2F3FA !important; border-color: rgba(242,243,250,.2) !important; }
-app-pending .row input::placeholder { color: #8A90B4 !important; }
-app-pending .resend { color: #B9BDD6 !important; }
-app-pending .resend:hover { color: #C9F26B !important; }
-app-pending .ok { background: rgba(201,242,107,.12) !important; border-color: rgba(201,242,107,.45) !important; color: #E6F7BE !important; }
-app-pending .refresh { color: #8A90B4 !important; }
-app-pending .back { color: #C9F26B !important; }
-
-/* --------------------------------------------------------------------------
-   Brand surfaces for the signed-in app. The landing and the auth screens are
-   navy with lime actions; the app behind the login still painted the old light
-   grey, so the two halves of the product did not look like one brand. The token
-   values are re-pointed here rather than per component, so every screen that
-   reads a token follows.
-   -------------------------------------------------------------------------- */
-:root, [data-theme="light"] {
-  color-scheme: dark;
-  --bg-app: #0E1030;
-  --bg-surface: #171A4A;
-  --bg-subtle: #12163C;
-  --bg-hover: rgba(242, 243, 250, 0.08);
-  --border-subtle: rgba(242, 243, 250, 0.14);
-  --border-strong: rgba(242, 243, 250, 0.26);
-
-  --text-main: #F2F3FA;
-  --text-muted: #B9BDD6;
-  --text-subtle: #8A90B4;
-
-  --primary: #C9F26B;
-  --primary-hover: #D9F794;
-  --primary-active: #B7E44E;
-  --primary-light: rgba(201, 242, 107, 0.14);
-  --primary-text: #0E1030;
-  --primary-ring: rgba(201, 242, 107, 0.32);
-  --accent: #C9F26B;
-
-  --success: #7BD88F;
-  --success-bg: rgba(123, 216, 143, 0.14);
-  --success-text: #C6F2CF;
-  --warning: #F2C14E;
-  --warning-bg: rgba(242, 193, 78, 0.14);
-  --warning-text: #FAE3AC;
-  --danger: #FF8A7A;
-  --danger-bg: rgba(255, 138, 122, 0.14);
-  --danger-text: #FFC2B8;
-  --info: #7FD3F2;
-  --info-bg: rgba(127, 211, 242, 0.14);
-  --info-text: #C2EAF8;
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.45);
-  --shadow-glow: 0 0 24px rgba(201, 242, 107, 0.18);
-
-  --sidebar-bg: #12163C;
-  --sidebar-border: rgba(242, 243, 250, 0.10);
-  --header-bg: rgba(14, 16, 48, 0.88);
-
-  --input-bg: #0E1030;
-  --input-border: rgba(242, 243, 250, 0.20);
-  --input-text: #F2F3FA;
-  --input-placeholder: #8A90B4;
-}
-
-/* Charts and tables on dark surfaces need the ink to follow the tokens. */
-body { background: var(--bg-app); color: var(--text-main); }
-
-/* Native selects kept their white plate on the dark app; the ink and the plate follow the tokens now. */
-select, option { background-color: var(--bg-surface); color: var(--text-main); border-color: var(--border-subtle); }
-select:focus { outline: 2px solid var(--primary-ring); outline-offset: 1px; }

@@ -161,7 +161,7 @@ interface NavItem {
     }
 
     .brand-title {
-      font-family: 'Readex Pro', sans-serif, sans-serif;
+      font-family: Kufam, Almarai, sans-serif;
       font-weight: 800;
       font-size: 1.05rem;
       color: var(--text-main);
@@ -224,14 +224,13 @@ interface NavItem {
     .nav-item-badge {
       margin-inline-start: auto;
       font-size: 0.65rem;
-      font-weight: 800;
+      font-weight: 700;
       background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
-      /* White on lime read as a smudged "0R"; navy ink and wider tracking make the label legible. */
-      color: #0E1030;
+      color: #ffffff;
       padding: 0.15rem 0.45rem;
       border-radius: var(--radius-full);
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.03em;
     }
 
     .sidebar-footer {
@@ -322,8 +321,8 @@ interface NavItem {
       z-index: 20;
     }
 
-    .client-select { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 200px; margin-inline-end: 12px; }
-    .lang-btn { background: transparent; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; color: inherit; margin-inline-end: 8px; }
+    .client-select { background: var(--surface, #fff); color: inherit; border: 1px solid var(--border, #d0d5dd); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 200px; margin-inline-end: 12px; }
+    .lang-btn { background: transparent; border: 1px solid var(--border, #d0d5dd); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; color: inherit; margin-inline-end: 8px; }
     .topbar-left {
       display: flex;
       align-items: center;

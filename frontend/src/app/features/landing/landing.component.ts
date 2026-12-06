@@ -23,7 +23,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
 
       <header class="nav">
         <a class="brand" routerLink="/" aria-label="قرارات Qarrarat">
-          <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#C9F26B"/><rect x="34" y="34" width="18" height="64" fill="#171A4A"/><rect x="68" y="58" width="18" height="40" fill="#171A4A"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
+          <svg class="mk" viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#E9B44C"/><rect x="34" y="34" width="18" height="64" fill="#4A0E27"/><rect x="68" y="58" width="18" height="40" fill="#4A0E27"/><circle cx="43" cy="21" r="8" fill="#FF7A6B"/></svg>
           @if (lang() === 'ar') {<svg class="wm" [attr.viewBox]="wmBox" height="30" aria-hidden="true">@for (p of wm; track $index) {<path [attr.d]="p.d" [attr.class]="'w-' + p.k"/>}</svg>} @else {<span class="wm wm-latin" aria-hidden="true">Qarrarat</span>}
         </a>
         <nav class="links"><a href="#features">{{ t().navFeatures }}</a>@if (showPlans) {<a href="#plans">{{ t().navPlans }}</a>}</nav>
@@ -35,10 +35,7 @@ import { WORDMARK, WORDMARK_VIEWBOX } from './lp-brand';
       <main>
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <video class="film" muted loop playsinline autoplay preload="auto" [attr.poster]="t().filmPoster" [attr.aria-label]="t().filmAlt" width="1600" height="900">
-            <source [attr.data-src]="t().filmSrc" type="video/mp4">
-            <source [attr.data-src]="t().filmWebm" type="video/webm">
-          </video>
+          <video class="film" muted loop playsinline autoplay preload="auto" [attr.poster]="t().filmPoster" [attr.data-src]="t().filmSrc" [attr.aria-label]="t().filmAlt" width="1280" height="720"></video>
           <div class="hero-shade"></div>
         </div>
         <div class="hero-text">
@@ -234,21 +231,8 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!v || w.matchMedia('(prefers-reduced-motion: reduce)').matches || c?.saveData || /^(slow-2g|2g|3g)$/.test(c?.effectiveType ?? '') || typeof IntersectionObserver === 'undefined') return;
     v.muted = true; v.defaultMuted = true;
     // The hero film is the section background: start it right away and autoplay while visible.
-    if (!v.querySelector('source[src]')) {
-      v.querySelectorAll('source[data-src]').forEach((s) => { s.setAttribute('src', s.getAttribute('data-src') ?? ''); });
-      v.load();
-    }
-    // Never leave the hero still: if the film cannot play (iOS Low Power Mode, Data
-    // Saver, a blocked media request), the CSS motion layer takes over instead.
-    const still = () => this.host.nativeElement.querySelector('.hero-bg')?.classList.add('film-failed');
-    v.addEventListener('error', still, { once: true });
-    v.querySelectorAll('source').forEach((s) => s.addEventListener('error', still, { once: true }));
+    if (!v.src) { v.src = v.dataset['src'] ?? ''; }
     v.play().catch(() => undefined);
-    // A rejected play() is usually a gesture or power-mode rule: retry on the first
-    // real interaction, and if the film is still not running, show the CSS motion.
-    const retry = () => { v.play().catch(() => undefined); };
-    ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((e) => w.addEventListener(e, retry, { once: true, passive: true }));
-    w.setTimeout(() => { if (v.paused || v.readyState < 2) { still(); } }, 3000);
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { v.play().catch(() => undefined); } else { v.pause(); }
     }, { threshold: 0.25 });
@@ -258,10 +242,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly stripItems = PLATFORM_STRIP;
   /** Static, trusted brand-mark SVG strings; bypassed like icon(). */
   readonly plogo = (n: string): SafeHtml => {
-    // The platform marks are drawn in the brand identity: one colour, on the tile's own ink.
-    const mono = (markup: string): SafeHtml => this.san.bypassSecurityTrustHtml(
-      markup.replace(/fill="[^"]*"/g, 'fill="currentColor"').replace(/stroke="#[^"]*"/g, 'stroke="currentColor"'),
-    );
     let svg: string;
     switch (n) {
       case 'Meta': svg = '<svg viewBox="0 0 24 24"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z" fill="#0082FB"/></svg>'; break;
@@ -276,7 +256,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       default: svg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#c9a227" stroke-width="3"/></svg>';
     }
     let v = this.plogoCache.get(n);
-    if (!v) { v = mono(svg); this.plogoCache.set(n, v); }
+    if (!v) { v = this.san.bypassSecurityTrustHtml(svg); this.plogoCache.set(n, v); }
     return v;
   };
   note(p: (typeof PLATFORM_STRIP)[number]): string | undefined { return this.lang() === 'ar' ? p.ar : p.en; }
@@ -390,15 +370,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
         gsap.from(el, { y: 34, opacity: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
       });
       gsap.from('.eng-card .bars u', { scaleX: 0, transformOrigin: 'inline-start center', duration: 1.2, ease: 'power3.out', stagger: .1, scrollTrigger: { trigger: '.eng-card', start: 'top 80%', once: true } });
-
-      // Each band of the page arrives as one beat: the section rises in, its heading
-      // rule draws across, and its cards stagger up behind it.
-      q('.block, .story, .final').forEach((sec) => {
-        gsap.from(sec, {
-          y: 48, opacity: 0, duration: .9, ease: 'power3.out',
-          scrollTrigger: { trigger: sec, start: 'top 88%', once: true, onEnter: () => sec.classList.add('in') },
-        });
-      });
 
       q('.chap').forEach((el) => {
         gsap.from(el, { opacity: .25, y: 24, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } });

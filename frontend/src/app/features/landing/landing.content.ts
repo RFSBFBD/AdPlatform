@@ -10,7 +10,7 @@ export interface LandingCopy {
   switchTo: string; signIn: string; demo: string; seeHow: string;
   navStory: string; navPlans: string; navFeatures: string;
   eyebrow: string; heroTitle: string; heroTag: string; heroSub: string;
-  filmAlt: string; filmSrc: string; filmWebm: string; filmPoster: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; sampleNote: string; chartTitle: string;
+  filmAlt: string; filmSrc: string; filmPoster: string; platformsLabel: string; readyLabel: string; soonRowLabel: string; sampleNote: string; chartTitle: string;
   servicesTitle: string; servicesLead: string; services: Chapter[];
   suggestTitle: string; suggestLead: string; suggestName: string; suggestEmail: string; suggestMessage: string;
   suggestSend: string; suggestSending: string; suggestThanks: string; suggestError: string;
@@ -69,7 +69,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     heroTitle: 'ابنِ قرارك على أرقام ثابتة.',
     heroTag: 'الأرقام تقترح. وأنت تقرّر.',
     heroSub: 'قرارات يجمع بيانات حملات عملائك من منصات الإعلانات في مكان واحد، ويُظهر مصدر كل رقم، والمُحسِّن يحسب التوزيع المقترح للميزانية. لا يتغير شيء في حملاتك دون موافقتك.',
-    filmAlt: 'فيديو توضيحي بأرقام تجريبية: من أرقام متفرقة في كل منصة إلى لوحة واحدة تقترح وأنت توافق', filmSrc: '/media/qarrarat-hero-v2.mp4', filmWebm: '/media/qarrarat-hero-v2.webm', filmPoster: '/media/qarrarat-hero-v2-poster.jpg', platformsLabel: 'يتصل بـ', readyLabel: 'جاهز للربط', soonRowLabel: 'قريبًا', sampleNote: 'رسم توضيحي بأرقام تجريبية', chartTitle: 'الإنفاق حسب المنصة (تجريبي)',
+    filmAlt: 'فيديو توضيحي بأرقام تجريبية: من أرقام متفرقة في كل منصة إلى لوحة واحدة تقترح وأنت توافق', filmSrc: '/media/qarrarat-hero.mp4', filmPoster: '/media/qarrarat-hero-poster.jpg', platformsLabel: 'يتصل بـ', readyLabel: 'جاهز للربط', soonRowLabel: 'قريبًا', sampleNote: 'رسم توضيحي بأرقام تجريبية', chartTitle: 'الإنفاق حسب المنصة (تجريبي)',
     servicesTitle: 'ماذا تقدم قرارات لوكالتك؟',
     servicesLead: 'خدمة واحدة تغطي دورة العمل كاملة: من جمع الأرقام إلى القرار الذي تدافع عنه أمام عميلك.',
     services: [
@@ -155,7 +155,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     heroTitle: 'Build your decision on solid numbers.',
     heroTag: 'Numbers suggest. You decide.',
     heroSub: 'Qarrarat brings your clients\' campaign data from the ad platforms into one place, shows where each number came from, and has an optimizer compute the suggested budget split. Nothing changes in your campaigns without your approval.',
-    filmAlt: 'Illustrative film with sample numbers: from scattered numbers on every platform to one dashboard that suggests while you approve', filmSrc: '/media/qarrarat-hero-v2.mp4', filmWebm: '/media/qarrarat-hero-v2.webm', filmPoster: '/media/qarrarat-hero-v2-poster.jpg', platformsLabel: 'Connects to', readyLabel: 'Ready to connect', soonRowLabel: 'Coming soon', sampleNote: 'Illustrative chart with sample numbers', chartTitle: 'Spend by platform (sample)',
+    filmAlt: 'Illustrative film with sample numbers: from scattered numbers on every platform to one dashboard that suggests while you approve', filmSrc: '/media/qarrarat-hero-en.mp4', filmPoster: '/media/qarrarat-hero-en-poster.jpg', platformsLabel: 'Connects to', readyLabel: 'Ready to connect', soonRowLabel: 'Coming soon', sampleNote: 'Illustrative chart with sample numbers', chartTitle: 'Spend by platform (sample)',
     servicesTitle: 'What Qarrarat does for your agency',
     servicesLead: 'One service covers the whole work cycle: from gathering the numbers to a decision you can defend in front of your client.',
     services: [
