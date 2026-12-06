@@ -82,10 +82,9 @@ import { AdminService, AiScopeConfig, AiUsage, CustomerAiConfig } from '../admin
           <div class="form-grid">
             <label class="field">
               <span>{{ 'adm.aic_provider' | t }}</span>
-              <input type="text" dir="ltr" [(ngModel)]="form.provider" list="aic-providers" [placeholder]="'adm.aic_provider_ph' | t" />
-              <datalist id="aic-providers">
-                @for (p of presets; track p) { <option [value]="p"></option> }
-              </datalist>
+              <select dir="ltr" [(ngModel)]="form.provider">
+                @for (p of providerOptions(); track p) { <option [value]="p">{{ p }}</option> }
+              </select>
             </label>
             <label class="field">
               <span>{{ 'adm.aic_model' | t }}</span>
@@ -95,10 +94,12 @@ import { AdminService, AiScopeConfig, AiUsage, CustomerAiConfig } from '../admin
               <span>{{ 'adm.aic_key' | t }}</span>
               <input type="password" dir="ltr" autocomplete="off" [(ngModel)]="form.api_key" [placeholder]="'adm.aic_key_ph' | t" />
             </label>
-            <label class="field">
-              <span>{{ 'adm.aic_base_url' | t }}</span>
-              <input type="text" dir="ltr" [(ngModel)]="form.base_url" placeholder="https://" />
-            </label>
+            @if (form.provider === 'custom') {
+              <label class="field">
+                <span>{{ 'adm.aic_base_url' | t }}</span>
+                <input type="text" dir="ltr" [(ngModel)]="form.base_url" placeholder="https://" />
+              </label>
+            }
             <label class="field">
               <span>{{ 'adm.aic_limit' | t }}</span>
               <input type="number" min="1000" step="1000" [(ngModel)]="form.monthly_token_limit" />
@@ -108,6 +109,7 @@ import { AdminService, AiScopeConfig, AiUsage, CustomerAiConfig } from '../admin
               <input type="checkbox" [(ngModel)]="form.is_active" />
             </label>
           </div>
+          <p class="hint">{{ 'adm.aic_provider_help' | t }}</p>
           <div class="toolbar">
             <button type="button" class="btn primary" [disabled]="busy() || !form.provider" (click)="save()">
               {{ busy() ? ('adm.aic_saving' | t) : ('adm.aic_save' | t) }}
@@ -298,8 +300,13 @@ export class AdminAiPage implements OnInit {
   readonly bad = signal(false);
   readonly editing = signal(false);
 
-  /** Presets for the picker only: any other provider name can be typed. */
-  readonly presets = ['openai', 'anthropic', 'gemini', 'deepseek', 'openrouter', 'groq', 'mistral', 'xai'];
+  /**
+   * The four providers the assistant gateway can actually talk to. A name outside this list
+   * would be stored and then fail every call with "Unsupported assistant provider", so the
+   * field is a selector, not free text. Anything else goes through "custom" (any endpoint
+   * that speaks the OpenAI API) with its own base URL.
+   */
+  readonly presets = ['openai', 'anthropic', 'gemini', 'custom'];
 
   form = { provider: '', model: '', api_key: '', base_url: '', monthly_token_limit: null as number | null, is_active: true };
 
@@ -343,6 +350,12 @@ export class AdminAiPage implements OnInit {
     this.form = { provider: '', model: '', api_key: '', base_url: '', monthly_token_limit: null, is_active: true };
   }
 
+  /** The four supported names, plus the row's own name when an older row holds something else. */
+  providerOptions(): string[] {
+    const current = this.form.provider;
+    return current && !this.presets.includes(current) ? [...this.presets, current] : this.presets;
+  }
+
   save(): void {
     const provider = this.form.provider.trim().toLowerCase();
     if (!provider) return;
@@ -350,6 +363,13 @@ export class AdminAiPage implements OnInit {
     this.busy.set(true);
     this.msg.set('');
     this.bad.set(false);
+
+    if (provider === 'custom' && !this.form.base_url.trim()) {
+      this.busy.set(false);
+      this.bad.set(true);
+      this.msg.set(this.i18n.t('adm.aic_custom_url_required'));
+      return;
+    }
 
     const body: { api_key?: string; model?: string; base_url?: string; is_active?: boolean; monthly_token_limit?: number } = {
       is_active: this.form.is_active,

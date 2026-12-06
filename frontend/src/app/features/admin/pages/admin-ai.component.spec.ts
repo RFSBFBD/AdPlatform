@@ -53,16 +53,19 @@ describe('AdminAiPage', () => {
     expect(f.nativeElement.textContent).toContain('Platform models');
 
     const c = f.componentInstance;
-    c.form.provider = 'DeepSeek';
-    c.form.model = 'deepseek-chat';
+    // The provider field is a selector of the four the gateway supports; anything else is "custom".
+    c.form.provider = 'custom';
+    c.form.model = 'llama-3.3-70b-versatile';
     c.form.api_key = 'sk-x';
+    c.form.base_url = 'https://api.groq.com/openai/v1';
     c.save();
 
-    const req = http.expectOne('/api/v1/platform/ai/configs/deepseek');
+    const req = http.expectOne('/api/v1/platform/ai/configs/custom');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body.api_key).toBe('sk-x');
-    expect(req.request.body.model).toBe('deepseek-chat');
-    req.flush({ config: { ...platform[0], id: 3, provider: 'deepseek', model: 'deepseek-chat' } });
+    expect(req.request.body.model).toBe('llama-3.3-70b-versatile');
+    expect(req.request.body.base_url).toBe('https://api.groq.com/openai/v1');
+    req.flush({ config: { ...platform[0], id: 3, provider: 'custom', model: 'llama-3.3-70b-versatile' } });
 
     http.expectOne('/api/v1/platform/ai/configs').flush({ data: { platform, customer } });
     http.expectOne('/api/v1/platform/ai/usage').flush({ data: usage });

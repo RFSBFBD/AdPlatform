@@ -1,21 +1,21 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { AdminService, AiStatus } from '../admin.service';
-import { I18nService } from '../../../core/i18n/i18n.service';
 import { ADMIN_UI } from '../admin-ui';
 import { AdminAssistantChatComponent } from '../assistant/admin-assistant.component';
 
 /**
- * The assistant's place in the console: the AI provider key that the platform uses, and the
- * area the assistant/chat component mounts into. The chat itself is a separate component
- * (built by the assistant workstream) and is not part of this page.
+ * The assistant's place in the console: the chat itself, plus the current provider status.
+ *
+ * The key and the model are set in one place only — AI Center (the "platform models" scope).
+ * This page shows what is in use and points there, instead of keeping a second, narrower form
+ * that could disagree with it.
  */
 @Component({
   selector: 'app-admin-assistant',
   standalone: true,
-  imports: [CommonModule, FormsModule, TPipe, AdminAssistantChatComponent],
+  imports: [CommonModule, TPipe, AdminAssistantChatComponent],
   template: `
     <div class="stack">
       <div class="chat-slot" id="ai-assistant-slot">
@@ -28,30 +28,12 @@ import { AdminAssistantChatComponent } from '../assistant/admin-assistant.compon
           @if (aiStatus(); as st) {
             @if (st.configured) {
               <span class="small muted ltr">{{ st.provider }} · {{ st.model || '—' }}</span>
+            } @else {
+              <span class="pill warn">{{ 'adm.as_no_key' | t }}</span>
             }
           }
         </div>
-        <p class="hint">{{ 'adm.as_key_hint' | t }} {{ 'adm.as_more_providers' | t }}</p>
-
-        <div class="form-grid">
-          <label class="field"><span>{{ 'adm.as_provider' | t }}</span>
-            <select [(ngModel)]="provider">
-              <option value="openai">OpenAI</option>
-              <option value="anthropic">Anthropic</option>
-              <option value="gemini">Gemini</option>
-            </select>
-          </label>
-          <label class="field"><span>{{ 'adm.as_api_key' | t }}</span>
-            <input type="password" [(ngModel)]="apiKey" autocomplete="off" [placeholder]="'adm.as_api_key_ph' | t" />
-          </label>
-          <label class="field"><span>{{ 'adm.as_model' | t }}</span>
-            <input type="text" [(ngModel)]="model" dir="ltr" [placeholder]="'adm.as_model_ph' | t" />
-          </label>
-          <button type="button" class="btn primary" [disabled]="busy() || !apiKey" (click)="saveKey()">
-            {{ busy() ? ('adm.wa_saving' | t) : ('adm.as_save_test' | t) }}
-          </button>
-        </div>
-        @if (msg()) { <p class="msg" [class.ok]="!bad()" [class.bad]="bad()">{{ msg() }}</p> }
+        <p class="hint">{{ 'adm.as_key_in_ai_center' | t }}</p>
       </section>
     </div>
   `,
@@ -61,48 +43,14 @@ import { AdminAssistantChatComponent } from '../assistant/admin-assistant.compon
 })
 export class AdminAssistantPage implements OnInit {
   private readonly api = inject(AdminService);
-  private readonly i18n = inject(I18nService);
 
   readonly aiStatus = signal<AiStatus | null>(null);
-  readonly busy = signal(false);
-  readonly msg = signal('');
-  readonly bad = signal(false);
-
-  provider = 'openai';
-  apiKey = '';
-  model = '';
 
   ngOnInit(): void {
-    this.api.aiStatus().subscribe({ next: (s) => this.aiStatus.set(s), error: () => undefined });
+    this.loadStatus();
   }
 
-  saveKey(): void {
-    if (!this.apiKey) return;
-    this.busy.set(true);
-    this.msg.set('');
-    this.api.saveAiKey(this.provider, this.apiKey, this.model).subscribe({
-      next: () => {
-        this.api.testAiKey(this.provider).subscribe({
-          next: (res) => {
-            this.busy.set(false);
-            this.bad.set(false);
-            const ms = res.result?.latency_ms ? ` (${res.result.latency_ms}ms)` : '';
-            this.msg.set(this.i18n.t('adm.as_key_saved') + ms);
-            this.apiKey = '';
-            this.api.aiStatus().subscribe({ next: (s) => this.aiStatus.set(s), error: () => undefined });
-          },
-          error: (err) => {
-            this.busy.set(false);
-            this.bad.set(true);
-            this.msg.set(err?.error?.message || this.i18n.t('adm.as_key_rejected'));
-          },
-        });
-      },
-      error: (err) => {
-        this.busy.set(false);
-        this.bad.set(true);
-        this.msg.set(err?.error?.message || this.i18n.t('adm.err_save'));
-      },
-    });
+  private loadStatus(): void {
+    this.api.aiStatus().subscribe({ next: (s) => this.aiStatus.set(s), error: () => undefined });
   }
 }
