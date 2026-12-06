@@ -183,6 +183,15 @@ Route::prefix('v1')->group(function () {
             Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
             Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);
             Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:20,1');
+
+            // The owner's assistant: saved conversations and read-only platform tools.
+            // Same platform.admin group, so an agency account gets a 404 from the endpoint itself.
+            Route::get('/assistant/status', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'status']);
+            Route::get('/assistant/conversations', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'index']);
+            Route::post('/assistant/conversations', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'store'])->middleware('throttle:20,1');
+            Route::get('/assistant/conversations/{id}', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'show'])->whereNumber('id');
+            Route::delete('/assistant/conversations/{id}', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'destroy'])->whereNumber('id');
+            Route::post('/assistant/conversations/{id}/messages', [\App\Http\Controllers\Api\V1\PlatformAssistantController::class, 'message'])->whereNumber('id')->middleware('throttle:20,1');
             Route::get('/plans', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'index']);
             Route::post('/plans', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'store']);
             Route::put('/plans/{id}', [\App\Http\Controllers\Api\V1\PlatformPlanController::class, 'update'])->whereNumber('id');

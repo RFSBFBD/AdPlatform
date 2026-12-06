@@ -5,6 +5,7 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 import { AdminService, AiStatus } from '../admin.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { ADMIN_UI } from '../admin-ui';
+import { AdminAssistantChatComponent } from '../assistant/admin-assistant.component';
 
 /**
  * The assistant's place in the console: the AI provider key that the platform uses, and the
@@ -14,25 +15,12 @@ import { ADMIN_UI } from '../admin-ui';
 @Component({
   selector: 'app-admin-assistant',
   standalone: true,
-  imports: [CommonModule, FormsModule, TPipe],
+  imports: [CommonModule, FormsModule, TPipe, AdminAssistantChatComponent],
   template: `
     <div class="stack">
-      <section class="card">
-        <div class="card-h">
-          <h3>{{ 'adm.as_title' | t }}</h3>
-          <span class="pill" [class.ok]="aiStatus()?.configured" [class.none]="aiStatus() && !aiStatus()!.configured">
-            {{ (aiStatus()?.configured ? 'adm.as_ready' : 'adm.as_no_key') | t }}
-          </span>
-        </div>
-        <p class="hint">{{ 'adm.as_hint' | t }}</p>
-
-        <div class="chat-slot" id="ai-assistant-slot">
-          <div class="slot-inner">
-            <strong>{{ 'adm.as_slot_title' | t }}</strong>
-            <p class="hint">{{ 'adm.as_slot_hint' | t }}</p>
-          </div>
-        </div>
-      </section>
+      <div class="chat-slot" id="ai-assistant-slot">
+        <app-admin-assistant-chat />
+      </div>
 
       <section class="card">
         <div class="card-h">
@@ -68,9 +56,7 @@ import { ADMIN_UI } from '../admin-ui';
     </div>
   `,
   styles: [ADMIN_UI, `
-    .chat-slot { margin-top: 14px; border: 1.5px dashed #e2cdb7; border-radius: 16px; background: #fdf8f2; padding: 26px 18px; }
-    .slot-inner { display: grid; gap: 6px; text-align: center; place-items: center; }
-    .slot-inner strong { font-size: 14px; color: #4a0e27; }
+    .chat-slot { margin: 0; }
   `],
 })
 export class AdminAssistantPage implements OnInit {
