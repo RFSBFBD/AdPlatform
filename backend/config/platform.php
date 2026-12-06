@@ -19,6 +19,10 @@ return [
 
     'trial_days' => (int) env('PLATFORM_TRIAL_DAYS', 3),
 
+    // The sign-up code may travel back in the API response so a local run can finish the flow
+    // without a mail transport. Off unless explicitly turned on, and never on production.
+    'show_test_verification_code' => filter_var(env('PLATFORM_SHOW_TEST_VERIFICATION_CODE', false), FILTER_VALIDATE_BOOLEAN),
+
     // Plan limits are enforced on the server. null means unlimited.
     // price_egp is the monthly price; yearly billing charges annual_months x monthly (10 months, get 12).
     // seats: the product has one login per agency today, so seats are NOT enforced and are shown as "soon".

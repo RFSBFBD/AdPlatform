@@ -89,10 +89,21 @@ class VerificationCodeService
             'provider' => $delivery['provider'] ?? null,
             'expires_in' => $ttl * 60,
             'resend_in' => self::RESEND_COOLDOWN_SECONDS,
-            // Never in production: a code that travels in an API response is a public code.
-            'test_code' => app()->environment('production') ? null : ($delivery['test_code'] ?? null),
+            // A code that travels in an API response is a public code, so it is only ever
+            // returned when the test flag is explicitly on and this is not production.
+            'test_code' => $this->testCodeAllowed() ? ($delivery['test_code'] ?? null) : null,
             'error' => $delivery['error'] ?? null,
         ];
+    }
+
+    /**
+     * The code only ever comes back in an API response when the operator turned the test
+     * flag on and the app is not running as production. Both halves are required.
+     */
+    private function testCodeAllowed(): bool
+    {
+        return config('platform.show_test_verification_code') === true
+            && ! app()->environment('production');
     }
 
     /**
@@ -106,10 +117,10 @@ class VerificationCodeService
         // Any mailer that actually leaves the app counts, including the Gmail API
         // transport used on Render. Only the local log/array mailers keep the flow closed.
         if (in_array($mailer, ['log', 'array', ''], true)) {
-            // Production has no mail transport yet: the flow stays closed and the code
-            // never comes back in the response. Outside production the code is returned
-            // so local and test runs can finish the flow.
-            if (app()->environment('production')) {
+            // No transport, so nothing can be delivered. The flow only stays open when the
+            // test-code flag is explicitly on and this is not production; every other case
+            // closes it and says delivery is not set up.
+            if (! $this->testCodeAllowed()) {
                 return [
                     'status' => VerificationCode::STATUS_FAILED,
                     'provider' => $mailer,
