@@ -21,7 +21,7 @@ export class AudienceSaturationComponent{
   private readonly i18n=inject(I18nService);
 
  private readonly http=inject(HttpClient);private request=0;
- readonly account=signal<number|null>(null);readonly entity=signal<number|null>(null);readonly level=signal('campaign');readonly metric=signal(this.i18n.t('lab.ctr'));readonly result=signal<any>(null);readonly loading=signal(false);
+ readonly account=signal<number|null>(null);readonly entity=signal<number|null>(null);readonly level=signal('campaign');readonly metric=signal('ctr');readonly result=signal<any>(null);readonly loading=signal(false);
  clear():void{this.request++;this.result.set(null);this.loading.set(false);}
  load():void{this.clear();const a=this.account(),e=this.entity();if(!Number.isInteger(a)||a!<=0||!Number.isInteger(e)||e!<=0){this.result.set({status:'invalid_input',reason:this.i18n.t('lab.enter_an_owned_account_id_and_an_entity_id')});return;}const key=this.request;this.loading.set(true);this.http.get<any>('/api/v1/analytics/audience-saturation',{params:{account_id:a!,entity_level:this.level(),entity_id:e!,metric:this.metric(),days:60}}).subscribe({next:r=>{if(key===this.request){this.result.set(r.data);this.loading.set(false);}},error:err=>{if(key===this.request){this.result.set({status:'unavailable',reason:err.status===404?this.i18n.t('lab.that_account_or_entity_is_not_among_your_account'):err.status===422?this.i18n.t('lab.check_the_ids_and_metric_then_try_again'):this.i18n.t('lab.estimate_unavailable')});this.loading.set(false);}}});}
 }
