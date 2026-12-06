@@ -1,3 +1,5 @@
+import {registerDict} from '../registry';
+
 /** Strings for the Analytics Lab page and its panels. */
 export const LAB_AR: Record<string,string> = {
   "lab.reoptimized_allocation_check": "فحص التوزيع المعاد تحسينه:",
@@ -2358,3 +2360,6 @@ export const LAB_EN: Record<string,string> = {
   "lab.campaign_diagnostics_unavailable": "Campaign diagnostics unavailable.",
   "lab.explicit_objective": "Explicit objective",
 };
+
+// Registered at import time so strings used in class field initializers are already present.
+registerDict(LAB_AR, LAB_EN);
