@@ -1179,13 +1179,12 @@ export const LAB_AR: Record<string,string> = {
   "lab.lead_days": "أيام التقدم",
   "lab.campaign_diagnostics_unavailable": "تشخيص الحملات غير متاح.",
   "lab.explicit_objective": "هدف صريح",
-};
-
   'lab.requested_days': 'طُلب 30 يومًا مكتملًا على مستوى الحساب.',
-  'lab.window': 'النافذة',
   'lab.no_shared_window': 'لم يتم تأكيد نافذة يومية مشتركة قابلة للمقارنة.',
   'lab.tz_not_merged': 'المناطق الزمنية المختلفة للتقارير لا تُدمج حسب تسميات التاريخ.',
   'lab.cross_platform_not_unique': 'أعداد التحويلات عبر المنصات ليست عملاء فريدين.',
+};
+
 export const LAB_EN: Record<string,string> = {
   "lab.reoptimized_allocation_check": "Reoptimized allocation check:",
   "lab.modeled_leads_at": "modeled leads at",
@@ -2365,7 +2364,6 @@ export const LAB_EN: Record<string,string> = {
   "lab.campaign_diagnostics_unavailable": "Campaign diagnostics unavailable.",
   "lab.explicit_objective": "Explicit objective",
   'lab.requested_days': 'requested 30 completed account-local days.',
-  'lab.window': 'Window',
   'lab.no_shared_window': 'No comparable shared daily window was established.',
   'lab.tz_not_merged': 'Different reporting timezones are not merged by date labels.',
   'lab.cross_platform_not_unique': 'Cross-platform conversion counts are not unique customers.',
