@@ -291,17 +291,18 @@ class IntegrationController extends Controller
             ], 403);
         }
 
-        $account = ConnectedAdAccount::findOrFail($id);
+        $account = ConnectedAdAccount::find($id);
 
-        // Enforce tenancy / ownership check (SEC-001 / SEC-POST-03)
-        if ($account->user_id !== $request->user()->tenantId()) {
+        // Enforce tenancy / ownership check (SEC-001 / SEC-POST-03). A foreign account and a missing
+        // one get the same answer, so a caller cannot probe which ids exist.
+        if ($account === null || $account->user_id !== $request->user()->tenantId()) {
             return response()->json([
                 'success' => false,
                 'error' => [
-                    'code' => 'FORBIDDEN',
-                    'message' => 'You do not have permission to manage this ad account.',
+                    'code' => 'NOT_FOUND',
+                    'message' => 'Ad account not found.',
                 ],
-            ], 403);
+            ], 404);
         }
 
         AuditLog::log('ad_account.disconnected', $request->user()->id, 'ConnectedAdAccount', (string)$account->id, [

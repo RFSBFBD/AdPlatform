@@ -107,6 +107,16 @@ class User extends Authenticatable
             && in_array(strtolower($this->email), array_map('strtolower', config('platform.admin_emails', [])), true);
     }
 
+    /** Name and only ability of the limited token a locked account gets so its waiting page can read its status. */
+    public const STATUS_TOKEN_NAME = 'account-status';
+    public const STATUS_TOKEN_ABILITY = 'account-status';
+
+    /** Drop the limited status tokens, for the moment an account is activated. */
+    public function revokeStatusTokens(): void
+    {
+        $this->tokens()->where('name', self::STATUS_TOKEN_NAME)->delete();
+    }
+
     public function connectedAdAccounts()
     {
         return $this->hasMany(ConnectedAdAccount::class);

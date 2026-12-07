@@ -254,7 +254,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{id}', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'disconnectAccount']);
 
             // Synchronization endpoints
-            Route::post('/{id}/sync', [\App\Http\Controllers\Api\V1\SyncController::class, 'triggerSync']);
+            Route::post('/{id}/sync', [\App\Http\Controllers\Api\V1\SyncController::class, 'triggerSync'])->middleware('permission:sync-campaigns');
             Route::get('/{id}/sync-status', [\App\Http\Controllers\Api\V1\SyncController::class, 'getStatus']);
             Route::get('/{id}/sync-history', [\App\Http\Controllers\Api\V1\SyncController::class, 'getHistory']);
         });

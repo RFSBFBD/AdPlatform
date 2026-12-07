@@ -212,9 +212,15 @@ class TenancyIsolationTest extends TestCase
             ->deleteJson("/api/v1/ad-accounts/{$unassignedAccount->id}");
         $responseDisconnect->assertStatus(403);
 
-        // The sync routes answer 404, not 403: a foreign account must look exactly
+        // A user with no role has no sync-campaigns permission, so the permission check answers first.
+        $this->actingAs($this->userB, 'sanctum')
+            ->postJson("/api/v1/ad-accounts/{$unassignedAccount->id}/sync")
+            ->assertStatus(403);
+
+        // With the permission, the sync routes answer 404, not 403: a foreign account must look exactly
         // like one that does not exist, or the status code itself confirms it is real.
-        $responseSync = $this->actingAs($this->userB, 'sanctum')
+        $this->userB->assignRole('Analyst');
+        $responseSync = $this->actingAs($this->userB->fresh(), 'sanctum')
             ->postJson("/api/v1/ad-accounts/{$unassignedAccount->id}/sync");
         $responseSync->assertStatus(404);
 
@@ -229,7 +235,8 @@ class TenancyIsolationTest extends TestCase
         $this->assertTrue($this->userA->hasRole('Owner'));
         $id = $this->accountB->id;
 
-        $this->actingAs($this->userA, 'sanctum')->deleteJson("/api/v1/ad-accounts/{$id}")->assertStatus(403);
+        // Disconnect answers 404 too: a 403 here would tell a caller which account ids are real.
+        $this->actingAs($this->userA, 'sanctum')->deleteJson("/api/v1/ad-accounts/{$id}")->assertStatus(404);
         $this->actingAs($this->userA, 'sanctum')->postJson("/api/v1/ad-accounts/{$id}/sync")->assertStatus(404);
         $this->actingAs($this->userA, 'sanctum')->getJson("/api/v1/ad-accounts/{$id}/sync-status")->assertStatus(404);
         $this->actingAs($this->userA, 'sanctum')->getJson("/api/v1/ad-accounts/{$id}/sync-history")->assertStatus(404);

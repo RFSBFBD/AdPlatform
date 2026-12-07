@@ -36,6 +36,7 @@ class TrialGrant
 
             $user->status = 'active';
             $user->save();
+            $user->revokeStatusTokens();
 
             if ($claim !== null) {
                 $claim->outcome = TrialClaim::OUTCOME_GRANTED;

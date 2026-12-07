@@ -73,7 +73,7 @@ class AuthController extends Controller
         if ($user->expireTrialIfPast()) {
             // The trial ran out: the account locks and the owner picks a paid plan,
             // which the platform owner approves.
-            $statusToken = $user->createToken('account-status', ['account-status'])->plainTextToken;
+            $statusToken = $user->createToken(User::STATUS_TOKEN_NAME, [User::STATUS_TOKEN_ABILITY])->plainTextToken;
 
             return response()->json([
                 'success' => false,
@@ -86,7 +86,7 @@ class AuthController extends Controller
         }
 
         if ($user->trialExpired()) {
-            $statusToken = $user->createToken('account-status', ['account-status'])->plainTextToken;
+            $statusToken = $user->createToken(User::STATUS_TOKEN_NAME, [User::STATUS_TOKEN_ABILITY])->plainTextToken;
 
             return response()->json([
                 'success' => false,
@@ -101,7 +101,7 @@ class AuthController extends Controller
         if ($user->status === 'pending') {
             // A limited token so the waiting page can show where the request stands,
             // without opening the platform to an account the owner has not approved.
-            $statusToken = $user->createToken('account-status', ['account-status'])->plainTextToken;
+            $statusToken = $user->createToken(User::STATUS_TOKEN_NAME, [User::STATUS_TOKEN_ABILITY])->plainTextToken;
 
             return response()->json([
                 'success' => false,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,6 +16,16 @@ class EnsureUserIsActive
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+
+        // The limited status token only reads the waiting page's status. Without this check it
+        // would turn into a full session the day the account is activated.
+        $token = $user?->currentAccessToken();
+        if ($token instanceof \Laravel\Sanctum\PersonalAccessToken && $token->abilities === [User::STATUS_TOKEN_ABILITY]) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'STATUS_TOKEN_ONLY', 'message' => 'This session can only show the account status. Sign in again.'],
+            ], 403);
+        }
 
         // A member is locked out when their agency is suspended or pending, not only when their own account is.
         $tenant = $user?->tenant();

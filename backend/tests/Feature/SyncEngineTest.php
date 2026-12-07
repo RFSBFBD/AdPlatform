@@ -35,6 +35,9 @@ class SyncEngineTest extends TestCase
             ['email' => 'sync_tester@example.com'],
             ['name' => 'Sync Tester', 'password' => bcrypt('password123'), 'status' => 'active']
         );
+        // Triggering a sync needs the sync-campaigns permission, which every real account role except Viewer has.
+        (new \Database\Seeders\RoleAndPermissionSeeder())->run();
+        $this->user->assignRole('Agency');
 
         $this->account = ConnectedAdAccount::create([
             'user_id' => $this->user->id,

@@ -64,4 +64,22 @@ describe('AuthService (no fake sessions)', () => {
     const fresh = TestBed.inject(AuthService);
     expect(fresh.isAuthenticated()).toBe(false);
   });
+  it('sends a browser nonce with the Google redirect and the same nonce with the exchange', () => {
+    sessionStorage.removeItem('qarrarat.google_nonce');
+    service.googleConsentUrl().subscribe();
+    const redirect = http.expectOne((r) => r.url === '/api/v1/auth/google/redirect');
+    const nonce = redirect.request.params.get('nonce') ?? '';
+    expect(nonce).toMatch(/^[0-9a-f]{64}$/);
+    redirect.flush({ success: true, data: { url: 'https://accounts.google.com/x' } });
+
+    service.completeGoogleSignIn('code-1').subscribe();
+    const exchange = http.expectOne('/api/v1/auth/google/exchange');
+    expect(exchange.request.body).toEqual({ code: 'code-1', nonce });
+    exchange.flush({ success: true, data: { user: { id: 1 }, token: 't', profile_complete: true } });
+
+    // The nonce is spent: a second exchange in the same tab carries none.
+    service.completeGoogleSignIn('code-2').subscribe();
+    const second = http.expectOne('/api/v1/auth/google/exchange');
+    expect(second.request.body).toEqual({ code: 'code-2', nonce: '' });
+  });
 });

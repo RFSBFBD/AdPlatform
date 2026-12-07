@@ -38,7 +38,7 @@ class GoogleAuthController extends Controller
     /**
      * Return the Google consent URL. The SPA navigates there.
      */
-    public function redirect(): JsonResponse
+    public function redirect(Request $request): JsonResponse
     {
         if (! $this->configured()) {
             return response()->json([
@@ -47,8 +47,20 @@ class GoogleAuthController extends Controller
             ], 503);
         }
 
+        // The browser that starts the sign-in keeps a random nonce in its own tab and must show
+        // it again when it trades the code for a token. Without it, a caller could start a flow
+        // with their own Google account and hand the callback link to someone else, who would then
+        // end up signed in as the caller (login CSRF). Only the nonce's hash is stored here.
+        $nonce = (string) $request->query('nonce', '');
+        if (! preg_match('/^[A-Za-z0-9_-]{32,128}$/', $nonce)) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'INVALID_NONCE', 'message' => 'The sign-in request is missing its browser check. Reload the page and try again.'],
+            ], 422);
+        }
+
         $state = Str::random(40);
-        Cache::put('google_oauth_state:' . $state, true, now()->addMinutes(10));
+        Cache::put('google_oauth_state:' . $state, ['nonce_hash' => hash('sha256', $nonce)], now()->addMinutes(10));
 
         $url = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
             'client_id' => config('services.google.client_id'),
@@ -75,7 +87,8 @@ class GoogleAuthController extends Controller
             return $fail('not_configured');
         }
         $state = (string) $request->query('state', '');
-        if ($state === '' || ! Cache::pull('google_oauth_state:' . $state)) {
+        $statePayload = $state === '' ? null : Cache::pull('google_oauth_state:' . $state);
+        if (! is_array($statePayload) || empty($statePayload['nonce_hash'])) {
             return $fail('bad_state');
         }
         $code = (string) $request->query('code', '');
@@ -116,6 +129,17 @@ class GoogleAuthController extends Controller
         }
         $isNew = false;
 
+        // A pending account that never confirmed its address may have been opened by someone else
+        // with that address and a password only they know (sign-up does not prove the mailbox).
+        // Google has just proved the mailbox, so the account becomes the mailbox owner's: the old
+        // password is replaced and every session is dropped. The address itself is still confirmed
+        // by the normal email code, which is also what starts a free trial.
+        if ($user && $user->email_verified_at === null) {
+            $user->forceFill(['password' => Str::random(40)])->save();
+            $user->tokens()->delete();
+            AuditLog::log('auth.google.claimed_unverified', $user->id, 'User', (string) $user->id);
+        }
+
         if (! $user) {
             $isNew = true;
             $user = User::create([
@@ -136,6 +160,7 @@ class GoogleAuthController extends Controller
         Cache::put('google_exchange:' . $exchangeCode, [
             'user_id' => $user->id,
             'is_new' => $isNew,
+            'nonce_hash' => $statePayload['nonce_hash'],
         ], now()->addSeconds(60));
 
         return redirect($frontend . '/auth/google?code=' . $exchangeCode);
@@ -146,9 +171,13 @@ class GoogleAuthController extends Controller
      */
     public function exchange(Request $request): JsonResponse
     {
-        $request->validate(['code' => 'required|string']);
+        $request->validate(['code' => 'required|string', 'nonce' => 'nullable|string|max:128']);
 
         $payload = Cache::pull('google_exchange:' . $request->code);
+        // The code is spent either way. It only works for the browser that started the sign-in.
+        if ($payload && ! hash_equals((string) ($payload['nonce_hash'] ?? ''), hash('sha256', (string) $request->input('nonce', '')))) {
+            $payload = null;
+        }
         if (! $payload) {
             return response()->json([
                 'success' => false,

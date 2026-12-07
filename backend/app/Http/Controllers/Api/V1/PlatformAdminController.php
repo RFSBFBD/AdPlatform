@@ -266,6 +266,7 @@ class PlatformAdminController extends Controller
             $sub->status = 'active';
             $sub->current_period_end = $sub->current_period_end ?? now()->addMonth();
             $sub->save();
+            $u->revokeStatusTokens();
             $this->countDiscountUse($u->fresh('subscription'), $previous);
         } else {
             $u->tokens()->delete();

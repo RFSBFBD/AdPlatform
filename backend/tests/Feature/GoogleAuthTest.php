@@ -16,6 +16,9 @@ class GoogleAuthTest extends TestCase
 {
     use DatabaseTransactions;
 
+    /** The browser nonce the SPA keeps in its own tab (32+ chars). */
+    private const NONCE = 'abcdef0123456789abcdef0123456789abcdef01';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -28,7 +31,7 @@ class GoogleAuthTest extends TestCase
 
     public function test_redirect_returns_google_consent_url(): void
     {
-        $this->getJson('/api/v1/auth/google/redirect')
+        $this->getJson('/api/v1/auth/google/redirect?nonce=' . self::NONCE)
             ->assertOk()
             ->assertJson(['success' => true])
             ->assertJsonStructure(['data' => ['url']]);
@@ -47,7 +50,7 @@ class GoogleAuthTest extends TestCase
         ]);
 
         // Grab a valid state through the redirect endpoint.
-        $url = $this->getJson('/api/v1/auth/google/redirect')->json('data.url');
+        $url = $this->getJson('/api/v1/auth/google/redirect?nonce=' . self::NONCE)->json('data.url');
         parse_str(parse_url($url, PHP_URL_QUERY), $query);
         $state = $query['state'];
 
@@ -64,13 +67,13 @@ class GoogleAuthTest extends TestCase
         // it the plan the owner picks, is written when the profile form is completed.
         $this->assertDatabaseMissing('agency_subscriptions', ['user_id' => \App\Models\User::where('email', 'newowner@example.com')->value('id')]);
 
-        $exchange = $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode]);
+        $exchange = $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode, 'nonce' => self::NONCE]);
         $exchange->assertOk()
             ->assertJson(['success' => true, 'data' => ['profile_complete' => false]])
             ->assertJsonStructure(['data' => ['token']]);
 
         // One-time only.
-        $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode])->assertStatus(401);
+        $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode, 'nonce' => self::NONCE])->assertStatus(401);
     }
 
     public function test_callback_with_bad_state_is_rejected(): void

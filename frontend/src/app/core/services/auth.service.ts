@@ -64,9 +64,22 @@ export class AuthService {
 
   /** Fetches the Google consent URL; the browser then navigates to it. */
   googleConsentUrl(): Observable<string> {
+    // A random value kept in this tab only. The API ties the sign-in to it, so a callback link
+    // started by someone else cannot sign this browser in as them.
+    const nonce = this.newGoogleNonce();
     return this.http
-      .get<{ success: boolean; data: { url: string } }>('/api/v1/auth/google/redirect')
+      .get<{ success: boolean; data: { url: string } }>('/api/v1/auth/google/redirect', { params: { nonce } })
       .pipe(map((res) => res.data.url));
+  }
+
+  private readonly googleNonceKey = 'qarrarat.google_nonce';
+
+  private newGoogleNonce(): string {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    const nonce = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(this.googleNonceKey, nonce);
+    return nonce;
   }
 
   forgotPassword(email: string): Observable<{ success: boolean }> {
@@ -83,10 +96,12 @@ export class AuthService {
    * the dashboard, a new one finishes its details, a pending one waits.
    */
   completeGoogleSignIn(code: string): Observable<{ user: UserProfile; token: string; profileComplete: boolean; missing: string[] }> {
+    const nonce = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(this.googleNonceKey) ?? '' : '';
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(this.googleNonceKey);
     return this.http
       .post<{ success: boolean; data: { user: UserProfile; token: string; profile_complete: boolean; missing?: string[] } }>(
         '/api/v1/auth/google/exchange',
-        { code }
+        { code, nonce }
       )
       .pipe(
         map((res) => {
