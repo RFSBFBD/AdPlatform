@@ -9,18 +9,18 @@ import type { Lang } from './i18n.service';
 type Pair = [RegExp, string];
 
 const SENTENCES: Pair[] = [
-  [/^fewer than two channels pass the data-quality gates/i,
+  [/fewer than two channels pass the data-quality gates/i,
     'أقل من قناتين بتعدّي بوابات جودة البيانات (إنفاق وإيراد، بيانات على كل أيام الفترة، مزامنة خلال 3 أيام، عملة واحدة). مفيش سيناريو اتحسب.'],
-  [/^fewer than two channels produced a validated fitted curve/i,
+  [/fewer than two channels produced a validated fitted curve/i,
     'أقل من قناتين أنتجوا منحنى مقدَّر صالح، فمفيش سيناريو اتحسب.'],
-  [/^assembled from the same gates/i,
+  [/assembled from the same gates/i,
     'مجمّعة من نفس البوابات اللي أنتجت التشغيل ده. بتعيد عرض الأدلة بأمانة، ومش مراجعة خارجية ولا بتضيف إثبات من عندها.'],
-  [/^assumed response curve/i,
+  [/assumed response curve/i,
     'منحنى مفترض مش مقدَّر من سجلك: السيناريو توضيحي ومش مقيس.'],
-  [/^nothing was filled in/i, 'لم يتم تعبئة أي شيء.'],
-  [/^reported-credit selection is not a common business estimate/i,
+  [/nothing was filled in/i, 'لم يتم تعبئة أي شيء.'],
+  [/reported-credit selection is not a common business estim/i,
     'اختيار «فضل منسوب من المنصة» مش تقدير تجاري مشترك. التحسين بين المنصات غير مدعوم في المسار الحالي، ومجموعات المصادر الوصفية مش توصية توزيع.'],
-  [/^selection recorded/i,
+  [/selection recorded/i,
     'الاختيار مسجّل؛ بوابات المصدر والنموذج والجودة والقيود لسه شغالة.'],
 ];
 

@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { tr } from '../../core/i18n/i18n.service';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 
@@ -22,6 +23,12 @@ export interface SuggestionMode {
   reason: string | null;
   snapshot_id: string;
 }
+
+const MODE_KEY: Record<SuggestionMode['result'], string> = {
+  deterministic: 'sug.mode_deterministic',
+  deterministic_fallback: 'sug.mode_fallback',
+  ai_ordered: 'sug.mode_ai',
+};
 
 export const MODE_LABEL: Record<SuggestionMode['result'], string> = {
   deterministic: 'Mode: rules only (no AI used)',
@@ -98,7 +105,7 @@ export class SuggestionsComponent implements OnChanges, OnDestroy {
   private sub = new Subscription();
   private seq = 0;
 
-  modeText = () => { const m = this.mode(); return m ? (MODE_LABEL[m.result] ?? 'Mode: unknown') : MODE_LABEL.deterministic; };
+  modeText = () => { const m = this.mode(); return tr(m ? (MODE_KEY[m.result] ?? 'sug.mode_unknown') : MODE_KEY.deterministic); };
 
   ngOnChanges(): void {
     // A new snapshot always resets to the rule-based list; an older AI answer can never apply to it.

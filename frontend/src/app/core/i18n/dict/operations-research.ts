@@ -194,6 +194,10 @@ export const OR_AR: Record<string, string> = {
   "sug.evidence": "الأدلة",
   "sug.src_or": "نتيجة بحوث العمليات",
   "sug.src_data": "البيانات المسحوبة",
+  "sug.mode_deterministic": "الوضع: قواعد فقط (بدون ذكاء اصطناعي)",
+  "sug.mode_fallback": "الوضع: قواعد فقط. طلبنا الذكاء الاصطناعي وما اتستخدمش",
+  "sug.mode_ai": "الوضع: الذكاء الاصطناعي رتّب القائمة واختار ملاحظة جاهزة لكل بند. كل النصوص والأرقام من القواعد",
+  "sug.mode_unknown": "الوضع: غير معروف",
 };
 
 export const OR_EN: Record<string, string> = {
@@ -391,4 +395,8 @@ export const OR_EN: Record<string, string> = {
   "sug.evidence": "Evidence",
   "sug.src_or": "OR result",
   "sug.src_data": "Pulled data",
+  "sug.mode_deterministic": "Mode: rules only (no AI used)",
+  "sug.mode_fallback": "Mode: rules only. AI was requested but not used",
+  "sug.mode_ai": "Mode: AI only ordered the list and picked a fixed note per item. All wording and numbers come from the rules",
+  "sug.mode_unknown": "Mode: unknown",
 };
