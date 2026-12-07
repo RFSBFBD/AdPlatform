@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // rate-limit counter by sending its own X-Forwarded-For.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT);
         $middleware->api(prepend: [\App\Http\Middleware\ApiLocale::class, \App\Http\Middleware\ResolveClientIp::class]);
-        $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api']);
+        $middleware->api(append: [\Illuminate\Routing\Middleware\ThrottleRequests::class.':api', \App\Http\Middleware\StampApiErrorCode::class]);
         // Sanctum's ability middleware, aliased here as well: a route that names an
         // unregistered alias answers 500 instead of checking the token's abilities.
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
@@ -45,4 +45,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Framework errors answer with the same stable-code envelope the controllers use,
+        // so the frontend can translate by code instead of matching English prose.
+        $apiError = static function (Request $request, int $status, string $code, string $message, array $extra = []) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            return response()->json(array_merge(['code' => $code, 'message' => $message], $extra), $status);
+        };
+
+        $exceptions->render(fn (\Illuminate\Auth\AuthenticationException $e, Request $r) => $apiError($r, 401, 'UNAUTHENTICATED', 'Unauthenticated.'));
+        $exceptions->render(fn (\Illuminate\Auth\Access\AuthorizationException $e, Request $r) => $apiError($r, 403, 'FORBIDDEN', $e->getMessage() ?: 'This action is unauthorized.'));
+        $exceptions->render(fn (\Illuminate\Validation\ValidationException $e, Request $r) => $apiError($r, 422, 'VALIDATION_FAILED', $e->getMessage(), ['errors' => $e->errors()]));
+        $exceptions->render(fn (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, Request $r) => $apiError($r, 404, 'NOT_FOUND', 'Not found.'));
+        $exceptions->render(fn (\Illuminate\Database\Eloquent\ModelNotFoundException $e, Request $r) => $apiError($r, 404, 'NOT_FOUND', 'Not found.'));
+        $exceptions->render(fn (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, Request $r) => $apiError($r, 429, 'RATE_LIMIT_EXCEEDED', 'Too many attempts. Try again in a moment.'));
     })->create();
