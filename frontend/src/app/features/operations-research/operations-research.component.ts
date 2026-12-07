@@ -1270,7 +1270,7 @@ export interface OperationsResearchData {
     }
 
     /* one status-badge treatment for every pill on the page */
-    .kpi-pill, .action-pill, .lift-pill, .type-badge {
+    .kpi-pill, .action-pill, .lift-pill, .type-badge, .math-badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
