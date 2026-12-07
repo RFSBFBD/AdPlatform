@@ -29,6 +29,22 @@ return [
         'frontend_url' => env('FRONTEND_URL', env('APP_URL')),
     ],
 
+    /*
+    | Firebase Auth is the mailer for verification and password-reset messages.
+    | Laravel stays the source of truth for sessions and passwords; Firebase only
+    | owns delivery, so its emails come from a domain Google already signs for
+    | and do not depend on our own sending domain or SMTP ports.
+    */
+    'firebase' => [
+        // laravel = send with the app's own mailer; firebase = let Firebase deliver
+        // verification and reset messages. Flip back by changing one env value.
+        'driver' => env('AUTH_MAIL_DRIVER', 'laravel'),
+        'api_key' => env('FIREBASE_WEB_API_KEY'),
+        'base_url' => env('FIREBASE_BASE_URL', 'https://identitytoolkit.googleapis.com/v1'),
+        'continue_url' => env('FIREBASE_CONTINUE_URL', rtrim((string) env('FRONTEND_URL', ''), '/').'/reset-password'),
+        'timeout' => (int) env('FIREBASE_TIMEOUT', 15),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

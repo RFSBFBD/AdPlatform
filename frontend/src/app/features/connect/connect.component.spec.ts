@@ -4,6 +4,10 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { ActivatedRoute } from '@angular/router';
 import { ConnectComponent } from './connect.component';
 
+// This screen is Arabic-first: assert the copy people actually see.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
+
 describe('ConnectComponent', () => {
   let http: HttpTestingController;
   beforeEach(async () => {

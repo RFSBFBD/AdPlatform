@@ -91,11 +91,11 @@ export interface CampaignListItem {
           @if (slowLoading()) { <p class="slow-note">{{ 'campaigns.server_waking' | t }}</p> }
         </div>
       } @else if (campaigns().length > 0) {
-        <div class="table-card">
+        <div class="table-card" tabindex="0" role="region" [attr.aria-label]="'campaigns.table_region' | t">
           <table class="campaigns-table">
             <thead>
               <tr>
-                <th>{{ 'campaigns.campaign' | t }}</th>
+                <th class="col-name">{{ 'campaigns.campaign' | t }}</th>
                 <th>{{ 'campaigns.platform' | t }}</th>
                 <th>{{ 'campaigns.account' | t }}</th>
                 <th>{{ 'campaigns.status' | t }}</th>
@@ -110,30 +110,30 @@ export interface CampaignListItem {
             <tbody>
               @for (camp of campaigns(); track camp.id) {
                 <tr class="campaign-row" (click)="openDetails(camp)">
-                  <td>
+                  <td class="col-name">
                     <div class="campaign-info">
                       <span class="campaign-name">{{ camp.name }}</span>
                       <span class="campaign-meta">{{ 'campaigns.id_obj' | t:{p0: (camp.external_campaign_id), p1: (camp.objective || ('campaigns.n_a' | t))} }}</span>
                     </div>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'campaigns.platform' | t">
                     <span [class]="'platform-badge ' + camp.provider">
                       <app-icon [name]="camp.provider" [size]="15"></app-icon>
                       <span>{{ camp.provider | uppercase }}</span>
                     </span>
                   </td>
-                  <td class="account-cell">{{ camp.account_name || ('campaigns.n_a' | t) }}</td>
-                  <td>
+                  <td class="account-cell" [attr.data-label]="'campaigns.account' | t">{{ camp.account_name || ('campaigns.n_a' | t) }}</td>
+                  <td [attr.data-label]="'campaigns.status' | t">
                     <app-badge [variant]="camp.status === 'ACTIVE' || camp.status === 'ENABLED' ? 'success' : 'neutral'">
-                      {{ camp.status }}
+                      {{ statusLabel(camp.status) }}
                     </app-badge>
                   </td>
-                  <td class="font-semibold">{{ camp.metrics.spend | currency:camp.currency:'symbol':'1.2-2' }}</td>
-                  <td>{{ camp.metrics.impressions | number }}</td>
-                  <td>{{ camp.metrics.clicks | number }}</td>
-                  <td>{{ camp.metrics.conversions | number }}</td>
-                  <td class="roas-cell">{{ camp.metrics.roas }}x</td>
-                  <td>
+                  <td class="font-semibold" [attr.data-label]="'campaigns.spend' | t">{{ camp.metrics.spend | currency:camp.currency:'symbol':'1.2-2' }}</td>
+                  <td [attr.data-label]="'campaigns.impressions' | t">{{ camp.metrics.impressions | number }}</td>
+                  <td [attr.data-label]="'campaigns.clicks' | t">{{ camp.metrics.clicks | number }}</td>
+                  <td [attr.data-label]="'campaigns.conversions' | t">{{ camp.metrics.conversions | number }}</td>
+                  <td class="roas-cell" data-label="ROAS">{{ camp.metrics.roas }}x</td>
+                  <td [attr.data-label]="'campaigns.action' | t">
                     <app-button variant="ghost" size="sm" (clicked)="$event.stopPropagation(); openDetails(camp)">
                       {{ 'campaigns.details' | t }}
                     </app-button>
@@ -162,7 +162,7 @@ export interface CampaignListItem {
             <div class="drilldown-summary">
               <div><strong>{{ 'campaigns.platform_2' | t }}</strong> {{ camp.provider | uppercase }}</div>
               <div><strong>{{ 'campaigns.account_2' | t }}</strong> {{ camp.account_name }}</div>
-              <div><strong>{{ 'campaigns.status_2' | t }}</strong> {{ camp.status }}</div>
+              <div><strong>{{ 'campaigns.status_2' | t }}</strong> {{ statusLabel(camp.status) }}</div>
               <div><strong>{{ 'campaigns.currency' | t }}</strong> {{ camp.currency }}</div>
               <div><strong>{{ 'campaigns.daily_budget' | t }}</strong> {{ camp.daily_budget ? (camp.daily_budget | currency:camp.currency) : ('campaigns.unset' | t) }}</div>
               <div><strong>{{ 'campaigns.external_id' | t }}</strong> <code>{{ camp.external_campaign_id }}</code></div>
@@ -286,6 +286,12 @@ export interface CampaignListItem {
       border: 1px solid var(--border-color);
       border-radius: var(--border-radius-md, 8px);
       overflow-x: auto;
+      scrollbar-gutter: stable;
+
+      &:focus-visible {
+        outline: 2px solid var(--brand-gold, #e9b44c);
+        outline-offset: 2px;
+      }
     }
 
     .campaigns-table {
@@ -307,6 +313,29 @@ export interface CampaignListItem {
         padding: 0.875rem 0.6rem;
         border-bottom: 1px solid var(--border-color);
         color: var(--text-main);
+        white-space: nowrap;
+      }
+
+      /* The identity column stays in view while the rest scrolls, so a narrow screen
+         never shows a row whose campaign name has been cut off. */
+      th.col-name,
+      td.col-name {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 1;
+        background: var(--bg-surface);
+        white-space: normal;
+        min-width: 170px;
+      }
+
+      th.col-name {
+        background: var(--bg-surface-hover);
+        z-index: 2;
+      }
+
+      app-badge {
+        display: inline-block;
+        white-space: nowrap;
       }
 
       tr.campaign-row:hover {
@@ -418,10 +447,85 @@ export interface CampaignListItem {
         color: var(--text-main);
       }
     }
-  `]
+  
+    /* Below this width a wide table stops being readable, so each row becomes its own
+       card: the label comes from the cell's data-label, and nothing is cut off sideways. */
+    @media (max-width: 700px) {
+      .table-card {
+        overflow-x: visible;
+      }
+
+      .campaigns-table {
+        thead {
+          display: none;
+        }
+
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: auto;
+        }
+
+        tr.campaign-row {
+          border: 1px solid var(--border-color);
+          border-radius: var(--border-radius-md, 10px);
+          margin-bottom: 0.75rem;
+          padding: 0.5rem 0.75rem;
+          background: var(--bg-surface);
+        }
+
+        td {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          border-bottom: 0;
+          padding: 0.4rem 0;
+          white-space: normal;
+          text-align: start;
+
+          &::before {
+            content: attr(data-label);
+            color: var(--text-muted);
+            font-weight: 600;
+            flex: 0 0 auto;
+          }
+        }
+
+        td.col-name {
+          position: static;
+          min-width: 0;
+          border-bottom: 1px solid var(--border-color);
+          padding-bottom: 0.6rem;
+          margin-bottom: 0.35rem;
+
+          &::before {
+            content: none;
+          }
+        }
+      }
+    }
+`]
 })
 export class CampaignsFeatureComponent implements OnInit {
   private readonly i18n = inject(I18nService);
+
+  /** Provider status words (ENABLED, PAUSED...) shown in Arabic; an unknown value stays as the provider sent it. */
+  statusLabel(status: string | null | undefined): string {
+    const map: Record<string, string> = {
+      ENABLED: 'campaigns.status_enabled',
+      ACTIVE: 'campaigns.status_active',
+      PAUSED: 'campaigns.status_paused',
+      DISABLED: 'campaigns.status_disabled',
+      REMOVED: 'campaigns.status_removed',
+      ARCHIVED: 'campaigns.status_archived',
+      DRAFT: 'campaigns.status_draft',
+      PENDING: 'campaigns.status_pending',
+    };
+    const key = status ? map[status.toUpperCase()] : undefined;
+    return key ? this.i18n.t(key) : (status ?? '');
+  }
   private readonly http = inject(HttpClient);
 
   readonly campaigns = signal<CampaignListItem[]>([]);

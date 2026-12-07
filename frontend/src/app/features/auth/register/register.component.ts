@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { AbstractControl } from '@angular/forms';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { CURRENCY, DEMO_CONTACT_URL, Lang } from '../../landing/landing.content';
+import { formatLocalDate } from '../../../core/i18n/local-date';
 import { ARAB_COUNTRIES, countryByCode, nationalDigits, toE164 } from '../../../shared/phone/countries';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 import { PlanCardsComponent, PlanChoice } from '../../../shared/plan-cards/plan-cards.component';
@@ -26,7 +27,7 @@ type RegisterCopy = {
 
 const R_COPY: Record<Lang, RegisterCopy> = {
   ar: {
-    dir: 'rtl', title: 'أنشئ حساب وكالتك', sub: 'سجّل واختر خطتك. حسابك يبقى قيد الانتظار حتى نتواصل معك على واتساب ويتم الاشتراك.',
+    dir: 'rtl', title: 'أنشئ حساب وكالتك', sub: 'سجّل واختر خطتك. تأكيد الحساب بيتم على بريدك الإلكتروني.',
     name: 'اسم الوكالة', email: 'البريد الإلكتروني للعمل', password: 'كلمة المرور', confirm: 'تأكيد كلمة المرور',
     whatsapp: 'رقم الواتساب', whatsappHint: 'نتواصل معك عليه لتفعيل الحساب. اكتبه بالصيغة الدولية مع رمز الدولة.',
     emailCodeHint: 'كود تأكيد الحساب هيتبعت على بريدك الإلكتروني بعد التسجيل.',
@@ -35,7 +36,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     haveAccount: 'عندك حساب بالفعل؟', signIn: 'تسجيل الدخول', back: 'العودة للصفحة الرئيسية', switchTo: 'English',
     successTitle: 'تم استلام طلبك', successBody: 'حسابك الآن قيد الانتظار. سنتواصل معك على واتساب لإتمام الاشتراك وتفعيل الحساب.',
     successWhats: 'تواصل معنا على واتساب', errRequired: 'هذا الحقل مطلوب.', errEmail: 'اكتب بريدًا إلكترونيًا صحيحًا.',
-    errPassword: 'كلمة المرور 8 أحرف على الأقل.', errConfirm: 'كلمتا المرور غير متطابقتين.', errWhats: 'اكتب رقم واتساب صحيحًا.',
+    errPassword: 'كلمة المرور 12 حرفًا على الأقل، بحرف كبير وحرف صغير ورقم ورمز.', errConfirm: 'كلمتا المرور غير متطابقتين.', errWhats: 'اكتب رقم واتساب صحيحًا.',
     errGeneric: 'تعذّر إرسال الطلب. حاول مرة أخرى.', errEmailTaken: 'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.', workspaces: 'مساحات عملاء',
     sendCode: 'أرسل كود التحقق', sending: 'جارٍ الإرسال…', verifyCode: 'تأكيد الكود', checking: 'جارٍ التحقق…',
     codePlaceholder: 'الكود المكوّن من 6 أرقام', verifiedBadge: 'رقم الواتساب مؤكد ✓', testMode: 'وضع اختبار — الكود',
@@ -50,7 +51,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     trialEnds: 'تنتهي التجربة', choosePlan: 'اختر خطة مدفوعة', startTrial: 'التجربة المجانية — 3 أيام', trialBadge: '3 أيام مجانًا',
   },
   en: {
-    dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account stays pending until we reach you on WhatsApp and the subscription is done.',
+    dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account is confirmed by email.',
     name: 'Agency name', email: 'Work email', password: 'Password', confirm: 'Confirm password',
     whatsapp: 'WhatsApp number', whatsappHint: 'We contact you on it to activate the account. Include the country code.',
     emailCodeHint: 'The account code is sent to your email address after signing up.',
@@ -59,7 +60,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     haveAccount: 'Already have an account?', signIn: 'Sign in', back: 'Back to the landing page', switchTo: 'العربية',
     successTitle: 'Request received', successBody: 'Your account is now pending. We will contact you on WhatsApp to complete the subscription and activate it.',
     successWhats: 'Chat with us on WhatsApp', errRequired: 'This field is required.', errEmail: 'Enter a valid email address.',
-    errPassword: 'Password must be at least 8 characters.', errConfirm: 'Passwords do not match.', errWhats: 'Enter a valid WhatsApp number.',
+    errPassword: 'At least 12 characters, with upper and lower case, a number and a symbol.', errConfirm: 'Passwords do not match.', errWhats: 'Enter a valid WhatsApp number.',
     errGeneric: 'Could not send the request. Try again.', errEmailTaken: 'This email is already registered. Try signing in.', workspaces: 'client workspaces',
     sendCode: 'Send verification code', sending: 'Sending…', verifyCode: 'Confirm code', checking: 'Checking…',
     codePlaceholder: 'The 6-digit code', verifiedBadge: 'WhatsApp number confirmed ✓', testMode: 'Test mode — code',
@@ -102,7 +103,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
             @if (result().trialStarted) {
               <h1>{{ t().trialStartedTitle }}</h1>
               <p>{{ t().trialStartedBody }}</p>
-              @if (result().trialEndsAt) { <p class="sub">{{ t().trialEnds }}: {{ result().trialEndsAt | date: 'mediumDate' }}</p> }
+              @if (result().trialEndsAt) { <p class="sub">{{ t().trialEnds }}: {{ formatLocalDate(result().trialEndsAt, lang()) }}</p> }
               <a routerLink="/login" class="btn primary">{{ t().goLogin }}</a>
               <a routerLink="/plans" class="btn">{{ t().allPlans }}</a>
             } @else if (result().trialRejected) {
@@ -282,6 +283,8 @@ export class RegisterComponent {
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
+  /** Trial end date in the page language, not the app's default en-US. */
+  readonly formatLocalDate = formatLocalDate;
   readonly countries = ARAB_COUNTRIES;
   /** The country the number belongs to; the dial code is never guessed from the digits. */
   readonly country = signal('EG');
@@ -338,7 +341,7 @@ export class RegisterComponent {
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(12), RegisterComponent.strongPassword]],
     confirm: ['', Validators.required],
     whatsapp: ['', [(control: AbstractControl) => this.phoneLength(control)]],
     discount: [''],
@@ -386,6 +389,16 @@ export class RegisterComponent {
     if (n === null) return '';
     if (this.lang() === 'ar') return n === 1 ? 'مساحة عميل واحدة' : `${n} مساحات عملاء`;
     return n === 1 ? '1 client workspace' : `${n} client workspaces`;
+  }
+
+  /** Twelve characters with upper and lower case, a digit and a symbol. */
+  private static strongPassword(control: AbstractControl): ValidationErrors | null {
+    const value = String(control.value ?? '');
+    if (value.length < 12) return { passwordLength: true };
+    if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/[0-9]/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+      return { passwordMix: true };
+    }
+    return null;
   }
 
   invalid(field: 'name' | 'email' | 'password' | 'confirm' | 'whatsapp'): boolean {

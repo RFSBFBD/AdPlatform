@@ -36,14 +36,19 @@ export class NotificationPopupComponent implements OnInit {
   readonly svc = inject(NotificationsService);
   readonly open = signal(false);
 
+  private timer: ReturnType<typeof setTimeout> | null = null;
+
   ngOnInit(): void {
     this.svc.load();
     try {
       if (!sessionStorage.getItem(KEY)) { this.open.set(true); }
     } catch { this.open.set(true); }
+    // A card that stays put sits on top of the page content, so it clears itself.
+    if (this.open()) this.timer = setTimeout(() => this.close(), 6000);
   }
 
   close(): void {
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     this.open.set(false);
     try { sessionStorage.setItem(KEY, '1'); } catch { /* storage blocked: popup may show again on reload */ }
   }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
+use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
  */
 class AccountStatusController extends Controller
 {
+    public function __construct(private readonly VerificationCodeService $codes) {}
+
     public function show(Request $request): JsonResponse
     {
         try {
@@ -49,6 +52,9 @@ class AccountStatusController extends Controller
                 'whatsapp' => $subscription?->whatsapp,
                 'phone_verified' => $subscription?->phone_verified_at !== null,
                 'email_verified' => $user->email_verified_at !== null,
+                // Whether a code can actually reach the mailbox, so the waiting page
+                // never says "we sent you a code" over a transport that is not set up.
+                'email_delivery' => $this->codes->deliveryState(),
                 'current_period_end' => $subscription?->current_period_end?->toIso8601String(),
                 'trial_ends_at' => $subscription?->trial_ends_at?->toIso8601String(),
                 'trial_used' => (bool) ($subscription?->trial_used ?? false),

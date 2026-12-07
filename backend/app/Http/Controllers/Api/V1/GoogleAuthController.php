@@ -156,11 +156,30 @@ class GoogleAuthController extends Controller
             AuditLog::log('auth.google.login', $user->id, 'User', (string) $user->id);
         }
 
+        // The mailbox code goes out now, at sign-up, not after the profile form:
+        // waiting for the last step is what made it look like no code ever arrived.
+        $emailDelivery = null;
+        if ($isNew) {
+            try {
+                $emailDelivery = $this->codes->send(
+                    $email,
+                    VerificationCodeService::PURPOSE_SIGNUP,
+                    $request->ip()
+                );
+            } catch (ValidationException $e) {
+                $emailDelivery = [
+                    'delivery' => 'failed',
+                    'error' => (string) (collect($e->errors())->flatten()->first() ?? $e->getMessage()),
+                ];
+            }
+        }
+
         $exchangeCode = Str::random(48);
         Cache::put('google_exchange:' . $exchangeCode, [
             'user_id' => $user->id,
             'is_new' => $isNew,
             'nonce_hash' => $statePayload['nonce_hash'],
+            'email_verification' => $emailDelivery,
         ], now()->addSeconds(60));
 
         return redirect($frontend . '/auth/google?code=' . $exchangeCode);
@@ -202,6 +221,7 @@ class GoogleAuthController extends Controller
                 'token' => $token,
                 'profile_complete' => $gaps === [],
                 'missing' => $gaps,
+                'email_verification' => $payload['email_verification'] ?? null,
                 'user' => [
                     'id' => $user->id,
                     'uuid' => $user->uuid,
@@ -313,7 +333,7 @@ class GoogleAuthController extends Controller
         // A Google sign-up only proves the Google account, so the mailbox itself
         // gets a code before the request reaches the owner for approval.
         $emailDelivery = null;
-        if ($user->email_verified_at === null) {
+        if ($user->email_verified_at === null && ! $this->codes->hasLiveCode((string) $user->email)) {
             try {
                 $emailDelivery = $this->codes->send(
                     (string) $user->email,
@@ -328,9 +348,16 @@ class GoogleAuthController extends Controller
             }
         }
 
+        // The message follows what actually happened to the code, never the plan for it.
+        $deliveryState = $this->codes->deliveryState();
+        $codeWentOut = in_array(($emailDelivery['delivery'] ?? null), ['sent', 'test'], true);
+        $message = $codeWentOut
+            ? 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.'
+            : 'Profile saved, but we could not send the verification code to your email. The account is safe and stays pending: contact the platform owner on WhatsApp to activate it.';
+
         return response()->json([
             'success' => true,
-            'message' => 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.',
+            'message' => $message,
             'discount_warning' => $discountWarning,
             'data' => [
                 'plan' => $plan,
@@ -340,6 +367,7 @@ class GoogleAuthController extends Controller
                     : null,
                 'email_verified' => $user->email_verified_at !== null,
                 'email_verification' => $emailDelivery,
+                'email_delivery' => $deliveryState,
             ],
         ]);
     }

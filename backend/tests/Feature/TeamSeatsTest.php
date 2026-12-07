@@ -37,7 +37,7 @@ class TeamSeatsTest extends TestCase
     private function join(User $owner, array $body, string $email): User
     {
         $r = $this->actingAs($owner, 'sanctum')->postJson('/api/v1/team/invitations', $body + ['email' => $email])->assertStatus(201);
-        $this->postJson('/api/v1/team/invitations/'.$r->json('data.token').'/accept', ['name' => 'Member', 'password' => 'memberpass1'])->assertStatus(201);
+        $this->postJson('/api/v1/team/invitations/'.$r->json('data.token').'/accept', ['name' => 'Member', 'password' => 'Member-Passw0rd!'])->assertStatus(201);
 
         return User::where('email', $email)->firstOrFail();
     }
@@ -53,10 +53,10 @@ class TeamSeatsTest extends TestCase
         $this->assertDatabaseMissing('team_invitations', ['token_hash' => $token]); // only the hash is stored
         $this->getJson("/api/v1/team/invitations/$token")->assertOk()->assertJsonPath('data.role', 'Analyst');
         $this->postJson("/api/v1/team/invitations/$token/accept", ['name' => 'Sara', 'password' => 'short'])->assertStatus(422);
-        $this->postJson("/api/v1/team/invitations/$token/accept", ['name' => 'Sara', 'password' => 'memberpass1'])->assertStatus(201);
-        $this->postJson("/api/v1/team/invitations/$token/accept", ['name' => 'Sara', 'password' => 'memberpass1'])->assertStatus(404); // single use
+        $this->postJson("/api/v1/team/invitations/$token/accept", ['name' => 'Sara', 'password' => 'Member-Passw0rd!'])->assertStatus(201);
+        $this->postJson("/api/v1/team/invitations/$token/accept", ['name' => 'Sara', 'password' => 'Member-Passw0rd!'])->assertStatus(404); // single use
 
-        $login = $this->postJson('/api/v1/auth/login', ['email' => 'ts-m@example.com', 'password' => 'memberpass1'])->assertOk();
+        $login = $this->postJson('/api/v1/auth/login', ['email' => 'ts-m@example.com', 'password' => 'Member-Passw0rd!'])->assertOk();
         $this->assertSame(['Analyst'], $login->json('data.user.roles'));
 
         $m = User::where('email', 'ts-m@example.com')->first();
@@ -135,10 +135,10 @@ class TeamSeatsTest extends TestCase
         $this->actingAs($owner, 'sanctum')->putJson("/api/v1/team/members/{$m->id}", ['role' => 'Analyst'])->assertOk()->assertJsonPath('data.role', 'Analyst');
         $owner->update(['status' => 'suspended']);
         $this->actingAs($m->fresh(), 'sanctum')->getJson('/api/v1/auth/me')->assertStatus(403);
-        $this->postJson('/api/v1/auth/login', ['email' => 'ts-gone@example.com', 'password' => 'memberpass1'])->assertStatus(403);
+        $this->postJson('/api/v1/auth/login', ['email' => 'ts-gone@example.com', 'password' => 'Member-Passw0rd!'])->assertStatus(403);
         $owner->update(['status' => 'active']);
         $this->actingAs($owner, 'sanctum')->deleteJson("/api/v1/team/members/{$m->id}")->assertOk();
-        $this->postJson('/api/v1/auth/login', ['email' => 'ts-gone@example.com', 'password' => 'memberpass1'])->assertStatus(401);
+        $this->postJson('/api/v1/auth/login', ['email' => 'ts-gone@example.com', 'password' => 'Member-Passw0rd!'])->assertStatus(401);
     }
 
     public function test_expired_and_revoked_invitations_are_refused(): void
@@ -146,7 +146,7 @@ class TeamSeatsTest extends TestCase
         $owner = $this->agency('ts-o7@example.com');
         $r = $this->actingAs($owner, 'sanctum')->postJson('/api/v1/team/invitations', ['email' => 'ts-e@example.com', 'role' => 'Viewer'])->assertStatus(201);
         \App\Models\TeamInvitation::query()->update(['expires_at' => now()->subMinute()]);
-        $this->postJson('/api/v1/team/invitations/'.$r->json('data.token').'/accept', ['name' => 'X', 'password' => 'memberpass1'])->assertStatus(404);
+        $this->postJson('/api/v1/team/invitations/'.$r->json('data.token').'/accept', ['name' => 'X', 'password' => 'Member-Passw0rd!'])->assertStatus(404);
         $this->getJson('/api/v1/team/invitations/not-a-real-token')->assertStatus(404);
     }
 }

@@ -96,6 +96,53 @@ class VerificationCodeService
     }
 
     /**
+     * Whether a verification email can reach the person right now. The screens ask
+     * before they promise anything: a missing transport is a stated fact on the page
+     * instead of a silent failure the visitor has to guess at.
+     */
+    public function deliveryState(): array
+    {
+        $mailer = (string) config('mail.default', 'log');
+
+        if (! in_array($mailer, ['log', 'array', ''], true)) {
+            return ['available' => true, 'mode' => 'email', 'message' => null];
+        }
+
+        // A closed mailer outside production still finishes the flow: the code comes
+        // back in the response and the screen shows it as a test code.
+        if (! app()->environment('production')) {
+            return ['available' => true, 'mode' => 'test', 'message' => null];
+        }
+
+        return [
+            'available' => false,
+            'mode' => 'unavailable',
+            'message' => 'Email delivery is not set up yet, so no verification code can be sent. Contact the platform owner on WhatsApp.',
+        ];
+    }
+
+    /**
+     * True when an unused code for this address is still inside its lifetime, so a
+     * second screen in the same sign-up does not send a duplicate (and does not get
+     * refused by the resend cooldown either).
+     */
+    public function hasLiveCode(string $destination, string $purpose = self::PURPOSE_SIGNUP): bool
+    {
+        $target = $this->normalizeEmail($destination);
+        if ($target === null) {
+            return false;
+        }
+
+        return VerificationCode::query()
+            ->where('channel', VerificationCode::CHANNEL_EMAIL)
+            ->where('destination', $target)
+            ->where('purpose', $purpose)
+            ->whereNull('consumed_at')
+            ->where('expires_at', '>', now())
+            ->exists();
+    }
+
+    /**
      * Mail goes out through the configured mailer. While the app is not set up to
      * send mail yet (log mailer), the code comes back so the flow still completes
      * and the admin panel shows it.
