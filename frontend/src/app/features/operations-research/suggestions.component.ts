@@ -1,7 +1,8 @@
 import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { tr } from '../../core/i18n/i18n.service';
+import { I18nService, tr } from '../../core/i18n/i18n.service';
+import { orBackendText } from '../../core/i18n/or-backend';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 
@@ -64,8 +65,8 @@ export const MODE_LABEL: Record<SuggestionMode['result'], string> = {
       } @else {
         @for (s of shown(); track s.title) {
           <div class="sug-item" [attr.data-severity]="s.severity">
-            <div class="sug-title">{{ s.title }} <span class="sug-tag">{{ s.severity === 'scenario' ? ('sug.tag_scenario' | t) : s.severity }}</span></div>
-            <div>{{ s.text }}</div>
+            <div class="sug-title">{{ backendText(s.title) }} <span class="sug-tag">{{ s.severity === 'scenario' ? ('sug.tag_scenario' | t) : s.severity }}</span></div>
+            <div>{{ backendText(s.text) }}</div>
             @if (s.ai_note) { <div class="sug-ai-text"><span class="sug-tag">{{ 'sug.tag_ai_note' | t }}</span> {{ s.ai_note }}</div> }
             <details>
               <summary>{{ 'sug.evidence' | t }}</summary>
@@ -104,6 +105,10 @@ export class SuggestionsComponent implements OnChanges, OnDestroy {
   readonly mode = signal<SuggestionMode | null>(null);
   private sub = new Subscription();
   private seq = 0;
+
+  private readonly i18n = inject(I18nService);
+
+  backendText(value: string | null | undefined): string { return orBackendText(value, this.i18n.lang()); }
 
   modeText = () => { const m = this.mode(); return tr(m ? (MODE_KEY[m.result] ?? 'sug.mode_unknown') : MODE_KEY.deterministic); };
 
