@@ -39,12 +39,17 @@ class PublicThrottleBucketsTest extends TestCase
 
     public function test_each_surface_still_enforces_its_own_limit(): void
     {
-        for ($i = 0; $i < 6; $i++) {
+        // forgot-password is capped per address (three in ten minutes) as well as
+        // per IP (six a minute), so one address cannot be flooded from many IPs.
+        for ($i = 0; $i < 3; $i++) {
             $this->postJson('/api/v1/auth/forgot-password', ['email' => 'nobody@example.test'])->assertOk();
         }
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'nobody@example.test'])->assertStatus(429);
 
-        // Registration has its own six a minute, so it is not spent by the reset form.
+        // Another address still has its own budget.
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'someone.else@example.test'])->assertOk();
+
+        // Registration has its own budget, so it is not spent by the reset form.
         $this->postJson('/api/v1/auth/register', [])->assertStatus(422);
     }
 
