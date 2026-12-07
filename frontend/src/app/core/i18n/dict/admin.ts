@@ -1,4 +1,5 @@
 export const ADMIN_AR: Record<string, string> = {
+  "asst.delete_confirm": "متأكد إنك عايز تمسح المحادثة دي؟ مش هينفع ترجعها.",
   "admin.owner_admin": "لوحة المالك",
   "admin.every_agency_on_the_platform": "كل وكالة على المنصة وخطتها وحالة اشتراكها. الفوترة غير مربوطة: هذه تسميات تضبطها يدوياً.",
   "admin.agencies": "الوكالات",
@@ -135,6 +136,7 @@ export const ADMIN_AR: Record<string, string> = {
   "admin.could_not_save": "تعذّر الحفظ. راجع البيانات وحاول مرة أخرى.",
 };
 export const ADMIN_EN: Record<string, string> = {
+  "asst.delete_confirm": "Delete this conversation? It cannot be undone.",
   "admin.sign_out": "Sign out",
   "admin.owner_admin": "Owner Admin",
   "admin.every_agency_on_the_platform": "Every agency on the platform, its plan and subscription status. Billing is not connected: these are labels you set by hand.",

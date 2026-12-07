@@ -4,6 +4,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { BrandingComponent } from './branding.component';
 import { AuthService } from '../../core/services/auth.service';
 
+// This screen is Arabic-first: assert the copy people actually see.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
+
 describe('BrandingComponent', () => {
   it('loads the saved identity and saves changes for a manager', async () => {
     TestBed.configureTestingModule({ imports: [BrandingComponent], providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { hasPermission: () => true } }] });
