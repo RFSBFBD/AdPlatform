@@ -39,8 +39,8 @@ import { I18nService } from '../../core/i18n/i18n.service';
     .colorrow input[type=color] { width: 56px; height: 40px; padding: 2px; }
     .chk { display: flex; gap: 8px; align-items: center; }
     .muted { opacity: .7; margin: 0; }
-    button[type=submit] { justify-self: start; background: var(--primary, #4a0e27); border: 1px solid var(--primary, #4a0e27); color: #fff; padding: .6rem 1.2rem; border-radius: var(--radius-md, 12px); font-weight: 700; font-size: .9375rem; }
-    button[type=submit]:hover:not(:disabled) { background: var(--primary-hover, #3a0b1f); }
+    button[type=submit] { justify-self: start; background:var(--primary, var(--primary)); border:1px solid var(--primary, var(--primary)); color:var(--bg-surface); padding: .6rem 1.2rem; border-radius: var(--radius-md, 12px); font-weight: var(--fw-semibold); font-size: var(--fs-4); }
+    button[type=submit]:hover:not(:disabled) { background:var(--primary-hover, #3a0b1f); }
     button[type=submit]:disabled { opacity: .5; cursor: not-allowed; }
     .preview { border-bottom: 4px solid var(--brand); padding: 10px 0; display: flex; gap: 12px; align-items: center; }
     .preview strong { color: var(--brand); }

@@ -62,14 +62,14 @@ const ACTION: Record<string, string> = lazyLabels({
   styles: [`
     .ap { display: grid; gap: 12px; max-width: 760px; }
     .add { display: grid; gap: 8px; }
-    .card { border: 1px solid var(--border, #e4e7ec); border-radius: 10px; padding: 12px; display: grid; gap: 6px; }
+    .card { border:1px solid var(--border, var(--border-subtle)); border-radius: var(--radius-md); padding: 12px; display: grid; gap: 6px; }
     .card header { display: flex; justify-content: space-between; gap: 8px; }
-    .st { font-size: 13px; opacity: .8; }
+    .st { font-size: var(--fs-3); opacity: .8; }
     .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .b { margin: 0; white-space: pre-wrap; }
-    .note { margin: 0; color: #b54708; }
+    .note { margin: 0; color:var(--warning); }
     .hint { opacity: .75; margin: 0; }
-    .err { color: #b42318; margin: 0; }
+    .err { color:var(--danger); margin: 0; }
   `]
 })
 export class ApprovalsComponent implements OnInit {

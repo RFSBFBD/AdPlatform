@@ -230,7 +230,7 @@ export interface OperationsResearchData {
             }
           }
           @if (validationErrors().length) {
-            <div class="or-validation" role="alert" style="flex-basis:100%;color:#f87171;font-size:13px">
+            <div class="or-validation" role="alert" style="flex-basis:100%;color:var(--danger);font-size:13px">
               @for (e of validationErrors(); track e) { <div>{{ e }}</div> }
             </div>
           }
@@ -240,17 +240,17 @@ export interface OperationsResearchData {
       </div>
 
       @if (rawData() && !data()) {
-        <div class="or-stale" role="status" style="padding:12px;margin:12px 0;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,.1)">
+        <div class="or-stale" role="status" style="padding:12px;margin:12px 0;border:1px solid var(--warning);border-radius: var(--radius-sm);background:rgba(245,158,11,.1)">
           <strong>{{ 'or.inputs_changed' | t }}</strong>{{ 'or.the_previous_result_is_hidden_because_it_was_com' | t }}</div>
       }
       @if (data() && data()?.status !== 'ok') {
-        <div class="or-status" role="status" style="padding:16px;margin:16px 0;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,.1)">
+        <div class="or-status" role="status" style="padding:16px;margin:16px 0;border:1px solid var(--warning);border-radius: var(--radius-sm);background:rgba(245,158,11,.1)">
           <strong>{{ statusTitle() }}</strong>
           <p style="margin:6px 0 0">{{ data()?.status_message }}</p>
         </div>
       }
       @if (data()?.warnings?.length) {
-        <div class="or-warnings" role="note" [aria-label]="'or.warnings_and_excluded_channels' | t" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(99,102,241,.08);font-size:13px">
+        <div class="or-warnings" role="note" [aria-label]="'or.warnings_and_excluded_channels' | t" style="padding:12px;margin:12px 0;border-radius: var(--radius-sm);background:rgba(99,102,241,.08);font-size:13px">
           <strong>{{ (data()?.status === 'ok' ? 'or.read_before_using' : 'or.why_no_numbers') | t }}</strong>
           @for (w of data()?.warnings; track w) { <div>{{ w }}</div> }
         </div>
@@ -273,7 +273,7 @@ export interface OperationsResearchData {
           <small>{{ rc.note }} {{ 'or.engine' | t }} {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
         </div>
       }
-      <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
+      <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius: var(--radius-sm);font-size:13px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <strong>{{ 'or.backtest_model_replay_on_the_last_7_unseen_days' | t }}</strong>
           <button type="button" (click)="runBacktest()" [disabled]="backtestLoading()">{{ (backtestLoading() ? 'or.running' : 'or.run_backtest') | t }}</button>
@@ -298,7 +298,7 @@ export interface OperationsResearchData {
         }
       </section>
       @if (pacing(); as pc) {
-        <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:8px;font-size:13px">
+        <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius: var(--radius-sm);font-size:13px">
           <strong>{{ 'or.daily_pacing_plan_next_14_days_cp_sat_proven_opt' | t }}</strong>
           @if (pc.status === 'ok') {
             @for (row of pc.plan | keyvalue; track row.key) {
@@ -314,7 +314,7 @@ export interface OperationsResearchData {
       }
       <button type="button" style="margin:8px 0" (click)="runPacing()" [disabled]="pacingLoading()">{{ (pacingLoading() ? 'or.planning' : 'or.plan_pacing') | t }}</button>
       @if (data()?.status === 'ok' && data()?.solver_certificate; as c) {
-        <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(16,185,129,.08);font-size:13px">
+        <div class="or-warnings" role="note" style="padding:12px;margin:12px 0;border-radius: var(--radius-sm);background:rgba(16,185,129,.08);font-size:13px">
           <strong>{{ 'or.solver_check_passed' | t }}</strong>
           <div>Budget gap {{ c.budget_residual | number:'1.0-8' }} (allowed {{ c.budget_tolerance | number:'1.0-8' }}); optimality gap {{ c.stationarity_residual | number:'1.0-10' }} (allowed {{ c.stationarity_tolerance | number:'1.0-8' }}); limits respected: {{ c.within_bounds ? 'yes' : 'no' }}.</div>
           <div>{{ c.scope }}</div>
@@ -322,7 +322,7 @@ export interface OperationsResearchData {
       }
 
       @if (data()?.objective_preflight; as pf) {
-        <section class="or-preflight" style="margin:16px 0;padding:16px;border:1px solid #64748b;border-radius:8px;overflow-wrap:anywhere">
+        <section class="or-preflight" style="margin:16px 0;padding:16px;border:1px solid var(--text-muted);border-radius: var(--radius-sm);overflow-wrap:anywhere">
           <h3>{{ 'or.objective_and_outcome_basis' | t }}</h3>
           <p>{{ pf.selection.objective || 'No objective selected' }} / {{ pf.selection.outcome_basis || 'No outcome basis selected' }}</p>
           <p>{{ pf.reason }}</p>
@@ -333,7 +333,7 @@ export interface OperationsResearchData {
       }
       @if (data()?.descriptive_reported_sources; as sources) {
         @if ((sources.groups | keyvalue).length) {
-          <section class="or-reported-sources" style="margin:16px 0;padding:16px;border:1px solid #64748b;border-radius:8px;overflow-wrap:anywhere">
+          <section class="or-reported-sources" style="margin:16px 0;padding:16px;border:1px solid var(--text-muted);border-radius: var(--radius-sm);overflow-wrap:anywhere">
             <h3>{{ 'or.source_reported_arithmetic_not_an_allocation' | t }}</h3>
             @for (item of sources.groups | keyvalue; track item.key) {
               <p>{{ item.value.provider }} / account {{ item.value.connected_ad_account_id }} / {{ item.value.currency }}:
@@ -347,7 +347,7 @@ export interface OperationsResearchData {
         }
       }
       @if (data()?.data_quality; as dq) {
-        <div class="dq-panel" role="note" [aria-label]="'or.data_quality' | t" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
+        <div class="dq-panel" role="note" [aria-label]="'or.data_quality' | t" style="padding:12px;margin:12px 0;border-radius: var(--radius-sm);background:rgba(148,163,184,.08);font-size:13px">
           <strong>Data quality ({{ dq.window.days }}-day window ending {{ dq.window.end }})</strong>
           @if (!dq.portfolio.optimize_allowed) {
             <div class="dq-gate" role="alert" style="margin-top:6px;color:#f87171">
@@ -356,16 +356,16 @@ export interface OperationsResearchData {
           }
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
             @for (entry of dq.channels | keyvalue; track entry.key) {
-              <div class="dq-channel" [attr.data-channel]="entry.key" style="border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:8px 10px;min-width:180px">
+              <div class="dq-channel" [attr.data-channel]="entry.key" style="border:1px solid rgba(148,163,184,.25);border-radius: var(--radius-sm);padding:8px 10px;min-width:180px">
                 <div><strong>{{ entry.key }}</strong>, score {{ entry.value.score }}/100 ({{ entry.value.level }})</div>
                 @for (chk of entry.value.checks; track chk.id) {
                   @if (chk.status !== 'pass') {
-                    <div style="color:#fbbf24;margin-top:4px">{{ chk.detail }}</div>
+                    <div style="color:var(--warning);margin-top:4px">{{ chk.detail }}</div>
                   }
                 }
               </div>
             }
-            <div class="dq-channel" data-channel="portfolio" style="border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:8px 10px;min-width:180px">
+            <div class="dq-channel" data-channel="portfolio" style="border:1px solid rgba(148,163,184,.25);border-radius: var(--radius-sm);padding:8px 10px;min-width:180px">
               <div><strong>{{ 'or.portfolio' | t }}</strong>, {{ dq.portfolio.score === null ? ('or.no_score' | t) : dq.portfolio.score + '/100' }}; {{ 'or.optimization_threshold' | t }} {{ dq.portfolio.threshold }}/100</div>
             </div>
           </div>
@@ -376,8 +376,8 @@ export interface OperationsResearchData {
 
       <!-- Key KPI Cards -->
       @if (data()?.status === 'ok') {
-        <div class="typing-legend" role="note" style="font-size:12px;color:#94a3b8;margin:8px 0">
-          <span class="type-badge observed" style="border:1px solid #10b981;border-radius:4px;padding:1px 6px;margin-inline-end:6px">{{ 'or.observed' | t }}</span>{{ 'or.measured_from_your_platform_data_actual' | t }}<span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius:4px;padding:1px 6px;margin:0 6px 0 12px">{{ 'or.scenario' | t }}</span>{{ 'or.computed_under_the_stated_curve_an_estimate_not_' | t }}</div>
+        <div class="typing-legend" role="note" style="font-size: var(--fs-2);color:var(--text-subtle);margin:8px 0">
+          <span class="type-badge observed" style="border:1px solid var(--success);border-radius: var(--radius-sm);padding:1px 6px;margin-inline-end:6px">{{ 'or.observed' | t }}</span>{{ 'or.measured_from_your_platform_data_actual' | t }}<span class="type-badge scenario" style="border:1px solid var(--brand-gold);border-radius: var(--radius-sm);padding:1px 6px;margin:0 6px 0 12px">{{ 'or.scenario' | t }}</span>{{ 'or.computed_under_the_stated_curve_an_estimate_not_' | t }}</div>
         <div class="kpi-grid">
           <!-- Total Optimal Revenue -->
           <div class="kpi-card highlight">
@@ -666,10 +666,10 @@ export interface OperationsResearchData {
         @if(data()?.sensitivity?.status==='partial') {<div class="source-note">{{ 'or.sensitivity_incomplete_stability_withheld_becaus' | t }}</div>}
         <!-- Deterministic sensitivity (not a probability) -->
         @if (data()?.sensitivity?.status === 'ok'; as hasSens) {
-          <div class="sens-panel" role="note" style="padding:12px;margin:12px 0;border-radius:8px;background:rgba(148,163,184,.08);font-size:13px">
+          <div class="sens-panel" role="note" style="padding:12px;margin:12px 0;border-radius: var(--radius-sm);background:rgba(148,163,184,.08);font-size:13px">
             <strong>Stability: {{ data()!.sensitivity!.stability }}</strong>
             <div>Largest share shift under a +/-{{ data()!.sensitivity!.perturbation_percent }}% curve perturbation: {{ data()!.sensitivity!.max_share_shift_pp }} percentage points (stable below {{ data()!.sensitivity!.thresholds_pp?.stable_below }}, moderate below {{ data()!.sensitivity!.thresholds_pp?.moderate_below }}).</div>
-            <div style="color:#94a3b8;margin-top:4px">{{ data()!.sensitivity!.label }}</div>
+            <div style="color:var(--text-subtle);margin-top:4px">{{ data()!.sensitivity!.label }}</div>
           </div>
         }
 
@@ -678,7 +678,7 @@ export interface OperationsResearchData {
           <div class="table-card stress-card">
             <div class="table-header">
               <h4>{{ 'or.stress_range_per_channel' | t }}</h4>
-              <p style="font-size:12px;color:#94a3b8;margin:4px 0 0">{{ data()!.stress!.label }}</p>
+              <p style="font-size: var(--fs-2);color:var(--text-subtle);margin:4px 0 0">{{ data()!.stress!.label }}</p>
             </div>
             <table class="or-table">
               <thead>
@@ -728,7 +728,7 @@ export interface OperationsResearchData {
                   </div>
                   <h4 class="directive-title">{{ rec.title }}</h4>
                   <p class="directive-desc">{{ rec.description }}</p>
-                  <p class="directive-desc" style="font-size:12px;color:#94a3b8">
+                  <p class="directive-desc" style="font-size: var(--fs-2);color:#94a3b8">
                     ACTUAL spend {{ rec.observed.value | number:'1.0-2' }}. Same-budget mix baseline {{ rec.baseline.value | number:'1.0-2' }}. Scenario spend {{ rec.scenario?.value | number:'1.0-2' }}; change vs same-budget baseline {{ rec.change_percent }}%. Change vs ACTUAL spend {{ rec.change_vs_actual_percent }}%. Model {{ rec.model.name }} v{{ rec.model.version }}. Stability: {{ rec.stability }}.
                     @if (rec.confidence === null) {
                       <span class="conf-reason">Confidence: not available: {{ rec.confidence_reason }}</span>
@@ -744,7 +744,7 @@ export interface OperationsResearchData {
 
         <!-- Reproducibility footer -->
         @if (data()?.reproducibility; as rep) {
-          <div class="repro-footer" role="contentinfo" style="font-size:12px;color:#64748b;margin:16px 0 4px">
+          <div class="repro-footer" role="contentinfo" style="font-size: var(--fs-2);color:var(--text-muted);margin:16px 0 4px">
             Run #{{ rep.run_id }} · {{ rep.engine }} v{{ rep.engine_version }} · input hash {{ rep.input_hash | slice:0:12 }}… · {{ rep.created_at | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC. Archive: {{ rep.archive_status || 'not available' }}. Replay requires the same engine version.
             <app-button variant="outline" size="sm" (clicked)="replayRun(rep.run_id)">{{ 'or.replay_archived_fitted_base' | t }}</app-button>
             @if (replayMessage()) {<p>{{ replayMessage() }}</p>}
@@ -816,10 +816,10 @@ export interface OperationsResearchData {
       gap: 1.25rem 1.5rem;
       width: 100%;
     }
-    .budget-controller small { display:block; font-size:0.78rem; line-height:1.5; color:var(--text-muted); overflow-wrap:anywhere; }
+    .budget-controller small { display:block; font-size: var(--fs-2); line-height:1.5; color:var(--text-muted); overflow-wrap:anywhere; }
     .budget-controller app-button, .budget-controller .or-validation { grid-column:1 / -1; }
     .budget-controller app-button { justify-self:end; }
-    .bc-note { flex: 1 1 100%; margin: 0; font-size: 0.78rem; color: var(--text-subtle); }
+    .bc-note { flex: 1 1 100%; margin: 0; font-size: var(--fs-2); color: var(--text-subtle); }
     .bc-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
     .budget-label {
       font-size: var(--fs-2);
@@ -978,8 +978,8 @@ export interface OperationsResearchData {
       border-radius: 50%;
 
       &.curve-dot { background: var(--brand-gold); }
-      &.current-dot { background: #10b981; }
-      &.current-bar-dot { background: #64748b; }
+      &.current-dot { background:var(--success); }
+      &.current-bar-dot { background:var(--text-muted); }
       &.optimal-bar-dot { background: var(--brand-gold); }
     }
 
@@ -1230,8 +1230,8 @@ export interface OperationsResearchData {
       color: var(--brand-coral);
     }
 
-    .text-success { color: #10b981; }
-    .text-danger { color: #ef4444; }
+    .text-success { color:var(--success); }
+    .text-danger { color:var(--danger); }
 
     .loading-state {
       padding: 4rem;

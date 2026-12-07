@@ -33,7 +33,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
   `,
   styles: [`
     .n { max-width: 760px; display: grid; gap: 10px; line-height: 1.8; }
-    .al { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e4e7ec; }
+    .al { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom:1px solid var(--border-subtle); }
     .al.read { opacity: .55; }
     .muted { opacity: .7; margin: 0; }
   `]

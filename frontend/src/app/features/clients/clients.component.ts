@@ -71,10 +71,10 @@ interface AccountRow { id: number; provider: string; account_name: string | null
   styles: [`
     .clients { display: grid; gap: 12px; max-width: 760px; }
     .add { display: flex; gap: 8px; flex-wrap: wrap; }
-    .row { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border, #e4e7ec); flex-wrap: wrap; }
+    .row { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom:1px solid var(--border, var(--border-subtle)); flex-wrap: wrap; }
     .row span { flex: 1; opacity: .75; }
     .hint { opacity: .75; margin: 0; }
-    .err { color: #b42318; margin: 0; }
+    .err { color:var(--danger); margin: 0; }
   `]
 })
 export class ClientsComponent implements OnInit {

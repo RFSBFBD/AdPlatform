@@ -141,7 +141,7 @@ export interface TimelineItem {
       </div>
 
       @if (!loadError()) {
-      @if (outcomeReason()) { <div role="status" class="outcome-boundary" style="padding:16px;margin-bottom:16px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e">{{ 'dashboard.spend_and_delivery_event_totals' | t:{p0: (outcomeReason())} }}</div> }
+      @if (outcomeReason()) { <div role="status" class="outcome-boundary" style="padding:16px;margin-bottom:16px;border:1px solid var(--warning);border-radius: var(--radius-md);background:#fffbeb;color:#92400e">{{ 'dashboard.spend_and_delivery_event_totals' | t:{p0: (outcomeReason())} }}</div> }
       @if(nativeEvidence();as evidence){
         <section class="native-evidence" [attr.aria-label]="'dashboard.exact_native_currency_recorded_operands' | t">
           <h3>{{ 'dashboard.native_currency_recorded_operands' | t }}</h3><p>{{ 'dashboard.native_operands_limits_note' | t }}</p>
@@ -754,10 +754,10 @@ export interface TimelineItem {
       transition: width 0.3s ease;
     }
 
-    .progress-bar-fill { background: #475569; }
-    .progress-bar-fill.meta { background: #1877f2; }
-    .progress-bar-fill.google { background: #ea4335; }
-    .progress-bar-fill.tiktok { background: #111111; }
+    .progress-bar-fill { background:var(--text-muted); }
+    .progress-bar-fill.meta { background:#1877f2; }
+    .progress-bar-fill.google { background:#ea4335; }
+    .progress-bar-fill.tiktok { background:#111111; }
 
     .platform-metrics-row {
       display: flex;
@@ -774,24 +774,24 @@ export interface TimelineItem {
       color: var(--bg-surface);
     }
 
-    .platform-badge { background-color: #475569; color: #fff; }
-    .platform-badge.meta { background-color: #1877f2; }
-    .platform-badge.google { background-color: #ea4335; }
-    .platform-badge.tiktok { background-color: #000000; }
+    .platform-badge { background-color:var(--text-muted); color:var(--bg-surface); }
+    .platform-badge.meta { background-color:#1877f2; }
+    .platform-badge.google { background-color:#ea4335; }
+    .platform-badge.tiktok { background-color:#000000; }
 
-    .state-error, .state-note { display:flex; flex-direction:column; gap:4px; padding:12px 16px; border-radius:8px; margin-bottom:12px; font-size:0.875rem; }
+    .state-error, .state-note { display:flex; flex-direction:column; gap:4px; padding:12px 16px; border-radius: var(--radius-sm); margin-bottom:12px; font-size: var(--fs-3); }
     .state-error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
-    .freshness { padding:12px 16px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-size:0.875rem; background:#f8fafc; color:#334155; }
-    .freshness h3 { margin:0 0 8px; font-size:0.95rem; }
+    .freshness { padding:12px 16px; border:1px solid var(--border-strong); border-radius: var(--radius-sm); margin-bottom:12px; font-size: var(--fs-3); background:var(--bg-app); color:var(--text-muted); }
+    .freshness h3 { margin:0 0 8px; font-size: var(--fs-4); }
     .freshness ul { margin:0; padding-inline-start:18px; display:flex; flex-direction:column; gap:4px; overflow-wrap:anywhere; }
-    .freshness-note { color:#64748b; }
-    .quality-card { padding:12px 16px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-size:0.875rem; background:#f8fafc; color:#334155; }
-    .quality-card h3 { margin:0 0 8px; font-size:0.95rem; }
+    .freshness-note { color:var(--text-muted); }
+    .quality-card { padding:12px 16px; border:1px solid var(--border-strong); border-radius: var(--radius-sm); margin-bottom:12px; font-size: var(--fs-3); background:var(--bg-app); color:var(--text-muted); }
+    .quality-card h3 { margin:0 0 8px; font-size: var(--fs-4); }
     .quality-card ul { margin:0 0 8px; padding-inline-start:18px; display:flex; flex-direction:column; gap:6px; overflow-wrap:anywhere; }
     .quality-card .dq-line { margin:0 0 6px; }
-    .quality-card .dq-gate { margin:0 0 8px; padding:8px 12px; border:1px solid #f59e0b; background:#fffbeb; border-radius:8px; color:#92400e; }
-    .quality-card .freshness-note { color:#64748b; margin:0; }
-    .state-note { background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; }
+    .quality-card .dq-gate { margin:0 0 8px; padding:8px 12px; border:1px solid var(--warning); background:#fffbeb; border-radius: var(--radius-sm); color:var(--warning-text); }
+    .quality-card .freshness-note { color:var(--text-muted); margin:0; }
+    .state-note { background:var(--bg-subtle); border:1px solid var(--border-strong); color:var(--text-muted); }
     .loading-state {
       padding: 3rem;
       display: flex;
@@ -836,8 +836,8 @@ export interface TimelineItem {
       gap: 0.875rem;
     }
 
-    .or-card-title { font-size: 1rem; font-weight: 700; color: var(--text-main); }
-    .or-card-sub { font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.15rem; }
+    .or-card-title { font-size: var(--fs-4); font-weight: 700; color: var(--text-main); }
+    .or-card-sub { font-size: var(--fs-3); color: var(--text-muted); margin-top: 0.15rem; }
 
     .or-card-link {
       margin-inline-start: auto;
@@ -860,7 +860,7 @@ export interface TimelineItem {
       gap: 0.5rem;
     }
 
-    .or-suggestion-list li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; }
+    .or-suggestion-list li { display: flex; align-items: center; gap: 0.6rem; font-size: var(--fs-3); }
 
     .or-severity {
       font-size: var(--fs-2);
@@ -875,8 +875,8 @@ export interface TimelineItem {
     .or-severity[data-severity='attention'] { background: var(--danger-bg); color: var(--danger); }
     .or-severity[data-severity='scenario'] { background: var(--primary-light); color: var(--primary); }
     .or-suggestion-title { color: var(--text-main); }
-    .native-evidence{padding:18px;border:1px solid #cbd5e1;border-radius:12px;margin-bottom:20px;font-size:13px;overflow-wrap:anywhere}.native-group{border-top:1px solid #e2e8f0;padding-top:10px}.native-evidence p{line-height:1.6}
-    .or-empty { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--text-muted); }
+    .native-evidence{padding:18px;border:1px solid var(--border-strong);border-radius: var(--radius-md);margin-bottom:20px;font-size: var(--fs-3);overflow-wrap:anywhere}.native-group{border-top:1px solid var(--border-subtle);padding-top:10px}.native-evidence p{line-height:1.6}
+    .or-empty { margin-top: 0.75rem; font-size: var(--fs-3); color: var(--text-muted); }
   `]
 })
 export class DashboardFeatureComponent implements OnInit {

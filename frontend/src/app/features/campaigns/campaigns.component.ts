@@ -211,13 +211,13 @@ export interface CampaignListItem {
     }
 
     .title {
-      font-size: 1.5rem;
-      font-weight: 700;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .subtitle {
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       margin-top: 0.25rem;
     }
@@ -247,7 +247,7 @@ export interface CampaignListItem {
       border-radius: var(--border-radius-sm, 6px);
       background: var(--bg-surface-hover);
       color: var(--text-main);
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
 
       &:focus {
         outline: none;
@@ -264,14 +264,14 @@ export interface CampaignListItem {
       padding: 0.5rem 0.75rem;
       border: 1px solid var(--input-border, var(--border-color));
       border-radius: var(--border-radius-sm, 6px);
-      background-color: var(--input-bg, #131b2e);
-      color: var(--input-text, #f8fafc);
-      font-size: 0.875rem;
+      background-color:var(--input-bg, #131b2e);
+      color:var(--input-text, var(--bg-app));
+      font-size: var(--fs-3);
       cursor: pointer;
 
       option {
-        background-color: var(--bg-surface, #0f172a);
-        color: var(--text-main, #f8fafc);
+        background-color:var(--bg-surface, var(--text-main));
+        color:var(--text-main, var(--bg-app));
         padding: 0.5rem;
       }
 
@@ -289,7 +289,7 @@ export interface CampaignListItem {
       scrollbar-gutter: stable;
 
       &:focus-visible {
-        outline: 2px solid var(--brand-gold, #e9b44c);
+        outline:2px solid var(--brand-gold, #e9b44c);
         outline-offset: 2px;
       }
     }
@@ -298,14 +298,14 @@ export interface CampaignListItem {
       width: 100%;
       border-collapse: collapse;
       text-align: start;
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
 
       th {
         padding: 0.75rem 0.6rem;
         background: var(--bg-surface-hover);
         border-bottom: 1px solid var(--border-color);
         color: var(--text-muted);
-        font-weight: 600;
+        font-weight: var(--fw-semibold);
         white-space: nowrap;
       }
 
@@ -351,12 +351,12 @@ export interface CampaignListItem {
     }
 
     .campaign-name {
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .campaign-meta {
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
     }
 
@@ -365,41 +365,41 @@ export interface CampaignListItem {
       align-items: center;
       gap: 0.35rem;
       white-space: nowrap;
-      background-color: #475569;
-      color: #fff;
-      font-size: 0.6875rem;
-      font-weight: 700;
+      background-color:var(--text-muted);
+      color:var(--bg-surface);
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      color: #fff;
+      border-radius: var(--radius-sm);
+      color:var(--bg-surface);
 
-      &.meta { background-color: #0866ff; }
-      &.google { background-color: #ea4335; }
-      &.tiktok { background-color: #000000; }
+      &.meta { background-color:#0866ff; }
+      &.google { background-color:#ea4335; }
+      &.tiktok { background-color:#000000; }
     }
 
     .account-cell {
       color: var(--text-muted);
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
     }
 
     .font-semibold {
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
     }
 
     .roas-cell {
-      font-weight: 700;
-      color: var(--success, #10b981);
+      font-weight: var(--fw-semibold);
+      color:var(--success, var(--success));
     }
 
-    .state-error { display:flex; flex-direction:column; gap:4px; padding:12px 16px; border-radius:8px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:0.875rem; }
-    .state-note-inline { margin:0 0 12px; font-size:0.8125rem; color:#475569; }
+    .state-error { display:flex; flex-direction:column; gap:4px; padding:12px 16px; border-radius: var(--radius-sm); background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size: var(--fs-3); }
+    .state-note-inline { margin:0 0 12px; font-size: var(--fs-3); color:var(--text-muted); }
     .loading-state {
       padding: 3rem;
       text-align: center;
       color: var(--text-muted);
     }
-    .slow-note { margin: 10px 0 0; font-size: 0.82rem; color: var(--text-subtle); }
+    .slow-note { margin: 10px 0 0; font-size: var(--fs-3); color: var(--text-subtle); }
 
     .drilldown-content {
       display: flex;
@@ -411,14 +411,14 @@ export interface CampaignListItem {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 0.5rem;
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       padding-bottom: 1rem;
       border-bottom: 1px solid var(--border-color);
     }
 
     .metrics-subheading {
-      font-size: 0.9375rem;
-      font-weight: 600;
+      font-size: var(--fs-4);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
@@ -430,20 +430,20 @@ export interface CampaignListItem {
 
     .metric-box {
       background: var(--bg-surface-hover);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 0.75rem;
       display: flex;
       flex-direction: column;
       gap: 0.25rem;
 
       .label {
-        font-size: 0.75rem;
+        font-size: var(--fs-2);
         color: var(--text-muted);
       }
 
       .val {
-        font-size: 1rem;
-        font-weight: 700;
+        font-size: var(--fs-4);
+        font-weight: var(--fw-semibold);
         color: var(--text-main);
       }
     }
@@ -488,7 +488,7 @@ export interface CampaignListItem {
           &::before {
             content: attr(data-label);
             color: var(--text-muted);
-            font-weight: 600;
+            font-weight: var(--fw-semibold);
             flex: 0 0 auto;
           }
         }

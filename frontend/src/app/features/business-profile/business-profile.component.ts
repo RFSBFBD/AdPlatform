@@ -108,9 +108,9 @@ const EMPTY: BusinessProfileDto = {
   `,
   styles: [`
     .bp-page { max-width: 760px; display: flex; flex-direction: column; gap: 1rem; }
-    .bp-title { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
-    .bp-sub { margin: .35rem 0 0; color: var(--text-muted); font-size: .95rem; line-height: 1.5; }
-    .bp-missing, .bp-message { padding: .75rem 1rem; border-radius: var(--radius-md); font-size: .9rem; }
+    .bp-title { margin: 0; font-size: var(--fs-6); font-weight: var(--fw-semibold); color: var(--text-main); }
+    .bp-sub { margin: .35rem 0 0; color: var(--text-muted); font-size: var(--fs-4); line-height: 1.5; }
+    .bp-missing, .bp-message { padding: .75rem 1rem; border-radius: var(--radius-md); font-size: var(--fs-3); }
     .bp-missing { background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning); }
     .bp-message { background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info); }
     .bp-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
@@ -118,17 +118,17 @@ const EMPTY: BusinessProfileDto = {
     .bp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
     .bp-wide { grid-column: 1 / -1; }
     .bp-field { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
-    .bp-field label { font-size: .8rem; font-weight: 600; color: var(--text-muted); }
+    .bp-field label { font-size: var(--fs-3); font-weight: var(--fw-semibold); color: var(--text-muted); }
     .bp-field input, .bp-field select, .bp-field textarea {
       width: 100%; box-sizing: border-box; padding: .6rem .75rem; border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-main); font: inherit; font-size: .92rem; }
+      border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-main); font: inherit; font-size: var(--fs-4); }
     .bp-field input:focus, .bp-field select:focus, .bp-field textarea:focus {
       outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
     .bp-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
-    .bp-hint { margin: 1rem 0 0; font-size: .8rem; color: var(--text-subtle); }
+    .bp-hint { margin: 1rem 0 0; font-size: var(--fs-3); color: var(--text-subtle); }
     .bp-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
     .bp-save { padding: .65rem 1.25rem; border: 0; border-radius: var(--radius-sm); background: var(--primary);
-      color: var(--primary-text); font-weight: 600; cursor: pointer; }
+      color: var(--primary-text); font-weight: var(--fw-semibold); cursor: pointer; }
     .bp-save:hover { background: var(--primary-hover); }
     .bp-save:disabled { opacity: .6; cursor: default; }
     @media (max-width: 640px) {

@@ -95,12 +95,12 @@ export const ROLE_HELP: Record<string, string> = lazyLabels({
   styles: [`
     .team { display: grid; gap: 12px; max-width: 820px; }
     .add, .clients { display: flex; gap: 8px; flex-wrap: wrap; }
-    .clients { border: 1px solid var(--border, #e4e7ec); padding: 8px 12px; border-radius: 8px; }
-    .row { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border, #e4e7ec); flex-wrap: wrap; }
+    .clients { border:1px solid var(--border, var(--border-subtle)); padding: 8px 12px; border-radius: var(--radius-sm); }
+    .row { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom:1px solid var(--border, var(--border-subtle)); flex-wrap: wrap; }
     .row span { flex: 1; opacity: .75; }
     .hint, .seats { opacity: .75; margin: 0; }
-    .err { color: #b42318; margin: 0; }
-    .ok { color: #067647; margin: 0; word-break: break-all; }
+    .err { color:var(--danger); margin: 0; }
+    .ok { color:#067647; margin: 0; word-break: break-all; }
   `]
 })
 export class TeamFeatureComponent implements OnInit {

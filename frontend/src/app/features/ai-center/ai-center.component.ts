@@ -244,13 +244,13 @@ export interface AiConfigDto {
     }
 
     .title {
-      font-size: 1.5rem;
-      font-weight: 700;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .subtitle {
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       margin-top: 0.25rem;
     }
@@ -268,8 +268,8 @@ export interface AiConfigDto {
       gap: 0.5rem;
       padding: 0.5rem 1rem;
       border-radius: var(--radius-md);
-      font-size: 0.875rem;
-      font-weight: 600;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
       color: var(--text-muted);
       transition: all var(--transition-fast);
 
@@ -287,8 +287,8 @@ export interface AiConfigDto {
     .feedback-banner {
       padding: 0.875rem 1.25rem;
       border-radius: var(--radius-md);
-      font-size: 0.875rem;
-      font-weight: 500;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-medium);
     }
 
     .feedback-banner.success {
@@ -317,8 +317,8 @@ export interface AiConfigDto {
     }
 
     .ai-role-card app-icon { color: var(--primary); margin-top: 0.15rem; }
-    .ai-role-card h4 { font-size: 0.875rem; font-weight: 700; margin-bottom: 0.35rem; }
-    .ai-role-card p { font-size: 0.8125rem; color: var(--text-muted); line-height: 1.55; }
+    .ai-role-card h4 { font-size: var(--fs-3); font-weight: var(--fw-semibold); margin-bottom: 0.35rem; }
+    .ai-role-card p { font-size: var(--fs-3); color: var(--text-muted); line-height: 1.55; }
 
     .ai-apis-header {
       display: flex;
@@ -330,13 +330,13 @@ export interface AiConfigDto {
     }
 
     .section-title {
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: var(--fs-5);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .section-subtitle {
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       margin-top: 0.2rem;
     }
@@ -352,15 +352,15 @@ export interface AiConfigDto {
       width: 100%;
       border-collapse: collapse;
       text-align: start;
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
     }
 
     .models-table th {
       padding: 0.875rem 1rem;
       background: var(--bg-subtle);
       color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.75rem;
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-2);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       border-bottom: 1px solid var(--border-subtle);
@@ -373,22 +373,22 @@ export interface AiConfigDto {
     }
 
     .provider-badge-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       background: rgba(99, 102, 241, 0.15);
-      color: #818cf8;
+      color:var(--info);
       padding: 0.2rem 0.5rem;
       border-radius: var(--radius-sm);
     }
 
     .model-name {
-      color: #60a5fa;
-      font-weight: 600;
+      color:#60a5fa;
+      font-weight: var(--fw-semibold);
     }
 
     .status-pill {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.2rem 0.5rem;
       border-radius: var(--radius-sm);
     }
@@ -452,13 +452,13 @@ export interface AiConfigDto {
     }
 
     .empty-ai-box h4 {
-      font-size: 1.125rem;
-      font-weight: 700;
+      font-size: var(--fs-5);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .empty-ai-box p {
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       max-width: 440px;
     }
@@ -478,10 +478,10 @@ export interface AiConfigDto {
     }
 
     .mini-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.25rem 0.6rem;
-      border-radius: 9999px;
+      border-radius: var(--radius-full);
       border: 1px solid var(--border-subtle);
       background: var(--bg-subtle);
       color: var(--text-main);
@@ -517,8 +517,8 @@ export interface AiConfigDto {
     .modal-test-status {
       padding: 0.625rem;
       border-radius: var(--radius-sm);
-      font-size: 0.8125rem;
-      font-weight: 600;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
     }
 
     .modal-test-status.ok {

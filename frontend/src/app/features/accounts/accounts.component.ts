@@ -260,7 +260,7 @@ export interface SyncRunDto {
           <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">{{ 'accounts.connect_selected' | t }}</app-button>
         </section>
       }
-      <p class="x-note" style="font-size:13px;opacity:.8">{{ 'accounts.x_ads_supports_a_separate' | t }}</p>
+      <p class="x-note" style="font-size: var(--fs-3);opacity:.8">{{ 'accounts.x_ads_supports_a_separate' | t }}</p>
 
       <app-modal 
         [isOpen]="isSyncModalOpen()" 
@@ -372,7 +372,7 @@ export interface SyncRunDto {
     </div>
   `,
   styles: [`
-    .accounts-table td.sync-evidence { max-width:280px; min-width:180px; white-space:normal; overflow-wrap:anywhere; font-size:.8rem; }
+    .accounts-table td.sync-evidence { max-width:280px; min-width:180px; white-space:normal; overflow-wrap:anywhere; font-size: var(--fs-3); }
     .accounts-page {
       display: flex;
       flex-direction: column;
@@ -380,13 +380,13 @@ export interface SyncRunDto {
     }
 
     .title {
-      font-size: 1.5rem;
-      font-weight: 700;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .subtitle {
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       margin-top: 0.25rem;
     }
@@ -412,7 +412,7 @@ export interface SyncRunDto {
 
     .provider-card:hover {
       border-color: var(--border-strong);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-sm);
       transform: translateY(-2px);
     }
 
@@ -429,30 +429,30 @@ export interface SyncRunDto {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1.1rem;
+      color:var(--bg-surface);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-5);
     }
 
-    .meta-bg { background: linear-gradient(135deg, #1877f2, #0062e0); }
-    .google-bg { background: linear-gradient(135deg, #ea4335, #fbbc05); }
-    .tiktok-bg { background: linear-gradient(135deg, #000000, #25f4ee); }
+    .meta-bg { background: var(--bg-subtle); }
+    .google-bg { background: var(--bg-subtle); }
+    .tiktok-bg { background: var(--bg-subtle); }
 
     .provider-name {
-      font-weight: 700;
-      font-size: 1.05rem;
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-4);
       color: var(--text-main);
       display: block;
     }
 
     .provider-type {
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
       display: block;
     }
 
     .provider-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       line-height: 1.5;
     }
@@ -464,21 +464,21 @@ export interface SyncRunDto {
 
     .connect-step-label {
       display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
       margin-bottom: 0.375rem;
     }
 
     .field-hint {
       display: block;
-      font-size: 0.7rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
       margin-top: 0.375rem;
     }
 
     .admin-note {
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
       font-style: italic;
       border: 1px dashed var(--border-subtle);
@@ -492,8 +492,8 @@ export interface SyncRunDto {
       border: none;
       padding: 0;
       color: var(--primary);
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       cursor: pointer;
       text-decoration: underline;
     }
@@ -504,7 +504,7 @@ export interface SyncRunDto {
 
     .looker-highlight {
       border-color: rgba(66, 133, 244, 0.35);
-      background: linear-gradient(180deg, rgba(66, 133, 244, 0.05) 0%, var(--bg-surface) 100%);
+      background: var(--bg-subtle);
     }
 
     .url-copy-box {
@@ -516,7 +516,7 @@ export interface SyncRunDto {
 
     .looker-url-input {
       flex: 1;
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       font-family: monospace;
       min-width: 0;
       padding: 0.5rem 0.75rem;
@@ -537,8 +537,8 @@ export interface SyncRunDto {
       display: inline-flex;
       align-items: center;
       gap: 0.375rem;
-      font-size: 0.8125rem;
-      color: #60a5fa;
+      font-size: var(--fs-3);
+      color:#60a5fa;
       padding: 0.375rem 0.75rem;
       border-radius: var(--radius-md);
       border: 1px solid rgba(96, 165, 250, 0.3);
@@ -558,8 +558,8 @@ export interface SyncRunDto {
     }
 
     .section-title {
-      font-size: 1.125rem;
-      font-weight: 700;
+      font-size: var(--fs-5);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
@@ -567,7 +567,7 @@ export interface SyncRunDto {
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       padding: 0.4rem 0.75rem;
       border-radius: var(--radius-sm);
@@ -597,8 +597,8 @@ export interface SyncRunDto {
 
     .accounts-table th {
       padding: 0.875rem 1.25rem;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-subtle);
@@ -608,7 +608,7 @@ export interface SyncRunDto {
 
     .accounts-table td {
       padding: 1rem 1.25rem;
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-main);
       border-bottom: 1px solid var(--border-subtle);
       white-space: nowrap;
@@ -620,21 +620,21 @@ export interface SyncRunDto {
 
     .platform-badge {
       display: inline-block;
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.2rem 0.55rem;
       border-radius: var(--radius-sm);
       letter-spacing: 0.05em;
     }
 
-    .platform-badge.meta { background-color: rgba(24, 119, 242, 0.15); color: #1877f2; }
-    .platform-badge.google { background-color: rgba(234, 67, 53, 0.15); color: #ea4335; }
-    .platform-badge.tiktok { background-color: rgba(0, 0, 0, 0.15); color: #00f2fe; }
-    .platform-badge.snapchat { background-color: rgba(255, 252, 0, 0.25); color: #8a7a00; }
+    .platform-badge.meta { background-color: rgba(24, 119, 242, 0.15); color:#1877f2; }
+    .platform-badge.google { background-color: rgba(234, 67, 53, 0.15); color:#ea4335; }
+    .platform-badge.tiktok { background-color: rgba(0, 0, 0, 0.15); color:#00f2fe; }
+    .platform-badge.snapchat { background-color: rgba(255, 252, 0, 0.25); color:#8a7a00; }
 
     .mono-text {
       font-family: var(--font-family-mono);
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
     }
 
@@ -646,7 +646,7 @@ export interface SyncRunDto {
 
     .disconnect-btn {
       color: var(--danger);
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       padding: 0.35rem 0.6rem;
       border-radius: var(--radius-sm);
       cursor: pointer;
@@ -664,7 +664,7 @@ export interface SyncRunDto {
       justify-content: center;
       gap: 0.75rem;
       color: var(--text-muted);
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
     }
 
     .spinner {
@@ -696,15 +696,15 @@ export interface SyncRunDto {
     }
 
     .sync-account-title {
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-4);
       color: var(--text-main);
     }
 
     .sync-status-pill {
       margin-inline-start: auto;
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.25rem 0.6rem;
       border-radius: var(--radius-full);
       background: rgba(99, 102, 241, 0.15);
@@ -734,22 +734,22 @@ export interface SyncRunDto {
     }
 
     .counter-label {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       letter-spacing: 0.05em;
       color: var(--text-subtle);
     }
 
     .counter-value {
-      font-size: 2.25rem;
-      font-weight: 800;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--primary);
       margin: 0.35rem 0;
       font-variant-numeric: tabular-nums;
     }
 
     .counter-sub {
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
     }
 
@@ -762,16 +762,16 @@ export interface SyncRunDto {
     .progress-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
     }
 
     .stage-text {
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .percent-text {
-      font-weight: 700;
+      font-weight: var(--fw-semibold);
       color: var(--primary);
     }
 
@@ -784,7 +784,7 @@ export interface SyncRunDto {
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--brand-gold), var(--brand-coral));
+      background: var(--bg-subtle);
       border-radius: var(--radius-full);
       transition: width 0.3s ease;
     }
@@ -804,7 +804,7 @@ export interface SyncRunDto {
       flex-direction: column;
       gap: 0.4rem;
       font-family: var(--font-family-mono);
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
     }
 
     .log-entry {
@@ -834,7 +834,7 @@ export interface SyncRunDto {
 
     .history-table th {
       padding: 0.75rem;
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-subtle);
       background-color: var(--bg-subtle);
       border-bottom: 1px solid var(--border-subtle);
@@ -842,13 +842,13 @@ export interface SyncRunDto {
 
     .history-table td {
       padding: 0.75rem;
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .mono-badge {
       font-family: var(--font-family-mono);
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
     }
   `]
 })
