@@ -756,11 +756,25 @@ export interface OperationsResearchData {
           <p>{{ 'or.solving_convex_non_linear_optimization_model' | t }}</p>
         </div>
       }
+      <details class="method-block">
+        <summary>{{ 'or.method_title' | t }}</summary>
+        <ul>
+          <li>{{ 'or.method_curve' | t }}</li>
+          <li>{{ 'or.method_estimate' | t }}</li>
+          <li>{{ 'or.method_value' | t }}</li>
+          <li>{{ 'or.method_scope' | t }}</li>
+          <li>{{ 'or.method_extra' | t }}</li>
+        </ul>
+      </details>
     </div>
   `,
   styles: [`
     :host{display:block;direction:ltr}
 
+    .method-block{margin:24px 0 8px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
+    .method-block summary{cursor:pointer;font-size:var(--fs-3);font-weight:var(--fw-semibold);color:var(--text)}
+    .method-block ul{margin:10px 0 0;padding-inline-start:18px;display:grid;gap:6px}
+    .method-block li{font-size:var(--fs-2);line-height:1.7;color:var(--text-subtle)}
     .or-page {
       display: flex;
       flex-direction: column;
