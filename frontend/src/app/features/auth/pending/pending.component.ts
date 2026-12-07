@@ -23,6 +23,8 @@ export interface AccountStatus {
   whatsapp: string | null;
   phone_verified: boolean;
   email_verified: boolean;
+  /** Whether a code can actually reach the mailbox, straight from the API. */
+  email_delivery?: { available: boolean; mode: 'email' | 'test' | 'unavailable'; message?: string | null } | null;
   current_period_end: string | null;
   trial_ends_at: string | null;
   trial_used: boolean;
@@ -50,7 +52,9 @@ const PLAN_NAMES: Record<string, string> = {
         <div class="head">
           <app-brand-logo [size]="52"></app-brand-logo>
           <h1>{{ title() | t }}</h1>
-          <p class="sub">{{ 'pending.subtitle' | t }}</p>
+          @if (!emailDeliveryUnavailable()) {
+            <p class="sub">{{ 'pending.subtitle' | t }}</p>
+          }
         </div>
 
         @if (error()) { <div class="err" role="alert">{{ error() }}</div> }
@@ -96,9 +100,14 @@ const PLAN_NAMES: Record<string, string> = {
             <app-button variant="primary" [fullWidth]="true" (click)="goToLogin()">
               <span>{{ 'pending.sign_in_now' | t }}</span>
             </app-button>
+          } @else if (!st.email_verified && emailDeliveryUnavailable()) {
+            <div class="emailbox">
+              <p class="sub">{{ 'pending.email_unavailable_body' | t }}</p>
+              <p class="hint">{{ 'pending.email_unavailable_hint' | t }}</p>
+            </div>
           } @else if (!st.email_verified) {
             <div class="emailbox">
-              <p class="sub">{{ 'pending.email_code_body' | t }}</p>
+              <p class="sub">{{ (codeSentNow() ? 'pending.email_code_body' : 'pending.email_code_body_idle') | t }}</p>
               <p class="hint">{{ lang() === 'ar' ? 'لو مش لاقي الرسالة، شوف مجلد الرسائل غير المرغوب فيها (Spam) أو All Mail.' : 'If you cannot find the email, check your spam folder or All Mail.' }}</p>
               <app-code-input [value]="code()" (valueChange)="code.set($event)" [disabled]="busy()"
                               [label]="'pending.code_placeholder' | t"></app-code-input>
@@ -192,9 +201,18 @@ export class PendingComponent implements OnInit, OnDestroy {
   private resendTimer: ReturnType<typeof setInterval> | null = null;
   readonly busy = signal(false);
   readonly devCode = signal<string | null>(null);
+  /** True only after a send this session really left, so the page never claims a code it did not send. */
+  readonly codeSentNow = signal(false);
+  /** Set when a send attempt failed, so the page says so instead of showing an empty code box. */
+  readonly deliveryFailed = signal<string | null>(null);
   readonly contactUrl = DEMO_CONTACT_URL;
   readonly chosenPlan = signal<string>('');
   readonly planMsg = signal<string | null>(null);
+
+  /** The mailbox cannot be reached right now: state it, with a next step, instead of a dead code box. */
+  readonly emailDeliveryUnavailable = computed(
+    () => this.status()?.email_delivery?.available === false || this.deliveryFailed() !== null,
+  );
 
   /** Paid plans only: the free trial is never the answer to "choose a plan". */
   readonly paidPlans = computed(() => (this.plansService.catalog() ?? []).filter((p) => p.key !== 'trial'));
@@ -283,12 +301,16 @@ export class PendingComponent implements OnInit, OnDestroy {
     this.verification.sendEmailCode().subscribe({
       next: (delivery) => {
         this.busy.set(false);
+        this.deliveryFailed.set(null);
+        this.codeSentNow.set(delivery.delivery === 'sent' || delivery.delivery === 'test');
         this.devCode.set(delivery.test_code ?? null);
         this.startResendCountdown(delivery.resend_in ?? 60);
       },
       error: (err) => {
         this.busy.set(false);
-        this.error.set(apiErrorMessage(err, this.i18n.t('pending.cannot_read_status')));
+        this.codeSentNow.set(false);
+        this.deliveryFailed.set(apiErrorMessage(err, this.i18n.t('pending.delivery_failed_retry')));
+        this.error.set(null);
       },
     });
   }

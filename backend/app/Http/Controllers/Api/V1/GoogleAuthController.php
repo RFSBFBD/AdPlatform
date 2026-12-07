@@ -299,9 +299,16 @@ class GoogleAuthController extends Controller
             }
         }
 
+        // The message follows what actually happened to the code, never the plan for it.
+        $deliveryState = $this->codes->deliveryState();
+        $codeWentOut = in_array(($emailDelivery['delivery'] ?? null), ['sent', 'test'], true);
+        $message = $codeWentOut
+            ? 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.'
+            : 'Profile saved, but we could not send the verification code to your email. The account is safe and stays pending: contact the platform owner on WhatsApp to activate it.';
+
         return response()->json([
             'success' => true,
-            'message' => 'Profile saved. Confirm the code we sent to your email, and the account stays pending until the owner activates it after payment on WhatsApp.',
+            'message' => $message,
             'discount_warning' => $discountWarning,
             'data' => [
                 'plan' => $plan,
@@ -311,6 +318,7 @@ class GoogleAuthController extends Controller
                     : null,
                 'email_verified' => $user->email_verified_at !== null,
                 'email_verification' => $emailDelivery,
+                'email_delivery' => $deliveryState,
             ],
         ]);
     }
