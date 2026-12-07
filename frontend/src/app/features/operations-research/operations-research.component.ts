@@ -8,6 +8,7 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { orBackendText, orCheckLabel, orCheckText } from '../../core/i18n/or-backend';
 import { OR_AR, OR_EN } from '../../core/i18n/dict/operations-research';
 
 export interface ChannelAllocation {
@@ -246,13 +247,13 @@ export interface OperationsResearchData {
       @if (data() && data()?.status !== 'ok') {
         <div class="or-status" role="status" style="padding:16px;margin:16px 0;border:1px solid var(--warning);border-radius: var(--radius-sm);background:rgba(245,158,11,.1)">
           <strong>{{ statusTitle() }}</strong>
-          <p style="margin:6px 0 0">{{ data()?.status_message }}</p>
+          <p style="margin:6px 0 0">{{ backendText(data()?.status_message) }}</p>
         </div>
       }
       @if (data()?.warnings?.length) {
         <div class="or-warnings" role="note" [aria-label]="'or.warnings_and_excluded_channels' | t" style="padding:12px;margin:12px 0;border-radius: var(--radius-sm);background:rgba(99,102,241,.08);font-size:13px">
           <strong>{{ (data()?.status === 'ok' ? 'or.read_before_using' : 'or.why_no_numbers') | t }}</strong>
-          @for (w of data()?.warnings; track w) { <div>{{ w }}</div> }
+          @for (w of data()?.warnings; track w) { <div>{{ backendText(w) }}</div> }
         </div>
       }
 
@@ -263,14 +264,14 @@ export interface OperationsResearchData {
               'background': rc.verdict === 'certified' ? 'rgba(16,185,129,.08)' : (rc.verdict === 'certified_with_caveats' ? 'rgba(245,158,11,.08)' : 'rgba(248,113,113,.08)') }">
           <strong>{{ 'or.recommendation_certificate' | t }}: {{ (rc.verdict === 'certified' ? 'or.cert_certified' : (rc.verdict === 'certified_with_caveats' ? 'or.cert_caveats' : 'or.cert_not_certified')) | t }}</strong>
           @for (chk of rc.checks; track chk.id) {
-            <div>{{ chk.status === 'pass' ? '✓' : (chk.status === 'warn' ? '!' : (chk.status === 'skipped' ? '–' : '✗')) }} {{ chk.id }}: {{ chk.detail }}</div>
+            <div>{{ chk.status === 'pass' ? '✓' : (chk.status === 'warn' ? '!' : (chk.status === 'skipped' ? '–' : '✗')) }} {{ checkLabel(chk.id) }}: {{ checkText(chk.id, chk.detail) }}</div>
           }
           @if (rc.caveats?.length) {
             <div style="margin-top:6px"><strong>{{ 'or.caveats' | t }}</strong>
-              @for (cv of rc.caveats; track cv) { <div>{{ cv }}</div> }
+              @for (cv of rc.caveats; track cv) { <div>{{ backendText(cv) }}</div> }
             </div>
           }
-          <small>{{ rc.note }} {{ 'or.engine' | t }} {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
+          <small>{{ backendText(rc.note) }} {{ 'or.engine' | t }} {{ rc.engine }} v{{ rc.engine_version }}@if (rc.run_id) {, run #{{ rc.run_id }}}.</small>
         </div>
       }
       <section class="or-backtest" style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius: var(--radius-sm);font-size:13px">
@@ -324,11 +325,11 @@ export interface OperationsResearchData {
       @if (data()?.objective_preflight; as pf) {
         <section class="or-preflight" style="margin:16px 0;padding:16px;border:1px solid var(--text-muted);border-radius: var(--radius-sm);overflow-wrap:anywhere">
           <h3>{{ 'or.objective_and_outcome_basis' | t }}</h3>
-          <p>{{ pf.selection.objective || 'No objective selected' }} / {{ pf.selection.outcome_basis || 'No outcome basis selected' }}</p>
-          <p>{{ pf.reason }}</p>
-          @if (pf.missing_inputs.length) { <p>Missing: {{ pf.missing_inputs.join(', ') }}</p> }
-          @for (source of pf.source_limitations; track source.source_key) { <p>Source {{ source.source_key.slice(0, 8) }} unverified: {{ source.unverified_dimensions.join(', ') }}</p> }
-          <small>{{ pf.limits }}</small>
+          <p>{{ pf.selection.objective || ('or.no_objective_selected' | t) }} / {{ pf.selection.outcome_basis || ('or.no_basis_selected' | t) }}</p>
+          <p>{{ backendText(pf.reason) }}</p>
+          @if (pf.missing_inputs.length) { <p>{{ 'or.missing_inputs' | t }} {{ pf.missing_inputs.join(', ') }}</p> }
+          @for (source of pf.source_limitations; track source.source_key) { <p>{{ 'or.source_unverified' | t }} {{ source.source_key.slice(0, 8) }}: {{ source.unverified_dimensions.join(', ') }}</p> }
+          <small>{{ backendText(pf.limits) }}</small>
         </section>
       }
       @if (data()?.descriptive_reported_sources; as sources) {
@@ -336,31 +337,31 @@ export interface OperationsResearchData {
           <section class="or-reported-sources" style="margin:16px 0;padding:16px;border:1px solid var(--text-muted);border-radius: var(--radius-sm);overflow-wrap:anywhere">
             <h3>{{ 'or.source_reported_arithmetic_not_an_allocation' | t }}</h3>
             @for (item of sources.groups | keyvalue; track item.key) {
-              <p>{{ item.value.provider }} / account {{ item.value.connected_ad_account_id }} / {{ item.value.currency }}:
+              <p>{{ item.value.provider }} / {{ 'or.account_word' | t }} {{ item.value.connected_ad_account_id }} / {{ item.value.currency }}:
               @if (item.value.status === 'reported') {
-                {{ item.value.platform_reported_conversions | number:'1.0-4' }} platform-reported conversions;
-                {{ item.value.platform_reported_conversion_value | number:'1.0-4' }} reported conversion value.
-              } @else { Withheld. {{ item.value.reason }} }</p>
+                {{ item.value.platform_reported_conversions | number:'1.0-4' }} {{ 'or.platform_reported_conversions' | t }};
+                {{ item.value.platform_reported_conversion_value | number:'1.0-4' }} {{ 'or.reported_conversion_value' | t }}.
+              } @else { {{ 'or.withheld' | t }} {{ backendText(item.value.reason) }} }</p>
             }
-            <small>{{ sources.note }}</small>
+            <small>{{ backendText(sources.note) }}</small>
           </section>
         }
       }
       @if (data()?.data_quality; as dq) {
         <div class="dq-panel" role="note" [aria-label]="'or.data_quality' | t" style="padding:12px;margin:12px 0;border-radius: var(--radius-sm);background:rgba(148,163,184,.08);font-size:13px">
-          <strong>Data quality ({{ dq.window.days }}-day window ending {{ dq.window.end }})</strong>
+          <strong>{{ 'or.dq_title' | t }} ({{ dq.window.days }} {{ 'or.days_word' | t }} {{ 'or.window_ending' | t }} {{ dq.window.end }})</strong>
           @if (!dq.portfolio.optimize_allowed) {
             <div class="dq-gate" role="alert" style="margin-top:6px;color:#f87171">
-              Optimization is blocked: {{ dq.portfolio.gate_reason }}
+              {{ 'or.optimization_blocked' | t }}: {{ backendText(dq.portfolio.gate_reason) }}
             </div>
           }
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
             @for (entry of dq.channels | keyvalue; track entry.key) {
               <div class="dq-channel" [attr.data-channel]="entry.key" style="border:1px solid rgba(148,163,184,.25);border-radius: var(--radius-sm);padding:8px 10px;min-width:180px">
-                <div><strong>{{ entry.key }}</strong>, score {{ entry.value.score }}/100 ({{ entry.value.level }})</div>
+                <div><strong>{{ entry.key }}</strong>, {{ 'or.score_word' | t }} {{ entry.value.score }}/100 ({{ entry.value.level }})</div>
                 @for (chk of entry.value.checks; track chk.id) {
                   @if (chk.status !== 'pass') {
-                    <div style="color:var(--warning);margin-top:4px">{{ chk.detail }}</div>
+                    <div style="color:var(--warning);margin-top:4px">{{ checkText(chk.id, chk.detail) }}</div>
                   }
                 }
               </div>
@@ -1293,6 +1294,12 @@ export class OperationsResearchComponent implements OnInit {
   constructor() { this.i18n.addDict(OR_AR, OR_EN); }
 
   /** Why the scenario produced no numbers, in the page language. */
+  backendText(value: string | null | undefined): string { return orBackendText(value, this.i18n.lang()); }
+
+  checkLabel(id: string): string { return orCheckLabel(id, this.i18n.lang()); }
+
+  checkText(id: string, detail: string | null | undefined): string { return orCheckText(id, detail, this.i18n.lang()); }
+
   statusTitle(): string {
     const status = this.data()?.status;
     const key =
