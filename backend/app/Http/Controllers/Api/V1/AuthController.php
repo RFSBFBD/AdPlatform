@@ -59,7 +59,10 @@ class AuthController extends Controller
         }
 
         if (!$user || !Hash::check($request->password, $user->password)) {
-            RateLimiter::hit($throttleKey, 60);
+            // Five wrong passwords on one email from one address, then a quarter of
+            // an hour before that pair may try again. A real person typing their own
+            // password right never reaches five, and the wait is short enough to retry.
+            RateLimiter::hit($throttleKey, 900);
 
             return response()->json([
                 'success' => false,
@@ -180,7 +183,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => \App\Support\PasswordPolicy::confirmedRules(),
             'whatsapp' => ['required', 'string', 'max:32'],
             'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
             'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],

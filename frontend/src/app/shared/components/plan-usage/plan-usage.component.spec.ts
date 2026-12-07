@@ -3,6 +3,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PlanUsageComponent } from './plan-usage.component';
 
+// This screen is Arabic-first: assert the copy people actually see.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
+
 const usage = (balance: number) => ({
   data: {
     plan: 'starter', label: 'Starter', status: 'active', billing_interval: 'yearly', price_egp: 9000, annual_months: 10, extra_workspace_price_egp: 150, unlimited_owner: false,

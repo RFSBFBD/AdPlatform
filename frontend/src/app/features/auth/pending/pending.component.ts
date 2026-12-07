@@ -11,6 +11,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 import { CodeInputComponent } from '../../../shared/code-input/code-input.component';
 import { DEMO_CONTACT_URL } from '../../landing/landing.content';
+import { formatLocalDate } from '../../../core/i18n/local-date';
 import { PlansService } from '../../../core/services/plans.service';
 
 export interface AccountStatus {
@@ -63,22 +64,21 @@ const PLAN_NAMES: Record<string, string> = {
           </dl>
 
           <ul class="checks">
-            <li [class.done]="st.phone_verified">
-              <span class="dot"></span>{{ st.phone_verified ? ('pending.phone_verified' | t) : ('pending.phone_not_verified' | t) }}
-            </li>
             <li [class.done]="st.email_verified">
               <span class="dot"></span>{{ st.email_verified ? ('pending.email_verified' | t) : ('pending.email_not_verified' | t) }}
             </li>
-            <li [class.done]="st.status === 'active'">
-              <span class="dot"></span>{{ st.status === 'active' ? ('pending.approved' | t) : ('pending.waiting_owner' | t) }}
-            </li>
+            @if (st.status === 'active') {
+              <li class="done"><span class="dot"></span>{{ 'pending.approved' | t }}</li>
+            } @else if (st.email_verified) {
+              <li><span class="dot"></span>{{ 'pending.waiting_activation' | t }}</li>
+            }
           </ul>
 
           @if (st.can_request_plan) {
             <div class="planbox">
               <h2>{{ (st.plan_status === 'expired' ? 'pending.trial_expired_title' : 'pending.choose_plan') | t }}</h2>
               <p class="sub">{{ 'pending.trial_expired_subtitle' | t }}</p>
-              @if (st.trial_ends_at && st.plan_status === 'expired') { <p class="sub" dir="ltr">{{ st.trial_ends_at | date: 'mediumDate' }}</p> }
+              @if (st.trial_ends_at && st.plan_status === 'expired') { <p class="sub">{{ formatLocalDate(st.trial_ends_at, lang()) }}</p> }
               <div class="row">
                 <select [value]="chosenPlan()" (change)="chosenPlan.set($any($event.target).value)">
                   @for (p of paidPlans(); track p.key) { <option [value]="p.key">{{ planLabel(p) }}</option> }
@@ -133,7 +133,7 @@ const PLAN_NAMES: Record<string, string> = {
     .err { background: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger-text); border-radius: var(--radius-md); padding: 0.7rem 0.9rem; font-size: 0.85rem; }
     .ok { background: var(--success-bg, #ecfdf5); border: 1px solid var(--success, #10b981); color: var(--success-text, #047857); border-radius: var(--radius-md); padding: 0.8rem 1rem; font-size: 0.86rem; line-height: 1.6; }
     .facts { display: grid; gap: 0.5rem; margin: 0; }
-    .facts > div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.86rem; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.4rem; }
+    .facts > div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.86rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.4rem; }
     dt { color: var(--text-muted); }
     dd { margin: 0; color: var(--text-main); font-weight: 600; }
     .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
@@ -146,7 +146,7 @@ const PLAN_NAMES: Record<string, string> = {
     .row input { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-app); color: var(--text-main); letter-spacing: 3px; }
     .resend { background: none; border: 0; color: var(--text-muted); font-size: 0.78rem; text-decoration: underline; cursor: pointer; padding: 0; justify-self: start; }
     .dev { color: var(--accent, #4f46e5); font-size: 0.78rem; }
-    .whats { display: block; text-align: center; background: #25d366; color: #06301b; font-weight: 700; border-radius: var(--radius-md); padding: 0.65rem 1rem; text-decoration: none; font-size: 0.88rem; }
+    .whats { display: block; text-align: center; background: #e9b44c; color: #4a0e27; font-weight: 700; border-radius: var(--radius-md); padding: 0.65rem 1rem; text-decoration: none; font-size: 0.88rem; }
     .refresh { text-align: center; font-size: 0.76rem; color: var(--text-subtle); margin: 0; }
     .planbox { display: grid; gap: 0.55rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.9rem; }
     .planbox h2 { font-size: 0.98rem; font-weight: 700; margin: 0; color: var(--text-main); }
@@ -162,6 +162,9 @@ const PLAN_NAMES: Record<string, string> = {
     .hint { margin: 0 0 .6rem; font-size: .78rem; color: #d9c0b3; opacity: .9; }
     .emailbox, .planbox, .facts { background: #4a0e27; border-color: rgba(246,233,220,.2); color: #f6e9dc; }
     .dot { background: rgba(246,233,220,.3); }
+    .checks li { color: #d9c0b3; }
+    .checks li.done { color: #f6e9dc; }
+    .facts dd { color: #f6e9dc; }
     .ok { background: rgba(233,180,76,.12); border-color: #e9b44c; color: #f6e9dc; }
     .err { background: rgba(255,122,107,.14); border-color: #ff7a6b; color: #ffb3a8; }
     .back, .refresh, .resend { color: #e9b44c; }
@@ -173,6 +176,8 @@ export class PendingComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly i18n = inject(I18nService);
   readonly lang = this.i18n.lang;
+  /** Trial end date in the page language, not the app's default en-US. */
+  readonly formatLocalDate = formatLocalDate;
 
   toggleLang(): void { this.i18n.toggle(); }
   private readonly auth = inject(AuthService);
