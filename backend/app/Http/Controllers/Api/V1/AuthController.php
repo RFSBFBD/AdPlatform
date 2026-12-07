@@ -316,8 +316,9 @@ class AuthController extends Controller
                 $startsTrial => "Confirm the code we sent to your email and your {$trialDays}-day trial starts right away.",
                 default => 'The account was created and will stay pending until it is activated.',
             },
+            // Only whether mail can leave, never the per-request payload: two
+            // sign-ups that differ in what matched must still answer identically.
             'email_delivery' => $deliveryState,
-            'email_verification' => $emailDelivery,
             'trial_started' => $startsTrial,
             'trial_pending_email' => $startsTrial,
             'trial_ends_at' => $trialEndsAt?->toIso8601String(),
