@@ -25,17 +25,17 @@ class AppServiceProvider extends ServiceProvider
         'connect-read' => 60,
         'plans-catalog' => 30,
         'suggestions' => 5,
-        'register' => 6,
-        'forgot-password' => 6,
-        'reset-password' => 6,
+        'register' => 3,
+        'forgot-password' => 3,
+        'reset-password' => 5,
         'google-auth' => 30,
         'site-track' => 60,
         'site-track-forget' => 30,
         'workspace-refresh' => 12,
         'auth-status' => 60,
         'plan-request' => 20,
-        'verification-email-send' => 6,
-        'verification-email-verify' => 12,
+        'verification-email-send' => 3,
+        'verification-email-verify' => 10,
         'platform-ai-chat' => 20,
         'platform-ai-config' => 10,
         'platform-assistant' => 20,
@@ -61,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
 
         // Login: per-IP cap on top of the per-email+IP lockout, so one IP cannot spray many emails.
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(20)->by('login-ip:'.$request->ip()));
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by('login-ip:'.$request->ip()));
 
         // One counter per surface. The numeric form `throttle:30,1` keys its counter on the
         // caller alone, so every route that used it drew from the same bucket: five calls to
@@ -71,6 +71,16 @@ class AppServiceProvider extends ServiceProvider
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)
                 ->by($name.':'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
         }
+
+        // Address-scoped budgets. The per-IP limiters above cannot see one address
+        // being flooded from many machines, so the mailbox itself gets a cap too.
+        // Both stay generous for a person who mistypes their email once or twice.
+        RateLimiter::for('forgot-password-email', fn (Request $request) => Limit::perHour(3)
+            ->by('forgot-email:'.mb_strtolower((string) $request->input('email'))));
+        RateLimiter::for('reset-password-email', fn (Request $request) => Limit::perHour(6)
+            ->by('reset-email:'.mb_strtolower((string) $request->input('email'))));
+        RateLimiter::for('register-email', fn (Request $request) => Limit::perHour(3)
+            ->by('register-email:'.mb_strtolower((string) $request->input('email'))));
 
         // Gmail API mailer: HTTPS only, so it works where SMTP ports are blocked.
         Mail::extend('gmail-api', function (array $config = []) {

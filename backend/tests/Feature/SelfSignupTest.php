@@ -29,8 +29,8 @@ class SelfSignupTest extends TestCase
         return array_merge([
             'name' => 'Test Agency',
             'email' => 'agency_' . uniqid() . '@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'whatsapp' => '+201055370118',
             'plan' => 'starter',
         ], $overrides);
@@ -85,7 +85,7 @@ class SelfSignupTest extends TestCase
 
         $res = $this->postJson('/api/v1/auth/login', [
             'email' => $payload['email'],
-            'password' => 'password123',
+            'password' => 'Password123!',
         ]);
 
         $res->assertForbidden()->assertJsonPath('error.code', 'ACCOUNT_PENDING');
@@ -110,7 +110,7 @@ class SelfSignupTest extends TestCase
 
         $login = $this->postJson('/api/v1/auth/login', [
             'email' => $payload['email'],
-            'password' => 'password123',
+            'password' => 'Password123!',
         ]);
         $login->assertOk()->assertJsonPath('success', true);
     }
@@ -128,7 +128,7 @@ class SelfSignupTest extends TestCase
 
         $login = $this->postJson('/api/v1/auth/login', [
             'email' => $payload['email'],
-            'password' => 'password123',
+            'password' => 'Password123!',
         ]);
         $login->assertForbidden()->assertJsonPath('error.code', 'SUBSCRIPTION_EXPIRED');
         $this->assertSame('expired', $user->fresh()->subscription->status);
@@ -148,12 +148,12 @@ class SelfSignupTest extends TestCase
         $user = User::create([
             'name' => 'Legacy Owner',
             'email' => 'legacy_' . uniqid() . '@example.com',
-            'password' => bcrypt('password123'),
+            'password' => bcrypt('Password123!'),
             'status' => 'active',
         ]);
         $user->assignRole('Owner');
 
-        $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'password123'])
+        $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'Password123!'])
             ->assertOk()->assertJsonPath('success', true);
     }
 
