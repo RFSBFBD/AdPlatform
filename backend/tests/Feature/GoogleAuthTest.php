@@ -73,6 +73,50 @@ class GoogleAuthTest extends TestCase
         $this->postJson('/api/v1/auth/google/exchange', ['code' => $exchangeCode])->assertStatus(401);
     }
 
+    public function test_the_mailbox_code_goes_out_at_sign_up_not_after_the_profile_form(): void
+    {
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'google-access']),
+            'openidconnect.googleapis.com/v1/userinfo' => Http::response([
+                'email' => 'earlycode@example.com',
+                'name' => 'Early Code',
+                'email_verified' => true,
+            ]),
+        ]);
+
+        $url = $this->getJson('/api/v1/auth/google/redirect')->json('data.url');
+        parse_str(parse_url($url, PHP_URL_QUERY), $query);
+
+        $target = $this->get('/api/v1/auth/google/callback?code=fake-code&state=' . $query['state'])
+            ->headers->get('Location');
+        parse_str(parse_url($target, PHP_URL_QUERY), $redirectQuery);
+
+        // The code exists as soon as the account does, before any profile details.
+        $this->assertDatabaseHas('verification_codes', [
+            'channel' => 'email',
+            'destination' => 'earlycode@example.com',
+            'purpose' => 'signup',
+        ]);
+
+        $exchange = $this->postJson('/api/v1/auth/google/exchange', ['code' => $redirectQuery['code']]);
+        $exchange->assertOk();
+        $this->assertNotNull($exchange->json('data.email_verification'));
+
+        // The profile step does not send a second code while the first one is still live.
+        $user = User::where('email', 'earlycode@example.com')->firstOrFail();
+        $before = VerificationCode::where('destination', 'earlycode@example.com')->count();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/v1/auth/complete-profile', [
+                'name' => 'Early Code Agency',
+                'whatsapp' => '+201055370118',
+                'plan' => 'starter',
+            ])
+            ->assertOk();
+
+        $this->assertSame($before, VerificationCode::where('destination', 'earlycode@example.com')->count());
+    }
+
     public function test_callback_with_bad_state_is_rejected(): void
     {
         $response = $this->get('/api/v1/auth/google/callback?code=x&state=wrong');

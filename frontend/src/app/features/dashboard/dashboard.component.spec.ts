@@ -4,6 +4,10 @@ import { provideRouter } from '@angular/router';
 import {provideHttpClientTesting,HttpTestingController} from '@angular/common/http/testing';
 import { DashboardFeatureComponent, dqView } from './dashboard.component';
 
+// This screen is Arabic-first: assert the copy people actually see.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
+
 describe('dashboard outcome estimands',()=>{
  const setup=()=>{TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),provideRouter([])]});return TestBed.createComponent(DashboardFeatureComponent);};
  it('does not draw a zero-valued outcome curve for withheld observations',()=>{

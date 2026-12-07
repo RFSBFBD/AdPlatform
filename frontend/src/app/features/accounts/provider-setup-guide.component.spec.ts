@@ -3,6 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProviderSetupGuideComponent } from './provider-setup-guide.component';
 import { PROVIDER_GUIDES } from './provider-guides';
 
+// This screen is Arabic-first: assert the copy people actually see.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
+
 describe('ProviderSetupGuideComponent', () => {
   let fixture: ComponentFixture<ProviderSetupGuideComponent>;
 

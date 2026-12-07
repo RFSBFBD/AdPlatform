@@ -2,7 +2,7 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
@@ -28,7 +28,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
         @if (done()) {
           <div class="alert-ok" role="status">{{ 'auth.your_password_was_changed_you' | t }}</div>
           <div class="auth-footer"><a routerLink="/login" class="link">{{ 'auth.go_to_sign_in' | t }}</a></div>
-        } @else if (!token || !email) {
+        } @else if (!hasLink) {
           <div class="alert-error">{{ 'auth.this_reset_link_is_incomplete' | t }}</div>
           <div class="auth-footer"><a routerLink="/forgot-password" class="link">{{ 'auth.request_a_new_link' | t }}</a></div>
         } @else {
@@ -37,7 +37,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
               <label for="password" class="form-label">{{ 'auth.new_password' | t }}</label>
               <input id="password" type="password" formControlName="password" class="form-input" autocomplete="new-password" />
               @if (form.controls.password.touched && form.controls.password.invalid) {
-                <span class="field-error">{{ 'auth.at_least_8_characters' | t }}</span>
+                <span class="field-error">{{ 'auth.password_rules' | t }}</span>
               }
             </div>
             <div class="form-group">
@@ -80,13 +80,26 @@ export class ResetPasswordComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
 
+  /** Firebase sends oobCode; the app's own mailer sends token + email. Both land here. */
+  readonly oobCode = this.route.snapshot.queryParamMap.get('oobCode');
   readonly token = this.route.snapshot.queryParamMap.get('token');
   readonly email = this.route.snapshot.queryParamMap.get('email');
+  readonly hasLink = Boolean(this.oobCode) || Boolean(this.token && this.email);
 
   readonly form = this.fb.group({
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(12), ResetPasswordComponent.strongPassword]],
     password_confirmation: ['', Validators.required]
   });
+
+  /** Twelve characters with upper and lower case, a digit and a symbol. */
+  private static strongPassword(control: AbstractControl): ValidationErrors | null {
+    const value = String(control.value ?? '');
+    if (value.length < 12) return { passwordLength: true };
+    if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/[0-9]/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+      return { passwordMix: true };
+    }
+    return null;
+  }
   readonly isLoading = signal(false);
   readonly done = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -97,15 +110,15 @@ export class ResetPasswordComponent {
   }
 
   onSubmit(): void {
-    if (this.form.invalid || this.mismatch() || !this.token || !this.email) return;
+    if (this.form.invalid || this.mismatch() || !this.hasLink) return;
     this.isLoading.set(true);
     this.errorMessage.set(null);
-    this.authService.resetPassword({
-      email: this.email,
-      token: this.token,
-      password: this.form.value.password!,
-      password_confirmation: this.form.value.password_confirmation!
-    }).subscribe({
+    const password = this.form.value.password!;
+    const password_confirmation = this.form.value.password_confirmation!;
+    const request = this.oobCode
+      ? this.authService.firebaseReset({ oobCode: this.oobCode, password, password_confirmation })
+      : this.authService.resetPassword({ email: this.email!, token: this.token!, password, password_confirmation });
+    request.subscribe({
       next: () => { this.isLoading.set(false); this.done.set(true); },
       error: () => {
         this.isLoading.set(false);

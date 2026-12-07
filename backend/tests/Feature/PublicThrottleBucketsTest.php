@@ -39,12 +39,12 @@ class PublicThrottleBucketsTest extends TestCase
 
     public function test_each_surface_still_enforces_its_own_limit(): void
     {
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 3; $i++) {
             $this->postJson('/api/v1/auth/forgot-password', ['email' => 'nobody@example.test'])->assertOk();
         }
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'nobody@example.test'])->assertStatus(429);
 
-        // Registration has its own six a minute, so it is not spent by the reset form.
+        // Registration has its own three a minute, so it is not spent by the reset form.
         $this->postJson('/api/v1/auth/register', [])->assertStatus(422);
     }
 

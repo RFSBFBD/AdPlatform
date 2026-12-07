@@ -28,8 +28,8 @@ class PhoneValidationTest extends TestCase
         return array_merge([
             'name' => 'Test Agency',
             'email' => 'phone_' . uniqid() . '@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'whatsapp' => '+201055370118',
             'plan' => 'starter',
         ], $overrides);

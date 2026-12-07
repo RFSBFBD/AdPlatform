@@ -132,10 +132,29 @@ class GoogleAuthController extends Controller
             AuditLog::log('auth.google.login', $user->id, 'User', (string) $user->id);
         }
 
+        // The mailbox code goes out now, at sign-up, not after the profile form:
+        // waiting for the last step is what made it look like no code ever arrived.
+        $emailDelivery = null;
+        if ($isNew) {
+            try {
+                $emailDelivery = $this->codes->send(
+                    $email,
+                    VerificationCodeService::PURPOSE_SIGNUP,
+                    $request->ip()
+                );
+            } catch (ValidationException $e) {
+                $emailDelivery = [
+                    'delivery' => 'failed',
+                    'error' => (string) (collect($e->errors())->flatten()->first() ?? $e->getMessage()),
+                ];
+            }
+        }
+
         $exchangeCode = Str::random(48);
         Cache::put('google_exchange:' . $exchangeCode, [
             'user_id' => $user->id,
             'is_new' => $isNew,
+            'email_verification' => $emailDelivery,
         ], now()->addSeconds(60));
 
         return redirect($frontend . '/auth/google?code=' . $exchangeCode);
@@ -173,6 +192,7 @@ class GoogleAuthController extends Controller
                 'token' => $token,
                 'profile_complete' => $gaps === [],
                 'missing' => $gaps,
+                'email_verification' => $payload['email_verification'] ?? null,
                 'user' => [
                     'id' => $user->id,
                     'uuid' => $user->uuid,
@@ -284,7 +304,7 @@ class GoogleAuthController extends Controller
         // A Google sign-up only proves the Google account, so the mailbox itself
         // gets a code before the request reaches the owner for approval.
         $emailDelivery = null;
-        if ($user->email_verified_at === null) {
+        if ($user->email_verified_at === null && ! $this->codes->hasLiveCode((string) $user->email)) {
             try {
                 $emailDelivery = $this->codes->send(
                     (string) $user->email,
