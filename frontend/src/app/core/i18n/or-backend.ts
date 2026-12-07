@@ -1,26 +1,23 @@
 /**
  * The Operations Research API answers in English. These helpers put its user-facing
- * sentences into the active locale, keyed by the stable check ids where they exist and
- * by pattern where the API only returns free text. Anything unknown is returned as sent,
- * so a new backend message degrades to English instead of disappearing.
+ * sentences into the active locale. Where the API mixes an English sentence into a
+ * localized string, only the English run is replaced and the rest is kept.
  */
 import type { Lang } from './i18n.service';
 
-type Pair = [RegExp, string];
-
-const SENTENCES: Pair[] = [
-  [/fewer than two channels pass the data-quality gates/i,
+/** [English sentence start, Arabic replacement] */
+const SENTENCES: [string, string][] = [
+  ['fewer than two channels pass the data-quality gates',
     'أقل من قناتين بتعدّي بوابات جودة البيانات (إنفاق وإيراد، بيانات على كل أيام الفترة، مزامنة خلال 3 أيام، عملة واحدة). مفيش سيناريو اتحسب.'],
-  [/fewer than two channels produced a validated fitted curve/i,
+  ['fewer than two channels produced a validated fitted curve',
     'أقل من قناتين أنتجوا منحنى مقدَّر صالح، فمفيش سيناريو اتحسب.'],
-  [/assembled from the same gates/i,
+  ['assembled from the same gates',
     'مجمّعة من نفس البوابات اللي أنتجت التشغيل ده. بتعيد عرض الأدلة بأمانة، ومش مراجعة خارجية ولا بتضيف إثبات من عندها.'],
-  [/assumed response curve/i,
+  ['assumed response curve',
     'منحنى مفترض مش مقدَّر من سجلك: السيناريو توضيحي ومش مقيس.'],
-  [/nothing was filled in/i, 'لم يتم تعبئة أي شيء.'],
-  [/reported-credit selection is not a common business estim/i,
+  ['reported-credit selection is not a common business estim',
     'اختيار «فضل منسوب من المنصة» مش تقدير تجاري مشترك. التحسين بين المنصات غير مدعوم في المسار الحالي، ومجموعات المصادر الوصفية مش توصية توزيع.'],
-  [/selection recorded/i,
+  ['selection recorded',
     'الاختيار مسجّل؛ بوابات المصدر والنموذج والجودة والقيود لسه شغالة.'],
 ];
 
@@ -40,12 +37,17 @@ const LABELS: Record<string, string> = {
   model_mode: 'نموذج الاستجابة',
 };
 
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export function orBackendText(text: string | null | undefined, lang: Lang): string {
   if (!text) return '';
   if (lang !== 'ar') return text;
-  const trimmed = text.trim();
-  for (const [re, ar] of SENTENCES) if (re.test(trimmed)) return ar;
-  return text;
+  let out = text;
+  for (const [en, ar] of SENTENCES) {
+    // The English run ends where the API switches to Arabic, so a mixed string keeps its Arabic part.
+    out = out.replace(new RegExp(escape(en) + '[^\\u0600-\\u06FF]*', 'i'), ar);
+  }
+  return out;
 }
 
 export function orCheckLabel(id: string, lang: Lang): string {

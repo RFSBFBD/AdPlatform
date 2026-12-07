@@ -2,10 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { orBackendText, orCheckLabel, orCheckText } from './or-backend';
 
 describe('operations research backend text', () => {
-  it('puts the data-quality gate message into Arabic', () => {
+  it('puts a whole English message into Arabic', () => {
     const en = 'Fewer than two channels pass the data-quality gates (spend and revenue present). Nothing was filled in.';
     const ar = orBackendText(en, 'ar');
     expect(ar).toContain('بوابات جودة البيانات');
+    expect(ar).not.toContain('Fewer than two channels');
+  });
+
+  it('replaces only the English run inside a mixed string and keeps the Arabic tail', () => {
+    const mixed = 'Fewer than two channels produced a validated fitted curve. لا تُقدَّم توصية ميزانية بدونه.';
+    const ar = orBackendText(mixed, 'ar');
+    expect(ar).toContain('أقل من قناتين');
+    expect(ar).toContain('لا تُقدَّم توصية ميزانية بدونه.');
     expect(ar).not.toContain('Fewer than two channels');
   });
 
