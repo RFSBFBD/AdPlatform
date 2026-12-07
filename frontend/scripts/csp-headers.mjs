@@ -24,7 +24,6 @@ const hashes = (tag, attrFilter) => {
 };
 
 const scriptHashes = hashes('script', '(?![^>]*\\bsrc=)');
-const styleHashes = hashes('style', '(?![^>]*\\blink)');
 
 // The API origin is read at runtime from /app-config.json, so the policy names the
 // hosts the app is deployed against rather than reading it here.
@@ -33,9 +32,11 @@ const apiOrigins = ['https://qarrarat-api.onrender.com', 'https://*.onrender.com
 const csp = [
   "default-src 'self'",
   `script-src 'self' ${scriptHashes.join(' ')}`.trim(),
-  // Angular writes component styles into the document at runtime; the static <style>
-  // blocks carry hashes, the injected ones cannot, so styles keep 'unsafe-inline'.
-  `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${styleHashes.join(' ')}`.trim(),
+  // Angular writes every component style into the document at runtime as an inline
+  // <style> element, and those cannot carry a hash. A CSP that lists any hash in a
+  // directive makes the browser ignore 'unsafe-inline' for that directive, which is
+  // what broke the whole UI on 2026-12-07: keep style-src hash-free.
+  `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`.trim(),
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   `connect-src 'self' ${apiOrigins.join(' ')}`,
