@@ -35,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
             'client.workspace' => \App\Http\Middleware\ClientWorkspace::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'turnstile' => \App\Http\Middleware\EnsureTurnstile::class,
             'platform.admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,

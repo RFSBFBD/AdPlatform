@@ -25,8 +25,6 @@ class AppServiceProvider extends ServiceProvider
         'connect-read' => 60,
         'plans-catalog' => 30,
         'suggestions' => 5,
-        'register' => 6,
-        'forgot-password' => 6,
         'reset-password' => 6,
         'google-auth' => 30,
         'site-track' => 60,
@@ -34,7 +32,6 @@ class AppServiceProvider extends ServiceProvider
         'workspace-refresh' => 12,
         'auth-status' => 60,
         'plan-request' => 20,
-        'verification-email-send' => 6,
         'verification-email-verify' => 12,
         'platform-ai-chat' => 20,
         'platform-ai-config' => 10,
@@ -71,6 +68,29 @@ class AppServiceProvider extends ServiceProvider
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)
                 ->by($name.':'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
         }
+
+        // Endpoints that spend the mail budget get three counters instead of one: the
+        // caller's IP, the address being written to, and the signed-in account. One
+        // caller cannot burn the daily quota, one address cannot be flooded from many
+        // IPs, and one account cannot multiply the per-address budget with aliases.
+        $emailKey = static fn (Request $request): string => 'email:'.
+            sha1(strtolower(trim((string) $request->input('email'))));
+
+        RateLimiter::for('forgot-password', fn (Request $request) => [
+            Limit::perMinute(6)->by('forgot-password:ip:'.$request->ip()),
+            Limit::perMinutes(10, 3)->by('forgot-password:'.$emailKey($request)),
+        ]);
+
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perMinute(6)->by('register:ip:'.$request->ip()),
+            Limit::perHour(5)->by('register:'.$emailKey($request)),
+        ]);
+
+        RateLimiter::for('verification-email-send', fn (Request $request) => [
+            Limit::perMinute(6)->by('verification-email-send:ip:'.$request->ip()),
+            Limit::perMinutes(10, 3)->by('verification-email-send:account:'.($request->user()?->getAuthIdentifier() ?: $request->ip())),
+            Limit::perMinutes(10, 3)->by('verification-email-send:'.$emailKey($request)),
+        ]);
 
         // Gmail API mailer: HTTPS only, so it works where SMTP ports are blocked.
         Mail::extend('gmail-api', function (array $config = []) {

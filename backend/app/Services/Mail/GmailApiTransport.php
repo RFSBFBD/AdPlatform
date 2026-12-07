@@ -36,6 +36,17 @@ class GmailApiTransport implements TransportInterface
     {
         $envelope ??= Envelope::create($message);
 
+        // Every send is charged to the daily budget before it leaves, so an abused
+        // endpoint cannot spend the provider quota and take verification down with it.
+        $recipients = array_map(static fn ($address) => $address->getAddress(), $envelope->getRecipients());
+        $quota = app(MailQuotaGuard::class);
+
+        if (! $quota->allows($recipients)) {
+            $quota->recordBlocked($recipients);
+
+            throw new RuntimeException('Mail budget for today is spent; send refused.');
+        }
+
         if ($message instanceof Message && $this->from !== null && trim($this->from) !== '' && ! $message->getHeaders()->has('From')) {
             $message->getHeaders()->addMailboxHeader('From', $this->from);
         }
@@ -53,6 +64,8 @@ class GmailApiTransport implements TransportInterface
 
             throw new RuntimeException('Gmail API send failed: HTTP ' . $response->status() . ' ' . $response->body());
         }
+
+        $quota->recordSend($recipients);
 
         return new SentMessage($message, $envelope);
     }
