@@ -5,13 +5,18 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\Auth\FirebaseAuthClient;
+use App\Services\Auth\FirebaseAuthException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class PasswordResetController extends Controller
 {
+    public function __construct(private readonly FirebaseAuthClient $firebase) {}
+
     /**
      * Send a password reset link. Always answers the same way so the
      * response never reveals whether an email is registered.
@@ -28,7 +33,7 @@ class PasswordResetController extends Controller
             // seconds slower than an unknown one, which told a caller which emails exist
             // even though the body was identical.
             app()->terminating(function () use ($user) {
-                $user->sendPasswordResetNotification(Password::createToken($user));
+                $this->sendResetLink($user);
                 AuditLog::log('auth.password_reset.requested', $user->id, 'User', (string) $user->id);
 
                 if ($user->status === 'active') {
@@ -48,6 +53,29 @@ class PasswordResetController extends Controller
             'success' => true,
             'message' => 'If that email is registered, a reset link is on its way.',
         ]);
+    }
+
+    /**
+     * Firebase delivers the link when it is switched on; if that call fails the
+     * app's own mailer still sends one, so a provider outage never leaves the
+     * user with no way back into the account.
+     */
+    private function sendResetLink(User $user): void
+    {
+        $useFirebase = (string) config('services.firebase.driver', 'laravel') === 'firebase';
+
+        if ($useFirebase && $this->firebase->isConfigured()) {
+            try {
+                $this->firebase->ensureUser($user->email);
+                $this->firebase->sendPasswordReset($user->email);
+
+                return;
+            } catch (FirebaseAuthException $e) {
+                Log::warning('auth.reset.firebase_fallback', ['code' => $e->firebaseCode()]);
+            }
+        }
+
+        $user->sendPasswordResetNotification(Password::createToken($user));
     }
 
     /**

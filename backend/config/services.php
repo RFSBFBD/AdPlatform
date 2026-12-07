@@ -36,6 +36,9 @@ return [
     | and do not depend on our own sending domain or SMTP ports.
     */
     'firebase' => [
+        // laravel = send with the app's own mailer; firebase = let Firebase deliver
+        // verification and reset messages. Flip back by changing one env value.
+        'driver' => env('AUTH_MAIL_DRIVER', 'laravel'),
         'api_key' => env('FIREBASE_WEB_API_KEY'),
         'base_url' => env('FIREBASE_BASE_URL', 'https://identitytoolkit.googleapis.com/v1'),
         'continue_url' => env('FIREBASE_CONTINUE_URL', rtrim((string) env('FRONTEND_URL', ''), '/').'/reset-password'),

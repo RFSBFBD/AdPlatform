@@ -79,6 +79,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
         Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:forgot-password');
         Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:reset-password');
+        Route::post('/firebase/reset', [\App\Http\Controllers\Api\V1\FirebaseAuthController::class, 'reset'])->middleware('throttle:reset-password');
+        Route::post('/firebase/verify', [\App\Http\Controllers\Api\V1\FirebaseAuthController::class, 'verify'])->middleware('throttle:verification-email-verify');
         Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:google-auth');
         Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:google-auth');
         Route::post('/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:google-auth');
