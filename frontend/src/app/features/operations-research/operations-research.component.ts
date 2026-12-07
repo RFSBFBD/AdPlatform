@@ -325,7 +325,7 @@ export interface OperationsResearchData {
       @if (data()?.objective_preflight; as pf) {
         <section class="or-preflight" style="margin:16px 0;padding:16px;border:1px solid var(--text-muted);border-radius: var(--radius-sm);overflow-wrap:anywhere">
           <h3>{{ 'or.objective_and_outcome_basis' | t }}</h3>
-          <p>{{ pf.selection.objective || ('or.no_objective_selected' | t) }} / {{ pf.selection.outcome_basis || ('or.no_basis_selected' | t) }}</p>
+          <p>{{ objectiveLabel(pf.selection.objective) }} / {{ basisLabel(pf.selection.outcome_basis) }}</p>
           <p>{{ backendText(pf.reason) }}</p>
           @if (pf.missing_inputs.length) { <p>{{ 'or.missing_inputs' | t }} {{ pf.missing_inputs.join(', ') }}</p> }
           @for (source of pf.source_limitations; track source.source_key) { <p>{{ 'or.source_unverified' | t }} {{ source.source_key.slice(0, 8) }}: {{ source.unverified_dimensions.join(', ') }}</p> }
@@ -1294,6 +1294,25 @@ export class OperationsResearchComponent implements OnInit {
   constructor() { this.i18n.addDict(OR_AR, OR_EN); }
 
   /** Why the scenario produced no numbers, in the page language. */
+  objectiveLabel(code: string | null | undefined): string {
+    if (!code) return this.i18n.t('or.no_objective_selected');
+    const map: Record<string, string> = {
+      MAXIMIZE_REPORTED_VALUE: 'or.maximize_reported_conversion_value',
+      MAXIMIZE_REVENUE: 'or.maximize_business_revenue_source_unavailable',
+      MAXIMIZE_CONVERSIONS: 'or.maximize_business_conversions_unsupported',
+    };
+    return map[code] ? this.i18n.t(map[code]) : code;
+  }
+
+  basisLabel(code: string | null | undefined): string {
+    if (!code) return this.i18n.t('or.no_basis_selected');
+    const map: Record<string, string> = {
+      platform_reported_credit: 'or.basis_platform_reported_credit',
+      common_business_events: 'or.common_business_events_source_unavailable',
+    };
+    return map[code] ? this.i18n.t(map[code]) : code;
+  }
+
   backendText(value: string | null | undefined): string { return orBackendText(value, this.i18n.lang()); }
 
   checkLabel(id: string): string { return orCheckLabel(id, this.i18n.lang()); }

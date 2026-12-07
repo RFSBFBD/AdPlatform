@@ -1,5 +1,6 @@
 import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TPipe } from '../../core/i18n/t.pipe';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 
@@ -35,34 +36,34 @@ export const MODE_LABEL: Record<SuggestionMode['result'], string> = {
 @Component({
   selector: 'app-suggestions',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TPipe],
   template: `
-    <div class="sug" role="region" aria-label="Suggestions">
-      <strong>Suggestions (read-only)</strong>
-      <p class="sug-note">Built only from the pulled data and the OR result above, in the same server snapshot. Nothing is applied to any campaign or budget.</p>
-      <p class="sug-mode" data-testid="sug-mode">{{ modeText() }}. Snapshot {{ snapshotId }}</p>
+    <div class="sug" role="region" [attr.aria-label]="'sug.title' | t">
+      <strong>{{ 'sug.title' | t }}</strong>
+      <p class="sug-note">{{ 'sug.note' | t }}</p>
+      <p class="sug-mode" data-testid="sug-mode">{{ modeText() }}. {{ 'sug.snapshot' | t }} {{ snapshotId }}</p>
       @if (state() === 'idle') {
-        <button type="button" class="sug-ai" (click)="explainWithAi()">Order with AI</button>
-        <span class="sug-note">Sends only the suggestion titles (no keys, no account IDs, no amounts) to the AI provider you configured. The AI can only reorder the list and choose a fixed note. It cannot write text or change numbers. Optional.</span>
+        <button type="button" class="sug-ai" (click)="explainWithAi()">{{ 'sug.order_ai' | t }}</button>
+        <span class="sug-note">{{ 'sug.ai_scope' | t }}</span>
       } @else if (state() === 'loading') {
-        <p class="sug-note">Asking AI to order the list...</p>
+        <p class="sug-note">{{ 'sug.asking' | t }}</p>
       } @else if (state() === 'changed') {
-        <p class="sug-error" data-testid="sug-changed">The data or the result changed since this one (for example a sync arrived). AI was not used. Solve again for a fresh result.</p>
+        <p class="sug-error" data-testid="sug-changed">{{ 'sug.changed' | t }}</p>
       } @else if (state() === 'error') {
-        <p class="sug-error">AI ordering failed. The rule-based list below is unchanged.</p>
+        <p class="sug-error">{{ 'sug.ai_failed' | t }}</p>
       }
       @if (shown().length === 0) {
-        <p class="sug-note">No suggestions: the pulled data and the OR result raise nothing.</p>
+        <p class="sug-note">{{ 'sug.none' | t }}</p>
       } @else {
         @for (s of shown(); track s.title) {
           <div class="sug-item" [attr.data-severity]="s.severity">
-            <div class="sug-title">{{ s.title }} <span class="sug-tag">{{ s.severity === 'scenario' ? 'scenario, assumed curve' : s.severity }}</span></div>
+            <div class="sug-title">{{ s.title }} <span class="sug-tag">{{ s.severity === 'scenario' ? ('sug.tag_scenario' | t) : s.severity }}</span></div>
             <div>{{ s.text }}</div>
-            @if (s.ai_note) { <div class="sug-ai-text"><span class="sug-tag">Fixed note, AI-selected</span> {{ s.ai_note }}</div> }
+            @if (s.ai_note) { <div class="sug-ai-text"><span class="sug-tag">{{ 'sug.tag_ai_note' | t }}</span> {{ s.ai_note }}</div> }
             <details>
-              <summary>Evidence</summary>
+              <summary>{{ 'sug.evidence' | t }}</summary>
               @for (e of s.evidence; track e.field) {
-                <div class="sug-ev">{{ e.source === 'or_result' ? 'OR result' : 'Pulled data' }}: {{ e.field }} = {{ e.value }}</div>
+                <div class="sug-ev">{{ (e.source === 'or_result' ? 'sug.src_or' : 'sug.src_data') | t }}: {{ e.field }} = {{ e.value }}</div>
               }
             </details>
           </div>
