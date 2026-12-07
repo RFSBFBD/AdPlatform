@@ -171,7 +171,7 @@ class TeamController extends Controller
     /** Public: the invitee sets a password and joins. Seat limit is checked again at this point. */
     public function accept(Request $r, string $token): JsonResponse
     {
-        $v = $r->validate(['name' => 'required|string|max:150', 'password' => 'required|string|min:8|max:200']);
+        $v = $r->validate(['name' => 'required|string|max:150', 'password' => ['required', 'string', 'max:200', \Illuminate\Validation\Rules\Password::defaults()]]);
         $inv = TeamInvitation::where('token_hash', TeamInvitation::hash($token))->first();
         if (! $inv || ! $inv->isOpen()) {
             return response()->json(['success' => false, 'error' => ['code' => 'INVITATION_INVALID', 'message' => 'This invitation is not valid any more. Ask the agency for a new one.']], 404);

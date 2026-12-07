@@ -23,6 +23,11 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /** Failed sign-ins for one address, from any IP, before it is locked. */
+    private const ACCOUNT_LOCK_ATTEMPTS = 20;
+    /** How long that count (and the lock) lasts from the first failure. */
+    private const ACCOUNT_LOCK_MINUTES = 60;
+
     public function __construct(private readonly VerificationCodeService $codes) {}
 
     /**
@@ -51,6 +56,19 @@ class AuthController extends Controller
             ], 429);
         }
 
+        // Per-address lock that does not depend on the caller's IP: guesses spread over many
+        // IPs still add up against one account. The lock expires by itself.
+        $accountKey = 'login:account:' . $request->email;
+        if (RateLimiter::tooManyAttempts($accountKey, self::ACCOUNT_LOCK_ATTEMPTS)) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'RATE_LIMIT_EXCEEDED',
+                    'message' => 'Too many failed sign-ins for this account. Try again later or reset the password.',
+                ],
+            ], 429);
+        }
+
         $user = User::whereRaw('lower(email) = ?', [strtolower(trim((string) $request->email))])->first();
 
         if (! $user) {
@@ -60,6 +78,7 @@ class AuthController extends Controller
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             RateLimiter::hit($throttleKey, 60);
+            RateLimiter::hit($accountKey, self::ACCOUNT_LOCK_MINUTES * 60);
 
             return response()->json([
                 'success' => false,
@@ -138,6 +157,7 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($accountKey);
 
         // Issue token
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -180,7 +200,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
             'whatsapp' => ['required', 'string', 'max:32'],
             'plan' => ['required', 'string', Rule::in(Plan::activeKeys())],
             'billing_interval' => ['nullable', Rule::in(['monthly', 'yearly'])],

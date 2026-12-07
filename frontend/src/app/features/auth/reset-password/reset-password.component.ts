@@ -84,7 +84,7 @@ export class ResetPasswordComponent {
   readonly email = this.route.snapshot.queryParamMap.get('email');
 
   readonly form = this.fb.group({
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(10), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)]],
     password_confirmation: ['', Validators.required]
   });
   readonly isLoading = signal(false);

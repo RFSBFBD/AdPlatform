@@ -58,7 +58,7 @@ class PasswordResetController extends Controller
         $request->validate([
             'token' => 'required|string',
             'email' => 'required|email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
         ]);
 
         $status = Password::reset(
@@ -71,6 +71,8 @@ class PasswordResetController extends Controller
             function (User $user, string $password) {
                 $user->forceFill(['password' => $password])->save();
                 $user->tokens()->delete();
+                // A locked-out owner gets in again by resetting through their mailbox.
+                \Illuminate\Support\Facades\RateLimiter::clear('login:account:' . strtolower(trim((string) $user->email)));
                 AuditLog::log('auth.password_reset.completed', $user->id, 'User', (string) $user->id);
             }
         );

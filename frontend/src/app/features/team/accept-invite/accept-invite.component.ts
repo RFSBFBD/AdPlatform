@@ -21,8 +21,8 @@ interface Invite { email: string; name: string | null; role: string; agency: str
         <p>You are invited as <strong>{{ i.role === 'Agency' ? 'Manager' : i.role }}</strong> with the email {{ i.email }}.</p>
         <form (ngSubmit)="accept()">
           <input name="name" [(ngModel)]="name" placeholder="Your name" required maxlength="150" />
-          <input name="password" type="password" [(ngModel)]="password" placeholder="Password (8 characters or more)" required minlength="8" autocomplete="new-password" />
-          <button type="submit" [disabled]="busy() || !name.trim() || password.length < 8">Create my account</button>
+          <input name="password" type="password" [(ngModel)]="password" placeholder="Password (10 characters or more, with a letter and a number)" required minlength="10" autocomplete="new-password" />
+          <button type="submit" [disabled]="busy() || !name.trim() || password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)">Create my account</button>
         </form>
         @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
       }

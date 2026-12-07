@@ -8,6 +8,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -90,6 +91,13 @@ class AppServiceProvider extends ServiceProvider
                 (int) ($config['timeout'] ?? 30),
             );
         });
+
+        // One password rule for every place a password is set: sign-up, reset, team invitation and the
+        // owner's user creation. At least 10 characters with a letter and a number; in production the
+        // password is also checked against known breaches (a failed lookup never blocks the user).
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(10)->letters()->numbers()->uncompromised()
+            : Password::min(10)->letters()->numbers());
 
         // Password reset links point at the SPA, which posts token + new password back to the API.
         ResetPassword::createUrlUsing(function ($user, string $token) {
