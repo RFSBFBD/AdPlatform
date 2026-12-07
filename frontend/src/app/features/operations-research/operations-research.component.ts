@@ -1268,6 +1268,22 @@ export interface OperationsResearchData {
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+
+    /* one status-badge treatment for every pill on the page */
+    .kpi-pill, .action-pill, .lift-pill, .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      font-size: var(--fs-1);
+      font-weight: var(--fw-medium, 500);
+      line-height: 1.5;
+      color: var(--text-subtle);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full, 999px);
+      box-shadow: none;
+    }
   `]
 })
 export class OperationsResearchComponent implements OnInit {
