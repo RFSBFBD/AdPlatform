@@ -46,7 +46,7 @@ import { DEMO_CONTACT_URL } from '../../landing/landing.content';
             <a routerLink="/pending" class="link">{{ 'auth.go_to_status_page' | t }}</a>
           </div>
         } @else if (stage() === 'email') {
-          <p class="subtitle">{{ 'auth.verify_email_body' | t }}</p>
+          <p class="subtitle">{{ (deliveryMessage() ? 'auth.verify_email_failed_body' : 'auth.verify_email_body') | t }}</p>
           <p class="hint">{{ lang() === 'ar' ? 'لو مش لاقي الرسالة، شوف مجلد الرسائل غير المرغوب فيها (Spam) أو All Mail.' : 'If you cannot find the email, check your spam folder or All Mail.' }}</p>
           @if (deliveryMessage()) {
             <div class="alert-error" role="alert">

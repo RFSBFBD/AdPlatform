@@ -290,11 +290,14 @@ class AuthController extends Controller
         }
 
         // The account code goes to the email address; there is no WhatsApp code.
+        $emailDelivery = null;
         try {
-            $this->codes->send($email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());
+            $emailDelivery = $this->codes->send($email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());
         } catch (\Throwable $e) {
             report($e);
         }
+        $deliveryState = $this->codes->deliveryState();
+        $codeWentOut = in_array(($emailDelivery['delivery'] ?? null), ['sent', 'test'], true);
 
         AuditLog::log('auth.register', $user->id, 'User', (string) $user->id, [
             'email' => $user->email,
@@ -311,9 +314,14 @@ class AuthController extends Controller
         // the trial ledger for the platform owner's panel and in the audit line below.
         return response()->json([
             'success' => true,
-            'message' => $startsTrial
-                ? "Confirm the code we sent to your email and your {$trialDays}-day trial starts right away."
-                : 'The account was created and will stay pending until it is activated.',
+            'message' => match (true) {
+                ! $codeWentOut => 'The account was created. We could not send the verification email right now, so the platform owner will activate it with you on WhatsApp.',
+                $startsTrial => "Confirm the code we sent to your email and your {$trialDays}-day trial starts right away.",
+                default => 'The account was created and will stay pending until it is activated.',
+            },
+            // Only whether mail can leave, never the per-request payload: two
+            // sign-ups that differ in what matched must still answer identically.
+            'email_delivery' => $deliveryState,
             'trial_started' => $startsTrial,
             'trial_pending_email' => $startsTrial,
             'trial_ends_at' => $trialEndsAt?->toIso8601String(),
