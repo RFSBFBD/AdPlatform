@@ -3,6 +3,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ProviderAppConfigComponent, ProviderConfigDto, createDefaultConfig } from './provider-app-config.component';
 
+// This screen is Arabic-first: assert the copy people actually see.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
+
 describe('ProviderAppConfigComponent', () => {
   let fixture: ComponentFixture<ProviderAppConfigComponent>;
   let component: ProviderAppConfigComponent;

@@ -4,6 +4,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { NotificationPopupComponent } from './notification-popup.component';
 
+// This screen is Arabic-first: assert the copy people actually see.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
+
 describe('NotificationPopupComponent', () => {
   beforeEach(() => {
     sessionStorage.clear();
