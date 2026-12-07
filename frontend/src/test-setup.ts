@@ -1,3 +1,4 @@
+import './app/core/i18n/dict/analytics-lab';
 /**
  * The suite asserts behaviour against the English copy. The product itself is
  * Arabic-first, so without this every spec would read the Arabic dictionary and
