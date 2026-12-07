@@ -76,9 +76,9 @@ Route::prefix('v1')->group(function () {
     // 2. Authentication Endpoints (Public)
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
-        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
-        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:forgot-password');
-        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:reset-password');
+        Route::post('/register', [AuthController::class, 'register'])->middleware(['throttle:register', 'throttle:register-email']);
+        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware(['throttle:forgot-password', 'throttle:forgot-password-email']);
+        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware(['throttle:reset-password', 'throttle:reset-password-email']);
         Route::post('/firebase/reset', [\App\Http\Controllers\Api\V1\FirebaseAuthController::class, 'reset'])->middleware('throttle:reset-password');
         Route::post('/firebase/verify', [\App\Http\Controllers\Api\V1\FirebaseAuthController::class, 'verify'])->middleware('throttle:verification-email-verify');
         Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:google-auth');

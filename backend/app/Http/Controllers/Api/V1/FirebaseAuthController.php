@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\Auth\FirebaseAuthClient;
 use App\Services\Auth\FirebaseAuthException;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -30,7 +31,7 @@ class FirebaseAuthController extends Controller
     {
         $data = $request->validate([
             'oobCode' => 'required|string',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => PasswordPolicy::confirmedRules(),
         ]);
 
         try {

@@ -79,11 +79,11 @@ class FirebaseAuthFlowTest extends TestCase
 
         $this->postJson('/api/v1/auth/firebase/reset', [
             'oobCode' => 'oob-code-123',
-            'password' => 'brand-new-password',
-            'password_confirmation' => 'brand-new-password',
+            'password' => 'Brand-New-Passw0rd!',
+            'password_confirmation' => 'Brand-New-Passw0rd!',
         ])->assertOk();
 
-        $this->assertTrue(Hash::check('brand-new-password', $user->fresh()->password));
+        $this->assertTrue(Hash::check('Brand-New-Passw0rd!', $user->fresh()->password));
         $this->assertSame(0, $user->tokens()->count());
     }
 
@@ -101,8 +101,8 @@ class FirebaseAuthFlowTest extends TestCase
 
         $this->postJson('/api/v1/auth/firebase/reset', [
             'oobCode' => 'bad-code',
-            'password' => 'brand-new-password',
-            'password_confirmation' => 'brand-new-password',
+            'password' => 'Brand-New-Passw0rd!',
+            'password_confirmation' => 'Brand-New-Passw0rd!',
         ])->assertStatus(422);
 
         $this->assertSame($before, $user->fresh()->password);
