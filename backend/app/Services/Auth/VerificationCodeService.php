@@ -96,6 +96,27 @@ class VerificationCodeService
     }
 
     /**
+     * True when an unused code for this address is still inside its lifetime, so a
+     * second screen in the same sign-up does not send a duplicate (and does not get
+     * refused by the resend cooldown either).
+     */
+    public function hasLiveCode(string $destination, string $purpose = self::PURPOSE_SIGNUP): bool
+    {
+        $target = $this->normalizeEmail($destination);
+        if ($target === null) {
+            return false;
+        }
+
+        return VerificationCode::query()
+            ->where('channel', VerificationCode::CHANNEL_EMAIL)
+            ->where('destination', $target)
+            ->where('purpose', $purpose)
+            ->whereNull('consumed_at')
+            ->where('expires_at', '>', now())
+            ->exists();
+    }
+
+    /**
      * Mail goes out through the configured mailer. While the app is not set up to
      * send mail yet (log mailer), the code comes back so the flow still completes
      * and the admin panel shows it.

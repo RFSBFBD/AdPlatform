@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { AbstractControl } from '@angular/forms';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -35,7 +35,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     haveAccount: 'عندك حساب بالفعل؟', signIn: 'تسجيل الدخول', back: 'العودة للصفحة الرئيسية', switchTo: 'English',
     successTitle: 'تم استلام طلبك', successBody: 'حسابك الآن قيد الانتظار. سنتواصل معك على واتساب لإتمام الاشتراك وتفعيل الحساب.',
     successWhats: 'تواصل معنا على واتساب', errRequired: 'هذا الحقل مطلوب.', errEmail: 'اكتب بريدًا إلكترونيًا صحيحًا.',
-    errPassword: 'كلمة المرور 8 أحرف على الأقل.', errConfirm: 'كلمتا المرور غير متطابقتين.', errWhats: 'اكتب رقم واتساب صحيحًا.',
+    errPassword: 'كلمة المرور 12 حرفًا على الأقل، بحرف كبير وحرف صغير ورقم ورمز.', errConfirm: 'كلمتا المرور غير متطابقتين.', errWhats: 'اكتب رقم واتساب صحيحًا.',
     errGeneric: 'تعذّر إرسال الطلب. حاول مرة أخرى.', errEmailTaken: 'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.', workspaces: 'مساحات عملاء',
     sendCode: 'أرسل كود التحقق', sending: 'جارٍ الإرسال…', verifyCode: 'تأكيد الكود', checking: 'جارٍ التحقق…',
     codePlaceholder: 'الكود المكوّن من 6 أرقام', verifiedBadge: 'رقم الواتساب مؤكد ✓', testMode: 'وضع اختبار — الكود',
@@ -59,7 +59,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     haveAccount: 'Already have an account?', signIn: 'Sign in', back: 'Back to the landing page', switchTo: 'العربية',
     successTitle: 'Request received', successBody: 'Your account is now pending. We will contact you on WhatsApp to complete the subscription and activate it.',
     successWhats: 'Chat with us on WhatsApp', errRequired: 'This field is required.', errEmail: 'Enter a valid email address.',
-    errPassword: 'Password must be at least 8 characters.', errConfirm: 'Passwords do not match.', errWhats: 'Enter a valid WhatsApp number.',
+    errPassword: 'At least 12 characters, with upper and lower case, a number and a symbol.', errConfirm: 'Passwords do not match.', errWhats: 'Enter a valid WhatsApp number.',
     errGeneric: 'Could not send the request. Try again.', errEmailTaken: 'This email is already registered. Try signing in.', workspaces: 'client workspaces',
     sendCode: 'Send verification code', sending: 'Sending…', verifyCode: 'Confirm code', checking: 'Checking…',
     codePlaceholder: 'The 6-digit code', verifiedBadge: 'WhatsApp number confirmed ✓', testMode: 'Test mode — code',
@@ -338,7 +338,7 @@ export class RegisterComponent {
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(12), RegisterComponent.strongPassword]],
     confirm: ['', Validators.required],
     whatsapp: ['', [(control: AbstractControl) => this.phoneLength(control)]],
     discount: [''],
@@ -386,6 +386,16 @@ export class RegisterComponent {
     if (n === null) return '';
     if (this.lang() === 'ar') return n === 1 ? 'مساحة عميل واحدة' : `${n} مساحات عملاء`;
     return n === 1 ? '1 client workspace' : `${n} client workspaces`;
+  }
+
+  /** Twelve characters with upper and lower case, a digit and a symbol. */
+  private static strongPassword(control: AbstractControl): ValidationErrors | null {
+    const value = String(control.value ?? '');
+    if (value.length < 12) return { passwordLength: true };
+    if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/[0-9]/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+      return { passwordMix: true };
+    }
+    return null;
   }
 
   invalid(field: 'name' | 'email' | 'password' | 'confirm' | 'whatsapp'): boolean {

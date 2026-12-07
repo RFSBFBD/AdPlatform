@@ -96,8 +96,8 @@ class PlansAndDiscountsTest extends TestCase
         $payload = [
             'name' => 'Scale Agency',
             'email' => 'scale_' . uniqid() . '@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'whatsapp' => '+201055370118',
             'plan' => 'scale',
         ];
@@ -113,7 +113,7 @@ class PlansAndDiscountsTest extends TestCase
         $user = User::create([
             'name' => 'Using Agency',
             'email' => 'using_' . uniqid() . '@example.com',
-            'password' => bcrypt('password123'),
+            'password' => bcrypt('Password123!'),
             'status' => 'pending',
         ]);
         $user->assignRole('Agency');
@@ -140,7 +140,7 @@ class PlansAndDiscountsTest extends TestCase
         $agency = User::create([
             'name' => 'Plain Agency',
             'email' => 'plain_' . uniqid() . '@example.com',
-            'password' => bcrypt('password123'),
+            'password' => bcrypt('Password123!'),
             'status' => 'active',
         ]);
         $agency->assignRole('Agency');
@@ -171,8 +171,8 @@ class PlansAndDiscountsTest extends TestCase
         $payload = [
             'name' => 'Discounted Agency',
             'email' => 'disc_' . uniqid() . '@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'whatsapp' => '+201055370118',
             'plan' => 'agency',
             'discount_code' => 'LAUNCH25',
@@ -195,8 +195,8 @@ class PlansAndDiscountsTest extends TestCase
         $this->postJson('/api/v1/auth/register', [
             'name' => 'Agency',
             'email' => $email,
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'whatsapp' => '+201055370118',
             'plan' => 'starter',
             'discount_code' => 'NOPE',

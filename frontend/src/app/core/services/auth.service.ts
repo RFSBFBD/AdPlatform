@@ -78,6 +78,14 @@ export class AuthService {
   }
 
   /**
+   * Firebase reset: the emailed link carries an oobCode and no email, and the API
+   * sets the Firebase password and the Laravel one from the same input.
+   */
+  firebaseReset(payload: { oobCode: string; password: string; password_confirmation: string }): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>('/api/v1/auth/firebase/reset', payload);
+  }
+
+  /**
    * Exchanges the one-time code from the Google callback for a session token.
    * The caller decides what to do with it: an approved account goes straight to
    * the dashboard, a new one finishes its details, a pending one waits.

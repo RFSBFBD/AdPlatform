@@ -21,8 +21,8 @@ interface Invite { email: string; name: string | null; role: string; agency: str
         <p>You are invited as <strong>{{ i.role === 'Agency' ? 'Manager' : i.role }}</strong> with the email {{ i.email }}.</p>
         <form (ngSubmit)="accept()">
           <input name="name" [(ngModel)]="name" placeholder="Your name" required maxlength="150" />
-          <input name="password" type="password" [(ngModel)]="password" placeholder="Password (8 characters or more)" required minlength="8" autocomplete="new-password" />
-          <button type="submit" [disabled]="busy() || !name.trim() || password.length < 8">Create my account</button>
+          <input name="password" type="password" [(ngModel)]="password" placeholder="Password (12+ chars, upper and lower case, a number, a symbol)" required minlength="12" autocomplete="new-password" />
+          <button type="submit" [disabled]="busy() || !name.trim() || !strongPassword(password)">Create my account</button>
         </form>
         @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
       }
@@ -43,6 +43,11 @@ export class AcceptInviteComponent implements OnInit {
   readonly error = signal('');
   name = '';
   password = '';
+
+  /** Mirrors the API rule: 12 characters, upper and lower case, a digit and a symbol. */
+  strongPassword(value: string): boolean {
+    return value.length >= 12 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
+  }
   private token = '';
 
   ngOnInit(): void {
