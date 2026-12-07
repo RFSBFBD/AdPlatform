@@ -20,8 +20,8 @@ export type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'neutral'
       gap: 0.375rem;
       padding: 0.2rem 0.625rem;
       border-radius: var(--radius-full);
-      font-size: 0.75rem;
-      font-weight: 500;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-medium);
       line-height: 1;
       white-space: nowrap;
     }

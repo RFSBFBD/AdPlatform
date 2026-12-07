@@ -28,7 +28,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      font-weight: 500;
+      font-weight: var(--fw-medium);
       border-radius: var(--radius-md);
       transition: all var(--transition-fast);
       white-space: nowrap;
@@ -49,19 +49,19 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
     /* Sizes */
     .btn-sm {
       padding: 0.375rem 0.75rem;
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       height: 32px;
     }
 
     .btn-md {
       padding: 0.5rem 1rem;
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       height: 40px;
     }
 
     .btn-lg {
       padding: 0.625rem 1.25rem;
-      font-size: 1rem;
+      font-size: var(--fs-4);
       height: 48px;
     }
 
@@ -95,9 +95,9 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
     .btn-danger {
       background-color: var(--danger);
-      color: #ffffff;
+      color: var(--bg-surface);
       &:hover:not(:disabled) {
-        background-color: #dc2626;
+        background-color: var(--danger);
       }
     }
 

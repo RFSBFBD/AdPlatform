@@ -38,7 +38,7 @@ import { CommonModule } from '@angular/common';
 
       &:hover {
         border-color: var(--border-strong);
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-sm);
       }
     }
 
@@ -50,8 +50,8 @@ import { CommonModule } from '@angular/common';
     }
 
     .stat-title {
-      font-size: 0.875rem;
-      font-weight: 500;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-medium);
       color: var(--text-muted);
     }
 
@@ -62,20 +62,20 @@ import { CommonModule } from '@angular/common';
     }
 
     .stat-value {
-      font-size: 1.75rem;
-      font-weight: 700;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
       letter-spacing: -0.025em;
     }
 
     .stat-subtext {
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       color: var(--text-subtle);
     }
 
     .trend-badge {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.2rem 0.5rem;
       border-radius: var(--radius-full);
       line-height: 1;

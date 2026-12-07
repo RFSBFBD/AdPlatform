@@ -162,15 +162,15 @@ interface NavItem {
 
     .brand-title {
       font-family: Kufam, Almarai, sans-serif;
-      font-weight: 800;
-      font-size: 1.05rem;
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-4);
       color: var(--text-main);
       letter-spacing: -0.02em;
     }
 
     .brand-badge {
-      font-size: 0.6875rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--primary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -186,8 +186,8 @@ interface NavItem {
     }
 
     .nav-section-title {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       letter-spacing: 0.06em;
       color: var(--text-subtle);
       padding: 0.5rem 0.75rem 0.35rem;
@@ -200,8 +200,8 @@ interface NavItem {
       padding: 0.625rem 0.875rem;
       border-radius: var(--radius-md);
       color: var(--text-muted);
-      font-weight: 500;
-      font-size: 0.875rem;
+      font-weight: var(--fw-medium);
+      font-size: var(--fs-3);
       transition: all var(--transition-fast);
       position: relative;
     }
@@ -214,7 +214,7 @@ interface NavItem {
     .nav-link.active {
       background-color: var(--primary-light);
       color: var(--primary);
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
     }
 
     .nav-link.active .nav-icon {
@@ -223,10 +223,10 @@ interface NavItem {
 
     .nav-item-badge {
       margin-inline-start: auto;
-      font-size: 0.65rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
-      color: #ffffff;
+      font-size: var(--fs-1);
+      font-weight: var(--fw-semibold);
+      background: var(--brand-gold);
+      color: var(--bg-surface);
       padding: 0.15rem 0.45rem;
       border-radius: var(--radius-full);
       text-transform: uppercase;
@@ -252,10 +252,10 @@ interface NavItem {
       width: 34px;
       height: 34px;
       border-radius: var(--radius-full);
-      background: linear-gradient(135deg, var(--brand-gold), var(--brand-coral));
-      color: #ffffff;
-      font-size: 0.8125rem;
-      font-weight: 700;
+      background: var(--brand-gold);
+      color: var(--bg-surface);
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -270,8 +270,8 @@ interface NavItem {
     }
 
     .user-name {
-      font-size: 0.8125rem;
-      font-weight: 600;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
@@ -279,7 +279,7 @@ interface NavItem {
     }
 
     .user-role {
-      font-size: 0.6875rem;
+      font-size: var(--fs-2);
       color: var(--text-subtle);
     }
 
@@ -311,8 +311,6 @@ interface NavItem {
       height: 68px;
       padding: 0 1.5rem;
       background-color: var(--header-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--sidebar-border);
       display: flex;
       align-items: center;
@@ -337,8 +335,8 @@ interface NavItem {
     }
 
     .page-title {
-      font-size: 1.125rem;
-      font-weight: 700;
+      font-size: var(--fs-5);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
       letter-spacing: -0.01em;
     }

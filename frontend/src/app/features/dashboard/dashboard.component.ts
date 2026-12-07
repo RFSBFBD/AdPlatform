@@ -460,13 +460,13 @@ export interface TimelineItem {
     }
 
     .title {
-      font-size: 1.5rem;
-      font-weight: 700;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .subtitle {
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       margin-top: 0.25rem;
     }
@@ -494,8 +494,8 @@ export interface TimelineItem {
       gap: 0.4rem;
       white-space: nowrap;
       padding: 0.4rem 0.75rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-medium);
       color: var(--text-muted);
       border-radius: var(--radius-sm);
       transition: all var(--transition-fast);
@@ -508,9 +508,9 @@ export interface TimelineItem {
     }
 
     .filter-btn.active {
-      color: #ffffff;
+      color: var(--bg-surface);
       background-color: var(--primary);
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
     }
 
     .stats-grid {
@@ -539,12 +539,12 @@ export interface TimelineItem {
 
     .decision-card.highlight {
       border-inline-start: 4px solid var(--success);
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.05) 0%, var(--bg-surface) 100%);
+      background: var(--success-bg);
     }
 
     .decision-card.warning {
       border-inline-start: 4px solid var(--warning);
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-surface) 100%);
+      background: var(--warning-bg);
     }
 
     .decision-icon {
@@ -573,15 +573,15 @@ export interface TimelineItem {
     }
 
     .decision-tag {
-      font-size: 0.65rem;
-      font-weight: 700;
+      font-size: var(--fs-1);
+      font-weight: var(--fw-semibold);
       letter-spacing: 0.05em;
       color: var(--text-subtle);
     }
 
     .decision-text {
-      font-size: 0.8125rem;
-      font-weight: 600;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
       margin-top: 0.15rem;
     }
@@ -614,13 +614,13 @@ export interface TimelineItem {
     }
 
     .panel-title {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: var(--fs-4);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .panel-subtitle {
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
       margin-top: 0.15rem;
     }
@@ -636,16 +636,16 @@ export interface TimelineItem {
 
     .metric-btn {
       padding: 0.3rem 0.6rem;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--text-muted);
-      border-radius: 4px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
     }
 
     .metric-btn.active {
       background-color: var(--primary);
-      color: #ffffff;
+      color: var(--bg-surface);
     }
 
     /* Interactive Chart */
@@ -669,7 +669,7 @@ export interface TimelineItem {
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
       padding: 0.5rem 0.75rem;
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--shadow-sm);
       pointer-events: none;
       z-index: 30;
       transform: translate(-50%, -110%);
@@ -677,25 +677,25 @@ export interface TimelineItem {
     }
 
     .tooltip-date {
-      font-size: 0.6875rem;
+      font-size: var(--fs-2);
       color: var(--text-subtle);
     }
 
     .tooltip-metric {
-      font-size: 0.8125rem;
-      font-weight: 700;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
       color: var(--primary);
     }
 
     .tooltip-sub {
-      font-size: 0.6875rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
     }
 
     .timeline-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-subtle);
       margin-top: auto;
       padding-top: 0.5rem;
@@ -727,8 +727,8 @@ export interface TimelineItem {
     }
 
     .platform-roas-pill {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--success);
       background-color: var(--success-bg);
       padding: 0.15rem 0.45rem;
@@ -736,8 +736,8 @@ export interface TimelineItem {
     }
 
     .platform-spend {
-      font-weight: 700;
-      font-size: 0.9375rem;
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-4);
       color: var(--text-main);
     }
 
@@ -754,24 +754,24 @@ export interface TimelineItem {
       transition: width 0.3s ease;
     }
 
-    .progress-bar-fill { background: linear-gradient(90deg, #475569, #94a3b8); }
-    .progress-bar-fill.meta { background: linear-gradient(90deg, #1877f2, #0062e0); }
-    .progress-bar-fill.google { background: linear-gradient(90deg, #ea4335, #fbbc05); }
-    .progress-bar-fill.tiktok { background: linear-gradient(90deg, #000000, #25f4ee); }
+    .progress-bar-fill { background: #475569; }
+    .progress-bar-fill.meta { background: #1877f2; }
+    .progress-bar-fill.google { background: #ea4335; }
+    .progress-bar-fill.tiktok { background: #111111; }
 
     .platform-metrics-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-muted);
     }
 
     .platform-badge {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      color: #fff;
+      border-radius: var(--radius-sm);
+      color: var(--bg-surface);
     }
 
     .platform-badge { background-color: #475569; color: #fff; }
@@ -842,8 +842,8 @@ export interface TimelineItem {
     .or-card-link {
       margin-inline-start: auto;
       white-space: nowrap;
-      font-size: 0.8125rem;
-      font-weight: 700;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
       color: var(--primary);
       text-decoration: none;
       padding: 0.45rem 0.9rem;
@@ -863,8 +863,8 @@ export interface TimelineItem {
     .or-suggestion-list li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; }
 
     .or-severity {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       text-transform: uppercase;
       padding: 0.15rem 0.5rem;
       border-radius: var(--radius-sm);

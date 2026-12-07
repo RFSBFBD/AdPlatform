@@ -783,26 +783,26 @@ export interface OperationsResearchData {
     }
 
     .title {
-      font-size: 1.625rem;
-      font-weight: 700;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
       letter-spacing: -0.02em;
     }
 
     .math-badge {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.25rem 0.625rem;
       border-radius: var(--radius-full);
       background: rgba(99, 102, 241, 0.15);
-      color: #818cf8;
+      color: var(--info);
       border: 1px solid rgba(99, 102, 241, 0.3);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
     .subtitle {
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       margin-top: 0.25rem;
       max-width: 680px;
@@ -822,8 +822,8 @@ export interface OperationsResearchData {
     .bc-note { flex: 1 1 100%; margin: 0; font-size: 0.78rem; color: var(--text-subtle); }
     .bc-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
     .budget-label {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--text-subtle);
     }
     .budget-input {
@@ -835,7 +835,7 @@ export interface OperationsResearchData {
       border-radius: var(--radius-sm);
       background: var(--bg-surface);
       font: inherit;
-      font-size: 0.92rem;
+      font-size: var(--fs-4);
       color: var(--text-main);
     }
     .budget-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
@@ -866,7 +866,7 @@ export interface OperationsResearchData {
 
       &.highlight {
         border-color: rgba(99, 102, 241, 0.4);
-        box-shadow: var(--shadow-glow);
+        box-shadow: var(--shadow-sm);
       }
     }
 
@@ -877,16 +877,16 @@ export interface OperationsResearchData {
     }
 
     .kpi-label {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
 
     .kpi-pill {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.15rem 0.5rem;
       border-radius: var(--radius-full);
       background: var(--bg-subtle);
@@ -894,7 +894,7 @@ export interface OperationsResearchData {
 
       &.success {
         background: rgba(16, 185, 129, 0.15);
-        color: #34d399;
+        color: var(--success);
       }
       &.info {
         background: rgba(56, 189, 248, 0.15);
@@ -903,19 +903,19 @@ export interface OperationsResearchData {
     }
 
     .kpi-value {
-      font-size: 1.75rem;
-      font-weight: 800;
+      font-size: var(--fs-6);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
       letter-spacing: -0.02em;
 
       &.text-base {
-        font-size: 1.25rem;
-        color: #10b981;
+        font-size: var(--fs-5);
+        color: var(--success);
       }
     }
 
     .kpi-subtext {
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-subtle);
     }
 
@@ -948,13 +948,13 @@ export interface OperationsResearchData {
     }
 
     .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: var(--fs-4);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .card-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       margin-top: 0.15rem;
     }
@@ -962,7 +962,7 @@ export interface OperationsResearchData {
     .legend-row {
       display: flex;
       gap: 0.75rem;
-      font-size: 0.75rem;
+      font-size: var(--fs-2);
       color: var(--text-subtle);
     }
 
@@ -1021,14 +1021,14 @@ export interface OperationsResearchData {
     }
 
     .channel-title {
-      font-size: 0.875rem;
-      font-weight: 600;
+      font-size: var(--fs-3);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .action-pill {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.15rem 0.5rem;
       border-radius: var(--radius-full);
       text-transform: uppercase;
@@ -1036,15 +1036,15 @@ export interface OperationsResearchData {
 
       &.scale_up {
         background: rgba(16, 185, 129, 0.15);
-        color: #34d399;
+        color: var(--success);
       }
       &.scale_down {
         background: rgba(239, 68, 68, 0.15);
-        color: #f87171;
+        color: var(--danger);
       }
       &.maintain {
         background: rgba(99, 102, 241, 0.15);
-        color: #818cf8;
+        color: var(--info);
       }
     }
 
@@ -1070,10 +1070,10 @@ export interface OperationsResearchData {
       transition: width 0.4s ease;
 
       &.current {
-        background: #475569;
+        background: var(--text-muted);
       }
       &.optimal {
-        background: linear-gradient(90deg, var(--brand-gold), var(--brand-coral));
+        background: var(--brand-gold);
       }
     }
 
@@ -1089,8 +1089,8 @@ export interface OperationsResearchData {
       flex: 0 0 auto;
       min-width: 3.5rem;
       text-align: end;
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
 
       &.highlight {
@@ -1106,13 +1106,13 @@ export interface OperationsResearchData {
     }
 
     .section-title {
-      font-size: 1.125rem;
-      font-weight: 700;
+      font-size: var(--fs-5);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .section-subtitle {
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
     }
 
@@ -1133,7 +1133,7 @@ export interface OperationsResearchData {
 
       &.high_impact {
         border-color: rgba(99, 102, 241, 0.5);
-        background: linear-gradient(180deg, rgba(99, 102, 241, 0.05) 0%, var(--bg-surface) 100%);
+        background: var(--bg-subtle);
       }
       &.opportunity {
         border-color: rgba(16, 185, 129, 0.4);
@@ -1150,30 +1150,30 @@ export interface OperationsResearchData {
     }
 
     .directive-type {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       color: var(--text-subtle);
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
 
     .lift-pill {
-      font-size: 0.6875rem;
-      font-weight: 700;
+      font-size: var(--fs-2);
+      font-weight: var(--fw-semibold);
       padding: 0.15rem 0.5rem;
       background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
+      color: var(--success);
       border-radius: var(--radius-full);
     }
 
     .directive-title {
-      font-size: 0.9375rem;
-      font-weight: 700;
+      font-size: var(--fs-4);
+      font-weight: var(--fw-semibold);
       color: var(--text-main);
     }
 
     .directive-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-3);
       color: var(--text-muted);
       line-height: 1.5;
     }
@@ -1191,8 +1191,8 @@ export interface OperationsResearchData {
       border-bottom: 1px solid var(--border-subtle);
 
       h4 {
-        font-size: 1rem;
-        font-weight: 700;
+        font-size: var(--fs-4);
+        font-weight: var(--fw-semibold);
         color: var(--text-main);
       }
     }
@@ -1201,14 +1201,14 @@ export interface OperationsResearchData {
       width: 100%;
       border-collapse: collapse;
       text-align: start;
-      font-size: 0.875rem;
+      font-size: var(--fs-3);
 
       th {
         padding: 0.75rem 1.25rem;
         background: var(--bg-subtle);
         color: var(--text-subtle);
-        font-size: 0.75rem;
-        font-weight: 600;
+        font-size: var(--fs-2);
+        font-weight: var(--fw-semibold);
         text-transform: uppercase;
         letter-spacing: 0.04em;
       }
