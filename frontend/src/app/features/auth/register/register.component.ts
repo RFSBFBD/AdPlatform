@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { PlansService } from '../../../core/services/plans.service';
 import { HttpClient } from '@angular/common/http';
 import { CURRENCY, DEMO_CONTACT_URL, Lang } from '../../landing/landing.content';
+import { formatLocalDate } from '../../../core/i18n/local-date';
 import { ARAB_COUNTRIES, countryByCode, nationalDigits, toE164 } from '../../../shared/phone/countries';
 import { LandingHeaderComponent } from '../../../shared/landing-header/landing-header.component';
 import { PlanCardsComponent, PlanChoice } from '../../../shared/plan-cards/plan-cards.component';
@@ -26,7 +27,7 @@ type RegisterCopy = {
 
 const R_COPY: Record<Lang, RegisterCopy> = {
   ar: {
-    dir: 'rtl', title: 'أنشئ حساب وكالتك', sub: 'سجّل واختر خطتك. حسابك يبقى قيد الانتظار حتى نتواصل معك على واتساب ويتم الاشتراك.',
+    dir: 'rtl', title: 'أنشئ حساب وكالتك', sub: 'سجّل واختر خطتك. تأكيد الحساب بيتم على بريدك الإلكتروني.',
     name: 'اسم الوكالة', email: 'البريد الإلكتروني للعمل', password: 'كلمة المرور', confirm: 'تأكيد كلمة المرور',
     whatsapp: 'رقم الواتساب', whatsappHint: 'نتواصل معك عليه لتفعيل الحساب. اكتبه بالصيغة الدولية مع رمز الدولة.',
     emailCodeHint: 'كود تأكيد الحساب هيتبعت على بريدك الإلكتروني بعد التسجيل.',
@@ -50,7 +51,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     trialEnds: 'تنتهي التجربة', choosePlan: 'اختر خطة مدفوعة', startTrial: 'التجربة المجانية — 3 أيام', trialBadge: '3 أيام مجانًا',
   },
   en: {
-    dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account stays pending until we reach you on WhatsApp and the subscription is done.',
+    dir: 'ltr', title: 'Create your agency account', sub: 'Sign up and pick your plan. Your account is confirmed by email.',
     name: 'Agency name', email: 'Work email', password: 'Password', confirm: 'Confirm password',
     whatsapp: 'WhatsApp number', whatsappHint: 'We contact you on it to activate the account. Include the country code.',
     emailCodeHint: 'The account code is sent to your email address after signing up.',
@@ -102,7 +103,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
             @if (result().trialStarted) {
               <h1>{{ t().trialStartedTitle }}</h1>
               <p>{{ t().trialStartedBody }}</p>
-              @if (result().trialEndsAt) { <p class="sub">{{ t().trialEnds }}: {{ result().trialEndsAt | date: 'mediumDate' }}</p> }
+              @if (result().trialEndsAt) { <p class="sub">{{ t().trialEnds }}: {{ formatLocalDate(result().trialEndsAt, lang()) }}</p> }
               <a routerLink="/login" class="btn primary">{{ t().goLogin }}</a>
               <a routerLink="/plans" class="btn">{{ t().allPlans }}</a>
             } @else if (result().trialRejected) {
@@ -282,6 +283,8 @@ export class RegisterComponent {
 
   readonly lang = signal<Lang>((localStorage.getItem('q-lang') as Lang) === 'en' ? 'en' : 'ar');
   readonly t = computed(() => R_COPY[this.lang()]);
+  /** Trial end date in the page language, not the app's default en-US. */
+  readonly formatLocalDate = formatLocalDate;
   readonly countries = ARAB_COUNTRIES;
   /** The country the number belongs to; the dial code is never guessed from the digits. */
   readonly country = signal('EG');
