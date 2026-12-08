@@ -87,7 +87,7 @@ class GoogleAuthTest extends TestCase
             ]),
         ]);
 
-        $url = $this->getJson('/api/v1/auth/google/redirect')->json('data.url');
+        $url = $this->getJson('/api/v1/auth/google/redirect?nonce=' . self::NONCE)->json('data.url');
         parse_str(parse_url($url, PHP_URL_QUERY), $query);
 
         $target = $this->get('/api/v1/auth/google/callback?code=fake-code&state=' . $query['state'])
@@ -101,7 +101,7 @@ class GoogleAuthTest extends TestCase
             'purpose' => 'signup',
         ]);
 
-        $exchange = $this->postJson('/api/v1/auth/google/exchange', ['code' => $redirectQuery['code']]);
+        $exchange = $this->postJson('/api/v1/auth/google/exchange', ['code' => $redirectQuery['code'], 'nonce' => self::NONCE]);
         $exchange->assertOk();
         $this->assertNotNull($exchange->json('data.email_verification'));
 
