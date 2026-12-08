@@ -23,6 +23,11 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /** Failed sign-ins for one address, from any IP, before it is locked. */
+    private const ACCOUNT_LOCK_ATTEMPTS = 20;
+    /** How long that count (and the lock) lasts from the first failure. */
+    private const ACCOUNT_LOCK_MINUTES = 60;
+
     public function __construct(private readonly VerificationCodeService $codes) {}
 
     /**
@@ -51,6 +56,19 @@ class AuthController extends Controller
             ], 429);
         }
 
+        // Per-address lock that does not depend on the caller's IP: guesses spread over many
+        // IPs still add up against one account. The lock expires by itself.
+        $accountKey = 'login:account:' . $request->email;
+        if (RateLimiter::tooManyAttempts($accountKey, self::ACCOUNT_LOCK_ATTEMPTS)) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'RATE_LIMIT_EXCEEDED',
+                    'message' => 'Too many failed sign-ins for this account. Try again later or reset the password.',
+                ],
+            ], 429);
+        }
+
         $user = User::whereRaw('lower(email) = ?', [strtolower(trim((string) $request->email))])->first();
 
         if (! $user) {
@@ -63,6 +81,7 @@ class AuthController extends Controller
             // an hour before that pair may try again. A real person typing their own
             // password right never reaches five, and the wait is short enough to retry.
             RateLimiter::hit($throttleKey, 900);
+            RateLimiter::hit($accountKey, self::ACCOUNT_LOCK_MINUTES * 60);
 
             return response()->json([
                 'success' => false,
@@ -141,6 +160,7 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($accountKey);
 
         // Issue token
         $token = $user->createToken('auth_token')->plainTextToken;
