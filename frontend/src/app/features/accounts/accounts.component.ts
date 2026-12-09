@@ -923,7 +923,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     { id: 'google', name: 'Google Ads', type: this.i18n.t('accounts.search_youtube_display'), desc: this.i18n.t('accounts.connect_customer_accounts_or_mcc'), iconSize: 28 },
     { id: 'tiktok', name: 'TikTok Ads', type: 'TikTok for Business', desc: this.i18n.t('accounts.connect_advertiser_accounts_via_official'), iconSize: 28 },
     { id: 'snapchat', name: 'Snapchat Ads', type: 'Snap Marketing API', desc: this.i18n.t('accounts.connect_snap_ad_accounts_through'), iconSize: 22 },
-    { id:'x', name:'X Ads', type:this.i18n.t('accounts.oauth1_campaign_delivery_only'), desc:this.i18n.t('accounts.fixture_tested_not_live_approved'), iconSize:22 },
+    { id:'x', name:'X Ads', type:this.i18n.t('accounts.oauth2_campaign_delivery_only'), desc:this.i18n.t('accounts.fixture_tested_not_live_approved'), iconSize:22 },
   ]; });
 
   // Looker Studio connector (kept from the retired Developer API Hub page)
@@ -1008,14 +1008,11 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     }
     const redirectUri = window.location.origin + '/accounts';
     const qs = new URLSearchParams({ code: parsed.code, state: parsed.state, redirect_uri: redirectUri });
-    if(parsed.oauth_token) qs.set('oauth_token',parsed.oauth_token);
-    if(parsed.oauth_verifier) qs.set('oauth_verifier',parsed.oauth_verifier);
     this.http.get<{ success: boolean; data: { provider: string; accounts: any[] } }>(
       `/api/v1/integrations/oauth/${parsed.provider}/callback?${qs.toString()}`
     ).subscribe({
       next: (res) => {
         window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
-        window.localStorage.removeItem('adplatform_x_oauth_state');
         if (res?.success && res.data?.accounts) {
           this.discovered.set({ provider: res.data.provider, accounts: res.data.accounts });
           this.selectedIds.set([]);
@@ -1025,7 +1022,6 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
-        window.localStorage.removeItem('adplatform_x_oauth_state');
         this.showModal(this.i18n.t('accounts.connection_not_completed'), err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be'));
       }
     });
@@ -1124,7 +1120,6 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.connectingProvider.set(null);
         if (res.success && res.data.auth_url) {
-          if(provider==='x') window.localStorage.setItem('adplatform_x_oauth_state',res.data.state);
           window.open(res.data.auth_url, '_blank', 'width=600,height=700');
         }
       },

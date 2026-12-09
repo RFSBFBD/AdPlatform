@@ -315,7 +315,7 @@ export class ProviderAppConfigComponent {
   }
 
   get idLabel(): string {
-    return this.provider()==='x'?this.i18n.t('accounts.consumer_api_key'):(this.provider() === 'google' || this.provider() === 'snapchat' ? this.i18n.t('accounts.client_id') : this.i18n.t('accounts.app_id'));
+    return this.provider() === 'google' || this.provider() === 'snapchat' || this.provider() === 'x' ? this.i18n.t('accounts.client_id') : this.i18n.t('accounts.app_id');
   }
 
   get idPlaceholder(): string {
@@ -324,7 +324,7 @@ export class ProviderAppConfigComponent {
       case 'google': return this.i18n.t('accounts.e_g_12345_abc_apps');
       case 'tiktok': return this.i18n.t('accounts.e_g_6900000000000000000');
       case 'snapchat': return this.i18n.t('accounts.oauth_app_client_id');
-      case 'x': return this.i18n.t('accounts.x_consumer_api_key_oauth1');
+      case 'x': return this.i18n.t('accounts.x_oauth2_client_id');
       case 'amazon': return this.i18n.t('accounts.login_with_amazon_client_id');
       case 'apple': return this.i18n.t('accounts.apple_client_id');
       case 'microsoft': return this.i18n.t('accounts.microsoft_entra_client_id');
@@ -337,7 +337,7 @@ export class ProviderAppConfigComponent {
   }
 
   get secretLabel(): string {
-    if (this.provider() === 'x') return this.i18n.t('accounts.consumer_api_secret_oauth1');
+    if (this.provider() === 'x') return this.i18n.t('accounts.client_secret');
     if (this.provider() === 'apple') return this.i18n.t('accounts.pre_signed_es256_client_secret');
     return this.provider() === 'google' || this.provider() === 'snapchat' ? this.i18n.t('accounts.client_secret') : this.i18n.t('accounts.app_secret');
   }

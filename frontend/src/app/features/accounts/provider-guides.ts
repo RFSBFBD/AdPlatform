@@ -16,11 +16,14 @@ export interface ProviderGuide {
 
 export const PROVIDER_GUIDES: Record<ProviderGuide['id'], ProviderGuide> = {
   x: {
-    id:'x',built:true,portalLabel:'accounts.x_oauth_api_reference',portalUrl:'https://docs.x.com/resources/fundamentals/authentication/api-reference.md',
-    docs:[{label:'accounts.ads_analytics_contract',url:'https://docs.x.com/x-ads-api/analytics.md'}],
-    steps:['accounts.use_an_ads_api_approved','accounts.register_the_exact_allowed_accounts','accounts.save_consumer_credentials_in_the'],
+    id:'x',built:true,portalLabel:'accounts.x_oauth_api_reference',portalUrl:'https://developer.x.com/en/portal/dashboard',
+    docs:[
+      {label:'accounts.x_oauth2_authorization_code',url:'https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code.md'},
+      {label:'accounts.ads_analytics_contract',url:'https://docs.x.com/x-ads-api/analytics.md'},
+    ],
+    steps:['accounts.use_an_ads_api_approved','accounts.register_the_exact_allowed_accounts','accounts.save_x_oauth2_credentials'],
     needs:['accounts.approved_ads_api_application_access','accounts.user_access_to_advertising_accounts'],
-    limits:['accounts.only_campaign_delivery_for1_7','accounts.the_official_oauth_reference_states','accounts.form_token_examples_conflict_with','accounts.null_metrics_and_overlapping_segments']
+    limits:['accounts.only_campaign_delivery_for1_7','accounts.the_official_oauth_reference_states','accounts.null_metrics_and_overlapping_segments']
   },
   tiktok: {
     id: 'tiktok',

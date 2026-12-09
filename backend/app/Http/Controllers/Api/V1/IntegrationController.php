@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ConnectedAdAccount;
+use App\Services\Advertising\Contracts\PkceOAuthProviderInterface;
 use App\Services\Advertising\OAuthManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,9 +64,7 @@ class IntegrationController extends Controller
     {
         $provider = strtolower($provider);
         $request->validate([
-            'code' => $provider==='x'?'nullable|string':'required|string',
-            'oauth_token' => $provider==='x'?'required|string':'nullable|string',
-            'oauth_verifier' => $provider==='x'?'required|string':'nullable|string',
+            'code' => 'required|string',
             'state' => 'required|string',
             'redirect_uri' => 'required|url',
         ]);
@@ -88,7 +87,10 @@ class IntegrationController extends Controller
 
         try {
             $adapter = $this->oauthManager->getAdapter($provider);
-            $tokenData = $provider==='x' ? $adapter->complete($request->state,$request->oauth_token,$request->oauth_verifier) : $adapter->handleOAuthCallback($request->code, $request->redirect_uri);
+            // PKCE providers keep their verifier under the state, so they need it back here.
+            $tokenData = $adapter instanceof PkceOAuthProviderInterface
+                ? $adapter->handlePkceCallback($request->code, $request->redirect_uri, $request->state)
+                : $adapter->handleOAuthCallback($request->code, $request->redirect_uri);
 
             // Discover ad accounts using the access token
             $discoveredAccounts = $adapter->discoverAccounts($tokenData['access_token']);

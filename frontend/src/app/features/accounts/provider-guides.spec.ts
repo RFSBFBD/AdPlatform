@@ -5,11 +5,11 @@ import { PROVIDER_GUIDES } from './provider-guides';
 describe('provider guides', () => {
   const all = Object.values(PROVIDER_GUIDES);
   beforeEach(() => { localStorage.clear(); TestBed.inject(I18nService); });
-  it('covers core providers and X OAuth1', () => {
+  it('covers core providers and X OAuth 2.0', () => {
     expect(all.map((g) => g.id).sort()).toEqual(['google', 'meta', 'snapchat', 'tiktok', 'x']);
   });
   it('uses only https links on official hosts', () => {
-    const ok = ['business-api.tiktok.com', 'developers.facebook.com', 'developers.google.com', 'businesshelp.snapchat.com', 'developers.snap.com', 'docs.x.com'];
+    const ok = ['business-api.tiktok.com', 'developers.facebook.com', 'developers.google.com', 'businesshelp.snapchat.com', 'developers.snap.com', 'docs.x.com', 'developer.x.com'];
     for (const g of all) {
       for (const u of [g.portalUrl, ...g.docs.map((d) => d.url)]) {
         const url = new URL(u);

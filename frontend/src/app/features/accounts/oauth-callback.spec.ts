@@ -27,12 +27,19 @@ describe('parseOAuthCallback', () => {
   });
 });
 
-describe('X OAuth1 callback', () => {
-  it('binds token/verifier to remembered X and state', () => {
+describe('X OAuth 2.0 callback', () => {
+  it('reads the authorization code and state like every other provider', () => {
     const storage={getItem:()=> 'x'};
-    const r=parseOAuthCallback('?oauth_token=t&oauth_verifier=v&state=s',storage);
-    expect(r).toEqual({provider:'x',code:'',state:'s',oauth_token:'t',oauth_verifier:'v'});
-    expect(parseOAuthCallback('?oauth_token=t&state=s',storage)).toHaveProperty('error');
+    expect(parseOAuthCallback('?code=xcode&state=xstate',storage)).toEqual({provider:'x',code:'xcode',state:'xstate'});
+  });
+  it('rejects an X return without a code or state', () => {
+    const storage={getItem:()=> 'x'};
+    expect(parseOAuthCallback('?state=xstate',storage)).toBeNull();
+    expect(parseOAuthCallback('?code=xcode',storage)).toHaveProperty('error');
+  });
+  it('surfaces a declined authorization', () => {
+    const storage={getItem:()=> 'x'};
+    expect(parseOAuthCallback('?error=access_denied&state=xstate',storage)).toHaveProperty('error');
     expect(parseOAuthCallback('?denied=t',storage)).toHaveProperty('error');
   });
 });
