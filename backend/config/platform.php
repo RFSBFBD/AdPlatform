@@ -5,11 +5,12 @@
  * Plans carry no prices: billing is not connected. A plan is only a label plus optional limits.
  */
 return [
-    // Emails allowed into the owner admin panel. Defaults to the bootstrap owner.
-    'admin_emails' => array_values(array_filter(array_map(
-        'trim',
-        explode(',', (string) (env('PLATFORM_ADMIN_EMAILS') ?: env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local')))
-    ))),
+    // Emails allowed into the owner admin panel. Defaults to the bootstrap owner. An empty variable
+    // is skipped rather than used, so a blank line in the environment cannot lock the panel for everyone.
+    'admin_emails' => \App\Support\PlatformAdminEmails::parse(
+        env('PLATFORM_ADMIN_EMAILS'),
+        env('ADMIN_BOOTSTRAP_EMAIL'),
+    ),
 
     // Landing-page analytics are OFF unless explicitly enabled. When off, the ingest endpoint refuses
     // events and the site never shows the consent banner.

@@ -21,7 +21,7 @@ class SelfSignupTest extends TestCase
     private function platformAdmin(): User
     {
         // The seeder already creates the bootstrap owner (its email is the default platform admin).
-        return User::where('email', env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local'))->firstOrFail();
+        return User::where('email', config('platform.admin_emails')[0])->firstOrFail();
     }
 
     private function registerPayload(array $overrides = []): array

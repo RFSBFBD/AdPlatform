@@ -26,7 +26,7 @@ class PlansAndDiscountsTest extends TestCase
 
     private function admin(): User
     {
-        return User::where('email', env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local'))->firstOrFail();
+        return User::where('email', config('platform.admin_emails')[0])->firstOrFail();
     }
 
     private function phoneToken(string $phone = '+201055370118'): string
