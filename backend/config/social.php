@@ -58,6 +58,10 @@ return [
         'snapchat' => env('SOCIAL_SNAPCHAT_WEBHOOK_SECRET', ''),
     ],
 
+    // Sending a comment reply is a separate switch from publishing. Off means the reply is written,
+    // reviewed and stored, and nothing goes to the provider.
+    'allow_sending_replies' => filter_var(env('SOCIAL_ALLOW_SEND_REPLIES', false), FILTER_VALIDATE_BOOLEAN),
+
     'allow_autopublish' => filter_var(env('SOCIAL_ALLOW_AUTOPUBLISH', false), FILTER_VALIDATE_BOOLEAN),
 
     'allow_unverified_connectors' => filter_var(env('SOCIAL_ALLOW_UNVERIFIED_CONNECTORS', false), FILTER_VALIDATE_BOOLEAN),

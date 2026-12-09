@@ -69,7 +69,8 @@ interface Comment {
                   <textarea [id]="'reply-' + c.id" rows="3" [ngModel]="replyText() || c.reply_body || c.ai_draft || ''" (ngModelChange)="replyText.set($event)"></textarea>
                   <div class="ract">
                     <button type="button" class="primary" (click)="saveReply(c)" [disabled]="busy() === c.id || !(replyText() || c.reply_body || c.ai_draft)">{{ 'soc.reply_save' | t }}</button>
-                    <span class="note">{{ 'soc.reply_not_sent' | t }}</span>
+                    <button type="button" class="ghost" (click)="sendReply(c)" [disabled]="busy() === c.id || !(c.reply_body || replyText())">{{ 'soc.send_btn' | t }}</button>
+                    <span class="note">{{ c.status === 'answered' ? ('soc.sent_ok' | t) : ('soc.reply_not_sent' | t) }}</span>
                   </div>
                 </div>
               }
@@ -180,6 +181,25 @@ export class SocialCommentsComponent implements OnInit {
         this.busy.set(null);
       },
       error: () => { this.error.set('soc.reply_save_failed'); this.busy.set(null); },
+    });
+  }
+
+  sendReply(c: Comment): void {
+    this.busy.set(c.id);
+    this.error.set('');
+    this.http.post<{ data: { url: string | null } }>(`/api/v1/social/comments/${c.id}/send`, {}).subscribe({
+      next: () => {
+        this.comments.set(this.comments().map((x) => x.id === c.id ? { ...x, status: 'answered' } : x));
+        this.busy.set(null);
+      },
+      error: (err) => {
+        const code = err?.error?.error?.code;
+        this.error.set(code === 'sending_disabled' ? 'soc.send_disabled'
+          : code === 'provider_refused' ? 'soc.send_refused'
+          : code === 'no_reply_text' ? 'soc.send_no_text'
+          : 'soc.send_failed');
+        this.busy.set(null);
+      },
     });
   }
 

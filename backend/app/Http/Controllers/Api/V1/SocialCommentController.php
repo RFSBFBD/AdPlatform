@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\SocialComment;
 use App\Services\Social\SocialCommentReplyService;
+use App\Services\Social\SocialCommentSender;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -181,6 +182,53 @@ class SocialCommentController extends Controller
         return response()->json([
             'success' => true,
             'data' => ['id' => $comment->id, 'reply_body' => $comment->reply_body, 'sent' => false],
+        ]);
+    }
+
+    /**
+     * Send the saved reply to the provider. Refused unless the deployment switch for sending replies is
+     * on, and refused when there is no reply text to send. The provider's answer is stored on the comment.
+     */
+    public function sendReply(Request $request, int $id, SocialCommentSender $sender): JsonResponse
+    {
+        $comment = SocialComment::where('user_id', $request->user()->tenantId())->find($id);
+
+        if ($comment === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'comment_not_found', 'message' => 'This comment does not exist in your workspace.'],
+            ], 404);
+        }
+
+        try {
+            $result = $sender->send($comment);
+        } catch (\App\Exceptions\SocialNotConfiguredException | \App\Exceptions\SocialPublishException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'provider_refused', 'message' => $e->getMessage()],
+            ], 502);
+        } catch (\RuntimeException $e) {
+            $reason = $e->getMessage();
+
+            [$status, $code, $message] = match ($reason) {
+                'sending_disabled' => [409, 'sending_disabled', 'Sending replies is turned off for this deployment, so the reply stays a draft.'],
+                'no_reply_text' => [422, 'no_reply_text', 'There is no reply text to send.'],
+                'provider_cannot_reply' => [422, 'provider_cannot_reply', 'This provider cannot answer comments through the API.'],
+                default => [422, 'reply_not_sendable', 'The reply could not be sent.'],
+            };
+
+            return response()->json(['success' => false, 'error' => ['code' => $code, 'message' => $message]], $status);
+
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $comment->id,
+                'sent' => true,
+                'provider_comment_id' => $result['provider_comment_id'],
+                'url' => $result['url'],
+            ],
         ]);
     }
 }
