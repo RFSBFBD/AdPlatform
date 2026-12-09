@@ -316,6 +316,23 @@ Route::prefix('v1')->group(function () {
             Route::post('/config/{provider}/test', [\App\Http\Controllers\Api\V1\AiController::class, 'testConnection'])->middleware('permission:manage-ai');
         });
 
+        // Organic social publishing: the provider catalogue, the connected accounts, and the posts.
+        // Reads need view-analytics; every write needs manage-accounts. Publishing itself goes
+        // through SocialPublishingService, which refuses an unapproved post unless autopublish is on.
+        Route::prefix('social')->group(function () {
+            Route::get('/connectors', [\App\Http\Controllers\Api\V1\SocialController::class, 'connectors']);
+            Route::get('/accounts', [\App\Http\Controllers\Api\V1\SocialController::class, 'accounts']);
+            Route::post('/accounts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storeAccount'])->middleware('permission:manage-accounts');
+            Route::delete('/accounts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'destroyAccount'])->whereNumber('id')->middleware('permission:manage-accounts');
+
+            Route::get('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'posts']);
+            Route::post('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storePost'])->middleware('permission:manage-accounts');
+            Route::get('/posts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'showPost'])->whereNumber('id');
+            Route::put('/posts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'updatePost'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::post('/posts/{id}/approve', [\App\Http\Controllers\Api\V1\SocialController::class, 'approvePost'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::post('/posts/{id}/publish', [\App\Http\Controllers\Api\V1\SocialController::class, 'publishPost'])->whereNumber('id')->middleware('permission:manage-accounts');
+        });
+
         // Looker Studio BI Community Connector Endpoint
         Route::get('/reporting/looker-studio', [\App\Http\Controllers\Api\V1\LookerStudioController::class, 'handle']);
     });
