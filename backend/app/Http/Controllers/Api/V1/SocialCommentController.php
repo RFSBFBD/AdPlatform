@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\SocialComment;
+use App\Services\Social\SocialCommentReplyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -97,6 +98,7 @@ class SocialCommentController extends Controller
                 'posted_at' => $c->posted_at?->toIso8601String(),
                 'status' => $c->status,
                 'answer_by' => $c->answer_by,
+                'ai_draft' => $c->ai_draft,
                 'reply_body' => $c->reply_body,
             ])
             ->values();
@@ -126,5 +128,59 @@ class SocialCommentController extends Controller
         $comment->update(['answer_by' => $data['answer_by']]);
 
         return response()->json(['success' => true, 'data' => ['id' => $comment->id, 'answer_by' => $comment->answer_by]]);
+    }
+
+    /**
+     * Draft a reply with the AI and hand it back for review. This never sends: the owner reads the text,
+     * edits it if he wants, and saving keeps it as a draft on the comment.
+     */
+    public function draftReply(Request $request, int $id, SocialCommentReplyService $replies): JsonResponse
+    {
+        $comment = SocialComment::where('user_id', $request->user()->tenantId())->find($id);
+
+        if ($comment === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'comment_not_found', 'message' => 'This comment does not exist in your workspace.'],
+            ], 404);
+        }
+
+        $draft = $replies->draft($request->user(), $comment);
+
+        if ($draft === null) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'ai_not_configured',
+                    'message' => 'No working AI key is configured, so no reply was drafted. Nothing was invented in its place.',
+                ],
+            ], 422);
+        }
+
+        $comment->update(['ai_draft' => $draft['draft']]);
+
+        return response()->json(['success' => true, 'data' => ['id' => $comment->id, 'draft' => $draft['draft'], 'sent' => false]]);
+    }
+
+    /** Save the reply text the owner settled on. Still a draft: sending to the platform is a separate step. */
+    public function saveReply(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['reply_body' => ['required', 'string', 'max:5000']]);
+
+        $comment = SocialComment::where('user_id', $request->user()->tenantId())->find($id);
+
+        if ($comment === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'comment_not_found', 'message' => 'This comment does not exist in your workspace.'],
+            ], 404);
+        }
+
+        $comment->update(['reply_body' => $data['reply_body']]);
+
+        return response()->json([
+            'success' => true,
+            'data' => ['id' => $comment->id, 'reply_body' => $comment->reply_body, 'sent' => false],
+        ]);
     }
 }

@@ -335,6 +335,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/analytics', [\App\Http\Controllers\Api\V1\SocialAnalyticsController::class, 'index']);
             Route::get('/comments', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'index']);
             Route::put('/comments/{id}', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'decide'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::post('/comments/{id}/draft', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'draftReply'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::put('/comments/{id}/reply', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'saveReply'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::get('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'posts']);
             Route::post('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storePost'])->middleware('permission:manage-accounts');
             Route::get('/posts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'showPost'])->whereNumber('id');

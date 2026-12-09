@@ -17,7 +17,7 @@ class SocialComment extends Model
 
     protected $fillable = [
         'user_id', 'social_account_id', 'provider', 'provider_comment_id', 'parent_provider_comment_id',
-        'author_name', 'author_handle', 'body', 'posted_at', 'status', 'answer_by', 'reply_body', 'replied_at', 'meta',
+        'author_name', 'author_handle', 'body', 'posted_at', 'status', 'answer_by', 'ai_draft', 'reply_body', 'replied_at', 'meta',
     ];
 
     protected $casts = ['posted_at' => 'datetime', 'replied_at' => 'datetime', 'meta' => 'array'];

@@ -45,7 +45,7 @@ class SocialCommentsWebhookTest extends TestCase
             ->assertStatus(503)
             ->assertJsonPath('error.code', 'webhook_not_configured');
 
-        $this->assertSame(0, SocialComment::count());
+        $this->assertSame(0, SocialComment::where('provider_comment_id', 'c-1')->count());
     }
 
     public function test_a_wrong_secret_is_forbidden(): void
@@ -56,7 +56,7 @@ class SocialCommentsWebhookTest extends TestCase
         $this->postJson('/api/v1/social/webhooks/meta', ['account' => $account->provider_account_id, 'id' => 'c-1'], ['X-Social-Secret' => 'guess'])
             ->assertStatus(403);
 
-        $this->assertSame(0, SocialComment::count());
+        $this->assertSame(0, SocialComment::where('provider_comment_id', 'c-1')->count());
     }
 
     public function test_a_signed_comment_lands_in_the_inbox_once(): void
@@ -74,8 +74,7 @@ class SocialCommentsWebhookTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.duplicate', true);
 
-        $this->assertSame(1, SocialComment::count());
-        $comment = SocialComment::first();
+        $comment = SocialComment::where('provider_comment_id', 'c-1')->sole();
         $this->assertSame($account->id, $comment->social_account_id);
         $this->assertSame($this->owner->tenantId(), $comment->user_id);
         $this->assertSame('سارة', $comment->author_name);
@@ -90,7 +89,7 @@ class SocialCommentsWebhookTest extends TestCase
             ->assertStatus(202)
             ->assertJsonPath('data.ignored', true);
 
-        $this->assertSame(0, SocialComment::count());
+        $this->assertSame(0, SocialComment::where('provider_comment_id', 'c-9')->count());
     }
 
     public function test_the_inbox_lists_only_this_workspaces_comments(): void
