@@ -7,36 +7,41 @@ OAuth 2.0 authorization code with PKCE and calls the Ads API with `Authorization
 ## 1. Callback URI (three places, one exact string)
 
 ```
-https://qarrarat-api.onrender.com/api/v1/integrations/oauth/x/callback
+https://qarrarat.pages.dev/accounts
 ```
 
-1. X developer portal → the app → **User authentication settings** → Callback URI / Redirect URL.
+X redirects the browser to this SPA page, which then calls
+`GET /api/v1/integrations/oauth/x/callback` with the code and state. The provider callback is
+therefore the page, not the API endpoint: X validates it against the app settings, and the API
+validates the same string against its own allowlist.
+
+1. X developer portal → the app → **User authentication settings** → Callback URI / redirect URL.
 2. Render → the `qarrarat-api` service → Environment → `OAUTH_ALLOWED_REDIRECT_URIS`.
    The server compares the redirect with an exact string match against this comma-separated
    list; an empty value refuses every redirect.
-3. Nothing in the front end: the SPA asks the API for the authorization URL and the API
-   supplies this redirect itself.
+3. Nothing in the front end: the SPA sends its own origin plus `/accounts` and the API refuses
+   anything that is not on the allowlist.
 
 Local Docker instead uses:
 
 ```
-http://localhost:8000/api/v1/integrations/oauth/x/callback
+http://localhost:4200/accounts
 ```
 
 ## 2. Render environment variable
 
 ```
-OAUTH_ALLOWED_REDIRECT_URIS=https://qarrarat-api.onrender.com/api/v1/integrations/oauth/x/callback
+OAUTH_ALLOWED_REDIRECT_URIS=https://qarrarat.pages.dev/accounts
 ```
 
 Add more providers to the same variable as a comma-separated list, e.g.
-`https://qarrarat-api.onrender.com/api/v1/integrations/oauth/x/callback,https://qarrarat-api.onrender.com/api/v1/integrations/oauth/meta/callback`.
+`https://qarrarat.pages.dev/accounts` (the SPA page is the same for every provider; the provider name travels in the state).
 
 ## 3. X app settings
 
 - **User authentication settings**: enabled.
 - **App type**: Web App (confidential client, so a client secret exists).
-- **Callback URI**: the string in section 1.
+- **Callback URI**: the string in section 1 (more than one may be registered; the app uses this one).
 - **Website URL**: `https://qarrarat.pages.dev`.
 - **Ads API access**: the app must be approved for the Ads API; without it the
   `ads.read` scope is not granted and account discovery fails.
