@@ -76,8 +76,15 @@ class RoleAndPermissionSeeder extends Seeder
             return;
         }
 
+        // Never create an account that cannot receive mail: a blank or malformed ADMIN_BOOTSTRAP_EMAIL
+        // used to produce an owner with an empty address, which nobody can log into or reset.
+        $bootstrapEmail = \App\Support\PlatformAdminEmails::bootstrapEmail(env('ADMIN_BOOTSTRAP_EMAIL'));
+        if (! \App\Support\PlatformAdminEmails::isUsableEmail($bootstrapEmail)) {
+            return;
+        }
+
         $owner = User::firstOrCreate(
-            ['email' => env('ADMIN_BOOTSTRAP_EMAIL', 'admin@adplatform.local')],
+            ['email' => $bootstrapEmail],
             [
                 'name' => 'System Owner',
                 'password' => Hash::make($bootstrapPassword ?: \Illuminate\Support\Str::random(32)),
