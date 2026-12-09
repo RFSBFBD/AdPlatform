@@ -145,6 +145,10 @@ const customerRoutes: Routes = [
         loadComponent: () => import('./features/social/organic.component').then(m => m.OrganicPublishingComponent)
       },
       {
+        path: 'social/analytics',
+        loadComponent: () => import('./features/social/analytics.component').then(m => m.SocialAnalyticsComponent)
+      },
+      {
         path: 'social/comments',
         loadComponent: () => import('./features/social/comments.component').then(m => m.SocialCommentsComponent)
       },

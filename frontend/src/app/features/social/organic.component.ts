@@ -17,7 +17,10 @@ interface Account { id: number; provider: string; name: string; handle: string |
     <section class="or">
       <h1>{{ 'soc.title' | t }}</h1>
       <p class="hint">{{ 'soc.lead' | t }}</p>
-      <p class="links"><a routerLink="/social/comments">{{ 'soc.inbox_title' | t }}</a></p>
+      <p class="links">
+        <a routerLink="/social/comments">{{ 'soc.inbox_title' | t }}</a>
+        <a routerLink="/social/analytics">{{ 'soc.analytics_link' | t }}</a>
+      </p>
 
       @if (error()) { <p class="err" role="alert">{{ error() | t }}</p> }
 
@@ -68,6 +71,7 @@ interface Account { id: number; provider: string; name: string; handle: string |
     h1 { font-size: 1.4rem; margin: 0 0 8px; }
     h2 { font-size: 1.05rem; margin: 22px 0 10px; }
     .hint { color: #5b5b5b; font-size: .9rem; }
+    .links { display: flex; gap: 16px; flex-wrap: wrap; }
     .links a { color: #4a0e27; font-size: .9rem; text-decoration: none; border-bottom: 1px solid #e9b44c; }
     .err { color: #8a1c1c; }
     .empty { color: #6b6b6b; }
