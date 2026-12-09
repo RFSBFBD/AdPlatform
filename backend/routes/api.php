@@ -86,6 +86,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:google-auth');
     });
 
+    // Payment provider callbacks. Public by design: the gateway verifies the signature before
+    // anything is believed, and an unverified callback is recorded and refused.
+    Route::post('/billing/webhook/{driver}', [\App\Http\Controllers\Api\V1\BillingGatewayController::class, 'webhook'])
+        ->where('driver', '[a-z]+')
+        ->middleware('throttle:billing-webhook');
+
     // 3. Protected Authenticated Endpoints
     // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
     Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:site-track');
@@ -153,6 +159,11 @@ Route::prefix('v1')->group(function () {
         Route::delete('/team/invitations/{id}', [\App\Http\Controllers\Api\V1\TeamController::class, 'revokeInvitation'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::put('/team/members/{id}', [\App\Http\Controllers\Api\V1\TeamController::class, 'update'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::delete('/team/members/{id}', [\App\Http\Controllers\Api\V1\TeamController::class, 'destroy'])->whereNumber('id')->middleware('permission:manage-accounts');
+
+        // Online payment switch and checkout. With no gateway configured both answer with a
+        // code and take no money.
+        Route::get('/billing/gateway', [\App\Http\Controllers\Api\V1\BillingGatewayController::class, 'show']);
+        Route::post('/billing/checkout', [\App\Http\Controllers\Api\V1\BillingGatewayController::class, 'checkout'])->middleware('permission:manage-accounts');
 
         // Plan, limits and AI credits for the signed-in agency
         Route::get('/billing/usage', [\App\Http\Controllers\Api\V1\BillingController::class, 'usage']);
