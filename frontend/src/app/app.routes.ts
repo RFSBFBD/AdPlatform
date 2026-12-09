@@ -141,6 +141,10 @@ const customerRoutes: Routes = [
         loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent)
       },
       {
+        path: 'social',
+        loadComponent: () => import('./features/social/organic.component').then(m => m.OrganicPublishingComponent)
+      },
+      {
         path: 'social/posts/:id/media',
         loadComponent: () => import('./features/social/media-preview.component').then(m => m.SocialMediaPreviewComponent)
       },

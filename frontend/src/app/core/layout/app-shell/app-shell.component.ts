@@ -407,6 +407,7 @@ export class AppShellComponent implements OnInit {
     { key: 'nav.or', route: '/operations-research', icon: 'chart', badge: 'OR' },
     { key: 'nav.campaigns', route: '/campaigns', icon: 'campaigns' },
     { key: 'nav.accounts', route: '/accounts', icon: 'developer' },
+    { key: 'nav.organic', route: '/social', icon: 'campaigns' },
     { key: 'nav.clients', route: '/clients', icon: 'team' },
     { key: 'nav.businessProfile', route: '/business-profile', icon: 'team' },
     { key: 'nav.ai', route: '/ai-center', icon: 'ai' },
