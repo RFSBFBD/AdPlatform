@@ -39,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         'platform-ai-chat' => 20,
         'platform-ai-config' => 10,
         'platform-assistant' => 20,
+        'billing-webhook' => 60,
     ];
 
     /**
