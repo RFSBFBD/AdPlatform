@@ -18,12 +18,22 @@ class SocialAccount extends Model
     public const STATUS_EXPIRED = 'expired';
     public const STATUS_REVOKED = 'revoked';
 
+    /** Who answers comments on this account: nobody, the AI suggests and a person sends, or the AI answers. */
+    public const AI_COMMENTS_OFF = 'off';
+    public const AI_COMMENTS_SUGGEST = 'suggest';
+    public const AI_COMMENTS_AUTO = 'auto';
+
+    public const AI_COMMENT_MODES = [self::AI_COMMENTS_OFF, self::AI_COMMENTS_SUGGEST, self::AI_COMMENTS_AUTO];
+
     protected $fillable = [
         'user_id', 'provider', 'provider_account_id', 'name', 'handle',
-        'access_token', 'refresh_token', 'token_expires_at', 'capabilities', 'status',
+        'access_token', 'refresh_token', 'token_expires_at', 'capabilities', 'status', 'ai_comment_mode',
     ];
 
     protected $hidden = ['access_token', 'refresh_token'];
+
+    /** The AI answers nothing until the owner says so, including on a row built in memory. */
+    protected $attributes = ['ai_comment_mode' => self::AI_COMMENTS_OFF];
 
     protected $casts = [
         'access_token' => 'encrypted',

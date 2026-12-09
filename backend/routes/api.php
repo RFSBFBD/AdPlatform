@@ -324,6 +324,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/accounts', [\App\Http\Controllers\Api\V1\SocialController::class, 'accounts']);
             Route::post('/accounts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storeAccount'])->middleware('permission:manage-accounts');
             Route::delete('/accounts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'destroyAccount'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::put('/accounts/{id}/ai-comments', [\App\Http\Controllers\Api\V1\SocialController::class, 'updateAiComments'])->whereNumber('id')->middleware('permission:manage-accounts');
 
             Route::get('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'posts']);
             Route::post('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storePost'])->middleware('permission:manage-accounts');
