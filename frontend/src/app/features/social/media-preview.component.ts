@@ -18,7 +18,7 @@ interface Post { id: number; title: string; status: string; media: Media[] | nul
       <h1>{{ 'socm.title' | t }}</h1>
       <p class="hint">{{ 'socm.lead' | t }}</p>
 
-      @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
+      @if (error()) { <p class="err" role="alert">{{ error() | t: { p0: reason() } }}</p> }
 
       @if (locked()) { <p class="locked" role="status">{{ 'socm.locked' | t }}</p> }
 
@@ -91,6 +91,7 @@ export class SocialMediaPreviewComponent implements OnInit {
   busy = signal(false);
   over = signal(false);
   error = signal('');
+  reason = signal('');
   pending = signal<File | null>(null);
   alt = '';
 
@@ -104,7 +105,10 @@ export class SocialMediaPreviewComponent implements OnInit {
         this.media.set(res.data.media ?? []);
         this.locked.set(['publishing', 'published', 'partial'].includes(res.data.status));
       },
-      error: () => this.error.set('socm.load_failed'),
+      error: (err: HttpErrorResponse) => {
+        this.reason.set(err.error?.error?.message ?? String(err.status));
+        this.error.set('socm.load_failed');
+      },
     });
   }
 
@@ -140,14 +144,12 @@ export class SocialMediaPreviewComponent implements OnInit {
         this.busy.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        this.error.set(`socm.upload_failed`);
-        this.lastError.set(err.error?.error?.message ?? String(err.status));
+        this.reason.set(err.error?.error?.message ?? String(err.status));
+        this.error.set('socm.upload_failed');
         this.busy.set(false);
       },
     });
   }
-
-  lastError = signal('');
 
   move(index: number, delta: number): void {
     const next = [...this.media()];
