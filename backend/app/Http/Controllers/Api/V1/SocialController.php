@@ -81,6 +81,7 @@ class SocialController extends Controller
             'refresh_token' => ['nullable', 'string'],
             'token_expires_at' => ['nullable', 'date'],
             'ai_comment_mode' => ['nullable', Rule::in(SocialAccount::AI_COMMENT_MODES)],
+            'account_type' => ['nullable', Rule::in(SocialAccount::ACCOUNT_TYPES)],
         ]);
 
         $account = SocialAccount::updateOrCreate(
@@ -90,6 +91,7 @@ class SocialController extends Controller
                 'provider_account_id' => $data['provider_account_id'],
             ],
             [
+                'account_type' => $data['account_type'] ?? null,
                 'name' => $data['name'],
                 'handle' => $data['handle'] ?? null,
                 'access_token' => $data['access_token'],
@@ -322,6 +324,7 @@ class SocialController extends Controller
         return [
             'id' => $account->id,
             'provider' => $account->provider,
+            'account_type' => $account->account_type,
             'provider_account_id' => $account->provider_account_id,
             'name' => $account->name,
             'handle' => $account->handle,

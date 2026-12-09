@@ -24,8 +24,13 @@ class MetaConnector extends BaseConnector implements SocialCommentReplier
         $this->requireConfigured($account);
         $this->requireVerified();
 
-        $payload = ['message' => $post->body];
         $firstMedia = $post->media[0]['url'] ?? null;
+
+        if ($account->isInstagram()) {
+            return $this->publishToInstagram($account, $post, $firstMedia);
+        }
+
+        $payload = ['message' => $post->body];
         if ($firstMedia) {
             $payload['link'] = $firstMedia;
         }
@@ -67,5 +72,52 @@ class MetaConnector extends BaseConnector implements SocialCommentReplier
             'provider_comment_id' => $id,
             'url' => $id !== '' ? 'https://www.facebook.com/'.$id : null,
         ];
+    }
+
+    /**
+     * Instagram is two calls: create a media container from a public image URL, then publish it.
+     * A text-only post cannot exist there, so a post with no image is refused before any request.
+     *
+     * @return array{provider_post_id: string, url: ?string}
+     */
+    private function publishToInstagram(SocialAccount $account, SocialPost $post, ?string $image): array
+    {
+        if (blank($image)) {
+            throw new \App\Exceptions\SocialPublishException(
+                'media_required',
+                'Instagram needs at least one image on the post, and this post has none.'
+            );
+        }
+
+        // Instagram fetches the image itself, so it must be a public absolute URL, not a storage path.
+        if (! str_starts_with($image, 'http://') && ! str_starts_with($image, 'https://')) {
+            $image = rtrim((string) config('app.url'), '/').'/'.ltrim($image, '/');
+        }
+
+        $container = $this->send(
+            'https://graph.facebook.com/v21.0/'.$account->provider_account_id.'/media',
+            ['image_url' => $image, 'caption' => $post->body],
+            $account
+        );
+
+        $creationId = (string) ($container['id'] ?? '');
+
+        if ($creationId === '') {
+            throw new \App\Exceptions\SocialPublishException(
+                'container_missing',
+                'Instagram did not return a media container, so nothing was published.'
+            );
+        }
+
+        $published = $this->send(
+            'https://graph.facebook.com/v21.0/'.$account->provider_account_id.'/media_publish',
+            ['creation_id' => $creationId],
+            $account
+        );
+
+        $id = (string) ($published['id'] ?? '');
+
+        // The permalink cannot be built from the media id, so no link is invented here.
+        return ['provider_post_id' => $id, 'url' => null];
     }
 }

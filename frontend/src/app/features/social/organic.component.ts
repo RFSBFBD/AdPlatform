@@ -6,7 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { TPipe } from '../../core/i18n/t.pipe';
 
 interface Provider { key: string; label: string; capabilities: { publish: boolean; metrics: boolean; notes?: string }; connected_accounts: number; configured: boolean; }
-interface Account { id: number; provider: string; name: string; handle: string | null; status: string; ai_comment_mode: string; }
+interface Account { id: number; provider: string; account_type: string | null; name: string; handle: string | null; status: string; ai_comment_mode: string; }
 
 /** The organic path, kept visibly apart from paid ads: pages you post to, and who answers their comments. */
 @Component({
@@ -33,7 +33,9 @@ interface Account { id: number; provider: string; name: string; handle: string |
             <li class="row">
               <div class="who">
                 <strong>{{ a.name }}</strong>
-                <span class="prov">{{ a.provider }}</span>
+                <span class="prov">
+                  {{ a.provider }} · {{ a.account_type === 'instagram_business' ? ('soc.ig' | t) : ('soc.fb_page' | t) }}
+                </span>
                 @if (a.handle) { <span class="handle" dir="ltr">{{ a.handle }}</span> }
               </div>
               <label class="ai">

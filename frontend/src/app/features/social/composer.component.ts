@@ -5,7 +5,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { TPipe } from '../../core/i18n/t.pipe';
 
-interface Account { id: number; provider: string; name: string; handle: string | null; }
+interface Account { id: number; provider: string; account_type: string | null; name: string; handle: string | null; }
 
 /**
  * One post, and the person says where it goes: everything, Facebook alone, Facebook and Instagram,
@@ -111,10 +111,14 @@ export class SocialComposerComponent implements OnInit {
 
   pickAll(): void { this.chosen.set(this.accounts().map((a) => a.id)); }
 
+  /** Facebook alone: Meta connections that are a Page, never an Instagram business account. */
   pickFacebook(): void {
-    this.chosen.set(this.accounts().filter((a) => a.provider === 'meta' && /facebook/i.test(a.name + ' ' + (a.handle ?? ''))).map((a) => a.id));
+    this.chosen.set(this.accounts()
+      .filter((a) => a.provider === 'meta' && a.account_type !== 'instagram_business')
+      .map((a) => a.id));
   }
 
+  /** Both doors on Meta: the Page and the Instagram business account, if the owner connected it. */
   pickFacebookInstagram(): void {
     this.chosen.set(this.accounts().filter((a) => a.provider === 'meta').map((a) => a.id));
   }
