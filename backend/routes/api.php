@@ -332,6 +332,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/posts/{id}/approve', [\App\Http\Controllers\Api\V1\SocialController::class, 'approvePost'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::post('/posts/{id}/publish', [\App\Http\Controllers\Api\V1\SocialController::class, 'publishPost'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::post('/posts/{id}/media', [\App\Http\Controllers\Api\V1\SocialMediaController::class, 'store'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::put('/posts/{id}/media/order', [\App\Http\Controllers\Api\V1\SocialMediaController::class, 'reorder'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::delete('/posts/{id}/media/{index}', [\App\Http\Controllers\Api\V1\SocialMediaController::class, 'destroy'])->whereNumber('id')->whereNumber('index')->middleware('permission:manage-accounts');
         });
 

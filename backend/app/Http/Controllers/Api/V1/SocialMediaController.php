@@ -99,6 +99,42 @@ class SocialMediaController extends Controller
         return response()->json(['success' => true, 'data' => ['media' => $media]]);
     }
 
+    /** Reorder the items: the order a reviewer sets is the order that goes out. */
+    public function reorder(Request $request, int $id): JsonResponse
+    {
+        $post = $this->postFor($request, $id);
+
+        if (in_array($post->status, [SocialPost::STATUS_PUBLISHING, SocialPost::STATUS_PUBLISHED, SocialPost::STATUS_PARTIAL], true)) {
+            return $this->refusal('post_locked', 'This post has already gone out; its media can no longer change.');
+        }
+
+        $data = $request->validate([
+            'order' => ['required', 'array'],
+            'order.*' => ['integer', 'min:0'],
+        ]);
+
+        $media = array_values((array) ($post->media ?? []));
+        $order = $data['order'];
+
+        if (count($order) !== count($media) || count(array_unique($order)) !== count($media)) {
+            return $this->refusal('bad_order', 'The order must list every item on the post exactly once.');
+        }
+
+        $sorted = [];
+        foreach ($order as $index) {
+            if (! array_key_exists($index, $media)) {
+                return $this->refusal('bad_order', 'The order must list every item on the post exactly once.');
+            }
+            $sorted[] = $media[$index];
+        }
+
+        $post->update(['media' => $sorted]);
+
+        AuditLog::log('social.post_media_reordered', $request->user()->id, 'social_post', (string) $post->id, []);
+
+        return response()->json(['success' => true, 'data' => ['media' => $sorted]]);
+    }
+
     /** A post from another tenant answers exactly like one that does not exist. */
     private function postFor(Request $request, int $id): SocialPost
     {

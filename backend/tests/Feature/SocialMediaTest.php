@@ -134,4 +134,27 @@ class SocialMediaTest extends TestCase
 
         Storage::disk('public')->assertMissing($path);
     }
+
+    public function test_the_reviewer_sets_the_order_and_the_order_is_kept(): void
+    {
+        $post = $this->makePost();
+
+        foreach (['a.jpg', 'b.jpg'] as $name) {
+            $this->actingAs($this->owner, 'sanctum')
+                ->postJson("/api/v1/social/posts/{$post->id}/media", ['file' => UploadedFile::fake()->image($name)])
+                ->assertCreated();
+        }
+
+        $first = $post->fresh()->media[0]['path'];
+
+        $this->actingAs($this->owner, 'sanctum')
+            ->putJson("/api/v1/social/posts/{$post->id}/media/order", ['order' => [1, 0]])
+            ->assertOk()
+            ->assertJsonPath('data.media.1.path', $first);
+
+        $this->actingAs($this->owner, 'sanctum')
+            ->putJson("/api/v1/social/posts/{$post->id}/media/order", ['order' => [0]])
+            ->assertStatus(422)
+            ->assertJsonPath('error.code', 'bad_order');
+    }
 }
