@@ -49,6 +49,15 @@ return [
         ],
     ],
 
+    // One secret per provider. Empty means the webhook for that provider is refused, not trusted.
+    'webhook_secrets' => [
+        'meta' => env('SOCIAL_META_WEBHOOK_SECRET', ''),
+        'tiktok' => env('SOCIAL_TIKTOK_WEBHOOK_SECRET', ''),
+        'x' => env('SOCIAL_X_WEBHOOK_SECRET', ''),
+        'linkedin' => env('SOCIAL_LINKEDIN_WEBHOOK_SECRET', ''),
+        'snapchat' => env('SOCIAL_SNAPCHAT_WEBHOOK_SECRET', ''),
+    ],
+
     'allow_autopublish' => filter_var(env('SOCIAL_ALLOW_AUTOPUBLISH', false), FILTER_VALIDATE_BOOLEAN),
 
     'allow_unverified_connectors' => filter_var(env('SOCIAL_ALLOW_UNVERIFIED_CONNECTORS', false), FILTER_VALIDATE_BOOLEAN),

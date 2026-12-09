@@ -89,6 +89,12 @@ Route::prefix('v1')->group(function () {
     // 3. Protected Authenticated Endpoints
     // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
     Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:site-track');
+
+    // Provider comment webhooks. Public, so the controller refuses unless a per-provider secret is
+    // configured and presented in X-Social-Secret. An unknown account is acknowledged and dropped.
+    Route::post('/social/webhooks/{provider}', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'webhook'])
+        ->whereIn('provider', ['meta', 'tiktok', 'x', 'linkedin', 'snapchat'])
+        ->middleware('throttle:site-track');
     Route::get('/site-config', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'config']);
     Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:site-track-forget');
 
@@ -326,6 +332,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/accounts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'destroyAccount'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::put('/accounts/{id}/ai-comments', [\App\Http\Controllers\Api\V1\SocialController::class, 'updateAiComments'])->whereNumber('id')->middleware('permission:manage-accounts');
 
+            Route::get('/comments', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'index']);
             Route::get('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'posts']);
             Route::post('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storePost'])->middleware('permission:manage-accounts');
             Route::get('/posts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'showPost'])->whereNumber('id');
