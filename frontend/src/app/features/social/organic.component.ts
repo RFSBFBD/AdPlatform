@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { TPipe } from '../../core/i18n/t.pipe';
 
@@ -11,11 +12,12 @@ interface Account { id: number; provider: string; name: string; handle: string |
 @Component({
   selector: 'app-organic-publishing',
   standalone: true,
-  imports: [TPipe, CommonModule, FormsModule],
+  imports: [TPipe, CommonModule, FormsModule, RouterLink],
   template: `
     <section class="or">
       <h1>{{ 'soc.title' | t }}</h1>
       <p class="hint">{{ 'soc.lead' | t }}</p>
+      <p class="links"><a routerLink="/social/comments">{{ 'soc.inbox_title' | t }}</a></p>
 
       @if (error()) { <p class="err" role="alert">{{ error() | t }}</p> }
 
@@ -66,6 +68,7 @@ interface Account { id: number; provider: string; name: string; handle: string |
     h1 { font-size: 1.4rem; margin: 0 0 8px; }
     h2 { font-size: 1.05rem; margin: 22px 0 10px; }
     .hint { color: #5b5b5b; font-size: .9rem; }
+    .links a { color: #4a0e27; font-size: .9rem; text-decoration: none; border-bottom: 1px solid #e9b44c; }
     .err { color: #8a1c1c; }
     .empty { color: #6b6b6b; }
     .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }

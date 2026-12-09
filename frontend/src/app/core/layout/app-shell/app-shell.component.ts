@@ -349,7 +349,18 @@ interface NavItem {
       padding: 1.75rem 2rem;
     }
 
+    @media (max-width: 520px) {
+      /* On a phone the workspace picker and the language button squeeze the page title; a capped
+         picker plus a smaller title keeps the title whole instead of cutting it with an ellipsis. */
+      .client-select { max-width: 108px; margin-inline-end: 6px; }
+      .lang-btn { padding: 5px 9px; margin-inline-end: 6px; }
+      .page-title { font-size: 0.85rem; }
+    }
+
     @media (max-width: 768px) {
+      /* A two-word page title used to wrap onto two lines in the topbar and crowd the menu button. */
+      .topbar-left { min-width: 0; }
+      .page-title { font-size: 0.95rem; white-space: nowrap; }
       .sidebar {
         position: fixed;
         top: 0;

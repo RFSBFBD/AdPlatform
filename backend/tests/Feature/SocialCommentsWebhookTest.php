@@ -122,4 +122,39 @@ class SocialCommentsWebhookTest extends TestCase
 
         $this->assertSame(['بتاعي'], collect($res->json('data.comments'))->pluck('body')->all());
     }
+
+    public function test_the_owner_chooses_who_answers_each_comment(): void
+    {
+        $account = $this->account();
+        $comment = SocialComment::create([
+            'user_id' => $this->owner->tenantId(), 'social_account_id' => $account->id, 'provider' => 'meta',
+            'provider_comment_id' => 'c-1', 'body' => 'سؤال', 'status' => SocialComment::STATUS_RECEIVED,
+        ]);
+
+        $this->actingAs($this->owner, 'sanctum')
+            ->putJson("/api/v1/social/comments/{$comment->id}", ['answer_by' => 'ai'])
+            ->assertOk()
+            ->assertJsonPath('data.answer_by', 'ai');
+
+        $this->assertSame(SocialComment::ANSWER_BY_AI, $comment->fresh()->answer_by);
+    }
+
+    public function test_a_comment_from_another_workspace_cannot_be_decided(): void
+    {
+        $stranger = User::factory()->create();
+        $theirAccount = SocialAccount::create([
+            'user_id' => $stranger->tenantId(), 'provider' => 'meta', 'provider_account_id' => 'page-theirs',
+            'name' => 'صفحة', 'access_token' => 't', 'status' => SocialAccount::STATUS_CONNECTED,
+        ]);
+        $theirs = SocialComment::create([
+            'user_id' => $stranger->tenantId(), 'social_account_id' => $theirAccount->id, 'provider' => 'meta',
+            'provider_comment_id' => 'x-1', 'body' => 'مش بتاعي', 'status' => SocialComment::STATUS_RECEIVED,
+        ]);
+
+        $this->actingAs($this->owner, 'sanctum')
+            ->putJson("/api/v1/social/comments/{$theirs->id}", ['answer_by' => 'ai'])
+            ->assertStatus(404);
+
+        $this->assertNull($theirs->fresh()->answer_by);
+    }
 }

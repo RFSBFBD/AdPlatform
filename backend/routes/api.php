@@ -333,6 +333,7 @@ Route::prefix('v1')->group(function () {
             Route::put('/accounts/{id}/ai-comments', [\App\Http\Controllers\Api\V1\SocialController::class, 'updateAiComments'])->whereNumber('id')->middleware('permission:manage-accounts');
 
             Route::get('/comments', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'index']);
+            Route::put('/comments/{id}', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'decide'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::get('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'posts']);
             Route::post('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storePost'])->middleware('permission:manage-accounts');
             Route::get('/posts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'showPost'])->whereNumber('id');

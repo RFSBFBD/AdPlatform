@@ -96,10 +96,35 @@ class SocialCommentController extends Controller
                 'body' => $c->body,
                 'posted_at' => $c->posted_at?->toIso8601String(),
                 'status' => $c->status,
+                'answer_by' => $c->answer_by,
                 'reply_body' => $c->reply_body,
             ])
             ->values();
 
         return response()->json(['success' => true, 'data' => ['comments' => $comments]]);
+    }
+
+    /**
+     * Who answers this comment. The owner decides per comment, because a page owner may want to answer
+     * one himself and let the AI take the next.
+     */
+    public function decide(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'answer_by' => ['required', 'in:owner,ai'],
+        ]);
+
+        $comment = SocialComment::where('user_id', $request->user()->tenantId())->find($id);
+
+        if ($comment === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'comment_not_found', 'message' => 'This comment does not exist in your workspace.'],
+            ], 404);
+        }
+
+        $comment->update(['answer_by' => $data['answer_by']]);
+
+        return response()->json(['success' => true, 'data' => ['id' => $comment->id, 'answer_by' => $comment->answer_by]]);
     }
 }
