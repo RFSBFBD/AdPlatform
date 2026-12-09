@@ -44,7 +44,7 @@ interface Post { id: number; title: string; status: string; media: Media[] | nul
             <li class="card">
               <img [src]="m.url" [alt]="m.alt || ''" loading="lazy" />
               <div class="meta">
-                <span class="dim">{{ m.width }}×{{ m.height }}</span>
+                <span class="dim" dir="ltr">{{ m.width }}×{{ m.height }}</span>
                 @if (m.alt) { <span class="alt">{{ m.alt }}</span> }
               </div>
               @if (!locked()) {
