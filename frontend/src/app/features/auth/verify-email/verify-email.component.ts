@@ -8,10 +8,16 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 /**
  * Where an emailed verification link lands.
  *
- * Firebase sends the message, but the visitor finishes here: the page takes the
- * oobCode out of the link and hands it to the API, which confirms the address with
- * Firebase and opens the account. Nothing is confirmed by opening a page, so the
- * link can be forwarded without confirming anyone else's address.
+ * Two shapes arrive here and they mean different things:
+ *
+ *  - With `mode=verifyEmail&oobCode=...`, the link was handed to the app
+ *    (`handleCodeInApp`). The page takes the code and the API confirms it.
+ *  - With no code at all, which is what Firebase's own action page sends: it
+ *    confirms the address itself and then redirects to this continue URL. The
+ *    address is already confirmed, so this is a success, never a broken link.
+ *
+ * Nothing is confirmed by opening a page, so a forwarded link cannot confirm
+ * anyone else's address.
  */
 @Component({
   selector: 'app-verify-email',
@@ -34,8 +40,9 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
           </div>
         } @else {
           <div class="alert-error" role="alert">{{ 'auth.verification_link_invalid' | t }}</div>
+          <p class="sub">{{ 'auth.request_new_link_hint' | t }}</p>
           <div class="auth-footer">
-            <a routerLink="/login" class="link">{{ 'auth.go_to_sign_in' | t }}</a>
+            <a routerLink="/login" class="link">{{ 'auth.request_new_link' | t }}</a>
           </div>
         }
       </div>
@@ -64,10 +71,18 @@ export class VerifyEmailComponent {
     const mode = params.get('mode');
     const oobCode = params.get('oobCode');
 
-    // Firebase appends mode=verifyEmail. Any other mode on this page is somebody
+    // A code for another action (password reset, address change) is somebody
     // else's action code and must not be spent here.
-    if (!oobCode || (mode !== null && mode !== 'verifyEmail')) {
+    if (mode !== null && mode !== 'verifyEmail') {
       this.state.set('failed');
+      return;
+    }
+
+    // No code: Firebase's own action page already confirmed the address and
+    // sent the visitor on to this page. Showing an error here would tell a user
+    // with a confirmed mailbox that the link failed.
+    if (!oobCode) {
+      this.state.set('done');
       return;
     }
 

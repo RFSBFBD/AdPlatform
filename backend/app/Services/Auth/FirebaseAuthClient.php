@@ -35,8 +35,8 @@ class FirebaseAuthClient
      * Mirror a Laravel user into Firebase so Firebase can send to that address.
      *
      * The Firebase password is derived from the application key and the address,
-     * never stored: sign-in stays with Laravel, and a reset replaces it with
-     * whatever the user picks later. Deriving it is what makes a verification link
+     * never stored: sign-in stays with Laravel, and a reset puts the derived value
+     * back once the code is spent. Deriving it is what makes a verification link
      * possible at all, because Firebase only mails a verification link for an
      * account it can authenticate first.
      */
@@ -123,7 +123,49 @@ class FirebaseAuthClient
             $this->fail('accounts:resetPassword', $response);
         }
 
-        return (string) $response->json('email');
+        $email = (string) $response->json('email');
+
+        // Firebase now holds the password the user just picked. That is not the
+        // derived mirror this app signs the account in with, and sending the next
+        // verification message depends on that sign-in, so the mirror goes back.
+        $this->restoreMirrorPassword($email, $newPassword);
+
+        return $email;
+    }
+
+    /**
+     * Put the derived mirror password back after a reset replaced it.
+     *
+     * Best effort on purpose: the user's reset already succeeded, so nothing here
+     * may fail it. A failed restore only costs the next verification message, and
+     * it is logged rather than thrown.
+     */
+    private function restoreMirrorPassword(string $email, string $chosenPassword): void
+    {
+        if (trim($email) === '' || $chosenPassword === '') {
+            return;
+        }
+
+        try {
+            $idToken = $this->signInWithPassword($email, $chosenPassword);
+
+            $response = $this->post('accounts:update', [
+                'idToken' => $idToken,
+                'password' => $this->mirrorPassword($email),
+            ]);
+
+            if ($response->failed()) {
+                Log::warning('firebase.auth.mirror_restore_failed', [
+                    'call' => 'accounts:update',
+                    'code' => $this->errorCode($response) ?: ('HTTP '.$response->status()),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('firebase.auth.mirror_restore_failed', [
+                'call' => 'accounts:signInWithPassword',
+                'reason' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
@@ -145,9 +187,17 @@ class FirebaseAuthClient
      */
     private function signIn(string $email): string
     {
+        return $this->signInWithPassword($email, $this->mirrorPassword($email));
+    }
+
+    /**
+     * Sign the account in with an explicit password and return its ID token.
+     */
+    private function signInWithPassword(string $email, string $password): string
+    {
         $response = $this->post('accounts:signInWithPassword', [
             'email' => $email,
-            'password' => $this->mirrorPassword($email),
+            'password' => $password,
             'returnSecureToken' => true,
         ]);
 
