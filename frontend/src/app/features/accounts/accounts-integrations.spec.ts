@@ -32,6 +32,9 @@ const CONFIGS = [
   },
 ];
 
+// Arabic-first product: the copy people see is the Arabic one.
+beforeEach(() => { try { localStorage.setItem('q-lang', 'ar'); } catch { /* no storage */ } });
+
 describe('AccountsFeatureComponent (unified integrations journey)', () => {
   let fixture: ComponentFixture<AccountsFeatureComponent>;
   let component: AccountsFeatureComponent;
@@ -175,6 +178,42 @@ describe('AccountsFeatureComponent (unified integrations journey)', () => {
     await component.copyLookerEndpoint();
     expect(component.copiedLookerUrl()).toBeFalsy();
     expect(component.isModalOpen()).toBeTruthy();
+  });
+
+  it('a failed connect names the missing Step 1 and offers the jump for admins', () => {
+    fakeAuth.hasPermission = (p: string) => p === 'manage-developers';
+    fixture.detectChanges();
+    for (const r of httpMock.match('/api/v1/admin/developer-configs')) r.flush({ success: true, data: CONFIGS });
+    flushRoutine();
+
+    component.initiateConnect('google');
+    httpMock.expectOne(r => r.url.startsWith('/api/v1/integrations/oauth/google/redirect'))
+      .flush({ error: { code: 'OAUTH_REDIRECT_FAILED', message: 'redirect_uri mismatch: raw engineering text' } },
+             { status: 400, statusText: 'Bad Request' });
+
+    expect(component.modalMessage()).toContain('الخطوة 1');
+    expect(component.modalMessage()).toContain(component.providerLabel('google'));
+    expect(component.modalMessage()).not.toContain('raw engineering text');
+    expect(component.modalMessage()).not.toContain('جرّب تاني');
+    expect(component.modalActionLabel()).toBeTruthy();
+
+    component.runModalAction();
+    expect(component.isModalOpen()).toBeFalsy();
+    expect(component.focusedStepOne()).toBe('google');
+  });
+
+  it('a manager is told who completes Step 1, with no jump button', () => {
+    fakeAuth.hasPermission = () => false;
+    fixture.detectChanges();
+    for (const r of httpMock.match('/api/v1/admin/developer-configs')) r.flush({ success: true, data: CONFIGS });
+    flushRoutine();
+
+    component.initiateConnect('meta');
+    httpMock.expectOne(r => r.url.startsWith('/api/v1/integrations/oauth/meta/redirect'))
+      .flush({ error: { code: 'OAUTH_REDIRECT_FAILED', message: 'raw' } }, { status: 400, statusText: 'Bad Request' });
+
+    expect(component.modalMessage()).toContain('مدير الحساب');
+    expect(component.modalActionLabel()).toBe('');
   });
 
   it('malformed successful admin responses remain unknown, not verified missing', () => {

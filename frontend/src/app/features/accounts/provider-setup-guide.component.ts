@@ -17,7 +17,7 @@ import { PROVIDER_GUIDES, ProviderGuide } from './provider-guides';
     @if (guide; as g) {
       <details class="setup-guide" [attr.data-guide]="g.id">
         <summary>{{ 'accounts.how_to_connect_official_steps' | t:{p0: (g.id === 'tiktok' ? 'TikTok' : (g.id | titlecase))} }}</summary>
-        <p class="guide-state">{{ g.built ? ('accounts.connection_code_exists_in_this' | t) : ('accounts.not_built_in_this_platform' | t) }}</p>
+        @if (!g.built) { <p class="guide-state">{{ 'accounts.not_built_in_this_platform' | t }}</p> }
         <p><a [href]="g.portalUrl" target="_blank" rel="noopener noreferrer">{{ 'accounts.open' | t:{p0: (g.portalLabel)} }}</a></p>
         <ol>@for (st of g.steps; track st) { <li>{{ st | t }}</li> }</ol>
         <p>{{ 'accounts.developer_app_creation_and_credential' | t }}</p>

@@ -28,7 +28,12 @@ import { TPipe } from '../../core/i18n/t.pipe';
           @if (!a.read) { <button type="button" (click)="svc.markRead(a)">{{ 'notif.mark_read' | t }}</button> }
         </div>
       }
-      @if (svc.loaded() && svc.alerts().length === 0 && svc.notices().length === 0) { <p class="muted" data-test="empty">{{ 'notif.empty' | t }}</p> }
+      @if (svc.loaded() && svc.alerts().length === 0 && svc.notices().length === 0) {
+        <div class="empty-block">
+          <p class="muted" data-test="empty">{{ 'notif.empty' | t }}</p>
+          <p class="empty-hint">{{ 'notif.empty_hint' | t }}</p>
+        </div>
+      }
     </section>
   `,
   styles: [`
@@ -36,6 +41,12 @@ import { TPipe } from '../../core/i18n/t.pipe';
     .al { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e4e7ec; }
     .al.read { opacity: .55; }
     .muted { opacity: .7; margin: 0; }
+    /* The links here carry the only way forward, so they have to look like links. */
+    .n a { color: var(--primary, #4a0e27); font-weight: 700; text-decoration: underline; }
+    .n > button { justify-self: start; background: var(--primary, #4a0e27); border: 1px solid var(--primary, #4a0e27); color: #fff; padding: .5rem 1rem; border-radius: var(--radius-md, 12px); font: inherit; font-weight: 700; cursor: pointer; }
+    .n > button:disabled { opacity: .5; cursor: not-allowed; }
+    .al button { background: transparent; border: 1px solid var(--border-strong, #cbd5e1); color: inherit; padding: .2rem .6rem; border-radius: 8px; font: inherit; cursor: pointer; }
+    .empty-hint { opacity: .8; margin: 0; }
   `]
 })
 export class NotificationsComponent implements OnInit {

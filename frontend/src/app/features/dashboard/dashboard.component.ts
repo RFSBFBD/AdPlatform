@@ -3,7 +3,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -140,7 +140,17 @@ export interface TimelineItem {
         </div>
       </div>
 
-      @if (!loadError()) {
+      <!-- First run: say it once, in the customer's words, with the one action that fixes it. -->
+      @if (noData()) {
+        <app-empty-state
+          [title]="'dashboard.no_advertising_activity_recorded' | t"
+          [description]="'dashboard.connect_your_meta_ads_google' | t"
+          [actionLabel]="'dashboard.connect_an_ad_account' | t"
+          (actionClicked)="goToIntegrations()"
+        />
+      }
+
+      @if (!loadError() && !noData()) {
       @if (outcomeReason()) { <div role="status" class="outcome-boundary" style="padding:16px;margin-bottom:16px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e">{{ 'dashboard.spend_and_delivery_event_totals' | t:{p0: (outcomeReason())} }}</div> }
       @if(nativeEvidence();as evidence){
         <section class="native-evidence" [attr.aria-label]="'dashboard.exact_native_currency_recorded_operands' | t">
@@ -152,6 +162,7 @@ export interface TimelineItem {
           }
         </section>
       }
+      @if (!noData()) {
       <p class="summary-precision">{{ 'dashboard.legacy_reporting_currency_summary_values' | t }}</p>
       <!-- Quick Metrics Grid -->
       <div class="stats-grid">
@@ -182,6 +193,7 @@ export interface TimelineItem {
         />
       </div>
       }
+      }
 
       <!-- Smart Decision Engine Cards -->
       @if (summary().spend > 0) {
@@ -199,6 +211,7 @@ export interface TimelineItem {
       }
 
       <!-- Operations Research: the core decision surface -->
+      @if (!noData()) {
       <div class="or-card">
         <div class="or-card-header">
           <div class="decision-icon">
@@ -223,6 +236,7 @@ export interface TimelineItem {
           <p class="or-empty">{{ 'dashboard.no_portfolio_suggestion_is_available' | t }}</p>
         }
       </div>
+      }
 
       @if (freshness().length) {
         <section class="freshness" [attr.aria-label]="'dashboard.data_freshness' | t" data-testid="data-freshness">
@@ -267,11 +281,8 @@ export interface TimelineItem {
           <strong>{{ 'dashboard.analytics_could_not_be_shown' | t }}</strong>
           <span>{{ loadError() }}</span>
         </div>
-      } @else if (summary().spend === 0 && platforms().length === 0) {
-        <app-empty-state
-          [title]="'dashboard.no_advertising_activity_recorded' | t"
-          [description]="'dashboard.connect_your_meta_ads_google' | t"
-        />
+      } @else if (noData()) {
+        <!-- First-run guidance is shown once, at the top of the page. -->
       } @else {
         <!-- Main Decision Graph & Breakdown Grid -->
         <div class="analytics-grid">
@@ -882,6 +893,16 @@ export interface TimelineItem {
 export class DashboardFeatureComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
+  /** Nothing connected and nothing stored: the page is a first run, not a set of zero results. */
+  noData(): boolean {
+    return !this.isLoading() && !this.loadError() && this.summary().spend === 0 && this.platforms().length === 0;
+  }
+
+  goToIntegrations(): void {
+    this.router.navigate(['/accounts']);
+  }
 
   readonly isLoading = signal<boolean>(false);
   readonly loadError = signal<string | null>(null);

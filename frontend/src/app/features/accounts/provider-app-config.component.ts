@@ -158,7 +158,7 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
         }
         <div class="card-actions">
           <app-button variant="primary" size="sm" [loading]="saving()" [disabled]="configStatus() !== 'loaded'" (clicked)="save()">
-            Save {{ providerName }} App
+            {{ 'accounts.save_app' | t:{p0: providerName} }}
           </app-button>
           <app-button variant="outline" size="sm" [loading]="testing()" [disabled]="!cfg.app_id || !cfg.has_secret" (clicked)="test()">
             <app-icon name="sync" [size]="14"></app-icon>

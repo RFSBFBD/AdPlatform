@@ -15,13 +15,23 @@ class AgencyBranding extends Model
     /** Identity a client sees: the client's own colour and logo win, then the agency's. Never invents a name. */
     public static function forClient(Client $client): array
     {
-        $b = static::where('user_id', $client->user_id)->first();
+        $identity = static::forOwner((int) $client->user_id);
+        $identity['logo_url'] = $client->logo_url ?: $identity['logo_url'];
+        $identity['brand_color'] = $client->brand_color ?: $identity['brand_color'];
+
+        return $identity;
+    }
+
+    /** The agency's own identity, for reports that cover the workspace itself rather than one client. */
+    public static function forOwner(int $ownerId): array
+    {
+        $b = static::where('user_id', $ownerId)->first();
 
         return [
             'agency_name' => $b?->display_name,
-            'logo_url' => $client->logo_url ?: $b?->logo_url,
-            'brand_color' => $client->brand_color ?: $b?->brand_color,
-            'show_powered_by' => static::effectiveShow($client->user_id, $b),
+            'logo_url' => $b?->logo_url,
+            'brand_color' => $b?->brand_color,
+            'show_powered_by' => static::effectiveShow($ownerId, $b),
         ];
     }
 

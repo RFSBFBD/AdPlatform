@@ -25,10 +25,13 @@ import { I18nService } from '../../core/i18n/i18n.service';
         @if (canManage) { <button type="submit" [disabled]="busy()">{{ 'branding.save' | t }}</button> }
       </form>
       @if (msg()) { <p role="status" data-test="msg">{{ msg() }}</p> }
-      <div class="preview" [style.--brand]="color() || '#1d4ed8'" data-test="preview">
-        @if (logo().startsWith('https://')) { <img [src]="logo()" alt="" /> }
-        <strong>{{ name() || ('branding.agency_name' | t) }}</strong>
-      </div>
+      @if (name().trim() || logo().startsWith('https://')) {
+        <p class="muted preview-label">{{ 'branding.preview_label' | t }}</p>
+        <div class="preview" [style.--brand]="color() || '#1d4ed8'" data-test="preview">
+          @if (logo().startsWith('https://')) { <img [src]="logo()" alt="" /> }
+          <strong>{{ name() || ('branding.agency_name' | t) }}</strong>
+        </div>
+      }
     </section>
   `,
   styles: [`
@@ -42,6 +45,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
     button[type=submit] { justify-self: start; background: var(--primary, #4a0e27); border: 1px solid var(--primary, #4a0e27); color: #fff; padding: .6rem 1.2rem; border-radius: var(--radius-md, 12px); font-weight: 700; font-size: .9375rem; }
     button[type=submit]:hover:not(:disabled) { background: var(--primary-hover, #3a0b1f); }
     button[type=submit]:disabled { opacity: .5; cursor: not-allowed; }
+    .preview-label { margin: 0; }
     .preview { border-bottom: 4px solid var(--brand); padding: 10px 0; display: flex; gap: 12px; align-items: center; }
     .preview strong { color: var(--brand); }
     .preview img { max-height: 48px; max-width: 140px; }

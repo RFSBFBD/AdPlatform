@@ -40,7 +40,7 @@ export const API_ERROR_AR: Record<string, string> = {
   NOT_FOUND: 'العنصر المطلوب غير موجود.',
   NO_SUBSCRIPTION: 'الحساب ده مفيش عليه طلب خطة يتعدّل.',
   OAUTH_CALLBACK_FAILED: 'فشل رجوع الربط من المزوّد. جرّب تربط تاني.',
-  OAUTH_REDIRECT_FAILED: 'تعذّر بدء الربط مع المزوّد. جرّب تاني.',
+  OAUTH_REDIRECT_FAILED: 'تطبيق المنصة لسه مش متظبط (الخطوة 1: App ID وSecret). كمّله وبعدها اربط الحساب.',
   OWNER_ONLY: 'ده متاح لمالك الوكالة فقط.',
   OWNER_PROTECTED: 'حساب مالك الوكالة محمي ومينفعش يتغيّر.',
   PLAN_IN_USE: 'الخطة دي مستخدمة على حسابات، مينفعش تتشال.',

@@ -64,9 +64,13 @@ export interface SyncRunDto {
           <button type="button" class="retry-btn" (click)="fetchDevConfigs()">{{ 'accounts.retry' | t }}</button>
         </p>
       }
+      @if (canManageDevelopers()) {
+        <!-- Was in the page subtitle, where every customer read it as a product warning. -->
+        <p class="admin-note" data-test="adapters-note">{{ 'accounts.adapters_engineering_note' | t }}</p>
+      }
       <div class="providers-grid">
         @for (p of providers(); track p.id) {
-          <div class="provider-card">
+          <div class="provider-card" [id]="'step-1-' + p.id" [class.step-1-focus]="focusedStepOne() === p.id">
             <div class="provider-header">
               <div class="provider-badge-icon">
                 <app-icon [name]="p.id" [size]="p.iconSize"></app-icon>
@@ -156,7 +160,7 @@ export interface SyncRunDto {
           <h3 class="section-title">{{ 'accounts.active_connections' | t:{p0: (accounts().length)} }}</h3>
           <button type="button" class="btn-refresh" (click)="fetchAccounts()" [title]="'accounts.refresh_list' | t">
             <app-icon name="sync" [size]="15"></app-icon>
-            <span>Refresh</span>
+            <span>{{ 'accounts.refresh' | t }}</span>
           </button>
         </div>
 
@@ -325,7 +329,10 @@ export interface SyncRunDto {
       <app-modal [isOpen]="isModalOpen()" [title]="modalTitle()" (close)="isModalOpen.set(false)">
         <p>{{ modalMessage() }}</p>
         <div footer>
-          <app-button variant="outline" size="sm" (clicked)="isModalOpen.set(false)">{{ 'accounts.close' | t }}</app-button>
+          @if (modalActionLabel()) {
+            <app-button variant="primary" size="sm" (clicked)="runModalAction()">{{ modalActionLabel() }}</app-button>
+          }
+          <app-button variant="outline" size="sm" (clicked)="closeInfoModal()">{{ 'accounts.close' | t }}</app-button>
         </div>
       </app-modal>
 
@@ -396,6 +403,11 @@ export interface SyncRunDto {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
       align-items: start;
       gap: 1.25rem;
+    }
+
+    .provider-card.step-1-focus {
+      outline: 2px solid var(--accent, #1d4ed8);
+      outline-offset: 3px;
     }
 
     .provider-card {
@@ -883,6 +895,10 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   readonly isModalOpen = signal<boolean>(false);
   readonly modalTitle = signal<string>('');
   readonly modalMessage = signal<string>('');
+  /** Optional in-modal next step: a button that jumps to the provider's Step 1 card. */
+  readonly modalActionLabel = signal<string>('');
+  private modalActionTarget: string | null = null;
+  readonly focusedStepOne = signal<string | null>(null);
 
   readonly isHistoryModalOpen = signal<boolean>(false);
   readonly historyAccountName = signal<string>('');
@@ -1057,7 +1073,46 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   private showModal(title: string, message: string): void {
     this.modalTitle.set(title);
     this.modalMessage.set(message);
+    this.modalActionLabel.set('');
+    this.modalActionTarget = null;
     this.isModalOpen.set(true);
+  }
+
+  closeInfoModal(): void {
+    this.isModalOpen.set(false);
+    this.modalActionLabel.set('');
+    this.modalActionTarget = null;
+  }
+
+  /** Explains a failed connect by naming the missing Step 1, and (for admins) offers the jump to it. */
+  private openConnectFailure(provider: string): void {
+    const name = this.providerLabel(provider);
+    this.modalTitle.set(this.i18n.t('accounts.connect_title', { provider: provider.toUpperCase() }));
+    if (this.canManageDevelopers()) {
+      this.modalMessage.set(this.i18n.t('accounts.oauth_redirect_failed', { provider: name }));
+      this.modalActionLabel.set(this.i18n.t('accounts.open_step_1'));
+      this.modalActionTarget = provider;
+    } else {
+      this.modalMessage.set(this.i18n.t('accounts.oauth_redirect_failed_manager', { provider: name }));
+      this.modalActionLabel.set('');
+      this.modalActionTarget = null;
+    }
+    this.isModalOpen.set(true);
+  }
+
+  runModalAction(): void {
+    const target = this.modalActionTarget;
+    this.closeInfoModal();
+    if (!target) return;
+    this.focusedStepOne.set(target);
+    setTimeout(() => {
+      document.getElementById('step-1-' + target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => this.focusedStepOne.set(null), 2400);
+    }, 60);
+  }
+
+  providerLabel(provider: string): string {
+    return this.providers().find(p => p.id === provider)?.name || provider.toUpperCase();
   }
 
   fetchAccounts(): void {
@@ -1130,7 +1185,10 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.connectingProvider.set(null);
-        const errorMsg = err.error?.error?.message || this.i18n.t('accounts.oauth_start_failed',{provider});
+        const code = String(err.error?.error?.code ?? '');
+        // A missing/invalid platform app (Step 1) is the common cause: say it and offer the jump.
+        if (code === 'OAUTH_REDIRECT_FAILED') { this.openConnectFailure(provider); return; }
+        const errorMsg = err.error?.error?.message || this.i18n.t('accounts.oauth_start_failed',{provider:this.providerLabel(provider)});
         this.modalTitle.set(this.i18n.t('accounts.connect_title',{provider:provider.toUpperCase()}));
         this.modalMessage.set(errorMsg);
         this.isModalOpen.set(true);

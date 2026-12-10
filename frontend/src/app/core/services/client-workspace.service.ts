@@ -13,6 +13,8 @@ export class ClientWorkspaceService {
   readonly selectedId = signal<number | null>(ClientWorkspaceService.stored());
   readonly clients = signal<ClientSummary[]>([]);
   readonly unassigned = signal(0);
+  /** True once the client list has been read (successfully or not). */
+  readonly ready = signal(false);
 
   private static stored(): number | null {
     if (typeof localStorage === 'undefined') { return null; }
@@ -23,13 +25,14 @@ export class ClientWorkspaceService {
   load(): void {
     this.http.get<{ success: boolean; data: ClientList }>('/api/v1/clients').subscribe({
       next: (res) => {
+        this.ready.set(true);
         if (!res?.success) { return; }
         this.clients.set(res.data.clients);
         this.unassigned.set(res.data.unassigned_accounts);
         const id = this.selectedId();
         if (id !== null && !res.data.clients.some((c) => c.id === id)) { this.setStored(null); }
       },
-      error: () => { /* the selector just stays empty */ },
+      error: () => { this.ready.set(true); /* the selector just stays empty */ },
     });
   }
 
