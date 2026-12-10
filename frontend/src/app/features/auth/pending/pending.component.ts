@@ -24,7 +24,7 @@ export interface AccountStatus {
   phone_verified: boolean;
   email_verified: boolean;
   /** Whether a code can actually reach the mailbox, straight from the API. */
-  email_delivery?: { available: boolean; mode: 'email' | 'test' | 'unavailable'; message?: string | null } | null;
+  email_delivery?: { available: boolean; mode: 'email' | 'email-link' | 'test' | 'unavailable'; message?: string | null } | null;
   current_period_end: string | null;
   trial_ends_at: string | null;
   trial_used: boolean;
