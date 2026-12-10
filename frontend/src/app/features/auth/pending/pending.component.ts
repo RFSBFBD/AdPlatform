@@ -203,8 +203,14 @@ export class PendingComponent implements OnInit, OnDestroy {
   private resendTimer: ReturnType<typeof setInterval> | null = null;
   readonly busy = signal(false);
   readonly devCode = signal<string | null>(null);
-  /** True when the message that went out is a link, not a six-digit code. */
-  readonly linkSent = signal(false);
+  /** Set when this session's own send came back as a link rather than a code. */
+  private readonly linkSentNow = signal(false);
+  /**
+   * True when the message that went out is a link, not a six-digit code. The
+   * delivery mode the API reports decides it from the first paint, so a page that
+   * is waiting on a link never shows six empty code boxes.
+   */
+  readonly linkSent = computed(() => this.linkSentNow() || this.status()?.email_delivery?.mode === 'email-link');
   /** True only after a send this session really left, so the page never claims a code it did not send. */
   readonly codeSentNow = signal(false);
   /** Set when a send attempt failed, so the page says so instead of showing an empty code box. */
@@ -307,7 +313,7 @@ export class PendingComponent implements OnInit, OnDestroy {
         this.busy.set(false);
         this.deliveryFailed.set(null);
         this.codeSentNow.set(delivery.delivery === 'sent' || delivery.delivery === 'test');
-        this.linkSent.set(delivery.provider === 'firebase-link');
+        this.linkSentNow.set(delivery.provider === 'firebase-link');
         this.devCode.set(delivery.test_code ?? null);
         this.startResendCountdown(delivery.resend_in ?? 60);
       },

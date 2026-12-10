@@ -183,6 +183,43 @@ class FirebaseAuthClient
     }
 
     /**
+     * Whether Firebase already considers this address proven.
+     *
+     * The mirrored account is the only handle this app holds on the Firebase user,
+     * so it signs in with the derived password and reads the flag off the answer.
+     * Null when Firebase cannot be asked: mail-provider trouble must never turn a
+     * page request into an error.
+     */
+    public function emailVerified(string $email): ?bool
+    {
+        if (! $this->isConfigured() || trim($email) === '') {
+            return null;
+        }
+
+        try {
+            $response = $this->post('accounts:signInWithPassword', [
+                'email' => $email,
+                'password' => $this->mirrorPassword($email),
+                'returnSecureToken' => true,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('firebase.auth.email_verified_unavailable', ['reason' => $e->getMessage()]);
+
+            return null;
+        }
+
+        if ($response->failed()) {
+            Log::warning('firebase.auth.email_verified_unavailable', [
+                'code' => $this->errorCode($response) ?: ('HTTP '.$response->status()),
+            ]);
+
+            return null;
+        }
+
+        return (bool) $response->json('emailVerified', false);
+    }
+
+    /**
      * Sign the mirrored account in and return its ID token.
      */
     private function signIn(string $email): string
