@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { Component, effect, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -11,7 +11,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 interface Totals { spend: number | null; impressions: number | null; clicks: number | null; conversions: number | null; conversion_value: number | null; }
 interface Platform { provider: string; status: string; days_with_data: number; first_date: string | null; last_date: string | null; totals_by_currency: Record<string, Totals>; totals_status: string; gaps: string[]; }
 interface Budget { monthly_cap: number; currency: string; warn_percent: number; month_to_date: { spend: number; other_currencies: string[] }; alerts: { kind: string; at: string }[]; }
-interface Report { client: { name: string }; start_date: string; end_date: string; days: number; platforms: Platform[]; note: string; budget: Budget | null; }
+interface Report { client: { name: string }; scope?: string; connected_accounts?: number; start_date: string; end_date: string; days: number; platforms: Platform[]; note: string; budget: Budget | null; }
 
 /** Arabic report for one client plus budget status and alerts. Everything shown is a recorded figure; a missing number is "غير متاح", never zero. */
 @Component({
@@ -20,21 +20,34 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
   imports: [CommonModule, FormsModule, RouterModule, TPipe],
   template: `
     <section class="rep">
-      <h2>{{ 'rep.title' | t }}</h2>
+      <h2 data-test="page-title">{{ (portfolio() ? 'rep.portfolio_title' : 'rep.title') | t }}</h2>
       <div class="bar no-print">
-        <select name="client" [ngModel]="clientId()" (ngModelChange)="pick($event)">
-          <option [ngValue]="null">{{ 'rep.empty_pick' | t }}</option>
-          @for (c of workspace.clients(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
-        </select>
+        @if (workspace.clients().length) {
+          <select name="client" [ngModel]="clientId()" (ngModelChange)="pick($event)">
+            <option [ngValue]="null">{{ 'rep.empty_pick' | t }}</option>
+            @for (c of workspace.clients(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+          </select>
+        }
         @for (n of [7, 30, 90]; track n) { <button type="button" [class.on]="days() === n" (click)="setDays(n)">{{ 'rep.last_days' | t:{p0: n} }}</button> }
-        <button type="button" (click)="print()" [disabled]="!report()">{{ 'rep.print' | t }}</button>
+        <button type="button" (click)="print()" [disabled]="!canPrint()">{{ 'rep.print' | t }}</button>
+        @if (!canPrint()) { <span class="muted small" data-test="print-hint">{{ 'rep.print_needs_data' | t }}</span> }
       </div>
 
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
-      @if (report(); as r) {
-        <h3 data-test="title">{{ 'rep.client_ads_report' | t:{p0: r.client.name} }}</h3>
+      @if (portfolioEmpty()) {
+        <p class="muted" data-test="rep-empty">
+          {{ 'rep.no_accounts_yet' | t }}
+          <a routerLink="/accounts">{{ 'rep.connect_an_account' | t }}</a>
+        </p>
+      } @else if (report(); as r) {
+        @if (r.scope === 'portfolio') {
+          <p class="muted" data-test="portfolio-note">{{ 'rep.portfolio_scope_note' | t }}</p>
+        } @else {
+          <h3 data-test="title">{{ 'rep.client_ads_report' | t:{p0: r.client.name} }}</h3>
+        }
         <p class="muted"><bdi dir="ltr">{{ r.start_date }}</bdi> {{ 'rep.to' | t }} <bdi dir="ltr">{{ r.end_date }}</bdi></p>
 
+        @if (r.scope !== 'portfolio') {
         <section class="box" data-test="budget">
           <h4>{{ 'rep.month_budget' | t }}</h4>
           @if (r.budget; as b) {
@@ -68,6 +81,7 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
           }
         </section>
 
+        }
         @for (p of r.platforms; track p.provider) {
           <section class="box">
             <h4>{{ label(p.provider) }}</h4>
@@ -99,8 +113,8 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
       } @else if (!error()) {
         @if (workspace.clients().length === 0) {
           <p class="muted" data-test="rep-empty">
-            {{ 'rep.no_clients_yet' | t }}
-            <a routerLink="/clients">{{ 'rep.add_a_client_first' | t }}</a>
+            {{ 'rep.no_accounts_yet' | t }}
+            <a routerLink="/accounts">{{ 'rep.connect_an_account' | t }}</a>
           </p>
         } @else {
           <p class="muted" data-test="rep-empty">{{ 'rep.empty_pick' | t }}</p>
@@ -159,6 +173,27 @@ export class ReportsComponent implements OnInit {
   freq = 'weekly';
   sdays = 7;
   private readonly route = inject(ActivatedRoute);
+  /** The owner without any client still gets a report: every connected account, no client needed. */
+  readonly portfolio = signal(false);
+  /** A workspace report with nothing connected yet: the next step is connecting an account. */
+  /** Nothing to print until a report with figures is on screen. */
+  readonly canPrint = computed(() => !!this.report() && !this.portfolioEmpty());
+  readonly portfolioEmpty = computed(() => {
+    const r = this.report();
+    return r?.scope === 'portfolio' && (r.connected_accounts ?? 0) === 0;
+  });
+  private portfolioRequested = false;
+
+  constructor() {
+    effect(() => {
+      const ready = this.workspace.ready();
+      const hasClients = this.workspace.clients().length > 0;
+      if (!ready || hasClients || this.clientId() !== null || this.portfolioRequested) { return; }
+      this.portfolioRequested = true;
+      this.portfolio.set(true);
+      this.loadPortfolio();
+    });
+  }
 
   ngOnInit(): void {
     this.workspace.load();
@@ -193,13 +228,26 @@ export class ReportsComponent implements OnInit {
   min100(n: number): number { return Math.min(100, n); }
   print(): void { window.print(); }
 
-  pick(id: number | null): void { this.clientId.set(id); this.load(); this.loadSchedule(); }
-  setDays(n: number): void { this.days.set(n); this.load(); }
+  pick(id: number | null): void { this.clientId.set(id); this.portfolio.set(false); this.load(); this.loadSchedule(); }
+  setDays(n: number): void { this.days.set(n); if (this.portfolio()) { this.loadPortfolio(); } else { this.load(); } }
+
+  /** Report over every connected account of the workspace, for owners who have no client records. */
+  loadPortfolio(): void {
+    this.error.set('');
+    this.http.get<{ data: Report }>(`/api/v1/reports/portfolio?days=${this.days()}`).subscribe({
+      next: (res) => {
+        // An unexpected body must not render as a half-empty report.
+        if (!res?.data || !Array.isArray(res.data.platforms)) { this.error.set(this.i18n.t('rep.load_failed')); return; }
+        this.report.set(res.data);
+      },
+      error: () => this.error.set(this.i18n.t('rep.load_failed')),
+    });
+  }
 
   load(): void {
     const id = this.clientId();
     this.error.set('');
-    if (id === null) { this.report.set(null); return; }
+    if (id === null) { if (!this.portfolio()) { this.report.set(null); } return; }
     this.http.get<{ data: Report }>(`/api/v1/clients/${id}/report?days=${this.days()}`).subscribe({
       next: (res) => {
         this.report.set(res.data);
@@ -221,7 +269,8 @@ export class ReportsComponent implements OnInit {
     this.i18n.lang();
     const r = this.report();
     if (!r) { return ''; }
-    const lines = [this.i18n.t('rep.summary_title', { p0: r.client.name, p1: r.start_date, p2: r.end_date })];
+    const heading = r.scope === 'portfolio' ? this.i18n.t('rep.portfolio_title') : this.i18n.t('rep.summary_title', { p0: r.client.name, p1: r.start_date, p2: r.end_date });
+    const lines = [r.scope === 'portfolio' ? heading + ` (${r.start_date} - ${r.end_date})` : heading];
     for (const p of r.platforms) {
       if (p.totals_status !== 'available') { lines.push(this.i18n.t('rep.summary_no_numbers', { p0: this.label(p.provider) })); continue; }
       for (const c of this.currencies(p)) { const t = p.totals_by_currency[c]; lines.push(this.i18n.t('rep.summary_line', { p0: this.label(p.provider), p1: c, p2: this.show(t.spend), p3: this.show(t.clicks), p4: this.show(t.conversions) })); }

@@ -66,7 +66,9 @@ const ACTION: Record<string, string> = lazyLabels({
             <ul>@for (e of a.events; track $index) { <li>{{ 'approvals.by_on' | t:{p0: (action(e.action)), p1: (e.actor), p2: (e.at.slice(0, 16).replace('T', ' '))} }}@if (e.note) { : {{ e.note }} }</li> }</ul>
           </details>
         </article>
-      } @empty { <p class="hint">{{ 'approvals.no_items_yet' | t }}</p> }
+      } @empty {
+        @if (clientId) { <p class="hint" data-test="no-drafts">{{ 'approvals.no_drafts_for_client' | t }}</p> }
+      }
     </section>
   `,
   styles: [`

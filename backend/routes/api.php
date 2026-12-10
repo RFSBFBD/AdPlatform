@@ -130,6 +130,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/approvals/{id}/internal-approve', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalApprove'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::post('/approvals/{id}/internal-reject', [\App\Http\Controllers\Api\V1\ApprovalController::class, 'internalReject'])->whereNumber('id')->middleware('permission:manage-accounts');
         Route::get('/clients/{id}/report', [\App\Http\Controllers\Api\V1\ClientReportController::class, 'show'])->whereNumber('id');
+        // The workspace's own report: every connected account, for owners who have no client records.
+        Route::get('/reports/portfolio', [\App\Http\Controllers\Api\V1\PortfolioReportController::class, 'show']);
         Route::get('/agency-branding', [\App\Http\Controllers\Api\V1\AgencyBrandingController::class, 'show']);
         Route::put('/agency-branding', [\App\Http\Controllers\Api\V1\AgencyBrandingController::class, 'save'])->middleware('permission:manage-accounts');
 

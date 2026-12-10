@@ -11,11 +11,15 @@ import { TPipe } from '../../i18n/t.pipe';
 import { I18nService } from '../../i18n/i18n.service';
 import { RouteProgressBarComponent } from '../../../shared/components/route-progress-bar/route-progress-bar.component';
 
+type NavGroup = 'core' | 'manage' | 'settings';
+
 interface NavItem {
   key: string;
   route: string;
   icon: string;
   badge?: string;
+  /** Sidebar group; the owner console reuses this type and does not group. */
+  group?: NavGroup;
 }
 
 @Component({
@@ -51,20 +55,24 @@ interface NavItem {
         </div>
 
         <nav class="sidebar-nav">
-          <div class="nav-section-title">{{ 'shell.section.core' | t }}</div>
-          @for (item of visibleNav(); track item.route) {
-            <a 
-              [routerLink]="item.route" 
-              routerLinkActive="active" 
-              class="nav-link"
-              (click)="closeMobileMenu()"
-            >
-              <app-icon [name]="item.icon" [size]="18" class="nav-icon"></app-icon>
-              <span class="nav-label">{{ item.key | t }}</span>
-              @if (item.badge) {
-                <span class="nav-item-badge">{{ item.badge }}</span>
+          @for (group of navGroups; track group.id) {
+            @if (itemsIn(group.id).length) {
+              <div class="nav-section-title">{{ group.key | t }}</div>
+              @for (item of itemsIn(group.id); track item.route) {
+                <a
+                  [routerLink]="item.route"
+                  routerLinkActive="active"
+                  class="nav-link"
+                  (click)="closeMobileMenu()"
+                >
+                  <app-icon [name]="item.icon" [size]="18" class="nav-icon"></app-icon>
+                  <span class="nav-label">{{ item.key | t }}</span>
+                  @if (item.badge) {
+                    <span class="nav-item-badge">{{ item.badge }}</span>
+                  }
+                </a>
               }
-            </a>
+            }
           }
           <!-- The owner console lives on its own app (qarrarat-admin), never inside the client sidebar. -->
         </nav>
@@ -178,11 +186,12 @@ interface NavItem {
 
     .sidebar-nav {
       flex: 1;
-      padding: 0.9rem 0.875rem;
+      /* Tight enough that every item, including the last group, fits a 720px screen. */
+      padding: 0.5rem 0.75rem;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.125rem;
+      gap: 0.0625rem;
       /* A visible scrollbar: the nav is taller than a 720px screen, and an
          invisible scrollbar hides the last items (Approvals, Team) completely. */
       scrollbar-width: thin;
@@ -198,18 +207,20 @@ interface NavItem {
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--text-subtle);
-      padding: 0.25rem 0.75rem 0.2rem;
+      padding: 0.3rem 0.625rem 0.1rem;
     }
+
+    .nav-section-title + .nav-link { margin-top: 0; }
 
     .nav-link {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.5rem 0.875rem;
+      gap: 0.625rem;
+      padding: 0.3125rem 0.625rem;
       border-radius: var(--radius-md);
       color: var(--text-muted);
       font-weight: 500;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
       transition: all var(--transition-fast);
       position: relative;
     }
@@ -409,21 +420,32 @@ export class AppShellComponent implements OnInit {
     return items.map(n => (n.route === '/notifications' && unread > 0 ? { ...n, badge: String(unread) } : n));
   }
 
-  readonly navItems: NavItem[] = [
-    { key: 'nav.dashboard', route: '/dashboard', icon: 'dashboard' },
-    {key:'nav.analyticsLab',route:'/analytics-lab',icon:'dashboard'},
-    { key: 'nav.or', route: '/operations-research', icon: 'chart', badge: 'OR' },
-    { key: 'nav.campaigns', route: '/campaigns', icon: 'campaigns' },
-    { key: 'nav.accounts', route: '/accounts', icon: 'developer' },
-    { key: 'nav.clients', route: '/clients', icon: 'team' },
-    { key: 'nav.businessProfile', route: '/business-profile', icon: 'team' },
-    { key: 'nav.ai', route: '/ai-center', icon: 'ai' },
-    { key: 'nav.notifications', route: '/notifications', icon: 'campaigns' },
-    { key: 'nav.reports', route: '/reports', icon: 'team' },
-    { key: 'nav.branding', route: '/branding', icon: 'team' },
-    { key: 'nav.approvals', route: '/approvals', icon: 'team' },
-    { key: 'nav.team', route: '/team', icon: 'team' },
+  /** Grouped so the daily work sits first and nothing important trails at the very bottom. */
+  readonly navGroups: { id: NavGroup; key: string }[] = [
+    { id: 'core', key: 'shell.section.core' },
+    { id: 'manage', key: 'shell.section.manage' },
+    { id: 'settings', key: 'shell.section.settings' },
   ];
+
+  readonly navItems: NavItem[] = [
+    { key: 'nav.dashboard', route: '/dashboard', icon: 'dashboard', group: 'core' },
+    { key: 'nav.analyticsLab', route: '/analytics-lab', icon: 'dashboard', group: 'core' },
+    { key: 'nav.or', route: '/operations-research', icon: 'chart', badge: 'OR', group: 'core' },
+    { key: 'nav.campaigns', route: '/campaigns', icon: 'campaigns', group: 'core' },
+    { key: 'nav.accounts', route: '/accounts', icon: 'developer', group: 'core' },
+    { key: 'nav.reports', route: '/reports', icon: 'team', group: 'core' },
+    { key: 'nav.notifications', route: '/notifications', icon: 'campaigns', group: 'core' },
+    { key: 'nav.approvals', route: '/approvals', icon: 'team', group: 'core' },
+    { key: 'nav.team', route: '/team', icon: 'team', group: 'core' },
+    { key: 'nav.clients', route: '/clients', icon: 'team', group: 'manage' },
+    { key: 'nav.ai', route: '/ai-center', icon: 'ai', group: 'manage' },
+    { key: 'nav.businessProfile', route: '/business-profile', icon: 'team', group: 'settings' },
+    { key: 'nav.branding', route: '/branding', icon: 'team', group: 'settings' },
+  ];
+
+  itemsIn(group: NavGroup): NavItem[] {
+    return this.visibleNav().filter((i) => i.group === group);
+  }
 
   constructor() {
     this.workspace.load();

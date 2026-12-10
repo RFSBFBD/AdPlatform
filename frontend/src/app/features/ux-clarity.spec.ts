@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { DashboardFeatureComponent } from './dashboard/dashboard.component';
 import { CampaignsFeatureComponent } from './campaigns/campaigns.component';
@@ -63,7 +63,7 @@ describe('clarity gaps: an empty screen must carry the next step', () => {
     expect(nav).toHaveBeenCalledWith(['/accounts']);
   });
 
-  it('reports: with no clients the page points at Clients instead of asking for a client', () => {
+  it('reports: no clients and no accounts points at connecting an account, not at Clients', () => {
     TestBed.configureTestingModule({ providers: providers() });
     const f = TestBed.createComponent(ReportsComponent);
     f.detectChanges();
@@ -71,8 +71,35 @@ describe('clarity gaps: an empty screen must carry the next step', () => {
     f.detectChanges();
 
     const text = (f.nativeElement as HTMLElement).textContent || '';
-    expect(text).toContain('مفيش عملاء لسه');
-    expect(text).toContain('أضف عميل الأول');
+    expect(text).toContain('مفيش حسابات إعلانية متصلة');
+    expect(text).toContain('اربط حساباً إعلانياً');
+  });
+
+  it('reports: the owner without clients gets the all-accounts report', () => {
+    TestBed.configureTestingModule({ providers: providers() });
+    const http = TestBed.inject(HttpTestingController);
+    const f = TestBed.createComponent(ReportsComponent);
+    f.detectChanges();
+    http.expectOne('/api/v1/clients').flush({ success: true, data: { clients: [], unassigned_accounts: 2 } });
+    f.detectChanges(); // the effect now sees "ready, no clients"
+
+    const req = http.expectOne((r) => r.url.startsWith('/api/v1/reports/portfolio'));
+    expect(req.request.url).toContain('days=30');
+    req.flush({
+      data: {
+        scope: 'portfolio', client: { name: 'Owner' }, connected_accounts: 2, days: 30,
+        start_date: '2026-11-10', end_date: '2026-12-10', budget: null, note: 'recorded figures only',
+        platforms: [{ provider: 'meta', status: 'data_available', days_with_data: 4, first_date: '2026-12-01', last_date: '2026-12-04', totals_status: 'available', gaps: [], totals_by_currency: { USD: { spend: 120, impressions: 1000, clicks: 20, conversions: 2, conversion_value: 300 } } }],
+      },
+    });
+    f.detectChanges();
+
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-test="page-title"]')!.textContent).toContain('تقرير كل الحسابات المتصلة');
+    expect(el.querySelectorAll('[data-test="title"]').length).toBe(0); // one heading, not the same line twice
+    expect(el.querySelector('[data-test="budget"]')).toBeNull(); // a budget rule belongs to a client
+    expect(el.querySelectorAll('table').length).toBeGreaterThan(0); // recorded figures render
+    expect(el.textContent).toContain('ميتا');
   });
 
   it('approvals: a disabled Add draft says what it is waiting for', () => {

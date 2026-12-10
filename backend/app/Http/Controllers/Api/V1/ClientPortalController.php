@@ -75,7 +75,18 @@ class ClientPortalController extends Controller
             ClientWorkspaceScope::set(null);
         }
 
-        $platforms = collect($cov['platforms'])->filter(fn ($p) => $p['status'] !== 'not_connected')->map(fn ($p) => [
+        return [
+            'client' => ['name' => $client->name] + \App\Models\AgencyBranding::forClient($client),
+            'start_date' => $start, 'end_date' => $end, 'days' => $days,
+            'platforms' => self::platformRows($cov),
+            'note' => $cov['note'],
+        ];
+    }
+
+    /** One row per connected platform, same fields for the client report and the workspace-wide one. */
+    public static function platformRows(array $cov): \Illuminate\Support\Collection
+    {
+        return collect($cov['platforms'])->filter(fn ($p) => $p['status'] !== 'not_connected')->map(fn ($p) => [
             'provider' => $p['provider'],
             'status' => $p['status'],
             'days_with_data' => $p['days_with_data'],
@@ -85,12 +96,5 @@ class ClientPortalController extends Controller
             'totals_status' => $p['totals_status'],
             'gaps' => $p['gaps'],
         ])->values();
-
-        return [
-            'client' => ['name' => $client->name] + \App\Models\AgencyBranding::forClient($client),
-            'start_date' => $start, 'end_date' => $end, 'days' => $days,
-            'platforms' => $platforms,
-            'note' => $cov['note'],
-        ];
     }
 }
