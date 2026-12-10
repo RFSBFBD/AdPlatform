@@ -6,6 +6,7 @@ use App\Exceptions\SocialNotConfiguredException;
 use App\Exceptions\SocialPublishException;
 use App\Models\SocialAccount;
 use App\Services\Social\Contracts\SocialConnector;
+use App\Services\Social\SocialTokenRefresher;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -53,12 +54,29 @@ abstract class BaseConnector implements SocialConnector
             throw SocialNotConfiguredException::missingAccount($this->provider());
         }
 
+        // An expired token is not a missing credential: the account has to be connected again, and
+        // saying so is more use to a person than listing access_token as absent.
+        if ($account->status === SocialAccount::STATUS_EXPIRED) {
+            throw SocialNotConfiguredException::expired($this->provider());
+        }
+
         if ($this->isConfigured($account)) {
             return;
         }
 
         $missing = array_values(array_filter($this->requiredCredentials(), fn ($key) => blank($account->{$key})));
         throw SocialNotConfiguredException::missingCredentials($this->provider(), $missing ?: ['access_token']);
+    }
+
+    /**
+     * Renew a short-lived token before it is used, then apply the usual guards. A refresh that
+     * cannot happen leaves the account marked expired, and the guard below says so.
+     */
+    protected function requireReady(SocialAccount $account): void
+    {
+        app(SocialTokenRefresher::class)->ensureFresh($account);
+        $this->requireConfigured($account);
+        $this->requireVerified();
     }
 
     /**

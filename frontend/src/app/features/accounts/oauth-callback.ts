@@ -1,6 +1,12 @@
 import './accounts-dict';
 import { tr } from '../../core/i18n/i18n.service';
 export const OAUTH_PROVIDER_KEY = 'adplatform_oauth_provider';
+
+/**
+ * Set when the organic social connect flow starts. Kept apart from the ads marker so a return from
+ * one flow can never be finished by the other.
+ */
+export const SOCIAL_OAUTH_PROVIDER_KEY = 'qarrarat_social_oauth_provider';
 export const SUPPORTED_OAUTH_PROVIDERS = ['meta', 'google', 'tiktok', 'snapchat', 'pinterest', 'reddit', 'spotify', 'linkedin', 'microsoft', 'amazon', 'x'] as const;
 export type OAuthProvider = (typeof SUPPORTED_OAUTH_PROVIDERS)[number];
 

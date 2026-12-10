@@ -6,9 +6,11 @@ use App\Exceptions\SocialPublishException;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\SocialAccount;
+use App\Services\Social\SocialAccountPayload;
 use App\Models\SocialPost;
 use App\Models\SocialPostTarget;
 use App\Services\Social\SocialConnectorManager;
+use App\Services\Social\SocialOAuthService;
 use App\Services\Social\SocialPublishingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +28,7 @@ class SocialController extends Controller
     public function __construct(
         private readonly SocialConnectorManager $connectors,
         private readonly SocialPublishingService $publisher,
+        private readonly SocialOAuthService $oauth,
     ) {}
 
     /** The provider catalogue with what each one can actually do. */
@@ -46,6 +49,8 @@ class SocialController extends Controller
                 'required_credentials' => $meta['required_credentials'] ?? ['access_token'],
                 'connected_accounts' => $accounts->count(),
                 'configured' => $accounts->contains(fn (SocialAccount $a) => $connector->isConfigured($a)),
+                // Whether the platform's sign-in can actually start here: the client id is in place.
+                'oauth_ready' => $this->oauth->isReady($key),
             ];
         }
 
@@ -321,19 +326,7 @@ class SocialController extends Controller
 
     private function presentAccount(SocialAccount $account): array
     {
-        return [
-            'id' => $account->id,
-            'provider' => $account->provider,
-            'account_type' => $account->account_type,
-            'provider_account_id' => $account->provider_account_id,
-            'name' => $account->name,
-            'handle' => $account->handle,
-            'status' => $account->status,
-            'channel' => 'organic',
-            'ai_comment_mode' => $account->ai_comment_mode ?? SocialAccount::AI_COMMENTS_OFF,
-            'token_expires_at' => $account->token_expires_at?->toIso8601String(),
-            'connected_at' => $account->created_at?->toIso8601String(),
-        ];
+        return SocialAccountPayload::from($account);
     }
 
     private function presentPost(SocialPost $post, bool $withEvents = false): array

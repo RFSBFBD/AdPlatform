@@ -66,6 +66,30 @@ return [
 
     'allow_unverified_connectors' => filter_var(env('SOCIAL_ALLOW_UNVERIFIED_CONNECTORS', false), FILTER_VALIDATE_BOOLEAN),
 
+    /*
+     * The connect flow per provider: where the person signs in, where the code is exchanged, and
+     * which scopes are asked for. The client id and secret come from the deployment's environment;
+     * a provider with no client id refuses to start a flow instead of opening one that cannot finish.
+     * Nothing here is a placeholder credential.
+     */
+    'oauth' => [
+        'x' => [
+            'authorize_url' => 'https://x.com/i/oauth2/authorize',
+            'token_url' => 'https://api.x.com/2/oauth2/token',
+            'client_id' => env('SOCIAL_X_CLIENT_ID'),
+            'client_secret' => env('SOCIAL_X_CLIENT_SECRET'),
+            'scopes' => ['tweet.read', 'tweet.write', 'users.read', 'offline.access'],
+            'pkce' => true,
+            'client_auth' => 'basic',
+            'profile' => [
+                'url' => 'https://api.x.com/2/users/me',
+                'id' => 'data.id',
+                'name' => 'data.name',
+                'handle' => 'data.username',
+            ],
+        ],
+    ],
+
     'max_body_length' => [
         'x' => 280,
         'default' => 2200,

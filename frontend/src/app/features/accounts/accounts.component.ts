@@ -4,7 +4,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { ACCOUNTS_AR, ACCOUNTS_EN } from '../../core/i18n/dict/accounts';
 
 import { SyncProvenance, provenanceLine } from './data-coverage';
-import { parseOAuthCallback, OAUTH_PROVIDER_KEY } from './oauth-callback';
+import { parseOAuthCallback, OAUTH_PROVIDER_KEY, SOCIAL_OAUTH_PROVIDER_KEY } from './oauth-callback';
 import { ProviderSetupGuideComponent } from './provider-setup-guide.component';
 import { ProviderAppConfigComponent, ProviderConfigDto, ProviderId, createDefaultConfig } from './provider-app-config.component';
 import { Component, computed, inject, OnInit, signal, OnDestroy } from '@angular/core';
@@ -999,6 +999,9 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
 
   private handleOAuthReturn(): void {
     if (typeof window === 'undefined') return;
+    // The organic social connect returns to this same page; it is finished here and never as an
+    // advertising connection, so its marker is checked before the ads callback is parsed.
+    if (this.handleSocialOAuthReturn()) return;
     const parsed = parseOAuthCallback(window.location.search, window.localStorage);
     if (!parsed) return;
     window.history.replaceState({}, '', window.location.pathname);
@@ -1029,6 +1032,48 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
         this.showModal(this.i18n.t('accounts.connection_not_completed'), err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be'));
       }
     });
+  }
+
+  /** Returns true when this page load was the return from an organic social sign-in. */
+  private handleSocialOAuthReturn(): boolean {
+    const provider = window.localStorage.getItem(SOCIAL_OAUTH_PROVIDER_KEY);
+    if (!provider) return false;
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get('code');
+    const state = q.get('state');
+    const err = q.get('error');
+    if (!code && !state && !err) return false;
+    window.history.replaceState({}, '', window.location.pathname);
+    window.localStorage.removeItem(SOCIAL_OAUTH_PROVIDER_KEY);
+
+    if (err || !code || !state) {
+      this.showModal(
+        this.i18n.t('accounts.connection_not_completed'),
+        q.get('error_description') || this.i18n.t('accounts.the_authorization_could_not_be'),
+      );
+      return true;
+    }
+
+    const redirectUri = window.location.origin + '/accounts';
+    const qs = new URLSearchParams({ code, state, redirect_uri: redirectUri });
+    this.http.get<{ success: boolean; data: { account: any } }>(
+      `/api/v1/social/oauth/${provider}/callback?${qs.toString()}`
+    ).subscribe({
+      next: () => {
+        if (window.opener) {
+          window.opener.postMessage('qarrarat-social-oauth-done', window.location.origin);
+          window.close();
+        } else {
+          window.location.assign('/social');
+        }
+      },
+      error: (e) => this.showModal(
+        this.i18n.t('accounts.connection_not_completed'),
+        e.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be'),
+      ),
+    });
+
+    return true;
   }
 
   toggleSelected(id: string): void {

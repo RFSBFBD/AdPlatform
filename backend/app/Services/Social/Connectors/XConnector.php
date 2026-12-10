@@ -21,8 +21,7 @@ class XConnector extends BaseConnector
 
     public function publish(SocialAccount $account, SocialPost $post): array
     {
-        $this->requireConfigured($account);
-        $this->requireVerified();
+        $this->requireReady($account);
 
         $limit = (int) (config('social.max_body_length.x') ?? 280);
         if (mb_strlen($post->body) > $limit) {
