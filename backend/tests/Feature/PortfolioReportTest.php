@@ -4,7 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Client;
 use App\Models\ConnectedAdAccount;
+use App\Models\PerformanceMetric;
 use App\Models\User;
+use App\Services\Advertising\AccountMetadataEvidence;
+use App\Services\Advertising\MetricOperand;
+use App\Services\Analytics\OutcomeSemanticGuard;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
@@ -50,13 +54,51 @@ class PortfolioReportTest extends TestCase
         ]);
     }
 
+    /**
+     * The coverage query withholds every total unless each row carries its provider's operand
+     * evidence: MetricScopeGuard -> MetaDefinitionTransitionGuard for Meta rows, and the
+     * normalization/account-discovery versions for the other providers. A row without that
+     * evidence is "not a number we may add up", so the fixture has to record it.
+     */
     private function row(ConnectedAdAccount $a, string $date, float $spend, float $value): void
     {
-        \DB::table('performance_metrics')->insert([
-            'connected_ad_account_id' => $a->id, 'provider' => $a->provider, 'date' => $date,
-            'spend' => $spend, 'impressions' => 100, 'clicks' => 5, 'conversions' => 1,
-            'conversion_value' => $value, 'currency' => 'USD', 'created_at' => now(), 'updated_at' => now(),
+        PerformanceMetric::create([
+            'connected_ad_account_id' => $a->id,
+            'provider' => $a->provider,
+            'date' => $date,
+            'spend' => $spend,
+            'impressions' => 100,
+            'clicks' => 5,
+            'conversions' => 1,
+            'conversion_value' => $value,
+            'currency' => 'USD',
+            'metadata' => $this->operandEvidence($a->provider),
         ]);
+    }
+
+    /** Operand/outcome evidence exactly as the importers write it. */
+    private function operandEvidence(string $provider): array
+    {
+        return [
+            'outcome_contract' => [
+                'version' => OutcomeSemanticGuard::VERSION,
+                'provider' => $provider,
+                'count_metric' => 'synthetic-purchase',
+                'value_metric' => 'synthetic-purchase-value',
+                'attribution_basis' => 'synthetic-only',
+                'value_truth' => 'provider_reported_not_verified_sales',
+                'cross_source_equivalence' => false,
+            ],
+            'normalization_version' => MetricOperand::VERSION,
+            'account_metadata_source' => AccountMetadataEvidence::VERSION,
+            'metric_definition' => [
+                'version' => 'meta-pixel-purchase-1',
+                'normalization' => 'strict-meta-operands-1',
+                'account_metadata_source' => 'meta-discovery-explicit-1',
+                'conversion' => 'offsite_conversion.fb_pixel_purchase',
+                'value' => 'offsite_conversion.fb_pixel_purchase',
+            ],
+        ];
     }
 
     public function test_owner_with_accounts_and_no_clients_gets_every_connected_account(): void
