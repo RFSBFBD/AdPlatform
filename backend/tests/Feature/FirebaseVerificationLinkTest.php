@@ -114,7 +114,8 @@ class FirebaseVerificationLinkTest extends TestCase
             ->assertJsonPath('data.delivery', 'sent')
             ->assertJsonPath('data.provider', 'firebase-link');
 
-        $this->assertArrayNotHasKey('test_code', $response->json('data') ?? []);
+        // The response keeps its shape; the code itself must never ride along with a link.
+        $this->assertNull($response->json('data.test_code'));
         Mail::assertNothingSent();
     }
 

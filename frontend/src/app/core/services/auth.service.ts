@@ -142,11 +142,11 @@ export class AuthService {
 
   completeProfile(payload: { name?: string; whatsapp?: string; plan?: string; discount_code?: string }): Observable<{
     success: boolean;
-    data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number; error?: string | null } | null };
+    data?: { email_verified: boolean; email_verification: { delivery: string; provider?: string | null; test_code?: string | null; resend_in?: number; error?: string | null } | null };
   }> {
     return this.http.post<{
       success: boolean;
-      data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number; error?: string | null } | null };
+      data?: { email_verified: boolean; email_verification: { delivery: string; provider?: string | null; test_code?: string | null; resend_in?: number; error?: string | null } | null };
     }>('/api/v1/auth/complete-profile', payload);
   }
 
