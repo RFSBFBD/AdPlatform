@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
 import { ClientWorkspaceService } from '../../core/services/client-workspace.service';
+import { RouterModule } from '@angular/router';
 
 interface Ev { action: string; actor_type: string; actor: string | null; note: string | null; at: string; }
 interface Appr { id: number; client_id: number; title: string; body: string | null; status: string; last_note: string | null; events: Ev[]; }
@@ -22,10 +23,16 @@ const ACTION: Record<string, string> = lazyLabels({
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [TPipe, CommonModule, FormsModule],
+  imports: [TPipe, CommonModule, FormsModule, RouterModule],
   template: `
     <section class="ap">
       <p class="hint">{{ 'approvals.propose_an_item_for_a' | t }}</p>
+      @if (canPropose && workspace.clients().length === 0) {
+        <p class="hint" data-test="no-clients">
+          {{ 'approvals.no_clients_yet' | t }}
+          <a routerLink="/clients">{{ 'approvals.add_a_client_first' | t }}</a>
+        </p>
+      }
       @if (canPropose) {
         <form class="add" (ngSubmit)="create()">
           <select name="client" [(ngModel)]="clientId" required>
@@ -35,6 +42,9 @@ const ACTION: Record<string, string> = lazyLabels({
           <input name="title" [(ngModel)]="title" [placeholder]="'approvals.title' | t" maxlength="200" required />
           <textarea name="body" [(ngModel)]="body" rows="2" [placeholder]="'approvals.details_copy_budget_dates' | t"></textarea>
           <button type="submit" [disabled]="busy() || !clientId || !title.trim()">{{ 'approvals.add_draft' | t }}</button>
+          @if (!clientId || !title.trim()) {
+            <p class="hint" data-test="add-draft-hint">{{ 'approvals.add_draft_needs' | t }}</p>
+          }
         </form>
       }
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
@@ -69,6 +79,7 @@ const ACTION: Record<string, string> = lazyLabels({
     .b { margin: 0; white-space: pre-wrap; }
     .note { margin: 0; color: #b54708; }
     .hint { opacity: .75; margin: 0; }
+    .hint a { color: var(--primary, #4a0e27); font-weight: 700; text-decoration: underline; }
     .err { color: #b42318; margin: 0; }
   `]
 })

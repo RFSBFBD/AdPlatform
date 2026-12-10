@@ -1,6 +1,7 @@
 /** Keys for the agency branding page, notifications, client reports, the public connect page and the notification popup. */
 export const MISC_AR: Record<string, string> = {
   "branding.title": "هوية الوكالة",
+  "branding.preview_label": "معاينة الشكل اللي العميل هيشوفه",
   "branding.intro": "تظهر هذه الهوية لعملائك في رابط التقرير وصفحة ربط الحسابات والتقرير المطبوع. إن كان للعميل لون أو شعار خاص فهو الأولى.",
   "branding.agency_name": "اسم الوكالة",
   "branding.logo_url": "رابط الشعار (https)",
@@ -23,6 +24,7 @@ export const MISC_AR: Record<string, string> = {
   "notif.cap_reached": "وصل الصرف إلى سقف الميزانية",
   "notif.over_threshold": "تجاوز الصرف حد التنبيه",
   "notif.empty": "لا توجد تنبيهات.",
+  "notif.empty_hint": "التنبيهات بتظهر هنا لما أي حساب يقرب من سقف الميزانية أو يعدّيه. السقف بيتظبط من صفحة التقارير.",
   "notif.go": "الانتقال إلى الإشعارات",
   "rep.title": "تقرير العميل",
   "rep.pick_client": "اختر العميل",
@@ -64,6 +66,8 @@ export const MISC_AR: Record<string, string> = {
   "rep.conversion_value": "قيمة التحويلات",
   "rep.no_platforms": "لا توجد منصات مربوطة بعد.",
   "rep.empty_pick": "اختر عميلاً من القائمة بالأعلى لعرض تقريره.",
+  "rep.no_clients_yet": "التقارير بتتبني لكل عميل، ومفيش عملاء لسه.",
+  "rep.add_a_client_first": "أضف عميل الأول",
   "rep.note": "الأرقام مسجلة من المنصات كما هي ولا يتم تقدير أي رقم. \"غير متاح\" تعني أن المنصة لم تُبلغ عن الرقم وليست صفراً.",
   "rep.copy_summary": "نسخ ملخص نصي",
   "rep.open_whatsapp": "فتح واتساب بالملخص",
@@ -107,6 +111,7 @@ export const MISC_AR: Record<string, string> = {
 
 export const MISC_EN: Record<string, string> = {
   "branding.title": "Agency identity",
+  "branding.preview_label": "Preview of what your client sees",
   "branding.intro": "This identity appears to your clients on the report link, the connect page and the printed report. A client's own colour or logo takes priority.",
   "branding.agency_name": "Agency name",
   "branding.logo_url": "Logo URL (https)",
@@ -129,6 +134,7 @@ export const MISC_EN: Record<string, string> = {
   "notif.cap_reached": "Spend reached the budget cap",
   "notif.over_threshold": "Spend passed the alert threshold",
   "notif.empty": "No alerts.",
+  "notif.empty_hint": "Alerts appear here when an account approaches or passes its budget cap. The cap is set on the Reports page.",
   "notif.go": "Go to notifications",
   "rep.title": "Client report",
   "rep.pick_client": "Choose the client",
@@ -170,6 +176,8 @@ export const MISC_EN: Record<string, string> = {
   "rep.conversion_value": "Conversion value",
   "rep.no_platforms": "No platforms connected yet.",
   "rep.empty_pick": "Choose a client above to see its report.",
+  "rep.no_clients_yet": "Reports are built per client, and there are no clients yet.",
+  "rep.add_a_client_first": "Add a client first",
   "rep.note": "Numbers are recorded from the platforms as returned and nothing is estimated. \"Not available\" means the platform did not report the number; it is not zero.",
   "rep.copy_summary": "Copy text summary",
   "rep.open_whatsapp": "Open WhatsApp with the summary",

@@ -64,6 +64,10 @@ export interface SyncRunDto {
           <button type="button" class="retry-btn" (click)="fetchDevConfigs()">{{ 'accounts.retry' | t }}</button>
         </p>
       }
+      @if (canManageDevelopers()) {
+        <!-- Was in the page subtitle, where every customer read it as a product warning. -->
+        <p class="admin-note" data-test="adapters-note">{{ 'accounts.adapters_engineering_note' | t }}</p>
+      }
       <div class="providers-grid">
         @for (p of providers(); track p.id) {
           <div class="provider-card">
@@ -156,7 +160,7 @@ export interface SyncRunDto {
           <h3 class="section-title">{{ 'accounts.active_connections' | t:{p0: (accounts().length)} }}</h3>
           <button type="button" class="btn-refresh" (click)="fetchAccounts()" [title]="'accounts.refresh_list' | t">
             <app-icon name="sync" [size]="15"></app-icon>
-            <span>Refresh</span>
+            <span>{{ 'accounts.refresh' | t }}</span>
           </button>
         </div>
 

@@ -10,6 +10,7 @@ import { BadgeComponent } from '../../shared/components/badge/badge.component';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { Router } from '@angular/router';
 
 export interface CampaignListItem {
   id: number;
@@ -152,6 +153,8 @@ export interface CampaignListItem {
         <app-empty-state
           [title]="'campaigns.no_campaigns_found' | t"
           [description]="'campaigns.no_advertising_campaigns_match_the' | t"
+          [actionLabel]="'campaigns.connect_an_ad_account' | t"
+          (actionClicked)="goToIntegrations()"
         />
       }
 
@@ -510,6 +513,12 @@ export interface CampaignListItem {
 })
 export class CampaignsFeatureComponent implements OnInit {
   private readonly i18n = inject(I18nService);
+  private readonly router = inject(Router);
+
+  /** The empty list is a dead end without this: the only way to get campaigns is an ad account. */
+  goToIntegrations(): void {
+    this.router.navigate(['/accounts']);
+  }
 
   /** Provider status words (ENABLED, PAUSED...) shown in Arabic; an unknown value stays as the provider sent it. */
   statusLabel(status: string | null | undefined): string {

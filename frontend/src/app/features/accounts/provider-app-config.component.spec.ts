@@ -130,7 +130,7 @@ describe('ProviderAppConfigComponent', () => {
     expect((el.querySelector('#snapchatAppId') as HTMLInputElement).value).toBe('snap-client');
     expect(el.textContent).toContain('عنوان إعادة التوجيه');
     expect(el.textContent).toContain('نسخ');
-    expect(el.textContent).toContain('Save Snapchat App');
+    expect(el.textContent).toContain('حفظ تطبيق Snapchat');
     expect(el.textContent).toContain('فحص الحقول المحفوظة');
     component.appIdInput = 'snap-revised';
     component.secretInput = 'fixture-rotated-secret';

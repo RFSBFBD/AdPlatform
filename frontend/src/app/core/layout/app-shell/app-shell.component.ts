@@ -178,26 +178,34 @@ interface NavItem {
 
     .sidebar-nav {
       flex: 1;
-      padding: 1.25rem 0.875rem;
+      padding: 0.9rem 0.875rem;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.125rem;
+      /* A visible scrollbar: the nav is taller than a 720px screen, and an
+         invisible scrollbar hides the last items (Approvals, Team) completely. */
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong, #cbd5e1) transparent;
     }
+
+    .sidebar-nav::-webkit-scrollbar { width: 6px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background-color: var(--border-strong, #cbd5e1); border-radius: 999px; }
+    .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
 
     .nav-section-title {
       font-size: 0.6875rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--text-subtle);
-      padding: 0.5rem 0.75rem 0.35rem;
+      padding: 0.25rem 0.75rem 0.2rem;
     }
 
     .nav-link {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.625rem 0.875rem;
+      padding: 0.5rem 0.875rem;
       border-radius: var(--radius-md);
       color: var(--text-muted);
       font-weight: 500;

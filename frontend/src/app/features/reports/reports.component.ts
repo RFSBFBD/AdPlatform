@@ -97,7 +97,14 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
           @if (copied()) { <span class="muted">{{ 'rep.copied' | t }}</span> }
         </div>
       } @else if (!error()) {
-        <p class="muted" data-test="rep-empty">{{ 'rep.empty_pick' | t }}</p>
+        @if (workspace.clients().length === 0) {
+          <p class="muted" data-test="rep-empty">
+            {{ 'rep.no_clients_yet' | t }}
+            <a routerLink="/clients">{{ 'rep.add_a_client_first' | t }}</a>
+          </p>
+        } @else {
+          <p class="muted" data-test="rep-empty">{{ 'rep.empty_pick' | t }}</p>
+        }
       }
     </section>
   `,
@@ -113,6 +120,7 @@ interface Report { client: { name: string }; start_date: string; end_date: strin
     .rule button:disabled { opacity: .5; cursor: not-allowed; }
     .box { border: 1px solid var(--border-subtle, #e2e8f0); border-radius: var(--radius-md, 12px); padding: 14px; }
     h2, h3, h4 { margin: 4px 0; }
+    .muted a { color: var(--primary, #4a0e27); font-weight: 700; text-decoration: underline; }
     table { border-collapse: collapse; width: 100%; }
     caption { text-align: start; font-size: 13px; opacity: .7; }
     th, td { text-align: start; padding: 6px 8px; border-bottom: 1px solid #e4e7ec; }
