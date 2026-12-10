@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencySubscription;
+use App\Services\Auth\EmailVerificationSync;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,10 @@ use Illuminate\Http\Request;
  */
 class AccountStatusController extends Controller
 {
-    public function __construct(private readonly VerificationCodeService $codes) {}
+    public function __construct(
+        private readonly VerificationCodeService $codes,
+        private readonly EmailVerificationSync $verification,
+    ) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -39,6 +43,11 @@ class AccountStatusController extends Controller
     private function payload(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        // Firebase's action page keeps the oobCode, so the link never reaches our
+        // confirm endpoint. Ask Firebase directly before reporting the flag.
+        $this->verification->sync($user);
+
         $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
 
         return response()->json([

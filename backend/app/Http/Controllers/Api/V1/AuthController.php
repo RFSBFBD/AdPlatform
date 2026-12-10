@@ -12,6 +12,7 @@ use App\Models\TrialClaim;
 use App\Models\User;
 use App\Services\Billing\TrialEligibility;
 use App\Support\PhoneNumber;
+use App\Services\Auth\EmailVerificationSync;
 use App\Services\Auth\VerificationCodeService;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,10 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function __construct(private readonly VerificationCodeService $codes) {}
+    public function __construct(
+        private readonly VerificationCodeService $codes,
+        private readonly EmailVerificationSync $verification,
+    ) {}
 
     /**
      * Authenticate user and issue Sanctum token.
@@ -72,6 +76,10 @@ class AuthController extends Controller
                 ],
             ], 401);
         }
+
+        // A verification link proves the address at Firebase, which redirects here
+        // without the code. Read that answer before deciding what this account is.
+        $this->verification->sync($user);
 
         if ($user->expireTrialIfPast()) {
             // The trial ran out: the account locks and the owner picks a paid plan,
