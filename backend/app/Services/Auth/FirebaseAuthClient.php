@@ -186,9 +186,19 @@ class FirebaseAuthClient
      * Whether Firebase already considers this address proven.
      *
      * The mirrored account is the only handle this app holds on the Firebase user,
-     * so it signs in with the derived password and reads the flag off the answer.
+     * so it signs in with the derived password and then asks who that token belongs
+     * to. The sign-in answer itself carries no verified flag: its documented body is
+     * kind, localId, email, displayName, idToken, registered, profilePicture, the
+     * oauth fields, refreshToken, expiresIn and the mfa fields, and nothing else
+     * (https://cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/signInWithPassword).
+     * Reading a flag off that answer yields false for every account, proven or not,
+     * so the flag is taken from accounts:lookup, where the account record carries it
+     * as a real boolean
+     * (https://cloud.google.com/identity-platform/docs/reference/rest/v1/UserInfo).
+     *
      * Null when Firebase cannot be asked: mail-provider trouble must never turn a
-     * page request into an error.
+     * page request into an error, and "we could not find out" must never be read as
+     * "not verified".
      */
     public function emailVerified(string $email): ?bool
     {
@@ -197,26 +207,51 @@ class FirebaseAuthClient
         }
 
         try {
-            $response = $this->post('accounts:signInWithPassword', [
+            $signIn = $this->post('accounts:signInWithPassword', [
                 'email' => $email,
                 'password' => $this->mirrorPassword($email),
                 'returnSecureToken' => true,
             ]);
+
+            if ($signIn->failed()) {
+                Log::warning('firebase.auth.email_verified_unavailable', [
+                    'call' => 'accounts:signInWithPassword',
+                    'code' => $this->errorCode($signIn) ?: ('HTTP '.$signIn->status()),
+                ]);
+
+                return null;
+            }
+
+            $idToken = (string) $signIn->json('idToken');
+
+            if ($idToken === '') {
+                Log::warning('firebase.auth.email_verified_unavailable', [
+                    'call' => 'accounts:signInWithPassword',
+                    'code' => 'NO_ID_TOKEN',
+                ]);
+
+                return null;
+            }
+
+            $lookup = $this->post('accounts:lookup', ['idToken' => $idToken]);
+
+            if ($lookup->failed()) {
+                Log::warning('firebase.auth.email_verified_unavailable', [
+                    'call' => 'accounts:lookup',
+                    'code' => $this->errorCode($lookup) ?: ('HTTP '.$lookup->status()),
+                ]);
+
+                return null;
+            }
+
+            $verified = $lookup->json('users.0.emailVerified');
+
+            return is_bool($verified) ? $verified : null;
         } catch (\Throwable $e) {
             Log::warning('firebase.auth.email_verified_unavailable', ['reason' => $e->getMessage()]);
 
             return null;
         }
-
-        if ($response->failed()) {
-            Log::warning('firebase.auth.email_verified_unavailable', [
-                'code' => $this->errorCode($response) ?: ('HTTP '.$response->status()),
-            ]);
-
-            return null;
-        }
-
-        return (bool) $response->json('emailVerified', false);
     }
 
     /**
