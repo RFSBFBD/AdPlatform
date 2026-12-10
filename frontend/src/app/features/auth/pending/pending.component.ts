@@ -107,15 +107,17 @@ const PLAN_NAMES: Record<string, string> = {
             </div>
           } @else if (!st.email_verified) {
             <div class="emailbox">
-              <p class="sub">{{ (codeSentNow() ? 'pending.email_code_body' : 'pending.email_code_body_idle') | t }}</p>
+              <p class="sub">{{ (codeSentNow() ? (linkSent() ? 'pending.email_link_body' : 'pending.email_code_body') : 'pending.email_code_body_idle') | t }}</p>
               <p class="hint">{{ lang() === 'ar' ? 'لو مش لاقي الرسالة، شوف مجلد الرسائل غير المرغوب فيها (Spam) أو All Mail.' : 'If you cannot find the email, check your spam folder or All Mail.' }}</p>
-              <app-code-input [value]="code()" (valueChange)="code.set($event)" [disabled]="busy()"
-                              [label]="'pending.code_placeholder' | t"></app-code-input>
-              <div class="row">
-                <app-button variant="primary" [loading]="busy()" [disabled]="!code()" (click)="verifyEmail()">
-                  <span>{{ 'pending.confirm' | t }}</span>
-                </app-button>
-              </div>
+              @if (!linkSent()) {
+                <app-code-input [value]="code()" (valueChange)="code.set($event)" [disabled]="busy()"
+                                [label]="'pending.code_placeholder' | t"></app-code-input>
+                <div class="row">
+                  <app-button variant="primary" [loading]="busy()" [disabled]="!code()" (click)="verifyEmail()">
+                    <span>{{ 'pending.confirm' | t }}</span>
+                  </app-button>
+                </div>
+              }
               @if (devCode()) { <small class="dev">{{ 'pending.test_mode_code' | t }}: <b dir="ltr">{{ devCode() }}</b></small> }
               <button type="button" class="resend" [disabled]="busy() || resendLeft() > 0" (click)="resendEmail()">
                 {{ resendLeft() > 0 ? ('auth.resend_in' | t) + ' ' + resendLeft() + 's' : ('pending.resend_code' | t) }}
@@ -201,6 +203,8 @@ export class PendingComponent implements OnInit, OnDestroy {
   private resendTimer: ReturnType<typeof setInterval> | null = null;
   readonly busy = signal(false);
   readonly devCode = signal<string | null>(null);
+  /** True when the message that went out is a link, not a six-digit code. */
+  readonly linkSent = signal(false);
   /** True only after a send this session really left, so the page never claims a code it did not send. */
   readonly codeSentNow = signal(false);
   /** Set when a send attempt failed, so the page says so instead of showing an empty code box. */
@@ -303,6 +307,7 @@ export class PendingComponent implements OnInit, OnDestroy {
         this.busy.set(false);
         this.deliveryFailed.set(null);
         this.codeSentNow.set(delivery.delivery === 'sent' || delivery.delivery === 'test');
+        this.linkSent.set(delivery.provider === 'firebase-link');
         this.devCode.set(delivery.test_code ?? null);
         this.startResendCountdown(delivery.resend_in ?? 60);
       },

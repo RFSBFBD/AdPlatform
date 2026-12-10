@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\Auth\FirebaseAuthClient;
 use App\Services\Auth\FirebaseAuthException;
+use App\Services\Auth\VerificationCodeService;
 use App\Support\PasswordPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,10 @@ use Illuminate\Validation\ValidationException;
  */
 class FirebaseAuthController extends Controller
 {
-    public function __construct(private readonly FirebaseAuthClient $firebase) {}
+    public function __construct(
+        private readonly FirebaseAuthClient $firebase,
+        private readonly VerificationCodeService $codes,
+    ) {}
 
     /**
      * Set a new password from the oobCode in the emailed reset link.
@@ -77,9 +81,13 @@ class FirebaseAuthController extends Controller
 
         $user = User::where('email', strtolower(trim($email)))->first();
 
-        if ($user && $user->email_verified_at === null) {
-            $user->forceFill(['email_verified_at' => now()])->save();
-            AuditLog::log('auth.email.verified', $user->id, 'User', (string) $user->id);
+        if ($user) {
+            $wasVerified = $user->email_verified_at !== null;
+            $this->codes->activateAfterVerification($user);
+
+            if (! $wasVerified) {
+                AuditLog::log('auth.email.verified', $user->id, 'User', (string) $user->id);
+            }
         }
 
         return response()->json(['success' => true, 'message' => 'Email verified.']);

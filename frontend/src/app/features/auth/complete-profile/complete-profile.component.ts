@@ -56,20 +56,24 @@ import { DEMO_CONTACT_URL } from '../../landing/landing.content';
               </a>
             </div>
           }
-          <form (ngSubmit)="verifyEmail()" class="auth-form">
-            <div class="form-group">
-              <label for="email-code" class="form-label">{{ 'auth.verify_email_code' | t }}</label>
-              <app-code-input [value]="emailCode()" (valueChange)="emailCode.set($event)"
-                              [disabled]="emailBusy()" [error]="!!deliveryMessage()"
-                              [label]="'auth.verify_email_code' | t"></app-code-input>
-              @if (devCode()) { <small class="dev">{{ 'auth.test_mode_code' | t }}: <b dir="ltr">{{ devCode() }}</b></small> }
-            </div>
-            <div class="form-actions">
-              <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="emailBusy()" [disabled]="!emailCode()">
-                <span>{{ 'auth.confirm_code' | t }}</span>
-              </app-button>
-            </div>
-          </form>
+          @if (linkSent()) {
+            <p class="hint">{{ 'auth.verification_link_sent' | t }}</p>
+          } @else {
+            <form (ngSubmit)="verifyEmail()" class="auth-form">
+              <div class="form-group">
+                <label for="email-code" class="form-label">{{ 'auth.verify_email_code' | t }}</label>
+                <app-code-input [value]="emailCode()" (valueChange)="emailCode.set($event)"
+                                [disabled]="emailBusy()" [error]="!!deliveryMessage()"
+                                [label]="'auth.verify_email_code' | t"></app-code-input>
+                @if (devCode()) { <small class="dev">{{ 'auth.test_mode_code' | t }}: <b dir="ltr">{{ devCode() }}</b></small> }
+              </div>
+              <div class="form-actions">
+                <app-button type="submit" variant="primary" [fullWidth]="true" [loading]="emailBusy()" [disabled]="!emailCode()">
+                  <span>{{ 'auth.confirm_code' | t }}</span>
+                </app-button>
+              </div>
+            </form>
+          }
           <button type="button" class="resend" [disabled]="resendLeft() > 0 || emailBusy()" (click)="resendEmail()">
             {{ resendLeft() > 0 ? ('auth.resend_in' | t) + ' ' + resendLeft() + 's' : ('auth.resend_code' | t) }}
           </button>
@@ -182,6 +186,8 @@ export class CompleteProfileComponent {
   readonly resendLeft = signal(0);
 
   readonly emailCode = signal('');
+  /** True when the message that went out is a link, not a six-digit code. */
+  readonly linkSent = signal(false);
   /** Set when the code could not be delivered, so the screen never pretends one was sent. */
   readonly deliveryMessage = signal<string | null>(null);
   readonly contactUrl = DEMO_CONTACT_URL;
@@ -253,6 +259,7 @@ export class CompleteProfileComponent {
         this.deliveryMessage.set(delivered ? null : (verification?.error ?? (this.lang() === 'ar'
           ? 'ما قدرناش نبعت كود التحقق على بريدك. جرّب تبعته تاني أو كلّمنا على واتساب.'
           : 'We could not send the verification code to your email. Try again or contact us on WhatsApp.')));
+        this.linkSent.set(verification?.provider === 'firebase-link');
         this.devCode.set(verification?.test_code ?? null);
         this.startCountdown(verification?.resend_in ?? 60);
         this.stage.set('email');
@@ -287,6 +294,7 @@ export class CompleteProfileComponent {
       next: (delivery) => {
         this.emailBusy.set(false);
         this.deliveryMessage.set(null);
+        this.linkSent.set(delivery.provider === 'firebase-link');
         this.devCode.set(delivery.test_code ?? null);
         this.startCountdown(delivery.resend_in ?? 60);
       },

@@ -72,6 +72,12 @@ const customerRoutes: Routes = [
     loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
   },
   {
+    // Where an emailed verification link lands. No guard: the link is opened in a
+    // fresh browser, and the code in it is the only credential the page needs.
+    path: 'verify-email',
+    loadComponent: () => import('./features/auth/verify-email/verify-email.component').then(m => m.VerifyEmailComponent)
+  },
+  {
     path: 'pending',
     loadComponent: () => import('./features/auth/pending/pending.component').then(m => m.PendingComponent)
   },
