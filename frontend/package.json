@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "build:admin": "ng build --configuration admin",
-    "csp:headers": "node scripts/csp-headers.mjs dist/frontend-staging/browser"
+    "csp:headers": "node scripts/csp-headers.mjs dist/frontend/browser",
+    "csp:headers:staging": "node scripts/csp-headers.mjs dist/frontend-staging/browser"
   },
   "private": true,
   "packageManager": "npm@11.12.1",
