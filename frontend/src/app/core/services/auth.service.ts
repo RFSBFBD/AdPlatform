@@ -86,6 +86,15 @@ export class AuthService {
   }
 
   /**
+   * Confirms an address from the oobCode in the emailed verification link. The API
+   * finishes it with Firebase, so the link never has to be opened on Firebase's own
+   * page: the visitor lands on this site and stays here.
+   */
+  firebaseVerify(oobCode: string): Observable<{ success: boolean; message?: string }> {
+    return this.http.post<{ success: boolean; message?: string }>('/api/v1/auth/firebase/verify', { oobCode });
+  }
+
+  /**
    * Exchanges the one-time code from the Google callback for a session token.
    * The caller decides what to do with it: an approved account goes straight to
    * the dashboard, a new one finishes its details, a pending one waits.
@@ -133,11 +142,11 @@ export class AuthService {
 
   completeProfile(payload: { name?: string; whatsapp?: string; plan?: string; discount_code?: string }): Observable<{
     success: boolean;
-    data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number; error?: string | null } | null };
+    data?: { email_verified: boolean; email_verification: { delivery: string; provider?: string | null; test_code?: string | null; resend_in?: number; error?: string | null } | null };
   }> {
     return this.http.post<{
       success: boolean;
-      data?: { email_verified: boolean; email_verification: { delivery: string; test_code?: string | null; resend_in?: number; error?: string | null } | null };
+      data?: { email_verified: boolean; email_verification: { delivery: string; provider?: string | null; test_code?: string | null; resend_in?: number; error?: string | null } | null };
     }>('/api/v1/auth/complete-profile', payload);
   }
 

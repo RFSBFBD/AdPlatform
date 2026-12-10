@@ -42,6 +42,10 @@ return [
         'api_key' => env('FIREBASE_WEB_API_KEY'),
         'base_url' => env('FIREBASE_BASE_URL', 'https://identitytoolkit.googleapis.com/v1'),
         'continue_url' => env('FIREBASE_CONTINUE_URL', rtrim((string) env('FRONTEND_URL', ''), '/').'/reset-password'),
+        // Where the emailed verification link lands. It has to be a page on the
+        // product site: the link is opened in a browser, and the API host only
+        // answers JSON, so a link pointing there cannot finish the flow.
+        'verify_continue_url' => env('FIREBASE_VERIFY_CONTINUE_URL', rtrim((string) env('FRONTEND_URL', ''), '/').'/verify-email'),
         'timeout' => (int) env('FIREBASE_TIMEOUT', 15),
     ],
 

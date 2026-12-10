@@ -12,9 +12,7 @@ use RuntimeException;
  *
  * Firebase is the mailer only: it owns delivery of verification and password
  * reset messages, because its emails come from a domain Google already signs
- * for. Laravel keeps owning sessions and the password hash; the two are kept in
- * step by resetting the Firebase password with the same oobCode the user used,
- * so nobody ever holds a password the other side does not know.
+ * for. Laravel keeps owning sessions and the password hash.
  */
 class FirebaseAuthClient
 {
@@ -22,6 +20,11 @@ class FirebaseAuthClient
     public const ERROR_EMAIL_NOT_FOUND = 'EMAIL_NOT_FOUND';
     public const ERROR_INVALID_OOB_CODE = 'INVALID_OOB_CODE';
     public const ERROR_EXPIRED_OOB_CODE = 'EXPIRED_OOB_CODE';
+    public const ERROR_INVALID_PASSWORD = 'INVALID_PASSWORD';
+    public const ERROR_OPERATION_NOT_ALLOWED = 'OPERATION_NOT_ALLOWED';
+
+    /** The language of the templates Firebase sends for us. */
+    private const MAIL_LOCALE = 'ar';
 
     public function isConfigured(): bool
     {
@@ -31,14 +34,17 @@ class FirebaseAuthClient
     /**
      * Mirror a Laravel user into Firebase so Firebase can send to that address.
      *
-     * The Firebase password is random and never stored: sign-in stays with
-     * Laravel, and a reset replaces it with whatever the user picks later.
+     * The Firebase password is derived from the application key and the address,
+     * never stored: sign-in stays with Laravel, and a reset puts the derived value
+     * back once the code is spent. Deriving it is what makes a verification link
+     * possible at all, because Firebase only mails a verification link for an
+     * account it can authenticate first.
      */
     public function ensureUser(string $email): void
     {
         $response = $this->post('accounts:signUp', [
             'email' => $email,
-            'password' => $this->randomPassword(),
+            'password' => $this->mirrorPassword($email),
             'returnSecureToken' => true,
         ]);
 
@@ -64,6 +70,44 @@ class FirebaseAuthClient
     }
 
     /**
+     * Ask Firebase to email a verification link that comes back to our page.
+     *
+     * Firebase only sends a verification link for a user it can authenticate, so
+     * the mirrored account is signed in first and the ID token that comes back is
+     * what the send call carries.
+     */
+    public function sendEmailVerification(string $email): void
+    {
+        $this->ensureUser($email);
+        $idToken = $this->signIn($email);
+
+        $response = $this->post('accounts:sendOobCode', [
+            'requestType' => 'VERIFY_EMAIL',
+            'idToken' => $idToken,
+            'continueUrl' => $this->verifyContinueUrl(),
+        ]);
+
+        if ($response->failed()) {
+            $this->fail('accounts:sendOobCode', $response);
+        }
+    }
+
+    /**
+     * The page a verification link lands on. It is always the product site: the
+     * API host answers JSON, so a link pointing there cannot finish the flow.
+     */
+    public function verifyContinueUrl(): string
+    {
+        $configured = trim((string) config('services.firebase.verify_continue_url'));
+
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        return rtrim((string) config('services.google.frontend_url', config('app.url')), '/').'/verify-email';
+    }
+
+    /**
      * Set the Firebase password from the oobCode in the emailed link.
      *
      * @return string the address the code belongs to
@@ -79,7 +123,49 @@ class FirebaseAuthClient
             $this->fail('accounts:resetPassword', $response);
         }
 
-        return (string) $response->json('email');
+        $email = (string) $response->json('email');
+
+        // Firebase now holds the password the user just picked. That is not the
+        // derived mirror this app signs the account in with, and sending the next
+        // verification message depends on that sign-in, so the mirror goes back.
+        $this->restoreMirrorPassword($email, $newPassword);
+
+        return $email;
+    }
+
+    /**
+     * Put the derived mirror password back after a reset replaced it.
+     *
+     * Best effort on purpose: the user's reset already succeeded, so nothing here
+     * may fail it. A failed restore only costs the next verification message, and
+     * it is logged rather than thrown.
+     */
+    private function restoreMirrorPassword(string $email, string $chosenPassword): void
+    {
+        if (trim($email) === '' || $chosenPassword === '') {
+            return;
+        }
+
+        try {
+            $idToken = $this->signInWithPassword($email, $chosenPassword);
+
+            $response = $this->post('accounts:update', [
+                'idToken' => $idToken,
+                'password' => $this->mirrorPassword($email),
+            ]);
+
+            if ($response->failed()) {
+                Log::warning('firebase.auth.mirror_restore_failed', [
+                    'call' => 'accounts:update',
+                    'code' => $this->errorCode($response) ?: ('HTTP '.$response->status()),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('firebase.auth.mirror_restore_failed', [
+                'call' => 'accounts:signInWithPassword',
+                'reason' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
@@ -97,6 +183,38 @@ class FirebaseAuthClient
     }
 
     /**
+     * Sign the mirrored account in and return its ID token.
+     */
+    private function signIn(string $email): string
+    {
+        return $this->signInWithPassword($email, $this->mirrorPassword($email));
+    }
+
+    /**
+     * Sign the account in with an explicit password and return its ID token.
+     */
+    private function signInWithPassword(string $email, string $password): string
+    {
+        $response = $this->post('accounts:signInWithPassword', [
+            'email' => $email,
+            'password' => $password,
+            'returnSecureToken' => true,
+        ]);
+
+        if ($response->failed()) {
+            $this->fail('accounts:signInWithPassword', $response);
+        }
+
+        $token = (string) $response->json('idToken');
+
+        if ($token === '') {
+            throw new FirebaseAuthException('accounts:signInWithPassword returned no idToken', 'NO_ID_TOKEN');
+        }
+
+        return $token;
+    }
+
+    /**
      * @param  array<string, mixed>  $payload
      */
     private function post(string $path, array $payload): Response
@@ -111,6 +229,7 @@ class FirebaseAuthClient
         return Http::timeout((int) config('services.firebase.timeout', 15))
             ->acceptJson()
             ->asJson()
+            ->withHeaders(['X-Firebase-Locale' => self::MAIL_LOCALE])
             ->post($url, $payload);
     }
 
@@ -128,8 +247,20 @@ class FirebaseAuthClient
         throw new FirebaseAuthException($call.' failed: '.$code, $code);
     }
 
-    private function randomPassword(): string
+    /**
+     * The password this app sets on the mirrored Firebase account.
+     *
+     * Derived, so it is never stored and every process computes the same value. It
+     * only guards an account that holds nothing but an email address.
+     */
+    private function mirrorPassword(string $email): string
     {
-        return bin2hex(random_bytes(24));
+        $key = (string) config('app.key');
+
+        if ($key === '') {
+            throw new RuntimeException('APP_KEY is empty, so the Firebase mirror password cannot be derived.');
+        }
+
+        return 'mirror-'.hash_hmac('sha256', 'firebase-mirror:'.mb_strtolower(trim($email)), $key);
     }
 }

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\VerificationCode;
-use App\Models\AgencySubscription;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,19 +52,7 @@ class VerificationController extends Controller
             return $this->fail('CODE_NOT_ACCEPTED', 'That code can no longer be used. Ask for a new one.', 422);
         }
 
-        if ($user->email_verified_at === null) {
-            $user->forceFill(['email_verified_at' => now()])->save();
-        }
-
-        // The trial clock starts at the email confirmation, not at sign-up, and the
-        // account opens here: until this point it had no confirmed address.
-        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
-        if ($subscription !== null && $subscription->status === 'trial' && $user->status !== 'active') {
-            $days = max(1, (int) config('platform.trial_days', 3));
-            $subscription->trial_ends_at = now()->addDays($days);
-            $subscription->save();
-            $user->forceFill(['status' => 'active'])->save();
-        }
+        $this->codes->activateAfterVerification($user);
 
         return response()->json([
             'success' => true,

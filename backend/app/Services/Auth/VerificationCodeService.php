@@ -3,6 +3,8 @@
 namespace App\Services\Auth;
 
 use App\Mail\VerificationCodeMail;
+use App\Models\AgencySubscription;
+use App\Models\User;
 use App\Models\VerificationCode;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -25,6 +27,8 @@ class VerificationCodeService
     private const MAX_ATTEMPTS = 5;
     private const TOKEN_TTL_MINUTES = 30;
     private const CODE_TTL_MINUTES = 10;
+
+    public function __construct(private readonly FirebaseAuthClient $firebase) {}
 
     /** Sends a fresh code. Returns the delivery outcome; throws when the address or the pace is not acceptable. */
     public function send(string $destination, string $purpose = self::PURPOSE_SIGNUP, ?string $ip = null): array
@@ -102,6 +106,10 @@ class VerificationCodeService
      */
     public function deliveryState(): array
     {
+        if ($this->usesFirebaseLinks()) {
+            return ['available' => true, 'mode' => 'email-link', 'message' => null];
+        }
+
         $mailer = (string) config('mail.default', 'log');
 
         if (! in_array($mailer, ['log', 'array', ''], true)) {
@@ -149,6 +157,23 @@ class VerificationCodeService
      */
     private function sendEmail(string $to, string $code, int $ttlMinutes): array
     {
+        // With the auth mailer switched to Firebase the message is a link Google
+        // delivers from a domain it already signs for. The app's own mailer below
+        // stays as the fallback: a provider outage must never leave someone with no
+        // way to confirm the address they just signed up with.
+        if ($this->usesFirebaseLinks()) {
+            try {
+                $this->firebase->sendEmailVerification($to);
+
+                return ['status' => VerificationCode::STATUS_SENT, 'provider' => 'firebase-link'];
+            } catch (\Throwable $e) {
+                Log::warning('auth.verification.firebase_fallback', [
+                    'destination' => $to,
+                    'reason' => $e->getMessage(),
+                ]);
+            }
+        }
+
         $mailer = (string) config('mail.default', 'log');
         // Any mailer that actually leaves the app counts, including the Gmail API
         // transport used on Render. Only the local log/array mailers keep the flow closed.
@@ -294,5 +319,34 @@ class VerificationCodeService
         $trimmed = strtolower(trim($value));
 
         return filter_var($trimmed, FILTER_VALIDATE_EMAIL) ? $trimmed : null;
+    }
+
+    /** True when verification mail is delivered by Firebase instead of the app's mailer. */
+    private function usesFirebaseLinks(): bool
+    {
+        return (string) config('services.firebase.driver', 'laravel') === 'firebase'
+            && $this->firebase->isConfigured();
+    }
+
+    /**
+     * Everything that happens the moment an address is proven: the flag and the
+     * trial clock. Both confirmation routes call it, so a link and a six-digit code
+     * can never open an account differently.
+     */
+    public function activateAfterVerification(User $user): void
+    {
+        if ($user->email_verified_at === null) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        // The trial clock starts at the email confirmation, not at sign-up, and the
+        // account opens here: until this point it had no confirmed address.
+        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
+        if ($subscription !== null && $subscription->status === 'trial' && $user->status !== 'active') {
+            $days = max(1, (int) config('platform.trial_days', 3));
+            $subscription->trial_ends_at = now()->addDays($days);
+            $subscription->save();
+            $user->forceFill(['status' => 'active'])->save();
+        }
     }
 }
