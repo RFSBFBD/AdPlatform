@@ -70,7 +70,13 @@ class GoogleAdsAdapter implements AdvertisingProviderInterface
         }, 'oauth2.googleapis.com/token');
 
         if ($response->failed()) {
-            throw new RuntimeException('Google OAuth exchange failed: '.$response->body());
+            // Strip this app's own secret before the provider's answer can reach a log.
+            $body = (string) $response->body();
+            $secret = (string) ($this->config->app_secret ?? '');
+            if ($secret !== '') {
+                $body = str_replace($secret, '••••••••', $body);
+            }
+            throw new RuntimeException('Google OAuth exchange failed: '.mb_substr($body, 0, 500));
         }
 
         $data = $response->json();
