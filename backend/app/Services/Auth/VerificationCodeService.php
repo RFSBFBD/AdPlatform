@@ -89,6 +89,9 @@ class VerificationCodeService
 
         return [
             'destination' => $target,
+            // Which shape the person should expect: a link they open, or a six-digit code they type.
+            // The screen uses this so it never asks for a code that was never sent.
+            'mode' => $this->usesFirebaseLinks() ? 'link' : 'code',
             'delivery' => $delivery['status'],
             'provider' => $delivery['provider'] ?? null,
             'expires_in' => $ttl * 60,

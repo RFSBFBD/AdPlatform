@@ -21,6 +21,10 @@ class OAuthManager
 
     public function getAdapter(string $provider): AdvertisingProviderInterface
     {
+        if (config('advertising.fake_provider')) {
+            return new \App\Services\Advertising\Adapters\FakeAdsAdapter(strtolower($provider));
+        }
+
         if (!self::isProviderEnabled($provider)) {
             throw new InvalidArgumentException("Unsupported advertising provider: '{$provider}'");
         }
@@ -51,6 +55,28 @@ class OAuthManager
     public function isAllowedRedirectUri(string $uri): bool
     {
         return in_array($uri, (array) config('oauth.allowed_redirect_uris', []), true);
+    }
+
+    /**
+     * The address the provider sends the browser back to. It is a backend route, never a page in the
+     * app: the authorization code is exchanged on the server and never reaches the browser code path.
+     */
+    public function callbackUrl(string $provider): string
+    {
+        return url('/api/v1/integrations/oauth/'.strtolower($provider).'/callback');
+    }
+
+    /** Read a state without consuming it, so a bad attempt does not burn the real one. */
+    public function peekState(string $state): ?array
+    {
+        $payload = Cache::get("oauth_state:{$state}");
+
+        return is_array($payload) ? $payload : null;
+    }
+
+    public function consumeState(string $state): void
+    {
+        Cache::forget("oauth_state:{$state}");
     }
 
     public function generateState(string $provider, int $userId): string

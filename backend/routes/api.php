@@ -89,6 +89,12 @@ Route::prefix('v1')->group(function () {
     // 3. Protected Authenticated Endpoints
     // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
     Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:site-track');
+    // OAuth return leg. Public: the provider redirects the browser here with a code, and the state that
+    // was created before the redirect identifies the user. The code is exchanged server side.
+    Route::get('/integrations/oauth/{provider}/callback', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'handleProviderCallback'])
+        ->whereIn('provider', ['meta', 'google', 'tiktok', 'snapchat', 'x', 'linkedin', 'amazon', 'microsoft', 'outbrain', 'apple', 'spotify', 'reddit', 'pinterest', 'taboola'])
+        ->middleware('throttle:site-track');
+
     Route::get('/site-config', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'config']);
     Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:site-track-forget');
 
@@ -231,7 +237,7 @@ Route::prefix('v1')->group(function () {
         Route::prefix('integrations')->group(function () {
             Route::post('/{provider}/credential-discovery', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'discoverCredentialAccounts']);
             Route::get('/oauth/{provider}/redirect', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'getRedirectUrl']);
-            Route::get('/oauth/{provider}/callback', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'handleCallback']);
+            Route::get('/{provider}/discovered', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'discoveredAccounts']);
             Route::post('/{provider}/connect', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'connectAccounts']);
         });
 

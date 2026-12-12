@@ -57,6 +57,8 @@ class DeveloperConfigController extends Controller
             'app_id' => 'nullable|string|max:255',
             'app_secret' => 'nullable|string',
             'developer_token' => 'nullable|string',
+            'project_id' => 'nullable|string|max:255',
+            'access_level' => 'nullable|in:test,explorer,basic,standard',
             'redirect_uri' => 'nullable|url|max:500',
             'api_version' => 'nullable|string|max:50',
             'is_enabled' => 'nullable|boolean',
@@ -85,6 +87,19 @@ class DeveloperConfigController extends Controller
             $config->api_version = $request->api_version;
         }
 
+        // Google Cloud project and access level live in extra_settings: additive, so an existing
+        // configuration keeps working and nothing has to be migrated.
+        if ($request->has('project_id') || $request->has('access_level')) {
+            $extra = (array) ($config->extra_settings ?? []);
+            if ($request->has('project_id')) {
+                $extra['project_id'] = $request->input('project_id') ?: null;
+            }
+            if ($request->has('access_level')) {
+                $extra['access_level'] = $request->input('access_level') ?: null;
+            }
+            $config->extra_settings = $extra;
+        }
+
         if ($request->has('is_enabled')) {
             $config->is_enabled = $request->boolean('is_enabled');
         }
@@ -97,6 +112,7 @@ class DeveloperConfigController extends Controller
             'has_app_id' => !empty($config->app_id),
             'has_app_secret' => !empty($config->app_secret),
             'has_developer_token' => !empty($config->developer_token),
+            'has_project_id' => !empty($config->extra_settings['project_id'] ?? null),
         ]);
 
         return response()->json([

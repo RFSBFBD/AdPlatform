@@ -57,6 +57,22 @@ export interface SyncRunDto {
       </div>
 
 
+      <!-- Accounts the platform just returned. It sits at the top of the page so the person who has
+           just approved permissions sees what to import instead of hunting for it further down. -->
+      @if (discovered(); as d) {
+        <section class="discovered" id="discovered-accounts" [attr.aria-label]="'accounts.accounts_found' | t">
+          <h3>{{ 'accounts.accounts_found_on' | t:{p0: (d.provider)} }}</h3>
+          @if (!d.accounts.length) { <p>{{ 'accounts.no_ad_accounts_were_returned' | t }}</p> }
+          @for (a of d.accounts; track a.external_account_id) {
+            <label style="display:block;margin:6px 0">
+              <input type="checkbox" [checked]="selectedIds().includes(a.external_account_id)" (change)="toggleSelected(a.external_account_id)" />
+              {{ a.account_name }} ({{ a.external_account_id }}){{ a.currency ? ' - ' + a.currency : '' }}
+            </label>
+          }
+          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">{{ 'accounts.connect_selected' | t }}</app-button>
+        </section>
+      }
+
       <!-- رحلة التكامل الموحّدة: الخطوة 1 (للمدير) تضبط تطبيق المطوّر للمنصة، والخطوة 2 تربط حساباً إعلانياً -->
       @if (canManageDevelopers() && devConfigStatus() === 'error') {
         <p class="admin-note">
@@ -250,20 +266,6 @@ export interface SyncRunDto {
         }
       </div>
 
-      <!-- نافذة عدّاد استيراد البيانات -->
-      @if (discovered(); as d) {
-        <section class="discovered" [attr.aria-label]="'accounts.accounts_found' | t">
-          <h3>{{ 'accounts.accounts_found_on' | t:{p0: (d.provider)} }}</h3>
-          @if (!d.accounts.length) { <p>{{ 'accounts.no_ad_accounts_were_returned' | t }}</p> }
-          @for (a of d.accounts; track a.external_account_id) {
-            <label style="display:block;margin:6px 0">
-              <input type="checkbox" [checked]="selectedIds().includes(a.external_account_id)" (change)="toggleSelected(a.external_account_id)" />
-              {{ a.account_name }} ({{ a.external_account_id }}){{ a.currency ? ' - ' + a.currency : '' }}
-            </label>
-          }
-          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">{{ 'accounts.connect_selected' | t }}</app-button>
-        </section>
-      }
       <p class="x-note" style="font-size:13px;opacity:.8">{{ 'accounts.x_ads_supports_a_separate' | t }}</p>
 
       <app-modal 
@@ -916,7 +918,12 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   // manage-developers, enforced again by the backend) sits next to account
   // connection (Step 2). Ad data always comes from the OAuth-connected account
   // in Step 2; Step 1 only identifies this platform's app at the provider.
-  readonly canManageDevelopers = computed(() => this.authService.hasPermission('manage-developers'));
+  /**
+   * The developer settings API is restricted to platform admins, so the permission alone is not enough:
+   * an agency owner with manage-developers used to see a red 'could not load' banner for a section the
+   * API would never answer. The page now asks only when the server will answer.
+   */
+  readonly canManageDevelopers = computed(() => this.authService.hasPermission('manage-developers') && this.authService.isPlatformAdmin());
   readonly devConfigStatus = signal<'loading' | 'loaded' | 'error'>('loading');
   readonly devConfigs: Record<ProviderId, ProviderConfigDto> = {
     meta: createDefaultConfig('meta'),
@@ -1013,38 +1020,59 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * The provider sent the browser back to the API, not here. All this page receives is a short flag:
+   * connected, or an error with a reason. The accounts are then read from the server, and no code,
+   * token, or verifier ever reaches this code path.
+   */
   private handleOAuthReturn(): void {
     if (typeof window === 'undefined') return;
-    const parsed = parseOAuthCallback(window.location.search, window.localStorage);
-    if (!parsed) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get('oauth');
+    if (!result) return;
+
+    const provider = (params.get('provider') || '').toLowerCase();
+    const reason = params.get('reason') || '';
     window.history.replaceState({}, '', window.location.pathname);
-    if ('error' in parsed) {
-      this.showModal(this.i18n.t('accounts.connection_not_completed'), parsed.error);
+    window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
+    window.localStorage.removeItem('adplatform_x_oauth_state');
+
+    if (result !== 'connected') {
+      const messages: Record<string, string> = {
+        state: this.i18n.t('accounts.oauth_error_state'),
+        denied: this.i18n.t('accounts.oauth_error_denied'),
+        provider: this.i18n.t('accounts.oauth_error_provider'),
+      };
+      this.showModal(this.i18n.t('accounts.connection_not_completed'), messages[reason] || this.i18n.t('accounts.oauth_error_generic'));
       return;
     }
-    const redirectUri = window.location.origin + '/accounts';
-    const qs = new URLSearchParams({ code: parsed.code, state: parsed.state, redirect_uri: redirectUri });
-    if(parsed.oauth_token) qs.set('oauth_token',parsed.oauth_token);
-    if(parsed.oauth_verifier) qs.set('oauth_verifier',parsed.oauth_verifier);
+
     this.http.get<{ success: boolean; data: { provider: string; accounts: any[] } }>(
-      `/api/v1/integrations/oauth/${parsed.provider}/callback?${qs.toString()}`
+      `/api/v1/integrations/${encodeURIComponent(provider)}/discovered`
     ).subscribe({
       next: (res) => {
-        window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
-        window.localStorage.removeItem('adplatform_x_oauth_state');
         if (res?.success && res.data?.accounts) {
           this.discovered.set({ provider: res.data.provider, accounts: res.data.accounts });
           this.selectedIds.set([]);
+          this.revealDiscovered();
         } else {
           this.showModal(this.i18n.t('accounts.connection_not_completed'), this.i18n.t('accounts.the_server_did_not_return'));
         }
       },
       error: (err) => {
-        window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
-        window.localStorage.removeItem('adplatform_x_oauth_state');
-        this.showModal(this.i18n.t('accounts.connection_not_completed'), err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be'));
+        this.showModal(
+          this.i18n.t('accounts.connection_not_completed'),
+          err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be')
+        );
       }
     });
+  }
+
+  /** Scroll the freshly discovered accounts into view; they are the reason the person came back. */
+  private revealDiscovered(): void {
+    if (typeof document === 'undefined') return;
+    setTimeout(() => document.getElementById('discovered-accounts')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
   toggleSelected(id: string): void {
@@ -1165,16 +1193,17 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     this.connectingProvider.set(provider);
     if (provider === 'taboola' || provider === 'apple') {
       this.http.post<{success: boolean; data: {provider: string; accounts: any[]}}>(`/api/v1/integrations/${provider}/credential-discovery`, {}).subscribe({
-        next: res => { this.connectingProvider.set(null); this.discovered.set(res.data); this.selectedIds.set([]); },
+        next: res => { this.connectingProvider.set(null); this.discovered.set(res.data); this.selectedIds.set([]); this.revealDiscovered(); },
         error: err => { this.connectingProvider.set(null); this.modalTitle.set(provider.toUpperCase() + this.i18n.t('accounts.account_discovery')); this.modalMessage.set(err.error?.message || this.i18n.t('accounts.discovery_failed_administrator_credentials_and')); this.isModalOpen.set(true); }
       });
       return;
     }
     window.localStorage.setItem(OAUTH_PROVIDER_KEY, provider);
-    const redirectUri = window.location.origin + '/accounts';
 
+    // No redirect_uri is sent: the server hands the provider its own callback route, so the
+    // authorization code is exchanged on the server and never travels through this app.
     this.http.get<{ success: boolean; data: { auth_url: string; state: string } }>(
-      `/api/v1/integrations/oauth/${provider}/redirect?redirect_uri=${encodeURIComponent(redirectUri)}`
+      `/api/v1/integrations/oauth/${provider}/redirect`
     ).subscribe({
       next: (res) => {
         this.connectingProvider.set(null);

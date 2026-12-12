@@ -30,7 +30,15 @@ class VerificationController extends Controller
         }
 
         if (($result['delivery'] ?? '') === VerificationCode::STATUS_FAILED) {
-            return $this->fail('DELIVERY_FAILED', (string) ($result['error'] ?? 'The code could not be sent.'), 502);
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'DELIVERY_FAILED',
+                    'message' => (string) ($result['error'] ?? 'The code could not be sent.'),
+                    // Still tells the screen which shape to offer when the person asks again.
+                    'mode' => $result['mode'] ?? 'code',
+                ],
+            ], 502);
         }
 
         return response()->json(['success' => true, 'data' => $result]);

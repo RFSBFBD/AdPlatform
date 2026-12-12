@@ -62,7 +62,9 @@ class MetaAdsAdapter implements AdvertisingProviderInterface
         }, 'meta:oauth/access_token');
 
         if ($response->failed()) {
-            throw new RuntimeException("Meta OAuth exchange failed: " . $response->body());
+            // A provider error body can echo the request, so the app secret is stripped before it is
+            // logged or stored anywhere.
+            throw new RuntimeException('Meta OAuth exchange failed: ' . $this->redact((string) $response->body()));
         }
 
         $data = $response->json();
@@ -526,5 +528,16 @@ class MetaAdsAdapter implements AdvertisingProviderInterface
         if (!$this->config || empty($this->config->app_id) || empty($this->config->app_secret)) {
             throw new RuntimeException("Meta Marketing API credentials have not been configured.");
         }
+    }
+
+    /** Remove this app's own credentials from text that came back from the provider. */
+    private function redact(string $text): string
+    {
+        $secret = (string) ($this->config->app_secret ?? '');
+        if ($secret !== '') {
+            $text = str_replace($secret, '••••••••', $text);
+        }
+
+        return mb_substr($text, 0, 500);
     }
 }

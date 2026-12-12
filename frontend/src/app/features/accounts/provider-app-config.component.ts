@@ -1,4 +1,5 @@
 import './accounts-dict';
+import { apiUrl } from '../../core/interceptors/api-base';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, input, model, signal } from '@angular/core';
@@ -17,6 +18,9 @@ export interface ProviderConfigDto {
   app_id: string | null;
   has_secret: boolean;
   masked_secret: string | null;
+  oauth_callback_url?: string | null;
+  project_id: string | null;
+  access_level: string | null;
   has_developer_token: boolean;
   masked_developer_token: string | null;
   redirect_uri: string | null;
@@ -34,6 +38,8 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
     app_id: '',
     has_secret: false,
     masked_secret: null,
+    project_id: null,
+    access_level: null,
     has_developer_token: false,
     masked_developer_token: null,
     redirect_uri: null,
@@ -121,10 +127,32 @@ export function createDefaultConfig(provider: ProviderId): ProviderConfigDto {
           </div>
         </div>
 
+        @if (cfg.provider === 'google') {
+          <!-- Google moved Google Ads API access to the Cloud project on 10 September 2026: the project and
+               its access level now identify the app, and the developer token no longer decides access. -->
+          <div class="form-group">
+            <label class="form-label" for="googleProjectId">{{ 'accounts.google_cloud_project' | t }}</label>
+            <input id="googleProjectId" type="text" class="form-input mono" [(ngModel)]="projectInput"
+                   [placeholder]="'accounts.google_cloud_project_placeholder' | t" />
+            <span class="field-hint">{{ 'accounts.google_cloud_project_hint' | t }}</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="googleAccessLevel">{{ 'accounts.google_access_level' | t }}</label>
+            <select id="googleAccessLevel" class="form-input" [(ngModel)]="accessInput">
+              <option value="">{{ 'accounts.google_access_level_none' | t }}</option>
+              <option value="test">{{ 'accounts.google_access_test' | t }}</option>
+              <option value="explorer">{{ 'accounts.google_access_explorer' | t }}</option>
+              <option value="basic">{{ 'accounts.google_access_basic' | t }}</option>
+              <option value="standard">{{ 'accounts.google_access_standard' | t }}</option>
+            </select>
+            <span class="field-hint">{{ 'accounts.google_access_level_hint' | t }}</span>
+          </div>
+        }
+
         @if (['google', 'microsoft'].includes(cfg.provider)) {
           <div class="form-group">
             <label class="form-label" for="googleDevToken">
-              {{ 'accounts.developer_token' | t }}
+              {{ (cfg.provider === 'google' ? 'accounts.google_legacy_developer_token' : 'accounts.developer_token') | t }}
               @if (cfg.has_developer_token) {
                 <span class="secure-tag">{{ 'accounts.saved_encrypted' | t:{p0: (cfg.masked_developer_token)} }}</span>
               }
@@ -267,6 +295,8 @@ export class ProviderAppConfigComponent {
   appIdInput = '';
   secretInput = '';
   tokenInput = '';
+  projectInput = '';
+  accessInput = '';
   versionInput = '';
 
   readonly showSecret = signal<boolean>(false);
@@ -276,7 +306,16 @@ export class ProviderAppConfigComponent {
   readonly message = signal<string | null>(null);
   readonly messageType = signal<'success' | 'error'>('success');
 
-  readonly redirectUri = `${window.location.origin}/accounts`;
+  /**
+   * The provider must send the browser back to the API, which exchanges the code on the server.
+   * This used to point at the app's /accounts page, which put the authorization code in the browser.
+   */
+  get redirectUri(): string {
+    const fromServer = this.config()?.oauth_callback_url;
+    if (fromServer) { return fromServer; }
+    const resolved = apiUrl(`/api/v1/integrations/oauth/${this.provider()}/callback`);
+    return resolved.startsWith('http') ? resolved : `${window.location.origin}${resolved}`;
+  }
   readonly copiedUri = signal<boolean>(false);
 
   regionInput = '';
@@ -291,6 +330,8 @@ export class ProviderAppConfigComponent {
         this.appIdInput = cfg.app_id;
         this.versionInput = cfg.api_version ?? '';
         this.regionInput = cfg.region ?? '';
+        this.projectInput = cfg.project_id ?? '';
+        this.accessInput = cfg.access_level ?? '';
         this.appIdLoaded = true;
       }
     }
@@ -375,6 +416,10 @@ export class ProviderAppConfigComponent {
     if (cfg.provider === 'linkedin') payload['api_version'] = this.versionInput;
     if (this.secretInput) payload['app_secret'] = this.secretInput;
     if (['google', 'microsoft'].includes(cfg.provider) && this.tokenInput) payload['developer_token'] = this.tokenInput;
+    if (cfg.provider === 'google') {
+      payload['project_id'] = this.projectInput || null;
+      payload['access_level'] = this.accessInput || null;
+    }
 
     this.saving.set(true);
     this.http.put<{ success: boolean; message: string; data: ProviderConfigDto }>(
