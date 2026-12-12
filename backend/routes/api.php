@@ -48,9 +48,22 @@ Route::prefix('v1')->group(function () {
 
         $isHealthy = $dbStatus === 'healthy' && in_array($redisStatus, ['healthy', 'not_used'], true);
 
+        // The container entrypoint caches config on every boot, so this file's
+        // mtime is the moment the running container started. A null value means
+        // the process was not started by the entrypoint.
+        $configCachePath = base_path('bootstrap/cache/config.php');
+        $configCachedAt = is_file($configCachePath)
+            ? date(DATE_ATOM, filemtime($configCachePath))
+            : null;
+
         return response()->json([
             'status' => $isHealthy ? 'healthy' : 'degraded',
             'timestamp' => now()->toIso8601String(),
+            'boot' => [
+                'entrypoint' => 'render-entrypoint/v1',
+                'config_cached_at' => $configCachedAt,
+                'routes_cached' => is_file(base_path('bootstrap/cache/routes-v7.php')),
+            ],
             'services' => [
                 'database' => $dbStatus,
                 'redis' => $redisStatus,
