@@ -37,13 +37,14 @@ interface Totals {
       @if (error()) { <p class="err" role="alert">{{ error() | t }}</p> }
 
       @if (totals(); as t) {
+        <p class="source-note">{{ 'soc.an_source_note' | t }}</p>
         <div class="cards">
-          <div class="card"><span class="n">{{ t.posts }}</span><span class="l">{{ 'soc.an_posts' | t }}</span></div>
-          <div class="card"><span class="n">{{ t.published }}</span><span class="l">{{ 'soc.an_published' | t }}</span></div>
+          <div class="card"><span class="n">{{ t.posts }}</span><span class="l">{{ 'soc.an_posts' | t }}</span><span class="src">{{ 'soc.an_src_posts' | t }}</span></div>
+          <div class="card"><span class="n">{{ t.published }}</span><span class="l">{{ 'soc.an_published' | t }}</span><span class="src">{{ 'soc.an_src_published' | t }}</span></div>
           <div class="card"><span class="n">{{ t.drafts }}</span><span class="l">{{ 'soc.an_drafts' | t }}</span></div>
-          <div class="card"><span class="n">{{ t.comments }}</span><span class="l">{{ 'soc.an_comments' | t }}</span></div>
+          <div class="card"><span class="n">{{ t.comments }}</span><span class="l">{{ 'soc.an_comments' | t }}</span><span class="src">{{ 'soc.an_src_comments' | t }}</span></div>
           <div class="card"><span class="n">{{ t.comments_open }}</span><span class="l">{{ 'soc.an_open' | t }}</span></div>
-          <div class="card"><span class="n">{{ t.accounts }}</span><span class="l">{{ 'soc.an_accounts' | t }}</span></div>
+          <div class="card"><span class="n">{{ t.accounts }}</span><span class="l">{{ 'soc.an_accounts' | t }}</span><span class="src">{{ 'soc.an_src_accounts' | t }}</span></div>
         </div>
 
         <h2>{{ 'soc.an_posts_chart' | t }}</h2>
@@ -105,6 +106,8 @@ interface Totals {
     .card { background: #fff; border: 1px solid #e6ddd2; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
     .card .n { font-size: 1.5rem; font-weight: 700; color: #4a0e27; }
     .card .l { font-size: .8rem; color: #6b6b6b; }
+    .card .src { font-size: .7rem; color: #8a8a8a; }
+    .source-note { background: #fdf6ec; border: 1px solid #e9b44c; color: #5b3a00; border-radius: 10px; padding: 8px 12px; font-size: .82rem; margin: 14px 0 0; }
     .chart { background: #fff; border: 1px solid #e6ddd2; border-radius: 12px; padding: 10px 12px 6px; }
     .chart svg { width: 100%; height: 160px; display: block; }
     .axis { display: flex; justify-content: space-between; font-size: .75rem; color: #8a8a8a; padding-top: 4px; direction: ltr; }
