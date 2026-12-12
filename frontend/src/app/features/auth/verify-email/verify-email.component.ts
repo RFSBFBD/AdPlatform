@@ -1,7 +1,8 @@
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 
@@ -62,6 +63,8 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 })
 export class VerifyEmailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
   readonly state = signal<'working' | 'done' | 'failed'>('working');
@@ -82,13 +85,45 @@ export class VerifyEmailComponent {
     // sent the visitor on to this page. Showing an error here would tell a user
     // with a confirmed mailbox that the link failed.
     if (!oobCode) {
-      this.state.set('done');
+      this.finish();
       return;
     }
 
     this.auth.firebaseVerify(oobCode).subscribe({
-      next: () => this.state.set('done'),
+      next: () => this.finish(),
       error: () => this.state.set('failed'),
+    });
+  }
+
+  /**
+   * A confirmed address is not the end of a signup: the person still has to finish their details or
+   * wait for approval. Sending them to the sign-in page made them start over, so a half-finished
+   * signup continues on its own page instead.
+   */
+  private finish(): void {
+    this.state.set('done');
+
+    const token = this.auth.readPendingToken() || this.auth.token();
+    if (!token) {
+      if (typeof window !== 'undefined') { setTimeout(() => this.router.navigateByUrl('/login'), 1200); }
+      return;
+    }
+
+    // The account status endpoint also pulls the proven-address flag from Firebase, so asking it here
+    // both records the verification and says where the signup should continue.
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    this.http.get<{ data?: { email_verified?: boolean; plan?: string | null; phone_verified?: boolean } }>(
+      '/api/v1/auth/status', { headers },
+    ).subscribe({
+      next: (res) => {
+        const d = res?.data ?? {};
+        const needsDetails = !d.plan || !d.phone_verified;
+        const target = needsDetails ? '/complete-profile' : '/pending';
+        if (typeof window !== 'undefined') { setTimeout(() => this.router.navigateByUrl(target), 900); }
+      },
+      error: () => {
+        if (typeof window !== 'undefined') { setTimeout(() => this.router.navigateByUrl('/pending'), 900); }
+      },
     });
   }
 }

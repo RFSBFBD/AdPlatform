@@ -46,7 +46,7 @@ import { DEMO_CONTACT_URL } from '../../landing/landing.content';
             <a routerLink="/pending" class="link">{{ 'auth.go_to_status_page' | t }}</a>
           </div>
         } @else if (stage() === 'email') {
-          <p class="subtitle">{{ (deliveryMessage() ? 'auth.verify_email_failed_body' : 'auth.verify_email_body') | t }}</p>
+          <p class="subtitle">{{ (deliveryMessage() ? 'auth.verify_email_failed_body' : (linkSent() ? 'auth.verify_email_link_body' : 'auth.verify_email_body')) | t }}</p>
           <p class="hint">{{ lang() === 'ar' ? 'لو مش لاقي الرسالة، شوف مجلد الرسائل غير المرغوب فيها (Spam) أو All Mail.' : 'If you cannot find the email, check your spam folder or All Mail.' }}</p>
           @if (deliveryMessage()) {
             <div class="alert-error" role="alert">
@@ -57,7 +57,13 @@ import { DEMO_CONTACT_URL } from '../../landing/landing.content';
             </div>
           }
           @if (linkSent()) {
-            <p class="hint">{{ 'auth.verification_link_sent' | t }}</p>
+            <div class="alert-ok" role="status">
+              <b>{{ 'auth.verification_link_sent' | t }}</b>
+              <span>{{ 'auth.open_the_link_then_come_back' | t }}</span>
+            </div>
+            <div class="auth-footer">
+              <a routerLink="/pending" class="link">{{ 'auth.i_opened_the_link' | t }}</a>
+            </div>
           } @else {
             <form (ngSubmit)="verifyEmail()" class="auth-form">
               <div class="form-group">
@@ -75,7 +81,7 @@ import { DEMO_CONTACT_URL } from '../../landing/landing.content';
             </form>
           }
           <button type="button" class="resend" [disabled]="resendLeft() > 0 || emailBusy()" (click)="resendEmail()">
-            {{ resendLeft() > 0 ? ('auth.resend_in' | t) + ' ' + resendLeft() + 's' : ('auth.resend_code' | t) }}
+            {{ resendLeft() > 0 ? ('auth.resend_in' | t) + ' ' + resendLeft() + 's' : (mode() === 'link' ? ('auth.resend_link' | t) : ('auth.resend_code' | t)) }}
           </button>
         } @else {
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
@@ -188,6 +194,8 @@ export class CompleteProfileComponent {
   readonly emailCode = signal('');
   /** True when the message that went out is a link, not a six-digit code. */
   readonly linkSent = signal(false);
+  /** What the last send produced: a link to open, or a code to type. The screen follows this. */
+  readonly mode = signal<'link' | 'code'>('code');
   /** Set when the code could not be delivered, so the screen never pretends one was sent. */
   readonly deliveryMessage = signal<string | null>(null);
   readonly contactUrl = DEMO_CONTACT_URL;
@@ -259,7 +267,9 @@ export class CompleteProfileComponent {
         this.deliveryMessage.set(delivered ? null : (verification?.error ?? (this.lang() === 'ar'
           ? 'ما قدرناش نبعت كود التحقق على بريدك. جرّب تبعته تاني أو كلّمنا على واتساب.'
           : 'We could not send the verification code to your email. Try again or contact us on WhatsApp.')));
-        this.linkSent.set(verification?.provider === 'firebase-link');
+        const linkMode = verification?.mode === 'link' || verification?.provider === 'firebase-link';
+        this.mode.set(linkMode ? 'link' : 'code');
+        this.linkSent.set(linkMode && delivered);
         this.devCode.set(verification?.test_code ?? null);
         this.startCountdown(verification?.resend_in ?? 60);
         this.stage.set('email');
@@ -294,15 +304,19 @@ export class CompleteProfileComponent {
       next: (delivery) => {
         this.emailBusy.set(false);
         this.deliveryMessage.set(null);
-        this.linkSent.set(delivery.provider === 'firebase-link');
+        const linkMode = (delivery as { mode?: string }).mode === 'link' || delivery.provider === 'firebase-link';
+        this.mode.set(linkMode ? 'link' : 'code');
+        this.linkSent.set(linkMode);
         this.devCode.set(delivery.test_code ?? null);
         this.startCountdown(delivery.resend_in ?? 60);
       },
       error: (err) => {
         this.emailBusy.set(false);
+        const serverMode = err?.error?.error?.mode;
+        if (serverMode === 'link' || serverMode === 'code') { this.mode.set(serverMode); }
         this.deliveryMessage.set(apiErrorMessage(err, this.lang() === 'ar'
-          ? 'ما قدرناش نبعت الكود. جرّب تاني بعد شوية أو كلّمنا على واتساب.'
-          : 'We could not send the code. Try again shortly or contact us on WhatsApp.'));
+          ? 'ما قدرناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية أو كلّمنا على واتساب.'
+          : 'We could not send the message right now. Try again shortly or contact us on WhatsApp.'));
       }
     });
   }

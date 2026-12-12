@@ -1,5 +1,9 @@
 export const AUTH_AR: Record<string, string> = {
   "auth.almost_done": "اقتربنا من الانتهاء",
+  "auth.verify_email_link_body": "بعتنالك لينك على بريدك الإلكتروني. افتحه وبعدها ارجع هنا وكمّل — مفيش كود هتكتبه.",
+  "auth.open_the_link_then_come_back": "افتح اللينك في إيميلك، وبعدها ارجع هنا وكمّل.",
+  "auth.i_opened_the_link": "فتحت اللينك — كمّل",
+  "auth.resend_link": "ابعتلي لينك جديد",
   "auth.tell_us_a_few_details": "أخبرنا ببعض التفاصيل لنجهّز حساب وكالتك.",
   "auth.back_to_sign_in": "العودة إلى تسجيل الدخول",
   "auth.your_name": "اسمك",
@@ -114,6 +118,10 @@ export const AUTH_AR: Record<string, string> = {
 };
 export const AUTH_EN: Record<string, string> = {
   "auth.almost_done": "Almost done",
+  "auth.verify_email_link_body": "We sent a link to your email. Open it, then come back here to continue - there is no code to type.",
+  "auth.open_the_link_then_come_back": "Open the link in your email, then come back here to continue.",
+  "auth.i_opened_the_link": "I opened the link - continue",
+  "auth.resend_link": "Send me a new link",
   "auth.tell_us_a_few_details": "Tell us a few details so we can set up your agency account.",
   "auth.back_to_sign_in": "Back to sign in",
   "auth.your_name": "Your name",
