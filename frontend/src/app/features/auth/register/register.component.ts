@@ -14,7 +14,7 @@ import { PlanCardsComponent, PlanChoice } from '../../../shared/plan-cards/plan-
 
 type RegisterCopy = {
   dir: 'ltr' | 'rtl'; title: string; sub: string; name: string; email: string; password: string;
-  confirm: string; whatsapp: string; whatsappHint: string; emailCodeHint: string; goLogin: string; planLabel: string; perMonth: string; custom: string;
+  confirm: string; whatsapp: string; whatsappHint: string; emailCodeHint: string; goLogin: string; planLabel: string; perMonth: string; custom: string; errTooMany: string;
   submit: string; haveAccount: string; signIn: string; back: string; switchTo: string;
   successTitle: string; successBody: string; successWhats: string; errRequired: string; errEmail: string;
   errPassword: string; errConfirm: string; errWhats: string; errGeneric: string; errEmailTaken: string; workspaces: string;
@@ -37,7 +37,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     successTitle: 'تم استلام طلبك', successBody: 'حسابك الآن قيد الانتظار. سنتواصل معك على واتساب لإتمام الاشتراك وتفعيل الحساب.',
     successWhats: 'تواصل معنا على واتساب', errRequired: 'هذا الحقل مطلوب.', errEmail: 'اكتب بريدًا إلكترونيًا صحيحًا.',
     errPassword: 'كلمة المرور 12 حرفًا على الأقل، بحرف كبير وحرف صغير ورقم ورمز.', errConfirm: 'كلمتا المرور غير متطابقتين.', errWhats: 'اكتب رقم واتساب صحيحًا.',
-    errGeneric: 'تعذّر إرسال الطلب. حاول مرة أخرى.', errEmailTaken: 'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.', workspaces: 'مساحات عملاء',
+    errGeneric: 'تعذّر إرسال الطلب. حاول مرة أخرى.', errTooMany: 'محاولات تسجيل كتير من نفس الشبكة. جرّب تاني بعد {n} دقيقة.', errEmailTaken: 'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.', workspaces: 'مساحات عملاء',
     sendCode: 'أرسل كود التحقق', sending: 'جارٍ الإرسال…', verifyCode: 'تأكيد الكود', checking: 'جارٍ التحقق…',
     codePlaceholder: 'الكود المكوّن من 6 أرقام', verifiedBadge: 'رقم الواتساب مؤكد ✓', testMode: 'وضع اختبار — الكود',
     resend: 'أرسل كود جديد', resendIn: 'أعد الإرسال بعد', verifyFirst: 'أكد رقم الواتساب بكود التحقق قبل إرسال الطلب.',
@@ -61,7 +61,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     successTitle: 'Request received', successBody: 'Your account is now pending. We will contact you on WhatsApp to complete the subscription and activate it.',
     successWhats: 'Chat with us on WhatsApp', errRequired: 'This field is required.', errEmail: 'Enter a valid email address.',
     errPassword: 'At least 12 characters, with upper and lower case, a number and a symbol.', errConfirm: 'Passwords do not match.', errWhats: 'Enter a valid WhatsApp number.',
-    errGeneric: 'Could not send the request. Try again.', errEmailTaken: 'This email is already registered. Try signing in.', workspaces: 'client workspaces',
+    errGeneric: 'Could not send the request. Try again.', errTooMany: 'Too many sign-up attempts from this network. Try again in {n} minutes.', errEmailTaken: 'This email is already registered. Try signing in.', workspaces: 'client workspaces',
     sendCode: 'Send verification code', sending: 'Sending…', verifyCode: 'Confirm code', checking: 'Checking…',
     codePlaceholder: 'The 6-digit code', verifiedBadge: 'WhatsApp number confirmed ✓', testMode: 'Test mode — code',
     resend: 'Send a new code', resendIn: 'Resend in', verifyFirst: 'Confirm the WhatsApp number with the code before sending the request.',
@@ -465,6 +465,18 @@ export class RegisterComponent {
       error: (err) => {
         this.busy.set(false);
         const emailTaken = err?.status === 422 && !!err?.error?.errors?.email;
+        const code = String(err?.error?.error?.code ?? '');
+        const serverMessage = String(err?.error?.error?.message ?? '');
+
+        // A refused sign-up says why. "Try again" over a rate limit sends the person
+        // back into the same wall without telling them how long it lasts.
+        if (!emailTaken && (err?.status === 429 || code === 'RATE_LIMIT_EXCEEDED')) {
+          const seconds = Number((serverMessage.match(/(\d+)\s*second/i) || [])[1] || 0);
+          const minutes = seconds > 0 ? Math.max(1, Math.ceil(seconds / 60)) : null;
+          this.errorMessage.set(this.t().errTooMany.replace('{n}', String(minutes ?? 15)));
+          return;
+        }
+
         this.errorMessage.set(emailTaken ? this.t().errEmailTaken : this.t().errGeneric);
       },
     });
