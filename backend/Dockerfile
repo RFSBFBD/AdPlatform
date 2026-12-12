@@ -51,4 +51,5 @@ ENV PORT=80 \
 
 USER www-data
 
-CMD ["/app/docker/render-entrypoint.sh"]
+ENTRYPOINT ["/app/docker/render-entrypoint.sh"]
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
