@@ -23,17 +23,22 @@ class IntegrationController extends Controller
     {
         $provider = strtolower($provider);
         $request->validate([
-            'redirect_uri' => 'required|url',
+            'redirect_uri' => 'nullable|url',
         ]);
 
-        if (!$this->oauthManager->isAllowedRedirectUri((string) $request->redirect_uri)) {
+        // The default is this API's own callback route: the provider sends the browser there, the code is
+        // exchanged on the server, and the app never sees it. A caller may still name a redirect URI, but
+        // only one on the exact allow-list.
+        $redirectUri = (string) ($request->input('redirect_uri') ?: $this->oauthManager->callbackUrl($provider));
+
+        if ($request->filled('redirect_uri') && !$this->oauthManager->isAllowedRedirectUri($redirectUri)) {
             return $this->redirectNotAllowed();
         }
 
         try {
             $adapter = $this->oauthManager->getAdapter($provider);
             $state = $this->oauthManager->generateState($provider, $request->user()->tenantId());
-            $authUrl = $adapter->getAuthorizationUrl($state, $request->redirect_uri);
+            $authUrl = $adapter->getAuthorizationUrl($state, $redirectUri);
 
             return response()->json([
                 'success' => true,
@@ -57,94 +62,100 @@ class IntegrationController extends Controller
     }
 
     /**
-     * Handle OAuth code callback, exchange tokens, and discover accounts.
+     * Where the provider sends the browser back. Public by design, so the user is identified by the
+     * signed-in state that was created before the redirect, not by a bearer token the browser would have
+     * to carry. The code is exchanged here, server side, and the browser is sent back to the app with a
+     * short result flag. Tokens never travel through the app.
      */
-    public function handleCallback(Request $request, string $provider): JsonResponse
+    public function handleProviderCallback(Request $request, string $provider)
     {
         $provider = strtolower($provider);
-        $request->validate([
-            'code' => $provider==='x'?'nullable|string':'required|string',
-            'oauth_token' => $provider==='x'?'required|string':'nullable|string',
-            'oauth_verifier' => $provider==='x'?'required|string':'nullable|string',
-            'state' => 'required|string',
-            'redirect_uri' => 'required|url',
-        ]);
+        $frontend = rtrim((string) config('oauth.frontend_url', config('app.url')), '/');
+        $back = fn (string $result, string $reason = '') => redirect()->away(
+            $frontend.'/accounts?oauth='.$result.'&provider='.urlencode($provider).($reason !== '' ? '&reason='.urlencode($reason) : '')
+        );
 
-        if (!$this->oauthManager->isAllowedRedirectUri((string) $request->redirect_uri)) {
-            return $this->redirectNotAllowed();
+        $state = (string) $request->query('state', '');
+        $payload = $state !== '' ? $this->oauthManager->peekState($state) : null;
+
+        if (!$payload || ($payload['provider'] ?? null) !== $provider) {
+            return $back('error', 'state');
         }
 
-        // Validate state
-        $statePayload = $this->oauthManager->validateState($request->state, $provider, $request->user()->tenantId());
-        if (!$statePayload) {
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'INVALID_OAUTH_STATE',
-                    'message' => 'The OAuth state parameter is invalid or has expired.',
-                ],
-            ], 400);
+        $user = \App\Models\User::find((int) ($payload['user_id'] ?? 0));
+
+        if (!$user) {
+            return $back('error', 'state');
+        }
+
+        $this->oauthManager->consumeState($state);
+
+        $code = (string) $request->query('code', '');
+        $oauthToken = (string) $request->query('oauth_token', '');
+        $verifier = (string) $request->query('oauth_verifier', '');
+
+        if ($code === '' && !($provider === 'x' && $oauthToken !== '')) {
+            return $back('error', 'denied');
         }
 
         try {
             $adapter = $this->oauthManager->getAdapter($provider);
-            $tokenData = $provider==='x' ? $adapter->complete($request->state,$request->oauth_token,$request->oauth_verifier) : $adapter->handleOAuthCallback($request->code, $request->redirect_uri);
+            $tokenData = $provider === 'x'
+                ? $adapter->complete($state, $oauthToken, $verifier)
+                : $adapter->handleOAuthCallback($code, $this->oauthManager->callbackUrl($provider));
 
-            // Discover ad accounts using the access token
-            $discoveredAccounts = $adapter->discoverAccounts($tokenData['access_token']);
+            $discovered = $adapter->discoverAccounts($tokenData['access_token']);
 
-            // Cache discovered accounts for import
-            $sessionKey = "discovered_accounts:{$provider}:{$request->user()->tenantId()}";
-            // Shared cache stores (database, redis) serialize without objects, and the payload holds provider tokens.
-            // Dates become ISO strings and the whole payload is stored encrypted, never as plain text.
             $tokenForCache = array_map(
                 fn ($v) => $v instanceof \DateTimeInterface ? $v->format(DATE_ATOM) : $v,
                 $tokenData
             );
-            Cache::put($sessionKey, Crypt::encryptString(json_encode([
+            Cache::put("discovered_accounts:{$provider}:{$user->tenantId()}", Crypt::encryptString(json_encode([
                 'token_data' => $tokenForCache,
-                'accounts' => $discoveredAccounts,
+                'accounts' => $discovered,
             ], JSON_THROW_ON_ERROR)), 1800);
 
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'provider' => $provider,
-                    'discovered_count' => count($discoveredAccounts),
-                    'accounts' => $discoveredAccounts,
-                ],
-            ]);
+            return $back('connected');
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'OAUTH_CALLBACK_FAILED',
-                    'message' => 'The provider connection failed. Check the provider settings and try again.',
-                ],
-            ], 400);
+            return $back('error', 'provider');
         }
     }
 
-    /** Client-credentials are platform-admin credentials, never exposed to other tenants. */
-    public function discoverCredentialAccounts(Request $request, string $provider): JsonResponse
+    /**
+     * The accounts the provider listed after a completed handoff, so the app can show what to import.
+     * Tokens stay in the cache; this returns the account rows only.
+     */
+    public function discoveredAccounts(Request $request, string $provider): JsonResponse
     {
-        abort_unless($request->user()->can('manage-developers'), 403);
-        abort_unless(in_array($provider, ['taboola', 'apple'], true), 404);
-        $adapter = $this->oauthManager->getAdapter($provider);
-        $token = $adapter->issueToken();
-        $accounts = $adapter->discoverAccounts($token['access_token']);
-        $token['expires_at'] = $token['expires_at']->toIso8601String();
-        Cache::put("discovered_accounts:{$provider}:{$request->user()->tenantId()}", Crypt::encryptString(json_encode([
-            'token_data' => $token, 'accounts' => $accounts,
-        ], JSON_THROW_ON_ERROR)), 1800);
-        return response()->json(['success' => true, 'data' => ['provider' => $provider, 'accounts' => $accounts, 'discovered_count' => count($accounts)]]);
+        $provider = strtolower($provider);
+        $cached = Cache::get("discovered_accounts:{$provider}:{$request->user()->tenantId()}");
+
+        if (is_string($cached)) {
+            try {
+                $cached = json_decode(Crypt::decryptString($cached), true, 512, JSON_THROW_ON_ERROR);
+            } catch (Throwable) {
+                $cached = null;
+            }
+        }
+
+        if (!is_array($cached)) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'NO_DISCOVERY_SESSION', 'message' => 'Connect the platform again: the authorization session has expired.'],
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'provider' => $provider,
+                'accounts' => array_values((array) ($cached['accounts'] ?? [])),
+            ],
+        ]);
     }
 
-    /**
-     * Connect selected discovered accounts.
-     */
     public function connectAccounts(Request $request, string $provider): JsonResponse
     {
         $provider = strtolower($provider);

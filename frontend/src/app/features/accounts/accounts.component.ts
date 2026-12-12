@@ -1013,25 +1013,38 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * The provider sent the browser back to the API, not here. All this page receives is a short flag:
+   * connected, or an error with a reason. The accounts are then read from the server, and no code,
+   * token, or verifier ever reaches this code path.
+   */
   private handleOAuthReturn(): void {
     if (typeof window === 'undefined') return;
-    const parsed = parseOAuthCallback(window.location.search, window.localStorage);
-    if (!parsed) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get('oauth');
+    if (!result) return;
+
+    const provider = (params.get('provider') || '').toLowerCase();
+    const reason = params.get('reason') || '';
     window.history.replaceState({}, '', window.location.pathname);
-    if ('error' in parsed) {
-      this.showModal(this.i18n.t('accounts.connection_not_completed'), parsed.error);
+    window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
+    window.localStorage.removeItem('adplatform_x_oauth_state');
+
+    if (result !== 'connected') {
+      const messages: Record<string, string> = {
+        state: this.i18n.t('accounts.oauth_error_state'),
+        denied: this.i18n.t('accounts.oauth_error_denied'),
+        provider: this.i18n.t('accounts.oauth_error_provider'),
+      };
+      this.showModal(this.i18n.t('accounts.connection_not_completed'), messages[reason] || this.i18n.t('accounts.oauth_error_generic'));
       return;
     }
-    const redirectUri = window.location.origin + '/accounts';
-    const qs = new URLSearchParams({ code: parsed.code, state: parsed.state, redirect_uri: redirectUri });
-    if(parsed.oauth_token) qs.set('oauth_token',parsed.oauth_token);
-    if(parsed.oauth_verifier) qs.set('oauth_verifier',parsed.oauth_verifier);
+
     this.http.get<{ success: boolean; data: { provider: string; accounts: any[] } }>(
-      `/api/v1/integrations/oauth/${parsed.provider}/callback?${qs.toString()}`
+      `/api/v1/integrations/${encodeURIComponent(provider)}/discovered`
     ).subscribe({
       next: (res) => {
-        window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
-        window.localStorage.removeItem('adplatform_x_oauth_state');
         if (res?.success && res.data?.accounts) {
           this.discovered.set({ provider: res.data.provider, accounts: res.data.accounts });
           this.selectedIds.set([]);
@@ -1040,9 +1053,10 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
         }
       },
       error: (err) => {
-        window.localStorage.removeItem(OAUTH_PROVIDER_KEY);
-        window.localStorage.removeItem('adplatform_x_oauth_state');
-        this.showModal(this.i18n.t('accounts.connection_not_completed'), err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be'));
+        this.showModal(
+          this.i18n.t('accounts.connection_not_completed'),
+          err.error?.error?.message || this.i18n.t('accounts.the_authorization_could_not_be')
+        );
       }
     });
   }
@@ -1171,10 +1185,11 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
       return;
     }
     window.localStorage.setItem(OAUTH_PROVIDER_KEY, provider);
-    const redirectUri = window.location.origin + '/accounts';
 
+    // No redirect_uri is sent: the server hands the provider its own callback route, so the
+    // authorization code is exchanged on the server and never travels through this app.
     this.http.get<{ success: boolean; data: { auth_url: string; state: string } }>(
-      `/api/v1/integrations/oauth/${provider}/redirect?redirect_uri=${encodeURIComponent(redirectUri)}`
+      `/api/v1/integrations/oauth/${provider}/redirect`
     ).subscribe({
       next: (res) => {
         this.connectingProvider.set(null);
