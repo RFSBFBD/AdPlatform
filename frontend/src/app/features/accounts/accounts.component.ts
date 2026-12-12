@@ -57,6 +57,22 @@ export interface SyncRunDto {
       </div>
 
 
+      <!-- Accounts the platform just returned. It sits at the top of the page so the person who has
+           just approved permissions sees what to import instead of hunting for it further down. -->
+      @if (discovered(); as d) {
+        <section class="discovered" id="discovered-accounts" [attr.aria-label]="'accounts.accounts_found' | t">
+          <h3>{{ 'accounts.accounts_found_on' | t:{p0: (d.provider)} }}</h3>
+          @if (!d.accounts.length) { <p>{{ 'accounts.no_ad_accounts_were_returned' | t }}</p> }
+          @for (a of d.accounts; track a.external_account_id) {
+            <label style="display:block;margin:6px 0">
+              <input type="checkbox" [checked]="selectedIds().includes(a.external_account_id)" (change)="toggleSelected(a.external_account_id)" />
+              {{ a.account_name }} ({{ a.external_account_id }}){{ a.currency ? ' - ' + a.currency : '' }}
+            </label>
+          }
+          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">{{ 'accounts.connect_selected' | t }}</app-button>
+        </section>
+      }
+
       <!-- رحلة التكامل الموحّدة: الخطوة 1 (للمدير) تضبط تطبيق المطوّر للمنصة، والخطوة 2 تربط حساباً إعلانياً -->
       @if (canManageDevelopers() && devConfigStatus() === 'error') {
         <p class="admin-note">
@@ -246,20 +262,6 @@ export interface SyncRunDto {
         }
       </div>
 
-      <!-- نافذة عدّاد استيراد البيانات -->
-      @if (discovered(); as d) {
-        <section class="discovered" [attr.aria-label]="'accounts.accounts_found' | t">
-          <h3>{{ 'accounts.accounts_found_on' | t:{p0: (d.provider)} }}</h3>
-          @if (!d.accounts.length) { <p>{{ 'accounts.no_ad_accounts_were_returned' | t }}</p> }
-          @for (a of d.accounts; track a.external_account_id) {
-            <label style="display:block;margin:6px 0">
-              <input type="checkbox" [checked]="selectedIds().includes(a.external_account_id)" (change)="toggleSelected(a.external_account_id)" />
-              {{ a.account_name }} ({{ a.external_account_id }}){{ a.currency ? ' - ' + a.currency : '' }}
-            </label>
-          }
-          <app-button variant="primary" [loading]="isConnecting()" (clicked)="connectSelected()">{{ 'accounts.connect_selected' | t }}</app-button>
-        </section>
-      }
       <p class="x-note" style="font-size:13px;opacity:.8">{{ 'accounts.x_ads_supports_a_separate' | t }}</p>
 
       <app-modal 
@@ -1037,6 +1039,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
         if (res?.success && res.data?.accounts) {
           this.discovered.set({ provider: res.data.provider, accounts: res.data.accounts });
           this.selectedIds.set([]);
+          this.revealDiscovered();
         } else {
           this.showModal(this.i18n.t('accounts.connection_not_completed'), this.i18n.t('accounts.the_server_did_not_return'));
         }
@@ -1048,6 +1051,12 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
         );
       }
     });
+  }
+
+  /** Scroll the freshly discovered accounts into view; they are the reason the person came back. */
+  private revealDiscovered(): void {
+    if (typeof document === 'undefined') return;
+    setTimeout(() => document.getElementById('discovered-accounts')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
   toggleSelected(id: string): void {
@@ -1129,7 +1138,7 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     this.connectingProvider.set(provider);
     if (provider === 'taboola' || provider === 'apple') {
       this.http.post<{success: boolean; data: {provider: string; accounts: any[]}}>(`/api/v1/integrations/${provider}/credential-discovery`, {}).subscribe({
-        next: res => { this.connectingProvider.set(null); this.discovered.set(res.data); this.selectedIds.set([]); },
+        next: res => { this.connectingProvider.set(null); this.discovered.set(res.data); this.selectedIds.set([]); this.revealDiscovered(); },
         error: err => { this.connectingProvider.set(null); this.modalTitle.set(provider.toUpperCase() + this.i18n.t('accounts.account_discovery')); this.modalMessage.set(err.error?.message || this.i18n.t('accounts.discovery_failed_administrator_credentials_and')); this.isModalOpen.set(true); }
       });
       return;

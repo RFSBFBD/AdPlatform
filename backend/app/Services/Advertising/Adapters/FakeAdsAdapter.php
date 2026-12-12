@@ -33,7 +33,7 @@ class FakeAdsAdapter implements AdvertisingProviderInterface
         return [
             [
                 'external_account_id' => 'fake-'.$this->provider.'-1',
-                'name' => 'حساب تجريبي',
+                'account_name' => 'Fake Ad Account',
                 'currency' => 'EGP',
                 'timezone' => 'Africa/Cairo',
                 'status' => 'active',
