@@ -231,6 +231,60 @@ class PlatformAdminController extends Controller
     }
 
     /**
+     * Removes an account from the platform without losing it: the row is soft
+     * deleted, its tokens are revoked so no session survives, and the reason is
+     * written to the audit log with the operator who did it.
+     *
+     * The confirmation the operator typed has to match the account name, so a
+     * mis-click on the wrong row cannot remove a paying customer.
+     */
+    public function destroy(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'confirm' => ['required', 'string', 'max:191'],
+        ]);
+
+        $user = User::findOrFail($id);
+
+        if ($user->id === $request->user()->id) {
+            return response()->json(['success' => false, 'error' => [
+                'code' => 'ACTION_NOT_ALLOWED', 'message' => 'You cannot delete the account you are signed in with.',
+            ]], 403);
+        }
+
+        if ($user->isPlatformAdmin()) {
+            return response()->json(['success' => false, 'error' => [
+                'code' => 'ACTION_NOT_ALLOWED', 'message' => 'A platform owner account cannot be deleted.',
+            ]], 403);
+        }
+
+        if (mb_strtolower(trim($data['confirm'])) !== mb_strtolower(trim((string) $user->name))) {
+            return response()->json(['success' => false, 'error' => [
+                'code' => 'CONFIRMATION_MISMATCH',
+                'message' => 'Type the account name exactly to confirm the deletion.',
+            ]], 422);
+        }
+
+        // A deleted account must not keep a live session or a working token.
+        $user->tokens()->delete();
+
+        AuditLog::log('platform.agency_deleted', $request->user()->id, 'User', (string) $user->id, [
+            'email' => $user->email,
+            'name' => $user->name,
+            'status' => $user->status,
+            'soft_delete' => true,
+        ]);
+
+        $user->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'The account was removed. Its data is kept and the removal is in the audit log.',
+            'data' => ['id' => $user->id, 'deleted_at' => $user->deleted_at?->toIso8601String()],
+        ]);
+    }
+
+    /**
      * A discount code is spent when the account it belongs to is activated, once.
      * The counter is an atomic SQL increment, not a read-modify-write.
      */

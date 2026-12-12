@@ -222,6 +222,16 @@ export class AdminService {
     return this.http.post<{ data: { summary: { balance: number | null } } }>(`${this.base}/agencies/${id}/credits`, { delta, note }).pipe(map((r) => r.data.summary));
   }
 
+  /**
+   * Removes an account (soft delete on the API). The typed name has to match, so a
+   * wrong row cannot be deleted by accident.
+   */
+  deleteAgency(id: number, confirmName: string): Observable<{ success: boolean; message?: string }> {
+    return this.http.delete<{ success: boolean; message?: string }>(`${this.base}/agencies/${id}`, {
+      body: { confirm: confirmName },
+    });
+  }
+
   setSuspended(id: number, suspended: boolean): Observable<Agency> {
     return this.http
       .post<{ data: Agency }>(`${this.base}/agencies/${id}/${suspended ? 'suspend' : 'activate'}`, {})

@@ -230,6 +230,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/agencies/{id}/credits', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'adjustCredits']);
             Route::post('/agencies/{id}/suspend', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'suspend']);
             Route::post('/agencies/{id}/activate', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'activate']);
+            Route::delete('/agencies/{id}', [\App\Http\Controllers\Api\V1\PlatformAdminController::class, 'destroy']);
             Route::get('/ai/status', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'status']);
             Route::post('/ai/chat', [\App\Http\Controllers\Api\V1\PlatformAiChatController::class, 'chat'])->middleware('throttle:platform-ai-chat');
 

@@ -98,8 +98,25 @@ import { ADMIN_UI } from '../admin-ui';
                 <button type="button" class="btn sm" (click)="toggle(a)">
                   {{ a.account_status === 'active' || !a.account_status ? ('adm.ag_suspend' | t) : ('adm.ag_reactivate' | t) }}
                 </button>
+                <button type="button" class="btn sm danger" (click)="askDelete(a)">{{ 'adm.ag_delete' | t }}</button>
               </div>
             </header>
+
+            @if (deletingId() === a.id) {
+              <div class="delbox" role="alertdialog" aria-labelledby="delh">
+                <p id="delh" class="delh">{{ 'adm.ag_delete_warn' | t }}</p>
+                <label class="field">
+                  <span>{{ 'adm.ag_delete_confirm_label' | t: { name: a.name } }}</span>
+                  <input dir="auto" [ngModel]="confirmText()" (ngModelChange)="confirmText.set($event)" [attr.placeholder]="a.name" />
+                </label>
+                <div class="delactions">
+                  <button type="button" class="btn sm danger" [disabled]="busy() || confirmText().trim().toLowerCase() !== a.name.trim().toLowerCase()" (click)="doDelete(a)">
+                    {{ 'adm.ag_delete_yes' | t }}
+                  </button>
+                  <button type="button" class="btn sm" (click)="cancelDelete()">{{ 'adm.cancel' | t }}</button>
+                </div>
+              </div>
+            }
 
             <div class="agrid">
               <label class="field">
@@ -303,6 +320,37 @@ export class AdminAgenciesPage implements OnInit {
   }
 
   /** Approving a sign-up opens the free trial: days, not months, and the clock starts now. */
+  readonly deletingId = signal<number | null>(null);
+  readonly confirmText = signal('');
+  readonly busy = signal(false);
+
+  askDelete(a: Agency): void {
+    this.deletingId.set(a.id);
+    this.confirmText.set('');
+    this.error.set('');
+  }
+
+  cancelDelete(): void {
+    this.deletingId.set(null);
+    this.confirmText.set('');
+  }
+
+  doDelete(a: Agency): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.api.deleteAgency(a.id, this.confirmText()).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.cancelDelete();
+        this.load();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(String(err?.error?.error?.message ?? this.i18n.t('adm.err_delete')));
+      },
+    });
+  }
+
   activate(a: Agency): void {
     const plan = this.pendingPlan[a.id] ?? a.subscription?.plan ?? 'starter';
     const days = Math.max(1, Math.min(90, Number(this.pendingDays[a.id] ?? this.trialDays)));
