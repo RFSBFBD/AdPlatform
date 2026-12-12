@@ -80,6 +80,8 @@ class SocialController extends Controller
             'access_token' => ['required', 'string'],
             'refresh_token' => ['nullable', 'string'],
             'token_expires_at' => ['nullable', 'date'],
+            'ai_comment_mode' => ['nullable', Rule::in(SocialAccount::AI_COMMENT_MODES)],
+            'account_type' => ['nullable', Rule::in(SocialAccount::ACCOUNT_TYPES)],
         ]);
 
         $account = SocialAccount::updateOrCreate(
@@ -89,6 +91,7 @@ class SocialController extends Controller
                 'provider_account_id' => $data['provider_account_id'],
             ],
             [
+                'account_type' => $data['account_type'] ?? null,
                 'name' => $data['name'],
                 'handle' => $data['handle'] ?? null,
                 'access_token' => $data['access_token'],
@@ -96,6 +99,7 @@ class SocialController extends Controller
                 'token_expires_at' => $data['token_expires_at'] ?? null,
                 'capabilities' => $this->connectors->connector($data['provider'])->capabilities(),
                 'status' => SocialAccount::STATUS_CONNECTED,
+                'ai_comment_mode' => $data['ai_comment_mode'] ?? SocialAccount::AI_COMMENTS_OFF,
             ]
         );
 
@@ -295,15 +299,38 @@ class SocialController extends Controller
         ], $status);
     }
 
+    /** Who answers the comments on this organic account. The owner decides; the default is off. */
+    public function updateAiComments(Request $request, int $id): JsonResponse
+    {
+        $account = SocialAccount::where('user_id', $request->user()->tenantId())->findOrFail($id);
+
+        $data = $request->validate([
+            'mode' => ['required', Rule::in(SocialAccount::AI_COMMENT_MODES)],
+        ]);
+
+        $before = $account->ai_comment_mode;
+        $account->forceFill(['ai_comment_mode' => $data['mode']])->save();
+
+        AuditLog::log('social.ai_comments_changed', $request->user()->id, 'social_account', (string) $account->id, [
+            'from' => $before,
+            'to' => $data['mode'],
+        ]);
+
+        return response()->json(['success' => true, 'data' => $this->presentAccount($account->fresh())]);
+    }
+
     private function presentAccount(SocialAccount $account): array
     {
         return [
             'id' => $account->id,
             'provider' => $account->provider,
+            'account_type' => $account->account_type,
             'provider_account_id' => $account->provider_account_id,
             'name' => $account->name,
             'handle' => $account->handle,
             'status' => $account->status,
+            'channel' => 'organic',
+            'ai_comment_mode' => $account->ai_comment_mode ?? SocialAccount::AI_COMMENTS_OFF,
             'token_expires_at' => $account->token_expires_at?->toIso8601String(),
             'connected_at' => $account->created_at?->toIso8601String(),
         ];

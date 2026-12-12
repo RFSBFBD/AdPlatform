@@ -141,6 +141,26 @@ const customerRoutes: Routes = [
         loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent)
       },
       {
+        path: 'social',
+        loadComponent: () => import('./features/social/organic.component').then(m => m.OrganicPublishingComponent)
+      },
+      {
+        path: 'social/analytics',
+        loadComponent: () => import('./features/social/analytics.component').then(m => m.SocialAnalyticsComponent)
+      },
+      {
+        path: 'social/comments',
+        loadComponent: () => import('./features/social/comments.component').then(m => m.SocialCommentsComponent)
+      },
+      {
+        path: 'social/new',
+        loadComponent: () => import('./features/social/composer.component').then(m => m.SocialComposerComponent)
+      },
+      {
+        path: 'social/posts/:id/media',
+        loadComponent: () => import('./features/social/media-preview.component').then(m => m.SocialMediaPreviewComponent)
+      },
+      {
         path: 'approvals',
         loadComponent: () => import('./features/approvals/approvals.component').then(m => m.ApprovalsComponent)
       },

@@ -89,6 +89,12 @@ Route::prefix('v1')->group(function () {
     // 3. Protected Authenticated Endpoints
     // Anonymous landing-page analytics ingest (opt-in from the browser, rate limited)
     Route::post('/track', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'track'])->middleware('throttle:site-track');
+
+    // Provider comment webhooks. Public, so the controller refuses unless a per-provider secret is
+    // configured and presented in X-Social-Secret. An unknown account is acknowledged and dropped.
+    Route::post('/social/webhooks/{provider}', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'webhook'])
+        ->whereIn('provider', ['meta', 'tiktok', 'x', 'linkedin', 'snapchat'])
+        ->middleware('throttle:site-track');
     Route::get('/site-config', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'config']);
     Route::delete('/track/{visitorId}', [\App\Http\Controllers\Api\V1\SiteTrackingController::class, 'forget'])->middleware('throttle:site-track-forget');
 
@@ -324,13 +330,23 @@ Route::prefix('v1')->group(function () {
             Route::get('/accounts', [\App\Http\Controllers\Api\V1\SocialController::class, 'accounts']);
             Route::post('/accounts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storeAccount'])->middleware('permission:manage-accounts');
             Route::delete('/accounts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'destroyAccount'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::put('/accounts/{id}/ai-comments', [\App\Http\Controllers\Api\V1\SocialController::class, 'updateAiComments'])->whereNumber('id')->middleware('permission:manage-accounts');
 
+            Route::get('/analytics', [\App\Http\Controllers\Api\V1\SocialAnalyticsController::class, 'index']);
+            Route::get('/comments', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'index']);
+            Route::put('/comments/{id}', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'decide'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::post('/comments/{id}/draft', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'draftReply'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::put('/comments/{id}/reply', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'saveReply'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::post('/comments/{id}/send', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'sendReply'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::get('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'posts']);
             Route::post('/posts', [\App\Http\Controllers\Api\V1\SocialController::class, 'storePost'])->middleware('permission:manage-accounts');
             Route::get('/posts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'showPost'])->whereNumber('id');
             Route::put('/posts/{id}', [\App\Http\Controllers\Api\V1\SocialController::class, 'updatePost'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::post('/posts/{id}/approve', [\App\Http\Controllers\Api\V1\SocialController::class, 'approvePost'])->whereNumber('id')->middleware('permission:manage-accounts');
             Route::post('/posts/{id}/publish', [\App\Http\Controllers\Api\V1\SocialController::class, 'publishPost'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::post('/posts/{id}/media', [\App\Http\Controllers\Api\V1\SocialMediaController::class, 'store'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::put('/posts/{id}/media/order', [\App\Http\Controllers\Api\V1\SocialMediaController::class, 'reorder'])->whereNumber('id')->middleware('permission:manage-accounts');
+            Route::delete('/posts/{id}/media/{index}', [\App\Http\Controllers\Api\V1\SocialMediaController::class, 'destroy'])->whereNumber('id')->whereNumber('index')->middleware('permission:manage-accounts');
         });
 
         // Looker Studio BI Community Connector Endpoint
