@@ -92,6 +92,12 @@ Route::prefix('v1')->group(function () {
 
     // Provider comment webhooks. Public, so the controller refuses unless a per-provider secret is
     // configured and presented in X-Social-Secret. An unknown account is acknowledged and dropped.
+    // OAuth return leg. Public: the provider redirects the browser here with a code, and the state that
+    // was created before the redirect identifies the user. The code is exchanged server side.
+    Route::get('/integrations/oauth/{provider}/callback', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'handleProviderCallback'])
+        ->whereIn('provider', ['meta', 'google', 'tiktok', 'snapchat', 'x', 'linkedin', 'amazon', 'microsoft', 'outbrain', 'apple', 'spotify', 'reddit', 'pinterest', 'taboola'])
+        ->middleware('throttle:site-track');
+
     Route::post('/social/webhooks/{provider}', [\App\Http\Controllers\Api\V1\SocialCommentController::class, 'webhook'])
         ->whereIn('provider', ['meta', 'tiktok', 'x', 'linkedin', 'snapchat'])
         ->middleware('throttle:site-track');
@@ -235,7 +241,7 @@ Route::prefix('v1')->group(function () {
         Route::prefix('integrations')->group(function () {
             Route::post('/{provider}/credential-discovery', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'discoverCredentialAccounts']);
             Route::get('/oauth/{provider}/redirect', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'getRedirectUrl']);
-            Route::get('/oauth/{provider}/callback', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'handleCallback']);
+            Route::get('/{provider}/discovered', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'discoveredAccounts']);
             Route::post('/{provider}/connect', [\App\Http\Controllers\Api\V1\IntegrationController::class, 'connectAccounts']);
         });
 
