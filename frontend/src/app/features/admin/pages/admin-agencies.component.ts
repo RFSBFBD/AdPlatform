@@ -46,7 +46,23 @@ import { ADMIN_UI } from '../admin-ui';
                   <button type="button" class="btn primary sm" (click)="activate(a)">
                     {{ 'adm.ag_start_trial' | t }}
                   </button>
+                  <button type="button" class="btn sm danger" (click)="askDelete(a)">{{ 'adm.ag_delete' | t }}</button>
                 </div>
+                @if (deletingId() === a.id) {
+                  <div class="delbox" role="alertdialog">
+                    <p class="delh">{{ 'adm.ag_delete_warn' | t }}</p>
+                    <label class="field">
+                      <span>{{ 'adm.ag_delete_confirm_label' | t: { name: a.name } }}</span>
+                      <input dir="auto" [ngModel]="confirmText()" (ngModelChange)="confirmText.set($event)" [attr.placeholder]="a.name" />
+                    </label>
+                    <div class="delactions">
+                      <button type="button" class="btn sm danger" [disabled]="busy() || confirmText().trim().toLowerCase() !== a.name.trim().toLowerCase()" (click)="doDelete(a)">
+                        {{ 'adm.ag_delete_yes' | t }}
+                      </button>
+                      <button type="button" class="btn sm" (click)="cancelDelete()">{{ 'adm.cancel' | t }}</button>
+                    </div>
+                  </div>
+                }
                 @if (a.subscription?.whatsapp) {
                   <a class="btn sm whats" [href]="whatsLink(a.subscription!.whatsapp!)" target="_blank" rel="noopener">
                     WhatsApp {{ a.subscription!.whatsapp }}
