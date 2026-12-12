@@ -7,7 +7,6 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { ADMIN_UI } from '../admin-ui';
 
-const MONTHS = [1, 2, 3, 6, 12];
 
 /** Every agency on one page, one card each: plan, payment status, period, ad accounts, AI credits, access. */
 @Component({
@@ -40,11 +39,12 @@ const MONTHS = [1, 2, 3, 6, 12];
                   <select [(ngModel)]="pendingPlan[a.id]" [attr.aria-label]="'adm.ag_plan' | t">
                     @for (p of planKeys(); track p) { <option [value]="p">{{ planLabel(p) }}</option> }
                   </select>
-                  <select [(ngModel)]="pendingMonths[a.id]" [attr.aria-label]="'adm.ag_months' | t">
-                    @for (m of months; track m) { <option [ngValue]="m">{{ 'adm.ag_months_n' | t: { n: m } }}</option> }
-                  </select>
+                  <label class="days">
+                    <input type="number" min="1" max="90" [(ngModel)]="pendingDays[a.id]" [attr.aria-label]="'adm.ag_trial_days' | t" />
+                    <span class="small muted">{{ 'adm.ag_day_unit' | t }}</span>
+                  </label>
                   <button type="button" class="btn primary sm" (click)="activate(a)">
-                    {{ 'adm.ag_activate' | t }}
+                    {{ 'adm.ag_start_trial' | t }}
                   </button>
                 </div>
                 @if (a.subscription?.whatsapp) {
@@ -136,10 +136,11 @@ const MONTHS = [1, 2, 3, 6, 12];
                 <div class="period">
                   <em class="pill" [ngClass]="periodClass(a)">{{ periodLabel(a) }}</em>
                   <div class="pact">
-                    <select #rowMonths [attr.aria-label]="'adm.ag_months' | t">
-                      @for (m of months; track m) { <option [ngValue]="m">{{ 'adm.ag_months_short' | t: { n: m } }}</option> }
-                    </select>
-                    <button type="button" class="btn sm" (click)="setPeriod(a, +rowMonths.value)">{{ 'adm.ag_set' | t }}</button>
+                    <label class="days">
+                      <input type="number" #rowDays min="1" max="365" [value]="a.subscription?.status === 'trial' ? trialDays : 30" [attr.aria-label]="'adm.ag_period_days' | t" />
+                      <span class="small muted">{{ 'adm.ag_day_unit' | t }}</span>
+                    </label>
+                    <button type="button" class="btn sm" (click)="setPeriod(a, +rowDays.value)">{{ 'adm.ag_set' | t }}</button>
                   </div>
                 </div>
               </div>
@@ -181,6 +182,8 @@ const MONTHS = [1, 2, 3, 6, 12];
     .phead { display: grid; gap: 2px; }
     .pact { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .pact select { flex: 1 1 90px; }
+    .days { display: flex; align-items: center; gap: 6px; }
+    .days input { width: 76px; }
     .whats { color: #0b6b3a; border-color: #bfe3cd; text-decoration: none; justify-content: center; }
 
     .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); }
@@ -214,12 +217,13 @@ export class AdminAgenciesPage implements OnInit {
   readonly overview = signal<Overview | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
-  readonly months = MONTHS;
+  /** The free trial is counted in days: the server default is 3 (PLATFORM_TRIAL_DAYS). */
+  readonly trialDays = 3;
 
   query = '';
   statusFilter = '';
   pendingPlan: Record<number, string> = {};
-  pendingMonths: Record<number, number> = {};
+  pendingDays: Record<number, number> = {};
 
   readonly pending = computed(() =>
     this.agencies().filter((a) => a.subscription?.status === 'pending' || a.account_status === 'pending'),
@@ -243,7 +247,7 @@ export class AdminAgenciesPage implements OnInit {
         this.agencies.set(list);
         for (const a of list) {
           if (this.pendingPlan[a.id] === undefined) this.pendingPlan[a.id] = a.subscription?.plan ?? 'starter';
-          if (this.pendingMonths[a.id] === undefined) this.pendingMonths[a.id] = 1;
+          if (this.pendingDays[a.id] === undefined) this.pendingDays[a.id] = this.trialDays;
         }
         this.loading.set(false);
       },
@@ -282,13 +286,15 @@ export class AdminAgenciesPage implements OnInit {
   }
 
   periodLabel(a: Agency): string {
-    const end = a.subscription?.current_period_end;
+    const s = a.subscription;
+    const end = s?.status === 'trial' ? (s?.trial_ends_at ?? null) : (s?.current_period_end ?? null);
     if (!end) return this.i18n.t('adm.ag_no_period');
     return new Date(end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   periodClass(a: Agency): string {
-    const end = a.subscription?.current_period_end;
+    const s = a.subscription;
+    const end = s?.status === 'trial' ? (s?.trial_ends_at ?? null) : (s?.current_period_end ?? null);
     if (!end) return 'none';
     const ms = new Date(end).getTime() - Date.now();
     if (ms < 0) return 'off';
@@ -296,16 +302,19 @@ export class AdminAgenciesPage implements OnInit {
     return 'ok';
   }
 
+  /** Approving a sign-up opens the free trial: days, not months, and the clock starts now. */
   activate(a: Agency): void {
     const plan = this.pendingPlan[a.id] ?? a.subscription?.plan ?? 'starter';
-    const months = Number(this.pendingMonths[a.id] ?? 1);
+    const days = Math.max(1, Math.min(90, Number(this.pendingDays[a.id] ?? this.trialDays)));
     const end = new Date();
-    end.setMonth(end.getMonth() + months);
+    end.setDate(end.getDate() + days);
     this.error.set('');
-    this.api.updateSubscription(a.id, { plan, status: 'active', current_period_end: end.toISOString() }).subscribe({
-      next: (u) => this.replace(u),
-      error: () => this.error.set(this.i18n.t('adm.err_activate')),
-    });
+    this.api
+      .updateSubscription(a.id, { plan, status: 'trial', trial_ends_at: end.toISOString(), current_period_end: null })
+      .subscribe({
+        next: (u) => this.replace(u),
+        error: () => this.error.set(this.i18n.t('adm.err_activate')),
+      });
   }
 
   save(a: Agency, plan: string, status: string): void {
@@ -316,15 +325,20 @@ export class AdminAgenciesPage implements OnInit {
     });
   }
 
-  setPeriod(a: Agency, months: number): void {
+  /** Days from today. A trial moves trial_ends_at; a paying account moves current_period_end. */
+  setPeriod(a: Agency, days: number): void {
+    const span = Math.max(1, Math.min(365, Number(days) || this.trialDays));
     const end = new Date();
-    end.setMonth(end.getMonth() + months);
+    end.setDate(end.getDate() + span);
+    const status = a.subscription?.status ?? 'active';
     this.error.set('');
     this.api
       .updateSubscription(a.id, {
         plan: a.subscription?.plan ?? 'starter',
-        status: a.subscription?.status ?? 'active',
-        current_period_end: end.toISOString(),
+        status,
+        ...(status === 'trial'
+          ? { trial_ends_at: end.toISOString() }
+          : { current_period_end: end.toISOString() }),
       })
       .subscribe({
         next: (u) => this.replace(u),
