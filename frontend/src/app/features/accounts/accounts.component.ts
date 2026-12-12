@@ -1044,7 +1044,14 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
         denied: this.i18n.t('accounts.oauth_error_denied'),
         provider: this.i18n.t('accounts.oauth_error_provider'),
       };
-      this.showModal(this.i18n.t('accounts.connection_not_completed'), messages[reason] || this.i18n.t('accounts.oauth_error_generic'));
+      // Say what happened, and put the way back in the same box: a dead end here is
+      // the first thing a new agency hits.
+      this.modalTitle.set(this.i18n.t('accounts.connection_not_completed'));
+      this.modalMessage.set(messages[reason] || this.i18n.t('accounts.oauth_error_generic'));
+      this.modalActionLabel.set(this.i18n.t('accounts.oauth_retry'));
+      this.modalActionTarget = provider;
+      this.modalActionKind = 'retry';
+      this.isModalOpen.set(true);
       return;
     }
 
@@ -1098,10 +1105,14 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** What the modal's action button does: jump to Step 1, or run the connect again. */
+  private modalActionKind: 'step1' | 'retry' = 'step1';
+
   private showModal(title: string, message: string): void {
     this.modalTitle.set(title);
     this.modalMessage.set(message);
     this.modalActionLabel.set('');
+    this.modalActionKind = 'step1';
     this.modalActionTarget = null;
     this.isModalOpen.set(true);
   }
@@ -1130,8 +1141,14 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
 
   runModalAction(): void {
     const target = this.modalActionTarget;
+    const kind = this.modalActionKind;
     this.closeInfoModal();
     if (!target) return;
+
+    if (kind === 'retry') {
+      this.initiateConnect(target as any);
+      return;
+    }
     this.focusedStepOne.set(target);
     setTimeout(() => {
       document.getElementById('step-1-' + target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
