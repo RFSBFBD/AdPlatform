@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AgencySubscription;
+use App\Models\User;
 use App\Models\VerificationCode;
+use App\Services\Auth\EmailVerificationSync;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +18,10 @@ use Illuminate\Validation\ValidationException;
  */
 class VerificationController extends Controller
 {
-    public function __construct(private readonly VerificationCodeService $codes) {}
+    public function __construct(
+        private readonly VerificationCodeService $codes,
+        private readonly EmailVerificationSync $verification,
+    ) {}
 
     public function sendEmail(Request $request): JsonResponse
     {
@@ -66,6 +72,79 @@ class VerificationController extends Controller
             'success' => true,
             'data' => ['email_verified' => true],
             'message' => 'Email verified.',
+        ]);
+    }
+
+    /**
+     * Finishes a sign-up from an emailed link. The token in the link says which
+     * account it belongs to, so the page works in a browser that never signed in.
+     * Single use: spending it here removes it.
+     */
+    public function completeEmailLink(Request $request): JsonResponse
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'min:32', 'max:128']]);
+
+        $user = $this->codes->consumeLinkToken($data['token']);
+
+        if ($user === null) {
+            return $this->fail('LINK_EXPIRED', 'This link has expired. Ask for a new one.', 410);
+        }
+
+        // Firebase confirmed the address before it redirected here; ask it directly
+        // so the flag on the account matches the mailbox, then open the account.
+        try {
+            $this->verification->sync($user);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        $this->codes->activateAfterVerification($user);
+        $user->refresh();
+
+        $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
+        $needsDetails = $subscription?->plan === null || $subscription?->phone_verified_at === null;
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'email' => $user->email,
+                'email_verified' => $user->email_verified_at !== null,
+                'status' => $user->status,
+                'plan' => $subscription?->plan,
+                'phone_verified' => $subscription?->phone_verified_at !== null,
+                'next' => $needsDetails ? '/complete-profile' : '/pending',
+            ],
+            'message' => 'Email verified.',
+        ]);
+    }
+
+    /**
+     * Sends a fresh link from a page with no session (an expired link, say). The
+     * answer never says whether the address exists.
+     */
+    public function resendEmailLink(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email']]);
+
+        $user = User::query()
+            ->where('email', mb_strtolower(trim($data['email'])))
+            ->whereNull('email_verified_at')
+            ->first();
+
+        if ($user !== null) {
+            try {
+                $this->codes->send((string) $user->email, VerificationCodeService::PURPOSE_SIGNUP, $request->ip());
+            } catch (ValidationException $e) {
+                // Pace limits are the caller's business only when the address is theirs;
+                // from an anonymous page a refusal would confirm the account exists.
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'If that address still needs confirming, a new link is on its way.',
         ]);
     }
 

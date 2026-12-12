@@ -76,7 +76,7 @@ class FirebaseAuthClient
      * the mirrored account is signed in first and the ID token that comes back is
      * what the send call carries.
      */
-    public function sendEmailVerification(string $email): void
+    public function sendEmailVerification(string $email, ?string $continueUrl = null): void
     {
         $this->ensureUser($email);
         $idToken = $this->signIn($email);
@@ -84,7 +84,7 @@ class FirebaseAuthClient
         $response = $this->post('accounts:sendOobCode', [
             'requestType' => 'VERIFY_EMAIL',
             'idToken' => $idToken,
-            'continueUrl' => $this->verifyContinueUrl(),
+            'continueUrl' => $continueUrl ?? $this->verifyContinueUrl(),
         ]);
 
         if ($response->failed()) {

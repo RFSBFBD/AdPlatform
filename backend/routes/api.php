@@ -144,6 +144,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/verification/email/verify', [\App\Http\Controllers\Api\V1\VerificationController::class, 'verifyEmail'])->middleware('throttle:verification-email-verify');
     });
 
+    // An emailed verification link is opened in a browser that never signed in, so the
+    // token inside the link is the only credential these two routes get.
+    Route::post('/auth/verification/email/complete', [\App\Http\Controllers\Api\V1\VerificationController::class, 'completeEmailLink'])
+        ->middleware('throttle:verification-email-verify');
+    Route::post('/auth/verification/email/resend', [\App\Http\Controllers\Api\V1\VerificationController::class, 'resendEmailLink'])
+        ->middleware('throttle:verification-email-send');
+
     Route::middleware(['auth:sanctum', 'active', 'client.workspace'])->group(function () {
         // Client workspaces (agency customers)
         Route::get('/clients', [\App\Http\Controllers\Api\V1\ClientController::class, 'index']);

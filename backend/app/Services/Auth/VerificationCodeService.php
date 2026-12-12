@@ -6,6 +6,7 @@ use App\Mail\VerificationCodeMail;
 use App\Models\AgencySubscription;
 use App\Models\User;
 use App\Models\VerificationCode;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -166,7 +167,10 @@ class VerificationCodeService
         // way to confirm the address they just signed up with.
         if ($this->usesFirebaseLinks()) {
             try {
-                $this->firebase->sendEmailVerification($to);
+                // The link has to finish the signup on whatever device opens it, so the
+                // continue URL carries a one-time token that stands in for the session.
+                $continueUrl = $this->firebase->verifyContinueUrl().'?t='.$this->issueLinkToken($to);
+                $this->firebase->sendEmailVerification($to, $continueUrl);
 
                 return ['status' => VerificationCode::STATUS_SENT, 'provider' => 'firebase-link'];
             } catch (\Throwable $e) {
@@ -336,6 +340,41 @@ class VerificationCodeService
      * trial clock. Both confirmation routes call it, so a link and a six-digit code
      * can never open an account differently.
      */
+    /**
+     * A token that lets the emailed link finish the sign-up without a browser
+     * session: Firebase proves the address, and this token says which account it
+     * belongs to. It is single use and short lived, and only its hash is stored.
+     */
+    public function issueLinkToken(string $email): string
+    {
+        $token = Str::random(64);
+
+        Cache::put($this->linkTokenKey($token), $this->normalizeEmail($email), now()->addMinutes(self::TOKEN_TTL_MINUTES));
+
+        return $token;
+    }
+
+    /** Spends a link token. Returns the account it belonged to, or null once used or expired. */
+    public function consumeLinkToken(string $token): ?User
+    {
+        if ($token === '') {
+            return null;
+        }
+
+        $email = Cache::pull($this->linkTokenKey($token));
+
+        if (! is_string($email) || $email === '') {
+            return null;
+        }
+
+        return User::query()->where('email', $email)->first();
+    }
+
+    private function linkTokenKey(string $token): string
+    {
+        return 'auth:verify-link:'.hash('sha256', $token);
+    }
+
     public function activateAfterVerification(User $user): void
     {
         if ($user->email_verified_at === null) {

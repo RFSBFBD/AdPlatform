@@ -31,7 +31,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     name: 'اسم الوكالة', email: 'البريد الإلكتروني للعمل', password: 'كلمة المرور', confirm: 'تأكيد كلمة المرور',
     whatsapp: 'رقم الواتساب', whatsappHint: 'نتواصل معك عليه لتفعيل الحساب. اكتبه بالصيغة الدولية مع رمز الدولة.',
     emailCodeHint: 'لينك تأكيد الحساب هيتبعت على بريدك الإلكتروني بعد التسجيل.',
-    goLogin: 'ادخل لتأكيد الإيميل',
+    goLogin: 'افتح صفحة تأكيد الإيميل',
     planLabel: 'اختر خطتك', perMonth: 'ج.م في الشهر', custom: 'سعر مخصص', submit: 'إرسال الطلب',
     haveAccount: 'عندك حساب بالفعل؟', signIn: 'تسجيل الدخول', back: 'العودة للصفحة الرئيسية', switchTo: 'English',
     successTitle: 'تم استلام طلبك', successBody: 'حسابك الآن قيد الانتظار. سنتواصل معك على واتساب لإتمام الاشتراك وتفعيل الحساب.',
@@ -55,7 +55,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
     name: 'Agency name', email: 'Work email', password: 'Password', confirm: 'Confirm password',
     whatsapp: 'WhatsApp number', whatsappHint: 'We contact you on it to activate the account. Include the country code.',
     emailCodeHint: 'The verification link is sent to your email address after signing up.',
-    goLogin: 'Sign in to confirm your email',
+    goLogin: 'Go to the email confirmation page',
     planLabel: 'Choose your plan', perMonth: 'EGP per month', custom: 'Custom price', submit: 'Send request',
     haveAccount: 'Already have an account?', signIn: 'Sign in', back: 'Back to the landing page', switchTo: 'العربية',
     successTitle: 'Request received', successBody: 'Your account is now pending. We will contact you on WhatsApp to complete the subscription and activate it.',
@@ -117,7 +117,7 @@ const R_COPY: Record<Lang, RegisterCopy> = {
               <h1>{{ t().successTitle }}</h1>
               <p>{{ t().successBody }}</p>
               <p class="sub">{{ t().emailCodeHint }}</p>
-              <a routerLink="/login" class="btn primary">{{ t().goLogin }}</a>
+              <a routerLink="/verify-email" class="btn primary">{{ t().goLogin }}</a>
               <a class="btn" [href]="whatsUrl" target="_blank" rel="noopener">{{ t().successWhats }}</a>
               <a routerLink="/" class="btn">{{ t().back }}</a>
             }
