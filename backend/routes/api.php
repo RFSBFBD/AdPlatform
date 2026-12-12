@@ -48,6 +48,16 @@ Route::prefix('v1')->group(function () {
 
         $isHealthy = $dbStatus === 'healthy' && in_array($redisStatus, ['healthy', 'not_used'], true);
 
+        // A count only: enough to see a deploy apply migrations, without naming them.
+        $migrationCount = null;
+        if ($dbStatus === 'healthy') {
+            try {
+                $migrationCount = DB::table('migrations')->count();
+            } catch (\Throwable $e) {
+                $migrationCount = null;
+            }
+        }
+
         // The container entrypoint caches config on every boot, so this file's
         // mtime is the moment the running container started. A null value means
         // the process was not started by the entrypoint.
@@ -63,6 +73,9 @@ Route::prefix('v1')->group(function () {
                 'entrypoint' => 'render-entrypoint/v1',
                 'config_cached_at' => $configCachedAt,
                 'routes_cached' => is_file(base_path('bootstrap/cache/routes-v7.php')),
+            ],
+            'schema' => [
+                'applied_migrations' => $migrationCount,
             ],
             'services' => [
                 'database' => $dbStatus,
