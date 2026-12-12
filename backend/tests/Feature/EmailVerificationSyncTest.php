@@ -31,12 +31,40 @@ class EmailVerificationSyncTest extends TestCase
         ]);
     }
 
+    /**
+     * The two calls Firebase is actually asked, shaped exactly as Google documents.
+     *
+     * accounts:signInWithPassword answers with no verified flag at all: its body is
+     * kind, localId, email, displayName, idToken, registered, profilePicture, the
+     * oauth fields, refreshToken, expiresIn and the mfa fields, and nothing else.
+     * https://cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/signInWithPassword
+     *
+     * The flag lives on the account record accounts:lookup returns.
+     * https://cloud.google.com/identity-platform/docs/reference/rest/v1/UserInfo
+     *
+     * Both shapes below were checked against that reference, not recalled. A fake
+     * that puts a top-level `emailVerified` on the sign-in answer is what let the
+     * first version of this sync pass here and read false in production.
+     */
     private function fakeFirebase(bool $verified): void
     {
         Http::fake([
             'identitytoolkit.googleapis.com/v1/accounts:signInWithPassword*' => Http::response([
+                'kind' => 'identitytoolkit#VerifyPasswordResponse',
+                'localId' => 'mirror-user',
+                'email' => 'unverified@example.com',
                 'idToken' => 'mirror-token',
-                'emailVerified' => $verified,
+                'registered' => true,
+                'refreshToken' => 'mirror-refresh-token',
+                'expiresIn' => '3600',
+            ]),
+            'identitytoolkit.googleapis.com/v1/accounts:lookup*' => Http::response([
+                'kind' => 'identitytoolkit#GetAccountInfoResponse',
+                'users' => [[
+                    'localId' => 'mirror-user',
+                    'email' => 'unverified@example.com',
+                    'emailVerified' => $verified,
+                ]],
             ]),
         ]);
     }
@@ -123,5 +151,53 @@ class EmailVerificationSyncTest extends TestCase
             ->assertJsonPath('data.email_verified', true);
 
         Http::assertNothingSent();
+    }
+
+    public function test_a_refused_lookup_leaves_the_address_unproven_instead_of_failing_the_page(): void
+    {
+        $user = $this->unverifiedPendingUser();
+
+        Http::fake([
+            'identitytoolkit.googleapis.com/v1/accounts:signInWithPassword*' => Http::response([
+                'idToken' => 'mirror-token',
+            ]),
+            'identitytoolkit.googleapis.com/v1/accounts:lookup*' => Http::response(
+                ['error' => ['message' => 'INSUFFICIENT_PERMISSION']],
+                401,
+            ),
+        ]);
+
+        Sanctum::actingAs($user, ['account-status']);
+
+        $this->getJson('/api/v1/auth/status')
+            ->assertOk()
+            ->assertJsonPath('data.email_verified', false);
+
+        $this->assertNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_a_verified_flag_on_the_sign_in_answer_is_never_trusted(): void
+    {
+        $user = $this->unverifiedPendingUser();
+
+        // The shape this fix first shipped with: a top-level emailVerified that the
+        // real sign-in answer never contains. It must not open an account by itself.
+        Http::fake([
+            'identitytoolkit.googleapis.com/v1/accounts:signInWithPassword*' => Http::response([
+                'idToken' => 'mirror-token',
+                'emailVerified' => true,
+            ]),
+            'identitytoolkit.googleapis.com/v1/accounts:lookup*' => Http::response([
+                'users' => [['localId' => 'mirror-user', 'emailVerified' => false]],
+            ]),
+        ]);
+
+        Sanctum::actingAs($user, ['account-status']);
+
+        $this->getJson('/api/v1/auth/status')
+            ->assertOk()
+            ->assertJsonPath('data.email_verified', false);
+
+        $this->assertNull($user->fresh()->email_verified_at);
     }
 }
