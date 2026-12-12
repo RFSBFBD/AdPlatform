@@ -150,6 +150,26 @@ export class AuthService {
     }>('/api/v1/auth/complete-profile', payload);
   }
 
+  /**
+   * Starts a session from an emailed verification link. The link proved the mailbox
+   * and named the account, so the browser can hold the same limited token a pending
+   * sign-in would get: enough to finish the details, nothing more.
+   */
+  startLinkSession(token: string, email: string): void {
+    const user: UserProfile = {
+      id: 0,
+      uuid: '',
+      name: '',
+      email,
+      status: 'pending',
+      roles: [],
+      permissions: [],
+    };
+
+    this.setSession(user, token);
+    this.setPendingToken(token);
+  }
+
   /** A limited token for an account that is still pending: enough to read its status, nothing else. */
   setPendingToken(token: string): void {
     if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(this.pendingTokenKey, token);

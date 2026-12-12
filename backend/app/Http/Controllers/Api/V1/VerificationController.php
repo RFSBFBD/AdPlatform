@@ -104,6 +104,11 @@ class VerificationController extends Controller
         $subscription = AgencySubscription::where('user_id', $user->id)->latest('id')->first();
         $needsDetails = $subscription?->plan === null || $subscription?->phone_verified_at === null;
 
+        // The link has just proved the mailbox and the token named the account, so this
+        // is the one moment the browser can be given a session without a password. The
+        // abilities match what a pending account gets at sign-in: status and details only.
+        $token = $user->createToken('email-link', ['account-status'])->plainTextToken;
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -113,6 +118,7 @@ class VerificationController extends Controller
                 'plan' => $subscription?->plan,
                 'phone_verified' => $subscription?->phone_verified_at !== null,
                 'next' => $needsDetails ? '/complete-profile' : '/pending',
+                'token' => $token,
             ],
             'message' => 'Email verified.',
         ]);

@@ -136,10 +136,13 @@ export class VerifyEmailComponent {
   /** Spends the token from the emailed link and sends the person where the signup continues. */
   private completeFromLink(token: string): void {
     this.http
-      .post<{ success: boolean; data?: { next?: string; email?: string } }>('/api/v1/auth/verification/email/complete', { token })
+      .post<{ success: boolean; data?: { next?: string; email?: string; token?: string } }>('/api/v1/auth/verification/email/complete', { token })
       .subscribe({
         next: (res) => {
           const d = res?.data ?? {};
+          // The link is proof of the mailbox, so the browser takes the session it was
+          // given here; without it the details page has nothing to save with.
+          if (d.token) { this.auth.startLinkSession(d.token, d.email || ''); }
           this.state.set('done');
           const target = d.next || '/pending';
           if (typeof window !== 'undefined') { setTimeout(() => this.router.navigateByUrl(target), 900); }
