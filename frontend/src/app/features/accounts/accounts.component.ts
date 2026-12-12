@@ -900,7 +900,12 @@ export class AccountsFeatureComponent implements OnInit, OnDestroy {
   // manage-developers, enforced again by the backend) sits next to account
   // connection (Step 2). Ad data always comes from the OAuth-connected account
   // in Step 2; Step 1 only identifies this platform's app at the provider.
-  readonly canManageDevelopers = computed(() => this.authService.hasPermission('manage-developers'));
+  /**
+   * The developer settings API is restricted to platform admins, so the permission alone is not enough:
+   * an agency owner with manage-developers used to see a red 'could not load' banner for a section the
+   * API would never answer. The page now asks only when the server will answer.
+   */
+  readonly canManageDevelopers = computed(() => this.authService.hasPermission('manage-developers') && this.authService.isPlatformAdmin());
   readonly devConfigStatus = signal<'loading' | 'loaded' | 'error'>('loading');
   readonly devConfigs: Record<ProviderId, ProviderConfigDto> = {
     meta: createDefaultConfig('meta'),
