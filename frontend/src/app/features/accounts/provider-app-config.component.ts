@@ -1,4 +1,5 @@
 import './accounts-dict';
+import { apiUrl } from '../../core/interceptors/api-base';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { Component, inject, input, model, signal } from '@angular/core';
@@ -276,7 +277,14 @@ export class ProviderAppConfigComponent {
   readonly message = signal<string | null>(null);
   readonly messageType = signal<'success' | 'error'>('success');
 
-  readonly redirectUri = `${window.location.origin}/accounts`;
+  /**
+   * The provider must send the browser back to the API, which exchanges the code on the server.
+   * This used to point at the app's /accounts page, which put the authorization code in the browser.
+   */
+  get redirectUri(): string {
+    const resolved = apiUrl(`/api/v1/integrations/oauth/${this.provider()}/callback`);
+    return resolved.startsWith('http') ? resolved : `${window.location.origin}${resolved}`;
+  }
   readonly copiedUri = signal<boolean>(false);
 
   regionInput = '';
