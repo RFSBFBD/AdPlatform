@@ -66,7 +66,7 @@ export const AUTH_AR: Record<string, string> = {
   "auth.waiting_for_approval_body": "تم حفظ بياناتك وتأكيد بريدك. الحساب هيتفتح أول ما مسؤول المنصة يوافق عليه ويتواصل معك على واتساب لإتمام الاشتراك.",
   "auth.go_to_status_page": "صفحة حالة الحساب",
   "auth.verify_email_body": "بعتنالك كود على بريدك الإلكتروني. اكتبه هنا لتأكيد البريد.",
-  "auth.verify_email_failed_body": "الحساب اتحفظ، بس مقدرناش نبعت كود التحقق على بريدك دلوقتي.",
+  "auth.verify_email_failed_body": "الحساب اتحفظ، بس مقدرناش نبعت لينك التحقق على بريدك دلوقتي.",
   "auth.verify_email_code": "كود البريد الإلكتروني",
   "auth.test_mode_code": "وضع اختبار — الكود",
   "auth.confirm_code": "تأكيد الكود",
